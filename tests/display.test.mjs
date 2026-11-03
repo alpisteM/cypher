@@ -400,6 +400,10 @@ describe("readPoolChoices", () => {
   it("never stores a row offering no Pool", () => {
     expect(readPoolChoices({ 0: { points: 2, stats: [] } }, before)[0].stats).toEqual(["might", "speed"]);
   });
+  it("drops a row with no Pool to fall back on", () => {
+    const rows = { 0: { points: 2, stats: [] }, 1: { points: 3, stats: ["speed"] } };
+    expect(readPoolChoices(rows, [])).toEqual([{ points: 3, stats: ["speed"] }]);
+  });
   it("follows the numeric order of the rows", () => {
     const rows = { 10: { points: 1, stats: ["speed"] }, 2: { points: 2, stats: ["might"] } };
     expect(readPoolChoices(rows, []).map(row => row.points)).toEqual([2, 1]);

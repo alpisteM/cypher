@@ -177,7 +177,7 @@ export function poolChoiceChips(poolChoices = [], statLabel) {
 
 /**
  * The Pool choice rows of the item sheet's form as stored data. A row with every Pool unticked keeps
- * the Pools it had, so a stored row always offers at least one.
+ * the Pools it had, or goes if it had none, so a stored row always offers at least one.
  * @param {Record<number, {points: *, stats?: string[]}>} rows
  * @param {Array<{points: number, stats: Iterable<string>}>} previous  The stored rows.
  * @returns {Array<{points: number, stats: string[]}>}
@@ -192,7 +192,8 @@ export function readPoolChoices(rows, previous = []) {
         points: Math.max(Number(points) || 1, 1),
         stats: stats?.length ? [...stats] : [...(previous[index]?.stats ?? [])]
       };
-    });
+    })
+    .filter(row => row.stats.length);
 }
 
 /**

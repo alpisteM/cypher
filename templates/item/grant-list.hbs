@@ -29,13 +29,13 @@
                 </select>
               </label>
               {{#if entry.choose.showWeights}}
-                <div class="grant-choice-filter">
+                <div class="grant-choice-filter" role="group" aria-label="{{localize 'CYPHER.Item.Weapon.FIELDS.weight.label'}}">
                   <span>{{localize "CYPHER.Item.Weapon.FIELDS.weight.label"}}</span>
                   {{formInput ../chooseFields.weights name=entry.choose.names.weights value=entry.choose.weights type="checkboxes" localize=true}}
                 </div>
               {{/if}}
               {{#if entry.choose.showFamilies}}
-                <div class="grant-choice-filter">
+                <div class="grant-choice-filter" role="group" aria-label="{{localize 'CYPHER.Item.Weapon.FIELDS.families.label'}}">
                   <span>{{localize "CYPHER.Item.Weapon.FIELDS.families.label"}}</span>
                   {{formInput ../chooseFields.families name=entry.choose.names.families value=entry.choose.families localize=true}}
                 </div>
