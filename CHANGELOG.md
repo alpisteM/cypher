@@ -11,6 +11,7 @@
 
 ### Added
 
+- Item sheets edit the last three fields only pack data could set: genres on every item, Pool choices on sentence items, and equipment choices ("one light weapon") on a type's bundle and a focus's equipment.
 - Take the attack: a button on an NPC attack card, after a character takes the hit. Another character takes it instead, with one more minor wound, and the first gets the hit back.
 - Non-rest recovery: an hourglass beside the recoveries spends one with no points and no wounds removed, with an optional stat defense.
 - Task dialog: unchecked rows on every defense for guarding and for a drawn attack, and rule hints on the asset and other-steps fields for help and distraction, which stay by hand.

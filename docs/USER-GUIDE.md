@@ -19,6 +19,9 @@ Open **Game Settings → Configure Settings → Cypher**:
 The system ships with no compendia. To play, create your content as Items in the Items directory: descriptors, species, types, foci, abilities, skills, equipment, weapons, armor, cyphers and artifacts. The creation wizard and the item pickers offer every world Item, along with any Item compendia you have.
 
 - A type, focus, descriptor or species lists what it gives (Pool bonuses, Edge, skills, abilities, equipment) in Edit mode on its sheet. Drop abilities and items on those lists.
+- **Add Pool choice** gives points the player puts in one of the Pools you tick, for "+2 to Might or Speed". The wizard and the sheet ask which one.
+- **Add a choice**, on a type's bundle and a focus's equipment, lets the player pick an item when the character is created: a weapon, armor or equipment, with weights and weapon families to narrow it. If no item answers the filter, the list is empty and the wizard still finishes, with a warning.
+- Every item has **Genres** in Edit mode. Leave it empty for an item that fits every genre; a tagged item is hidden from the pickers when the world's genre doesn't match it, and the GM can show it anyway.
 - To draw cyphers, create a RollTable whose results link your cyphers, and choose it in the **Cypher table** setting. A content module can also name a default table in its manifest, under `flags.cypher.cypherTable`; the setting wins.
 
 ## Characters
