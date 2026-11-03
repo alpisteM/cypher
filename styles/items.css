@@ -306,6 +306,72 @@
         padding: 0;
         list-style: none;
       }
+      .add-choice {
+        align-self: flex-start;
+        width: auto;
+        min-height: 1.75rem;
+        margin-top: 0.25rem;
+      }
+      /* Pool choice: points, the Pools offered and the remove button on one line. */
+      .pool-choice {
+        min-height: 1.75rem;
+        flex-wrap: wrap;
+        input[type="number"] {
+          width: 3rem;
+          text-align: center;
+        }
+        multi-checkbox {
+          flex: 1;
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 0.15rem 0.75rem;
+        }
+        .remove-grant {
+          flex: none;
+          width: 1.75rem;
+          height: 1.75rem;
+          min-height: 0;
+          padding: 0;
+          border: none;
+          background: none;
+          color: var(--cy-muted);
+          &:hover:not(:disabled) {
+            background: var(--cy-red);
+            color: #fff;
+          }
+        }
+      }
+      /* A choice's filters take their own line under its name. */
+      .grant:has(.grant-choice) {
+        flex-wrap: wrap;
+      }
+      .grant-choice {
+        display: flex;
+        flex: 1 0 100%;
+        flex-direction: column;
+        gap: 0.3rem;
+        padding: 0.2rem 0 0.35rem;
+        > label,
+        .grant-choice-filter {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          color: var(--cy-muted);
+        }
+        select {
+          flex: 1;
+          min-width: 8rem;
+        }
+        multi-checkbox {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 0.15rem 0.75rem;
+        }
+        multi-select {
+          flex: 1 0 100%;
+        }
+      }
       .grant {
         min-height: 1.75rem;
         .name {
@@ -315,7 +381,7 @@
           color: var(--color-level-error);
           text-decoration: line-through;
         }
-        input {
+        > label input {
           width: 3rem;
           text-align: center;
         }

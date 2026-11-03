@@ -11,9 +11,12 @@ import {
   freeUseRows,
   isAnyPool,
   itemFamily,
+  newGrantChoice,
   orderParts,
   poolChoiceChips,
   powerIcon,
+  readGrantChoice,
+  readPoolChoices,
   resolveCostPools,
   ringPercent,
   stepSources,
@@ -381,5 +384,57 @@ describe("sentenceParts", () => {
     expect(parts.intro).toBe("CYPHER.Sheet.SentenceA");
     expect(parts.words.map(word => word.label)).toEqual(["DESCRIPTOR", "Elf", "TYPE"]);
     expect(parts.focus.label).toBe("FOCUS");
+  });
+});
+
+describe("readPoolChoices", () => {
+  const before = [{ points: 2, stats: ["might", "speed"] }];
+  it("reads points and stats by row", () => {
+    expect(readPoolChoices({ 0: { points: "3", stats: ["speed"] } }, before)).toEqual([
+      { points: 3, stats: ["speed"] }
+    ]);
+  });
+  it("keeps points at 1 or more", () => {
+    expect(readPoolChoices({ 0: { points: "0", stats: ["speed"] } }, before)[0].points).toBe(1);
+  });
+  it("never stores a row offering no Pool", () => {
+    expect(readPoolChoices({ 0: { points: 2, stats: [] } }, before)[0].stats).toEqual(["might", "speed"]);
+  });
+  it("follows the numeric order of the rows", () => {
+    const rows = { 10: { points: 1, stats: ["speed"] }, 2: { points: 2, stats: ["might"] } };
+    expect(readPoolChoices(rows, []).map(row => row.points)).toEqual([2, 1]);
+  });
+  it("reads a stored Set as the previous stats", () => {
+    const previous = [{ points: 2, stats: new Set(["intellect"]) }];
+    expect(readPoolChoices({ 0: { points: 2 } }, previous)[0].stats).toEqual(["intellect"]);
+  });
+});
+
+describe("grant choices", () => {
+  it("a new choice is one weapon of any kind", () => {
+    expect(newGrantChoice()).toEqual({
+      uuid: null,
+      quantity: 1,
+      choose: { type: "weapon", weights: [], families: [] }
+    });
+  });
+  it("only weapons keep family filters", () => {
+    expect(readGrantChoice({ type: "armor", weights: ["medium"], families: ["axes"] })).toEqual({
+      type: "armor",
+      weights: ["medium"],
+      families: []
+    });
+    expect(readGrantChoice({ type: "weapon", weights: ["light"] })).toEqual({
+      type: "weapon",
+      weights: ["light"],
+      families: []
+    });
+  });
+  it("plain equipment keeps no filter", () => {
+    expect(readGrantChoice({ type: "equipment", weights: ["light"], families: ["axes"] })).toEqual({
+      type: "equipment",
+      weights: [],
+      families: []
+    });
   });
 });

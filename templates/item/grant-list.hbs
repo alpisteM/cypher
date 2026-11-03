@@ -19,11 +19,37 @@
           </label>
           <button type="button" class="icon remove-grant" data-action="removeGrant" data-list="{{../list}}" data-index="{{entry.index}}"
             aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          {{#if entry.choice}}
+            <div class="grant-choice">
+              <label>{{localize "CYPHER.Item.Sentence.ChoiceType"}}
+                <select name="{{entry.choose.names.type}}">
+                  {{#each entry.choose.types as |option|}}
+                    <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{localize option.label}}</option>
+                  {{/each}}
+                </select>
+              </label>
+              {{#if entry.choose.showWeights}}
+                <div class="grant-choice-filter">
+                  <span>{{localize "CYPHER.Item.Weapon.FIELDS.weight.label"}}</span>
+                  {{formInput ../chooseFields.weights name=entry.choose.names.weights value=entry.choose.weights type="checkboxes" localize=true}}
+                </div>
+              {{/if}}
+              {{#if entry.choose.showFamilies}}
+                <div class="grant-choice-filter">
+                  <span>{{localize "CYPHER.Item.Weapon.FIELDS.families.label"}}</span>
+                  {{formInput ../chooseFields.families name=entry.choose.names.families value=entry.choose.families localize=true}}
+                </div>
+              {{/if}}
+            </div>
+          {{/if}}
         {{/if}}
       </li>
     {{else}}
       <li class="hint">{{localize "CYPHER.Item.Sentence.DropHint"}}</li>
     {{/each}}
   </ol>
+  {{#if (and choosable (not @root.locked))}}
+    <button type="button" class="cy-button add-choice" data-action="addGrantChoice" data-list="{{list}}"><i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Item.Sentence.AddChoice"}}</button>
+  {{/if}}
 </div>
 {{/if}}

@@ -476,7 +476,11 @@
             "hint": "Points the player adds to one of the Pools offered."
           }
         },
-        "Choice": "Choose: {item}"
+        "Choice": "Choose: {item}",
+        "ChoiceType": "Item type",
+        "AddChoice": "Add a choice",
+        "AddPoolChoice": "Add Pool choice",
+        "PoolChoicePoints": "Points"
       },
       "Type": {
         "FIELDS": {

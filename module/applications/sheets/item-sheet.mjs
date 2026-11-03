@@ -5,9 +5,12 @@ import {
   factText,
   isAnyPool,
   itemFamily,
+  newGrantChoice,
   orderParts,
   poolChoiceChips,
   powerIcon,
+  readGrantChoice,
+  readPoolChoices,
   resolveCostPools
 } from "../../helpers/display.mjs";
 import { parseDepletion } from "../../rules/artifact.mjs";
@@ -43,8 +46,11 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     form: { submitOnChange: true },
     window: { resizable: true, contentClasses: ["standard-form"] },
     actions: {
+      addGrantChoice: CypherItemSheet.#onAddGrantChoice,
+      addPoolChoice: CypherItemSheet.#onAddPoolChoice,
       openGrant: CypherItemSheet.#onOpenGrant,
       removeGrant: CypherItemSheet.#onRemoveGrant,
+      removePoolChoice: CypherItemSheet.#onRemovePoolChoice,
       toggleMode: CypherItemSheet.#onToggleMode
     }
   };
@@ -391,23 +397,50 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         label,
         value: source.wounds[key]
       })),
+      poolChoices: source.poolChoices.map(({ points, stats }, index) => ({
+        points,
+        stats,
+        names: { points: `poolChoiceRows.${index}.points`, stats: `poolChoiceRows.${index}.stats` },
+        index
+      })),
+      poolChoiceField: this.item.system.schema.fields.poolChoices.element.fields.stats,
       skillsText: source.skills.map(skill => skill.choices.join(" | ")).join("\n"),
       backgroundsText: (source.backgrounds ?? []).join("\n")
     };
     for (const [list, number] of Object.entries(lists)) {
       const labels = this.constructor.GRANT_LABELS[list];
+      const choosable = number === "quantity";
       grants[list] = {
         list,
         label: labels.label,
         numberLabel: labels.number,
+        choosable,
+        chooseFields: choosable ? this.item.system.schema.fields[list].element.fields.choose.fields : null,
         entries: source[list].map((entry, index) => {
           if (!entry.uuid && entry.choose?.type) {
+            const { type, weights, families } = entry.choose;
             return {
               index,
               number: entry[number],
               found: true,
               choice: true,
-              name: choiceLabel(entry.choose)
+              name: choiceLabel(entry.choose),
+              choose: {
+                weights,
+                families,
+                showWeights: type === "weapon" || type === "armor",
+                showFamilies: type === "weapon",
+                types: ["weapon", "armor", "equipment"].map(value => ({
+                  value,
+                  label: CONFIG.Item.typeLabels[value],
+                  selected: value === type
+                })),
+                names: {
+                  type: `${list}Choice.${index}.type`,
+                  weights: `${list}Choice.${index}.weights`,
+                  families: `${list}Choice.${index}.families`
+                }
+              }
             };
           }
           const found = fromUuidSync(entry.uuid, { strict: false });
@@ -509,13 +542,23 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       data.system.backgrounds = lines(data.backgroundsText);
       delete data.backgroundsText;
     }
+    if ("poolChoiceRows" in data) {
+      data.system.poolChoices = readPoolChoices(data.poolChoiceRows, source.poolChoices);
+      // A refused value may change nothing stored, so no update would redraw the form.
+      if (Object.values(data.poolChoiceRows).some(row => !row.stats?.length || !(Number(row.points) >= 1)))
+        this.render();
+      delete data.poolChoiceRows;
+    }
     for (const [list, number] of Object.entries(lists)) {
       const numbers = data[`${list}Number`];
+      const choices = data[`${list}Choice`] ?? {};
       delete data[`${list}Number`];
+      delete data[`${list}Choice`];
       if (!numbers) continue;
       data.system[list] = source[list].map((entry, index) => ({
         ...entry,
-        [number]: Math.max(Number(numbers[index]) || 1, 1)
+        [number]: Math.max(Number(numbers[index]) || 1, 1),
+        ...(choices[index] ? { choose: readGrantChoice(choices[index]) } : {})
       }));
     }
     return data;
@@ -571,5 +614,36 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const { list, index } = target.dataset;
     const entries = this.item._source.system[list].filter((_, i) => i !== Number(index));
     await this.item.update({ [`system.${list}`]: entries });
+  }
+
+  /**
+   * @this {CypherItemSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onAddGrantChoice(_event, target) {
+    const { list } = target.dataset;
+    const entries = [...this.item._source.system[list], newGrantChoice()];
+    await this.item.update({ [`system.${list}`]: entries });
+  }
+
+  /**
+   * A new row offers every Pool, so it is never empty.
+   * @this {CypherItemSheet}
+   */
+  static async #onAddPoolChoice() {
+    const stats = Object.keys(CONFIG.CYPHER.stats);
+    const rows = [...this.item._source.system.poolChoices, { points: 2, stats }];
+    await this.item.update({ "system.poolChoices": rows });
+  }
+
+  /**
+   * @this {CypherItemSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onRemovePoolChoice(_event, target) {
+    const rows = this.item._source.system.poolChoices.filter((_, i) => i !== Number(target.dataset.index));
+    await this.item.update({ "system.poolChoices": rows });
   }
 }

@@ -176,6 +176,48 @@ export function poolChoiceChips(poolChoices = [], statLabel) {
 }
 
 /**
+ * The Pool choice rows of the item sheet's form as stored data. A row with every Pool unticked keeps
+ * the Pools it had, so a stored row always offers at least one.
+ * @param {Record<number, {points: *, stats?: string[]}>} rows
+ * @param {Array<{points: number, stats: Iterable<string>}>} previous  The stored rows.
+ * @returns {Array<{points: number, stats: string[]}>}
+ */
+export function readPoolChoices(rows, previous = []) {
+  return Object.keys(rows)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map(index => {
+      const { points, stats } = rows[index];
+      return {
+        points: Math.max(Number(points) || 1, 1),
+        stats: stats?.length ? [...stats] : [...(previous[index]?.stats ?? [])]
+      };
+    });
+}
+
+/**
+ * A new choice for a bundle or a focus's equipment: one weapon of any kind.
+ * @returns {{uuid: null, quantity: number, choose: {type: string, weights: string[], families: string[]}}}
+ */
+export function newGrantChoice() {
+  return { uuid: null, quantity: 1, choose: { type: "weapon", weights: [], families: [] } };
+}
+
+/**
+ * A choice row of the item sheet's form as stored data. Weapons and armor have a weight, and only
+ * weapons have families.
+ * @param {{type: string, weights?: string[], families?: string[]}} row
+ * @returns {{type: string, weights: string[], families: string[]}}
+ */
+export function readGrantChoice({ type, weights, families }) {
+  return {
+    type,
+    weights: type === "weapon" || type === "armor" ? [...(weights ?? [])] : [],
+    families: type === "weapon" ? [...(families ?? [])] : []
+  };
+}
+
+/**
  * A field's stored value as Play mode text; empty when there is nothing worth showing.
  * @param {*} value                     Stored value: scalar, or a Set or array of them.
  * @param {object} options

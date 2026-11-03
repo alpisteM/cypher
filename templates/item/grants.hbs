@@ -21,6 +21,23 @@
           {{/each}}
         </div>
       </div>
+      <div class="form-group stacked pool-choices">
+        <label>{{localize "CYPHER.Item.Sentence.FIELDS.poolChoices.label"}}</label>
+        <ol class="plain">
+          {{#each grants.poolChoices as |row|}}
+            <li class="pool-choice cy-row">
+              <label>{{localize "CYPHER.Item.Sentence.PoolChoicePoints"}}
+                <input type="number" name="{{row.names.points}}" value="{{row.points}}" min="1" step="1" />
+              </label>
+              {{formInput ../grants.poolChoiceField name=row.names.stats value=row.stats type="checkboxes" localize=true}}
+              <button type="button" class="icon remove-grant" data-action="removePoolChoice" data-index="{{row.index}}"
+                aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}" data-tooltip="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            </li>
+          {{/each}}
+        </ol>
+        <button type="button" class="cy-button add-choice" data-action="addPoolChoice"><i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Item.Sentence.AddPoolChoice"}}</button>
+        <p class="hint">{{localize "CYPHER.Item.Sentence.FIELDS.poolChoices.hint"}}</p>
+      </div>
       {{formGroup systemFields.edge value=system._source.edge type="number" localize=true}}
       <div class="form-group grant-numbers">
         <label>{{localize "CYPHER.Item.Sentence.FIELDS.wounds.label"}}</label>
