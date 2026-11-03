@@ -1,6 +1,9 @@
 <section class="item-description" {{#if descriptionHidden}}hidden{{/if}}>
   {{#if locked}}
     {{#if system.description}}<div class="editor-content">{{{enrichedDescription}}}</div>{{/if}}
+    {{#each genreFacts as |fact|}}
+      {{> "systems/cypher/templates/item/fact.hbs" fact}}
+    {{/each}}
   {{else}}
     <h4 class="cy-heading">{{localize "CYPHER.Item.Base.FIELDS.description.label"}}</h4>
     {{formInput
@@ -9,5 +12,6 @@
       enriched=enrichedDescription
       toggled=true
     }}
+    {{formGroup systemFields.genres value=system._source.genres localize=true}}
   {{/if}}
 </section>

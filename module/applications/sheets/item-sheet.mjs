@@ -68,7 +68,11 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       templates: ["systems/cypher/templates/item/grant-list.hbs", "systems/cypher/templates/item/fact.hbs"],
       scrollable: [""]
     },
-    description: { template: "systems/cypher/templates/item/description.hbs", scrollable: [""] }
+    description: {
+      template: "systems/cypher/templates/item/description.hbs",
+      templates: ["systems/cypher/templates/item/fact.hbs"],
+      scrollable: [""]
+    }
   };
 
   /** Data fields edited in the details part, by Item type. Types not listed have no details. */
@@ -181,6 +185,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const facts = this.#facts(details.filter(path => !shownElsewhere.includes(path)));
     const warning = this.#warning();
     const header = this.#headerContext();
+    const genreFacts = this.#facts(["genres"]);
     return Object.assign(context, {
       item,
       locked,
@@ -191,7 +196,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       facts,
       // A part must stay in the page, in its place, for when the mode changes: empty ones are only hidden.
       detailsHidden: locked && !facts.length && !warning && !header.abilityTags,
-      descriptionHidden: locked && !item.system.description,
+      descriptionHidden: locked && !item.system.description && !genreFacts.length,
+      genreFacts,
       grants: this.#prepareGrants(locked),
       warning,
       ...header,
