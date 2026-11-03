@@ -1,0 +1,359 @@
+/**
+ * Pure display helpers for sheets and the visual theme. No Foundry globals: covered by unit tests.
+ */
+import { CYPHER } from "../config.mjs";
+import { cypherSpace } from "../rules/cypher.mjs";
+
+/**
+ * Add a delta to a value and clamp the result to [min, max]. A value that is not a number counts as 0.
+ * @param {number} value
+ * @param {number} delta
+ * @param {object} [options]
+ * @param {number} [options.min=0]
+ * @param {number} [options.max=Infinity]
+ * @returns {number}
+ */
+export function stepValue(value, delta, { min = 0, max = Infinity } = {}) {
+  const base = typeof value === "number" && Number.isFinite(value) ? value : 0;
+  return Math.min(Math.max(base + delta, min), max);
+}
+
+/**
+ * The share of a maximum as a whole percentage, clamped to 0-100 (for progress rings).
+ * @param {number} value
+ * @param {number} max
+ * @returns {number}
+ */
+export function ringPercent(value, max) {
+  if (!(max > 0) || !Number.isFinite(value)) return 0;
+  const percent = Math.round((value / max) * 100);
+  return Math.min(Math.max(percent, 0), 100);
+}
+
+/**
+ * One entry per weapon or armor weight, saying whether the character can freely use it.
+ * @param {Record<string, {label: string, short: string}>} weights
+ * @param {Iterable<string>} used            Weights recorded on the character.
+ * @param {object} [options]
+ * @param {string[]} [options.always=[]]     Weights everyone freely uses (not stored, not toggled).
+ * @returns {{key: string, label: string, short: string, on: boolean, fixed: boolean}[]}
+ */
+export function freeUseRows(weights, used, { always = [] } = {}) {
+  const list = new Set(used);
+  return Object.entries(weights).map(([key, { label, short }]) => {
+    const fixed = always.includes(key);
+    return { key, label, short, fixed, on: fixed || list.has(key) };
+  });
+}
+
+/** Selector value that stands for every Pool in an ability's cost. Never stored. */
+export const ANY_POOL = "any";
+
+/**
+ * Whether a cost can be paid from every Pool.
+ * @param {Iterable<string>} pools   Pools that pay the cost.
+ * @param {string[]} stats           Every Pool key.
+ * @returns {boolean}
+ */
+export function isAnyPool(pools, stats) {
+  const list = new Set(pools);
+  return stats.every(stat => list.has(stat));
+}
+
+/**
+ * The Pools to store for a selection in the cost selector. "Any" becomes every Pool; picking a Pool
+ * while "Any" was already selected replaces it.
+ * @param {string[]} selected   Values chosen in the selector.
+ * @param {string[]} stats      Every Pool key.
+ * @param {boolean} wasAny      Whether "Any" was selected before this change.
+ * @returns {string[]}
+ */
+export function resolveCostPools(selected, stats, wasAny) {
+  if (!selected.includes(ANY_POOL)) return selected;
+  const others = selected.filter(value => value !== ANY_POOL);
+  return wasAny && others.length ? others : stats;
+}
+
+/**
+ * The parts of an ability's cost to show, or null when it has none.
+ * @param {{value: number, plus: boolean, pools: Iterable<string>}} cost
+ * @param {string[]} stats   Every Pool key, in display order.
+ * @returns {{value: number, plus: boolean, pools: string[], any: boolean}|null}
+ */
+export function abilityCostParts({ value, plus, pools }, stats) {
+  if (!value && !plus) return null;
+  const list = new Set(pools);
+  return {
+    value,
+    plus,
+    pools: stats.filter(stat => list.has(stat)),
+    any: isAnyPool(list, stats)
+  };
+}
+
+/**
+ * Whether an ability has something to use on the sheet. A perpetual ability is always on, so it has
+ * no action, unless it has a cost to pay (a hand-made ability starts perpetual, whatever its cost).
+ * @param {{activation: string, cost: {value: number, plus: boolean}}} system
+ * @returns {boolean}
+ */
+export function abilityIsUsable({ activation, cost }) {
+  return activation !== "perpetual" || !!cost.value || !!cost.plus;
+}
+
+/** The visual family of each Item type. */
+export const ITEM_FAMILIES = Object.freeze({
+  descriptor: "sentence",
+  type: "sentence",
+  focus: "sentence",
+  species: "sentence",
+  ability: "ability",
+  skill: "skill",
+  cypher: "cypher",
+  artifact: "cypher",
+  equipment: "equipment",
+  weapon: "equipment",
+  armor: "equipment"
+});
+
+/** Sheet parts in the order each family shows them. */
+const FAMILY_PARTS = Object.freeze({
+  sentence: ["header", "grants", "description"],
+  ability: ["header", "details", "description"],
+  skill: ["header", "details", "description"],
+  cypher: ["header", "details", "description"],
+  equipment: ["header", "details", "description"]
+});
+
+/**
+ * @param {string} type   Item type.
+ * @returns {string|undefined}
+ */
+export function itemFamily(type) {
+  return ITEM_FAMILIES[type];
+}
+
+/**
+ * Sheet parts in the order of a family, keeping only those in the family's list that are present.
+ * @param {object} parts   Part descriptors by id.
+ * @param {string} family
+ * @returns {object}
+ */
+export function orderParts(parts, family) {
+  return Object.fromEntries(FAMILY_PARTS[family].filter(id => id in parts).map(id => [id, parts[id]]));
+}
+
+/**
+ * What to call a cypher: the book's default, nonphysical, is just a cypher; only the others say so.
+ * @param {{kind: string, powerBoost: boolean}} cypher
+ * @returns {string}  Localization key.
+ */
+export function cypherKindLabel({ kind, powerBoost }) {
+  if (powerBoost) return "CYPHER.CypherKind.PowerBoostCypher";
+  return kind === "manifest" ? "CYPHER.CypherKind.ManifestCypher" : "CYPHER.CypherKind.Cypher";
+}
+
+/**
+ * The book's short icon of a manifest cypher's power level.
+ * @param {string} powerLevel   Key in `cypherPowerLevels`, or empty.
+ * @returns {string|null}       Localization key.
+ */
+export function powerIcon(powerLevel) {
+  if (!powerLevel) return null;
+  return `CYPHER.CypherPower.Icon.${powerLevel[0].toUpperCase()}${powerLevel.slice(1)}`;
+}
+
+/**
+ * Pool bonuses the player chooses where to put, as Play mode chips.
+ * @param {Array<{points: number, stats: Iterable<string>}>} [poolChoices]
+ * @param {(stat: string) => string} statLabel
+ * @returns {Array<{text: string}>}
+ */
+export function poolChoiceChips(poolChoices = [], statLabel) {
+  return poolChoices.map(({ points, stats }) => ({
+    text: `+${points} ${[...stats].map(statLabel).join(" / ")}`
+  }));
+}
+
+/**
+ * A field's stored value as Play mode text; empty when there is nothing worth showing.
+ * @param {*} value                     Stored value: scalar, or a Set or array of them.
+ * @param {object} options
+ * @param {object|string[]|Function} [options.choices]  The field's choices, as a data field holds them.
+ * @param {Function} options.localize   Turns a label key into text.
+ * @param {string} options.yes          Text of a true boolean; false is empty.
+ * @returns {string}
+ */
+export function factText(value, { choices, localize, yes }) {
+  if (value === true) return yes;
+  if (value === false || value === null || value === undefined) return "";
+  const labels = typeof choices === "function" ? choices() : choices;
+  const label = entry => {
+    const choice = Array.isArray(labels) ? undefined : labels?.[entry];
+    return choice ? localize(choice) : String(entry);
+  };
+  if (typeof value === "object") return [...value].map(label).join(", ");
+  return label(value);
+}
+
+/**
+ * Where an equipment family sheet shows each field: number blocks on top, the rest in a compact row.
+ * @param {string} type   "weapon", "armor" or "equipment".
+ * @returns {{blocks: string[], rest: string[]}}
+ */
+export function equipmentLayout(type) {
+  return {
+    weapon: {
+      blocks: ["damage", "weight", "range"],
+      rest: ["price", "quantity", "families", "equipped"]
+    },
+    armor: { blocks: ["weight"], rest: ["price", "quantity", "equipped"] },
+    equipment: { blocks: ["price", "quantity"], rest: ["shield", "equipped"] }
+  }[type];
+}
+
+/**
+ * Where a task's steps come from, as up to two rows: what eased it and what hindered it. The same rows
+ * show in the task dialog and on the card. Sums to the net steps of `resolveTask`, so asset rows past
+ * the asset limit are left out.
+ * @param {object} sources
+ * @param {string} [sources.skillName]
+ * @param {string} [sources.skillLevel]    Key in `skillLevels`.
+ * @param {number} [sources.assets=0]
+ * @param {number} [sources.effortEase=0]
+ * @param {number} [sources.ease=0]        Other easing, entered by hand.
+ * @param {number} [sources.hinder=0]      Other hindering, entered by hand.
+ * @param {number} [sources.wounds=0]
+ * @param {import("../rules/attack.mjs").TaskRule[]} [sources.rules=[]]  The rules that apply.
+ * @param {object} options
+ * @param {(key: string, data?: object) => string} options.t   Turns a label key into text.
+ * @param {Record<string, {label: string, steps: number}>} options.skillLevels
+ * @returns {{label: string, value: string}[]}
+ */
+export function stepSources(
+  { skillName, skillLevel, assets = 0, effortEase = 0, ease = 0, hinder = 0, wounds = 0, rules = [] },
+  { t, skillLevels }
+) {
+  const level = skillLevels[skillLevel];
+  const skill = { label: level && `${skillName} (${t(level.label)})`, steps: level?.steps ?? 0 };
+  let assetRoom = Math.max(CYPHER.limits.maxAssetSteps - assets, 0);
+  const ruleAssets = rules.map(rule => {
+    const steps = Math.min(rule.assets, assetRoom);
+    assetRoom -= steps;
+    return { label: t(rule.source), steps };
+  });
+  const row = (key, parts) => {
+    const counted = parts.filter(part => part.steps > 0);
+    if (!counted.length) return [];
+    return [
+      {
+        label: t(key, { steps: counted.reduce((sum, part) => sum + part.steps, 0) }),
+        value: counted.map(part => `${part.label} ${part.steps}`).join(" · ")
+      }
+    ];
+  };
+  return [
+    ...row("CYPHER.Task.Eased", [
+      skill,
+      { label: t("CYPHER.Task.SourceAssets"), steps: assets },
+      { label: t("CYPHER.Task.SourceEffort"), steps: effortEase },
+      ...ruleAssets,
+      ...rules.map(rule => ({ label: t(rule.source), steps: rule.ease })),
+      { label: t("CYPHER.Task.SourceOther"), steps: ease }
+    ]),
+    ...row("CYPHER.Task.Hindered", [
+      { label: skill.label, steps: -skill.steps },
+      ...rules.map(rule => ({ label: t(rule.source), steps: rule.hinder })),
+      { label: t("CYPHER.Task.SourceWounds"), steps: wounds },
+      { label: t("CYPHER.Task.SourceOther"), steps: hinder }
+    ])
+  ];
+}
+
+/**
+ * The collapsed list on a task's chat card: where the steps came from, the rest of the Effort, rules with
+ * no steps and the cost. Values at zero are left out. Tasks stored before the choices were recorded have
+ * no list; rules stored before they carried their steps show as plain rules.
+ * @param {object} task                 The task data on the roll or the flag.
+ * @param {object} options
+ * @param {(key: string, data?: object) => string} options.t   Turns a label key into text.
+ * @param {Record<string, string>} options.stats               Label key of each Pool.
+ * @param {Record<string, {label: string, steps: number}>} options.skillLevels
+ * @returns {{summary: string, rows: {label: string, value: string}[]}|null}
+ */
+export function taskChoices(task, { t, stats, skillLevels }) {
+  const { choices } = task;
+  if (!choices) return null;
+  const { ease = 0, damage = 0, free = 0 } = task.effort ?? {};
+  const rules = choices.rules ?? [];
+  const hasSteps = rule => rule.source && (rule.ease > 0 || rule.hinder > 0 || rule.assets > 0);
+  const counts = [
+    ["CYPHER.Task.EffortDamage", damage],
+    ["CYPHER.Task.FreeEffort", Math.min(free, ease + damage)]
+  ];
+  const rows = [
+    ...stepSources(
+      {
+        skillName: task.skill,
+        skillLevel: choices.skillLevel,
+        assets: choices.assets,
+        effortEase: ease,
+        ease: choices.ease,
+        hinder: choices.hinder,
+        wounds: choices.woundHindrance,
+        rules: rules.filter(hasSteps)
+      },
+      { t, skillLevels }
+    ),
+    ...counts
+      .filter(([, value]) => value > 0)
+      .map(([key, value]) => ({ label: t(key), value: String(value) })),
+    ...rules
+      .filter(rule => !hasSteps(rule))
+      .map(rule => ({ label: t("CYPHER.Task.Rule"), value: t(rule.reason, rule.data) })),
+    ...(task.cost > 0
+      ? [{ label: t("CYPHER.Task.CostLabel"), value: `${task.cost} ${t(stats[task.stat])}` }]
+      : [])
+  ];
+  return rows.length ? { summary: t("CYPHER.Task.Details"), rows } : null;
+}
+
+/**
+ * One slot per cypher carried, or per point of cypher limit, whichever is greater. A slot is lit
+ * when a cypher fills it; a slot past the limit is marked over.
+ * @param {number} count   Cyphers carried.
+ * @param {number} limit   Cypher limit.
+ * @returns {Array<{lit: boolean, over: boolean}>}
+ */
+export function cypherSlots(count, limit) {
+  const space = cypherSpace(count, limit);
+  const total = Math.max(space.count, space.limit);
+  return Array.from({ length: total }, (_, index) => ({
+    lit: index < space.count,
+    over: index >= space.limit
+  }));
+}
+
+/**
+ * "I am a [descriptor] [species] [type] who [focus]". The species is optional and left out when absent.
+ * @param {{descriptors: object[], species: object|null, type: object|null, focus: object|null}} sentence
+ * @param {(type: string) => string} blank    What to call a word not chosen yet.
+ * @returns {{intro: string, words: object[], focus: object}}
+ */
+export function sentenceParts(sentence, blank) {
+  const word = type => ({ type, item: sentence[type], label: sentence[type]?.name ?? blank(type) });
+  const descriptors = sentence.descriptors.length
+    ? sentence.descriptors.map((item, index) => ({
+        ...word("descriptor"),
+        item,
+        label: item.name,
+        and: index > 0
+      }))
+    : [word("descriptor")];
+  const words = [...descriptors, ...(sentence.species ? [word("species")] : []), word("type")];
+  return {
+    intro: /^[aeiou]/i.test(words[0].label) ? "CYPHER.Sheet.SentenceAn" : "CYPHER.Sheet.SentenceA",
+    words,
+    focus: word("focus")
+  };
+}

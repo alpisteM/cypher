@@ -1,0 +1,97 @@
+{
+  "id": "cypher",
+  "title": "Cypher",
+  "description": "Compatible with Cypher. A modern Foundry VTT system: wounds, recoveries, species, power shifts, character arcs and resource points.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.369"
+  },
+  "authors": [
+    {
+      "name": "Marcel Alpiste",
+      "url": "https://github.com/alpisteM"
+    }
+  ],
+  "url": "https://github.com/alpisteM/cypher",
+  "manifest": "https://github.com/alpisteM/cypher/releases/latest/download/system.json",
+  "download": "https://github.com/alpisteM/cypher/releases/download/v0.1.0/cypher.zip",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "media": [
+    {
+      "type": "setup",
+      "url": "systems/cypher/assets/ui/compatible-with-cypher.png",
+      "thumbnail": "systems/cypher/assets/ui/compatible-with-cypher.png"
+    }
+  ],
+  "esmodules": ["cypher.mjs"],
+  "styles": [
+    "styles/tokens.css",
+    "styles/base.css",
+    "styles/character.css",
+    "styles/npc.css",
+    "styles/chat.css",
+    "styles/items.css",
+    "styles/apps.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {
+        "htmlFields": ["biography", "notes"]
+      },
+      "npc": {
+        "htmlFields": ["description", "notes"]
+      },
+      "party": {}
+    },
+    "Item": {
+      "type": {
+        "htmlFields": ["description"]
+      },
+      "descriptor": {
+        "htmlFields": ["description"]
+      },
+      "focus": {
+        "htmlFields": ["description"]
+      },
+      "species": {
+        "htmlFields": ["description"]
+      },
+      "ability": {
+        "htmlFields": ["description"]
+      },
+      "skill": {
+        "htmlFields": ["description"]
+      },
+      "cypher": {
+        "htmlFields": ["description"]
+      },
+      "artifact": {
+        "htmlFields": ["description"]
+      },
+      "equipment": {
+        "htmlFields": ["description"]
+      },
+      "weapon": {
+        "htmlFields": ["description"]
+      },
+      "armor": {
+        "htmlFields": ["description"]
+      }
+    }
+  },
+  "grid": {
+    "distance": 5,
+    "units": "ft"
+  },
+  "socket": true
+}

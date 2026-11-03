@@ -1,0 +1,72 @@
+<div class="cypher cypher-card cypher-roll-request">
+  <div class="cypher-card-title"><i class="fa-solid fa-dice-d20" inert></i> {{title}}</div>
+  <div class="cypher-card-details">
+    {{#each details as |detail|}}<span{{#if detail.gmOnly}} data-gm-only{{/if}}>{{detail.text}}</span>{{/each}}
+  </div>
+  {{#if hint}}<p class="hint">{{hint}}</p>{{/if}}
+  {{#if open}}
+    <div class="cypher-card-buttons cypher-request-open">
+      {{#if open.roll}}
+        <button type="button" class="cy-button" data-request-open>
+          <i class="fa-solid fa-dice-d20" inert></i>
+          {{localize "CYPHER.RollRequest.Roll"}}
+        </button>
+      {{/if}}
+      {{#each open.defenses as |defense|}}
+        <button type="button" class="cy-button" data-request-open data-request-defense="{{defense.key}}">
+          <i class="{{defense.icon}}" inert></i>
+          {{defense.label}}
+        </button>
+      {{/each}}
+    </div>
+    <p class="hint">{{localize "CYPHER.RollRequest.AnyoneHint"}}</p>
+  {{/if}}
+  <ul class="cypher-defense-results cypher-request-rows">
+    {{#each rows as |row|}}
+      <li>
+        <span>{{row.text}}</span>
+        <div class="cypher-card-buttons">
+          {{#if row.roll}}
+            <button type="button" class="cy-button" data-request-roll data-request-actor="{{row.uuid}}">
+              <i class="fa-solid fa-dice-d20" inert></i>
+              {{localize "CYPHER.RollRequest.Roll"}}
+            </button>
+          {{/if}}
+          {{#each row.defenses as |defense|}}
+            <button type="button" class="cy-button" data-request-defense="{{defense.key}}" data-request-actor="{{row.uuid}}">
+              <i class="{{defense.icon}}" inert></i>
+              {{defense.label}}
+            </button>
+          {{/each}}
+          {{#if row.reveal}}
+            <button type="button" class="cy-button" data-card-action="requestReveal" data-actor="{{row.uuid}}" data-visible="gm">
+              <i class="fa-solid fa-eye" inert></i>
+              {{localize "CYPHER.RollRequest.Reveal"}}
+            </button>
+          {{/if}}
+          {{#if row.reset}}
+            <button
+              type="button"
+              class="cy-button icon"
+              data-card-action="requestReset"
+              data-actor="{{row.uuid}}"
+              data-visible="gm"
+              data-tooltip="{{localize 'CYPHER.RollRequest.ResetHint'}}"
+              aria-label="{{localize 'CYPHER.RollRequest.Reset'}}"
+            >
+              <i class="fa-solid fa-rotate-left" inert></i>
+            </button>
+          {{/if}}
+        </div>
+      </li>
+    {{/each}}
+  </ul>
+  {{#if revealAll}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="requestRevealAll" data-visible="gm">
+        <i class="fa-solid fa-eye" inert></i>
+        {{localize "CYPHER.RollRequest.RevealAll"}}
+      </button>
+    </div>
+  {{/if}}
+</div>

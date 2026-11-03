@@ -1,0 +1,50 @@
+<div class="cypher cypher-card cypher-npc-attack">
+  <div class="cypher-card-title"><i class="fa-solid fa-hand-fist" inert></i> {{title}}</div>
+  <div class="cypher-card-details">
+    {{#each details as |detail|}}<span>{{detail}}</span>{{/each}}
+  </div>
+  {{#if buttons.length}}
+    <div class="cypher-card-buttons">
+      {{#each buttons as |button|}}
+        <button type="button" class="cy-button" data-defense="{{button.key}}">
+          <i class="{{button.icon}}" inert></i>
+          {{button.label}}
+        </button>
+      {{/each}}
+    </div>
+  {{/if}}
+  {{#if untargeted}}<p class="hint">{{localize "CYPHER.NPCAttack.AnyoneHint"}}</p>{{/if}}
+  {{#if results.length}}
+    <ul class="cypher-defense-results">
+      {{#each results as |result|}}
+        <li>
+          <span>{{result.text}}</span>
+          {{#if result.takeable}}
+            <button
+              type="button"
+              class="cy-button"
+              data-card-action="takeAttack"
+              data-actor="{{result.actor}}"
+              data-visible="player"
+              data-tooltip="CYPHER.NPCAttack.TakeHint"
+            >
+              <i class="fa-solid fa-person-falling-burst" inert></i>
+              {{localize "CYPHER.NPCAttack.Take"}}
+            </button>
+          {{/if}}
+          <button
+            type="button"
+            class="cy-button icon"
+            data-card-action="resetDefense"
+            data-actor="{{result.actor}}"
+            data-visible="gm"
+            data-tooltip="{{localize 'CYPHER.NPCAttack.ResetHint'}}"
+            aria-label="{{localize 'CYPHER.NPCAttack.Reset'}}"
+          >
+            <i class="fa-solid fa-rotate-left" inert></i>
+          </button>
+        </li>
+      {{/each}}
+    </ul>
+  {{/if}}
+</div>

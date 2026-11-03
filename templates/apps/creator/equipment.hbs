@@ -1,0 +1,39 @@
+<section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="equipment">
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="radio" name="equipmentRoute" data-bind="equipmentRoute" value="bundle" {{checked (not manual)}} />
+      {{localize "CYPHER.Creator.Bundle"}}
+    </label>
+    <label class="checkbox">
+      <input type="radio" name="equipmentRoute" data-bind="equipmentRoute" value="manual" {{checked manual}} />
+      {{localize "CYPHER.Creator.Manual"}}
+    </label>
+  </div>
+  {{#if manual}}
+    <p class="hint">{{localize "CYPHER.Creator.ManualHint"}}
+      {{#each equipmentLimits as |limit|}}{{limit.most}} × {{limit.label}}{{#unless @last}}, {{/unless}}{{/each}}.</p>
+  {{else if bundleNotes}}
+    <p>{{bundleNotes}}</p>
+  {{/if}}
+  <ol class="plain equipment-list" data-equipment-drop>
+    {{#each equipment as |entry|}}
+      <li>
+        {{#if entry.choice}}
+          <span class="name">{{entry.choice.label}}{{#if entry.name}}: <strong>{{entry.name}}</strong>{{/if}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
+          <button type="button" class="cy-button" data-action="chooseBundleItem" data-key="{{entry.choice.key}}">
+            <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.ChooseItem"}}
+          </button>
+        {{else}}
+          <span class="name">{{entry.name}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
+        {{/if}}
+        <span class="hint">{{entry.price}}</span>
+        {{#if @root.manual}}
+          <button type="button" class="icon" data-action="removeEquipment" data-index="{{@index}}"
+            data-tooltip="{{localize 'CYPHER.Item.Sentence.Remove'}}" aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" inert></i></button>
+        {{/if}}
+      </li>
+    {{else}}
+      <li class="hint">{{#if manual}}{{localize "CYPHER.Item.Sentence.DropHint"}}{{else}}{{localize "CYPHER.Creator.NoBundle"}}{{/if}}</li>
+    {{/each}}
+  </ol>
+</section>

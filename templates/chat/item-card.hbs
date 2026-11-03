@@ -1,0 +1,24 @@
+<div class="cypher cypher-card cypher-item-card">
+  <header class="cypher-card-title">
+    <img src="{{item.img}}" alt="" />
+    <span>{{localize action name=item.name}}</span>
+  </header>
+  {{#if details.length}}
+    <p class="cypher-card-details">{{#each details}}<span>{{this}}</span>{{/each}}</p>
+  {{/if}}
+  {{#each rerolls}}
+    <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=die name=by}}</div>
+  {{/each}}
+  {{#if lastUse}}<p class="cypher-card-last-use"><strong>{{localize "CYPHER.Card.LastUse"}}</strong></p>{{/if}}
+  {{#if description}}<div class="cypher-card-description">{{{description}}}</div>{{/if}}
+  {{#if lastUse}}
+    {{#if canReroll}}
+      <div class="cypher-card-buttons">
+        <button type="button" class="cy-button" data-card-action="rerollDepletion" data-visible="player">
+          <i class="fa-solid fa-rotate" inert></i>
+          {{localize "CYPHER.Card.Reroll"}}
+        </button>
+      </div>
+    {{/if}}
+  {{/if}}
+</div>

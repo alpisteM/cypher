@@ -1,0 +1,198 @@
+import { labelChoices } from "../../data/fields.mjs";
+import { ringPercent } from "../../helpers/display.mjs";
+import CypherActorSheet from "./actor-sheet.mjs";
+
+/**
+ * NPC sheet laid out as a creature card: a band with the name and "level (target number)", health
+ * and quick damage pinned under it, then the stat block's fields in book order.
+ */
+export default class NPCSheet extends CypherActorSheet {
+  /** @override */
+  static DEFAULT_OPTIONS = {
+    classes: ["npc"],
+    position: { width: 480, height: 560 },
+    actions: {
+      applyDamage: NPCSheet.#onApplyDamage,
+      toggleMode: NPCSheet.#onToggleMode,
+      addAttack: NPCSheet.#onAddAttack,
+      removeAttack: NPCSheet.#onRemoveAttack,
+      attack: NPCSheet.#onAttack
+    }
+  };
+
+  /**
+   * Edit mode shows the attack list as editable rows and the object settings; Play mode shows one
+   * attack button per attack. Opens in Edit mode until the NPC has attacks or is an object.
+   * @type {"play"|"edit"|null}
+   */
+  #mode = null;
+
+  /** Health bar fill as last drawn, so a re-render can animate from it. */
+  #healthFill = null;
+
+  /** Whether the Notes fold is open, kept across re-renders. */
+  #notesOpen = false;
+
+  /** @override */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    this.element.querySelector(".npc-fold")?.addEventListener("toggle", event => {
+      this.#notesOpen = event.target.open;
+    });
+    const amount = this.element.querySelector(".damage-amount");
+    // Not part of the form: its value is only read when damage is applied.
+    amount?.addEventListener("change", event => event.stopPropagation());
+    amount?.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      this.#applyTypedDamage();
+    });
+    // A re-render replaces the bar, so start it from the previous fill and let the CSS transition run.
+    const fill = this.element.querySelector(".health-bar i");
+    if (!fill) return;
+    const target = fill.style.getPropertyValue("--cy-pct");
+    const previous = this.#healthFill;
+    this.#healthFill = target;
+    if (!previous || previous === target) return;
+    fill.style.transition = "none";
+    fill.style.setProperty("--cy-pct", previous);
+    fill.getBoundingClientRect();
+    fill.style.removeProperty("transition");
+    fill.style.setProperty("--cy-pct", target);
+  }
+
+  /** @override */
+  static PARTS = {
+    header: { template: `${this.TEMPLATES}/actor/npc/header.hbs` },
+    body: { template: `${this.TEMPLATES}/actor/npc/body.hbs`, scrollable: [""] }
+  };
+
+  /** @override */
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const { system } = this.actor;
+    const { CYPHER } = CONFIG;
+    this.#mode ??= system.attacks.length || system.object ? "play" : "edit";
+    const atZero = system.object && system.level === 0;
+    const localize = key => game.i18n.localize(key);
+    const attackRows = system.attacks.map(attack => {
+      const { amount, stat } = attack.poolDamage;
+      return {
+        id: attack.id,
+        name: attack.name,
+        area: attack.area,
+        wound: attack.wound,
+        woundLabel: attack.wound
+          ? game.i18n.format("CYPHER.Sheet.WoundInflicted", {
+              wound: localize(CYPHER.wounds[attack.wound].label)
+            })
+          : "",
+        poolLabel:
+          amount && stat
+            ? game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
+                amount,
+                stat: localize(CYPHER.stats[stat])
+              })
+            : "",
+        // Block or Dodge is the default defense, so only a stat defense needs saying.
+        defenseLabel: attack.stat
+          ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[attack.stat]) })
+          : ""
+      };
+    });
+    return Object.assign(context, {
+      target: system.level * 3,
+      healthPct: ringPercent(system.health.value, system.health.max),
+      attackRows,
+      locked: this.#mode === "play",
+      movementLabel: localize(CYPHER.ranges[system.movement]),
+      notesOpen: this.#notesOpen,
+      woundOptions: labelChoices(CYPHER.wounds),
+      statOptions: CYPHER.stats,
+      broken: atZero,
+      destroyed: atZero && system.excess >= system.originalLevel,
+      enriched: {
+        description: await this._enrich(system.description),
+        combat: await this._enrich(system.combat),
+        notes: await this._enrich(system.notes)
+      }
+    });
+  }
+
+  /**
+   * Apply the amount typed in the quick damage box through CypherActor#applyDamage (Armor reduces it
+   * unless ignored), then clear the box for the next hit.
+   * @param {object} [options]
+   * @param {boolean} [options.ignoreArmor]
+   */
+  async #applyTypedDamage({ ignoreArmor = false } = {}) {
+    const input = this.element.querySelector(".damage-amount");
+    const amount = Number.parseInt(input?.value);
+    if (!(amount > 0)) return;
+    input.value = "";
+    await this.actor.applyDamage(amount, { ignoreArmor });
+  }
+
+  /* -------------------------------------------- */
+  /*  Actions                                     */
+  /* -------------------------------------------- */
+
+  /**
+   * Switch between Play and Edit mode.
+   * @this {NPCSheet}
+   */
+  static async #onToggleMode() {
+    this.#mode = this.#mode === "play" ? "edit" : "play";
+    await this.render();
+  }
+
+  /**
+   * Append an empty attack row.
+   * @this {NPCSheet}
+   */
+  static async #onAddAttack() {
+    const attacks = foundry.utils.deepClone(this.actor._source.system.attacks);
+    attacks.push({
+      id: foundry.utils.randomID(),
+      name: "",
+      wound: "minor",
+      area: false,
+      stat: "",
+      poolDamage: { stat: "", amount: 0 }
+    });
+    await this.actor.update({ "system.attacks": attacks });
+  }
+
+  /**
+   * Remove the attack row in the closest `data-attack-id`.
+   * @this {NPCSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onRemoveAttack(_event, target) {
+    const { attackId } = target.closest("[data-attack-id]").dataset;
+    const attacks = this.actor._source.system.attacks.filter(attack => attack.id !== attackId);
+    await this.actor.update({ "system.attacks": attacks });
+  }
+
+  /**
+   * Make one of this NPC's attacks against the targeted characters: a chat card per target offers
+   * the defenses (CypherActor#attack).
+   * @this {NPCSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onAttack(_event, target) {
+    await this.actor.attack(target.closest("[data-attack-id]").dataset.attackId);
+  }
+
+  /**
+   * Apply the typed damage; `data-ignore-armor` skips the NPC's Armor.
+   * @this {NPCSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onApplyDamage(_event, target) {
+    await this.#applyTypedDamage({ ignoreArmor: target.dataset.ignoreArmor === "true" });
+  }
+}

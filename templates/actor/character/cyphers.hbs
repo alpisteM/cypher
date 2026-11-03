@@ -1,0 +1,58 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if cypherCount.over}}
+    <p class="cypher-count over-limit"><strong>{{localize "CYPHER.Sheet.OverLimit"}}</strong></p>
+  {{/if}}
+  <ul class="item-list">
+    {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
+      label="CYPHER.Sheet.Cyphers"
+      type="cypher"
+      columns=columns.cypher
+      gmOnly=true
+    }}
+    {{#each cyphers as |item|}}
+      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+        {{> "systems/cypher/templates/actor/character/item-icon.hbs"
+          item=item
+          action="useCypher"
+          icon="fa-wand-sparkles"
+          label="CYPHER.Sheet.UseCypher"
+          tip=true
+        }}
+        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
+        <span class="item-detail">{{localize item.system.kindLabel}}</span>
+        <span class="item-detail">{{item.system.level}}</span>
+        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
+      </li>
+    {{/each}}
+  </ul>
+  <ul class="item-list">
+    {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
+      label="CYPHER.Sheet.Artifacts"
+      type="artifact"
+      columns=columns.artifact
+    }}
+    {{#each artifacts as |item|}}
+      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+        {{> "systems/cypher/templates/actor/character/item-icon.hbs"
+          item=item
+          action="useArtifact"
+          icon="fa-bolt"
+          label="CYPHER.Sheet.UseArtifact"
+          tip=(not item.system.depleted)
+          disabled=item.system.depleted
+        }}
+        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
+        {{#if item.system.depleted}}
+          <span class="item-state depleted" data-tooltip="CYPHER.Sheet.DepletedArtifactHint">
+            {{localize "CYPHER.Sheet.DepletedArtifact"}}
+          </span>
+        {{/if}}
+        <span class="item-detail">{{item.system.level}}</span>
+        <span class="item-detail">{{item.system.depletion}}</span>
+        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
+      </li>
+    {{/each}}
+  </ul>
+</section>

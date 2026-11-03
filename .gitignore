@@ -1,0 +1,17 @@
+# Node / build
+node_modules/
+dist/
+*.log
+
+# Foundry
+# Bloqueio local do pacote contra atualizações, criado no ecrã de Setup.
+*.lock
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ligação local à instalação do Foundry (tipos)
+.foundry

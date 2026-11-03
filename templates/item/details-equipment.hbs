@@ -1,0 +1,60 @@
+<section class="item-details">
+  {{#if warning}}<p class="notification warning">{{warning}}</p>{{/if}}
+  <div class="item-blocks">
+    {{#each blocks as |block|}}
+      <label class="item-block">
+        <span class="item-block-value">
+          {{#if @root.locked}}
+            <output>{{block.blockText}}</output>
+          {{else}}
+            {{formInput
+              block.field
+              value=block.value
+              type=block.type
+              placeholder=block.placeholder
+              localize=true
+            }}
+          {{/if}}
+        </span>
+        <span class="item-block-label">{{localize block.field.label}}</span>
+      </label>
+    {{/each}}
+    {{#if armorSteps}}
+      <div class="item-block">
+        <span class="item-block-value"><output>{{armorSteps}}</output></span>
+        <span class="item-block-label">{{localize "CYPHER.Item.Armor.StepsLabel"}}</span>
+      </div>
+    {{/if}}
+    {{#each woundBlocks as |wound|}}
+      <div class="item-block">
+        <span class="item-block-value">
+          {{#if @root.locked}}
+            <output>{{wound.value.value}} / {{wound.max.value}}</output>
+          {{else}}
+            <label>
+              <span class="item-block-hidden">{{localize wound.value.field.label}}</span>
+              {{formInput wound.value.field value=wound.value.value type="number"}}
+            </label>
+            /
+            <label>
+              <span class="item-block-hidden">{{localize wound.max.field.label}}</span>
+              {{formInput wound.max.field value=wound.max.value type="number"}}
+            </label>
+          {{/if}}
+        </span>
+        <span class="item-block-label">{{localize wound.label}}</span>
+      </div>
+    {{/each}}
+  </div>
+  <div class="item-rest">
+    {{#if locked}}
+      {{#each restFacts as |fact|}}
+        {{> "systems/cypher/templates/item/fact.hbs" fact}}
+      {{/each}}
+    {{else}}
+      {{#each rest as |detail|}}
+        {{formGroup detail.field value=detail.value type=detail.type localize=true}}
+      {{/each}}
+    {{/if}}
+  </div>
+</section>

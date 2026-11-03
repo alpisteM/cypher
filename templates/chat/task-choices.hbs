@@ -1,0 +1,10 @@
+{{#if choices}}
+  <details class="cypher-task-choices">
+    <summary>{{choices.summary}}</summary>
+    <ul>
+      {{#each choices.rows as |row|}}
+        <li><strong>{{row.label}}:</strong> {{row.value}}</li>
+      {{/each}}
+    </ul>
+  </details>
+{{/if}}

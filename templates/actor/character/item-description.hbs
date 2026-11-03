@@ -1,0 +1,5 @@
+{{#with (lookup @root.descriptions item.id)}}
+  <div class="item-description">
+    {{#if html}}{{{html}}}{{else}}<em>{{localize "CYPHER.Sheet.NoDescription"}}</em>{{/if}}
+  </div>
+{{/with}}

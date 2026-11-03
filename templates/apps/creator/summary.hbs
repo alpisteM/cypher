@@ -1,0 +1,37 @@
+<section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="summary">
+  <div class="form-group">
+    <label>{{localize "Name"}}</label>
+    <div class="form-fields"><input type="text" data-bind="name" value="{{plan.name}}" /></div>
+  </div>
+  <p class="sentence-preview">{{sentence}}</p>
+  <div class="form-group stacked">
+    <label>{{localize "CYPHER.Creator.Background"}}</label>
+    {{#if backgrounds.length}}
+      <select data-bind="backgroundChoice">
+        <option value="">{{localize "CYPHER.Creator.BackgroundPick"}}</option>
+        {{#each backgrounds as |text|}}<option value="{{text}}">{{text}}</option>{{/each}}
+      </select>
+    {{/if}}
+    <textarea data-bind="background" rows="3">{{plan.background}}</textarea>
+  </div>
+  <div class="summary-grid">
+    <div>
+      <h3 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.pools.label"}}</h3>
+      {{#each pools as |pool|}}
+        <p class="stat-{{pool.stat}}">{{localize pool.label}} {{pool.total}} · {{localize "CYPHER.Sheet.Edge"}} {{pool.edge}}</p>
+      {{/each}}
+      <p>{{localize "CYPHER.Actor.Character.FIELDS.effort.label"}} {{@root.config.coreCharacter.effort}}</p>
+    </div>
+    <div>
+      <h3 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.wounds.label"}}</h3>
+      {{#each wounds as |wound|}}<p>{{localize wound.label}} {{wound.max}}</p>{{/each}}
+    </div>
+  </div>
+  {{#if warnings.length}}
+    <div class="warnings">
+      <h3 class="cy-heading"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "CYPHER.Creator.Warnings"}}</h3>
+      <ul>{{#each warnings as |w|}}<li>{{w}}</li>{{/each}}</ul>
+      <p class="hint">{{localize "CYPHER.Creator.WarningsHint"}}</p>
+    </div>
+  {{/if}}
+</section>

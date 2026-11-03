@@ -1,0 +1,71 @@
+<section class="item-grants" {{#if grants.hidden}}hidden{{/if}}>
+  {{#if locked}}
+    {{#if grants.benefits.length}}
+      <div class="grant-group">
+        <h4 class="cy-heading">{{localize "CYPHER.Item.Sentence.Benefits"}}</h4>
+        {{#each grants.benefits as |fact|}}
+          {{> "systems/cypher/templates/item/fact.hbs" fact}}
+        {{/each}}
+      </div>
+    {{/if}}
+  {{else}}
+    <div class="grant-group">
+      <h4 class="cy-heading">{{localize "CYPHER.Item.Sentence.Benefits"}}</h4>
+      <div class="form-group grant-numbers">
+        <label>{{localize "CYPHER.Item.Sentence.FIELDS.pools.label"}}</label>
+        <div class="form-fields">
+          {{#each grants.pools as |pool|}}
+            <label class="stat-{{pool.key}}">{{localize pool.label}}
+              <input type="number" name="system.pools.{{pool.key}}" value="{{pool.value}}" min="0" step="1" />
+            </label>
+          {{/each}}
+        </div>
+      </div>
+      {{formGroup systemFields.edge value=system._source.edge type="number" localize=true}}
+      <div class="form-group grant-numbers">
+        <label>{{localize "CYPHER.Item.Sentence.FIELDS.wounds.label"}}</label>
+        <div class="form-fields">
+          {{#each grants.wounds as |wound|}}
+            <label>{{localize wound.label}}
+              <input type="number" name="system.wounds.{{wound.key}}" value="{{wound.value}}" min="0" step="1" />
+            </label>
+          {{/each}}
+        </div>
+      </div>
+      <div class="form-group stacked">
+        <label>{{localize "CYPHER.Item.Sentence.FIELDS.skills.label"}}</label>
+        <textarea name="skillsText" rows="2">{{grants.skillsText}}</textarea>
+        <p class="hint">{{localize "CYPHER.Item.Sentence.FIELDS.skills.hint"}}</p>
+      </div>
+      {{#if grants.type}}
+        {{formGroup systemFields.weapons value=system._source.weapons localize=true}}
+        {{formGroup systemFields.weaponFamilies value=system._source.weaponFamilies localize=true}}
+        {{formGroup systemFields.armor value=system._source.armor localize=true}}
+      {{/if}}
+      {{#if grants.species}}
+        {{formGroup systemFields.secondDescriptor value=system._source.secondDescriptor localize=true}}
+      {{/if}}
+    </div>
+  {{/if}}
+
+  {{> "systems/cypher/templates/item/grant-list.hbs" grants.abilities}}
+
+  {{#if grants.type}}
+    {{> "systems/cypher/templates/item/grant-list.hbs" grants.bundle}}
+    {{#if locked}}
+      {{#each grants.bundleFacts as |fact|}}
+        {{> "systems/cypher/templates/item/fact.hbs" fact}}
+      {{/each}}
+    {{else}}
+      {{formGroup systemFields.bundleNotes value=system._source.bundleNotes localize=true}}
+      <div class="form-group stacked">
+        <label>{{localize "CYPHER.Item.Type.FIELDS.backgrounds.label"}}</label>
+        <textarea name="backgroundsText" rows="3">{{grants.backgroundsText}}</textarea>
+        <p class="hint">{{localize "CYPHER.Item.Type.FIELDS.backgrounds.hint"}}</p>
+      </div>
+    {{/if}}
+  {{/if}}
+  {{#if grants.focus}}
+    {{> "systems/cypher/templates/item/grant-list.hbs" grants.equipment}}
+  {{/if}}
+</section>

@@ -1,0 +1,22 @@
+{{#if word.and}}{{localize "CYPHER.Sheet.And"}} {{/if}}
+{{#if word.item}}
+  <a
+    class="sentence-word draggable {{word.type}}"
+    data-action="editItem"
+    data-item-id="{{word.item.id}}"
+  >{{word.label}}</a>
+  {{#if (and @root.editable (not @root.locked))}}
+    <button
+      type="button"
+      class="sentence-remove"
+      data-action="deleteItem"
+      data-item-id="{{word.item.id}}"
+      aria-label="{{localize 'CYPHER.Sheet.RemoveSentence'}}: {{word.label}}"
+    ><i class="fa-solid fa-xmark" inert></i></button>
+  {{/if}}
+{{else}}
+  <span
+    class="sentence-word {{word.type}} empty"
+    data-tooltip="{{localize 'CYPHER.Sheet.DropHint' type=word.label}}"
+  >{{word.label}}</span>
+{{/if}}

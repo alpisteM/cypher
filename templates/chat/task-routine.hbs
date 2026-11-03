@@ -1,0 +1,8 @@
+<div class="cypher cypher-task{{#if task.stat}} card-{{task.stat}}{{/if}}">
+  <header class="cypher-card-head">
+    {{#if flavor}}<div class="cypher-task-label">{{flavor}}</div>{{/if}}
+    {{> "systems/cypher/templates/chat/task-summary.hbs"}}
+  </header>
+  {{> "systems/cypher/templates/chat/task-choices.hbs"}}
+  {{> "systems/cypher/templates/chat/task-outcome.hbs"}}
+</div>

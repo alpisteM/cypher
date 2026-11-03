@@ -1,0 +1,11 @@
+<span class="item-detail">
+  <button
+    type="button"
+    class="icon equip"
+    data-action="toggleEquipped"
+    aria-pressed="{{item.system.equipped}}"
+    data-tooltip="{{ifThen item.system.equipped 'CYPHER.Sheet.Unequip' 'CYPHER.Sheet.Equip'}}"
+    aria-label="{{localize (ifThen item.system.equipped 'CYPHER.Sheet.Unequip' 'CYPHER.Sheet.Equip')}}"
+    {{disabled (not @root.editable)}}
+  ><i class="fa-{{ifThen item.system.equipped 'solid' 'regular'}} {{icon}}" inert></i></button>
+</span>

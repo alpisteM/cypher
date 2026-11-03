@@ -1,0 +1,365 @@
+{
+  "TYPES": {
+    "Actor": {
+      "character": "Personagem",
+      "npc": "PNJ"
+    },
+    "Item": {
+      "type": "Tipo",
+      "descriptor": "Descritor",
+      "focus": "Foco",
+      "species": "Espécie",
+      "ability": "Habilidade",
+      "skill": "Perícia",
+      "cypher": "Cypher",
+      "artifact": "Artefacto",
+      "equipment": "Equipamento",
+      "weapon": "Arma",
+      "armor": "Armadura"
+    }
+  },
+  "CYPHER": {
+    "Actor": {
+      "Character": {
+        "FIELDS": {
+          "biography": {
+            "label": "Biografia"
+          },
+          "notes": {
+            "label": "Notas"
+          },
+          "tier": {
+            "label": "Patamar"
+          },
+          "xp": {
+            "label": "XP"
+          },
+          "effort": {
+            "label": "Esforço"
+          },
+          "cypherLimit": {
+            "label": "Limite de Cyphers"
+          },
+          "resourcePoints": {
+            "label": "Pontos de Recurso"
+          },
+          "pools": {
+            "label": "Reservas",
+            "might": {
+              "label": "Vigor",
+              "value": {
+                "label": "Atual"
+              },
+              "max": {
+                "label": "Máximo"
+              },
+              "edge": {
+                "label": "Vantagem"
+              }
+            },
+            "speed": {
+              "label": "Velocidade",
+              "value": {
+                "label": "Atual"
+              },
+              "max": {
+                "label": "Máximo"
+              },
+              "edge": {
+                "label": "Vantagem"
+              }
+            },
+            "intellect": {
+              "label": "Intelecto",
+              "value": {
+                "label": "Atual"
+              },
+              "max": {
+                "label": "Máximo"
+              },
+              "edge": {
+                "label": "Vantagem"
+              }
+            }
+          },
+          "wounds": {
+            "label": "Ferimentos",
+            "minor": {
+              "label": "Ligeira",
+              "value": {
+                "label": "Sofridos"
+              },
+              "max": {
+                "label": "Máximo"
+              }
+            },
+            "moderate": {
+              "label": "Moderada",
+              "value": {
+                "label": "Sofridos"
+              },
+              "max": {
+                "label": "Máximo"
+              }
+            },
+            "major": {
+              "label": "Grave",
+              "value": {
+                "label": "Sofridos"
+              },
+              "max": {
+                "label": "Máximo"
+              }
+            }
+          },
+          "recoveries": {
+            "label": "Recuperações Usadas",
+            "action": {
+              "label": "Uma Ação"
+            },
+            "tenMinutes": {
+              "label": "Dez Minutos"
+            },
+            "oneHour": {
+              "label": "Uma Hora"
+            },
+            "tenHours": {
+              "label": "Dez Horas"
+            },
+            "bonus": {
+              "label": "Bónus de Recuperação"
+            }
+          },
+          "advancements": {
+            "label": "Avanços Neste Patamar",
+            "capabilities": {
+              "label": "Aumentar Capacidades"
+            },
+            "perfection": {
+              "label": "Rumo à Perfeição"
+            },
+            "effort": {
+              "label": "Esforço Extra"
+            },
+            "skill": {
+              "label": "Perícia"
+            }
+          },
+          "arc": {
+            "label": "Arco de Personagem"
+          }
+        }
+      },
+      "NPC": {
+        "FIELDS": {
+          "level": {
+            "label": "Nível"
+          },
+          "description": {
+            "label": "Descrição"
+          },
+          "notes": {
+            "label": "Notas"
+          },
+          "health": {
+            "label": "Vida",
+            "value": {
+              "label": "Atual"
+            },
+            "max": {
+              "label": "Máximo"
+            }
+          },
+          "armor": {
+            "label": "Armadura"
+          },
+          "movement": {
+            "label": "Movimento"
+          },
+          "modifications": {
+            "label": "Modificações"
+          }
+        }
+      }
+    },
+    "Item": {
+      "Base": {
+        "FIELDS": {
+          "description": {
+            "label": "Descrição"
+          }
+        }
+      },
+      "Physical": {
+        "FIELDS": {
+          "quantity": {
+            "label": "Quantidade"
+          },
+          "price": {
+            "label": "Preço"
+          }
+        }
+      },
+      "Skill": {
+        "FIELDS": {
+          "level": {
+            "label": "Grau"
+          },
+          "stat": {
+            "label": "Atributo"
+          }
+        }
+      },
+      "Ability": {
+        "FIELDS": {
+          "cost": {
+            "label": "Custo",
+            "value": {
+              "label": "Custo"
+            },
+            "pools": {
+              "label": "Pago de"
+            },
+            "plus": {
+              "label": "Pode Gastar Mais (+)"
+            }
+          },
+          "activation": {
+            "label": "Ativação"
+          },
+          "tier": {
+            "label": "Patamar"
+          },
+          "origin": {
+            "label": "Origem"
+          }
+        }
+      },
+      "Weapon": {
+        "FIELDS": {
+          "weight": {
+            "label": "Peso"
+          },
+          "damage": {
+            "label": "Dano",
+            "hint": "Deixar vazio para usar o dano base do peso (2/4/6)."
+          },
+          "range": {
+            "label": "Alcance"
+          },
+          "equipped": {
+            "label": "Equipado"
+          }
+        }
+      },
+      "Armor": {
+        "FIELDS": {
+          "weight": {
+            "label": "Peso"
+          },
+          "equipped": {
+            "label": "Equipado"
+          }
+        }
+      },
+      "Cypher": {
+        "FIELDS": {
+          "kind": {
+            "label": "Género"
+          },
+          "level": {
+            "label": "Nível"
+          },
+          "levelFormula": {
+            "label": "Fórmula de Nível"
+          }
+        }
+      },
+      "Artifact": {
+        "FIELDS": {
+          "level": {
+            "label": "Nível"
+          },
+          "depletion": {
+            "label": "Esgotamento"
+          }
+        }
+      }
+    },
+    "Stat": {
+      "Might": "Vigor",
+      "Speed": "Velocidade",
+      "Intellect": "Intelecto"
+    },
+    "Difficulty": {
+      "Routine": "Rotineira",
+      "Simple": "Simples",
+      "Standard": "Normal",
+      "Demanding": "Exigente",
+      "Difficult": "Difícil",
+      "Challenging": "Desafiante",
+      "Intimidating": "Intimidante",
+      "Formidable": "Formidável",
+      "Heroic": "Heroica",
+      "Immortal": "Imortal",
+      "Impossible": "Impossível"
+    },
+    "Skill": {
+      "Inability": "Inaptidão",
+      "Practiced": "Praticado",
+      "Trained": "Treinado",
+      "Specialized": "Especializado",
+      "Expert": "Perito"
+    },
+    "Wound": {
+      "Minor": "Ligeira",
+      "Moderate": "Moderada",
+      "Major": "Grave"
+    },
+    "Range": {
+      "Immediate": "Imediato",
+      "Short": "Curto",
+      "Long": "Longo",
+      "VeryLong": "Muito Longo"
+    },
+    "Recovery": {
+      "Action": "Uma Ação",
+      "TenMinutes": "Dez Minutos",
+      "OneHour": "Uma Hora",
+      "TenHours": "Dez Horas"
+    },
+    "Advancement": {
+      "Capabilities": "Aumentar Capacidades",
+      "Perfection": "Rumo à Perfeição",
+      "Effort": "Esforço Extra",
+      "Skill": "Perícia"
+    },
+    "Activation": {
+      "Action": "Ação",
+      "FirstAction": "Primeira Ação",
+      "LastAction": "Última Ação",
+      "Enabler": "Facilitadora",
+      "Time": "Minutos ou Horas",
+      "Perpetual": "Perpétua"
+    },
+    "Origin": {
+      "Other": "Outra"
+    },
+    "Weight": {
+      "Light": "Leve",
+      "Medium": "Média",
+      "Heavy": "Pesada"
+    },
+    "CypherKind": {
+      "Subtle": "Subtil",
+      "Manifest": "Manifesto"
+    },
+    "Price": {
+      "Inexpensive": "Barato",
+      "Moderate": "Preço Moderado",
+      "Expensive": "Caro",
+      "VeryExpensive": "Muito Caro",
+      "Exorbitant": "Exorbitante"
+    }
+  }
+}

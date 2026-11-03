@@ -1,0 +1,16 @@
+<nav class="tabs tab-rail" role="tablist" aria-orientation="vertical" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
+  {{#each tabs as |tab|}}
+    <button
+      type="button"
+      class="{{tab.cssClass}}"
+      data-action="tab"
+      data-group="{{tab.group}}"
+      data-tab="{{tab.id}}"
+      data-tooltip="{{tab.label}}"
+      data-tooltip-direction="RIGHT"
+      role="tab"
+      aria-selected="{{tab.active}}"
+      aria-label="{{localize tab.label}}"
+    ><i class="{{tab.icon}}" inert></i></button>
+  {{/each}}
+</nav>

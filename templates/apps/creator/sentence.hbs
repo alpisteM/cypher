@@ -1,0 +1,63 @@
+<section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="sentence">
+  <p class="sentence-preview">{{#if sentence}}{{sentence}}{{else}}<span class="hint">{{localize "CYPHER.Creator.SentenceHint"}}</span>{{/if}}</p>
+  {{#each slots as |slot|}}
+    <fieldset class="slot" data-slot="{{slot.slot}}">
+      <legend>{{slot.label}}{{#if slot.optional}} <span class="hint">({{localize "CYPHER.Creator.Optional"}})</span>{{/if}}</legend>
+      <div class="slot-choice">
+        {{#if slot.item}}
+          <img src="{{slot.item.img}}" alt="" />
+          <strong class="name">{{slot.item.name}}</strong>
+          <button type="button" class="cy-button" data-action="chooseSlot" data-slot="{{slot.slot}}">{{localize "CYPHER.Creator.Change"}}</button>
+          <button type="button" class="icon" data-action="clearSlot" data-slot="{{slot.slot}}"
+            data-tooltip="{{localize 'CYPHER.Creator.Clear'}}" aria-label="{{localize 'CYPHER.Creator.Clear'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        {{else}}
+          <span class="hint name">{{localize "CYPHER.Creator.DropOrChoose"}}</span>
+          <button type="button" class="cy-button cy-button--primary" data-action="chooseSlot" data-slot="{{slot.slot}}">
+            <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.Choose"}}</button>
+        {{/if}}
+      </div>
+      {{#each slot.poolChoices as |choice|}}
+        <div class="form-group">
+          <label>{{choice.label}}</label>
+          <div class="form-fields">
+            <select data-bind="choices.{{slot.slot}}.pools.{{choice.index}}">
+              {{selectOptions choice.options selected=choice.stat}}
+            </select>
+          </div>
+        </div>
+      {{/each}}
+      {{#each slot.edge as |edge|}}
+        <div class="form-group">
+          <label>{{localize "CYPHER.Choice.Edge"}}</label>
+          <div class="form-fields">
+            <select data-bind="choices.{{slot.slot}}.edge.{{edge.index}}">
+              {{selectOptions @root.statOptions selected=edge.stat}}
+            </select>
+          </div>
+        </div>
+      {{/each}}
+      {{#each slot.skills as |skill|}}
+        <div class="form-group">
+          <label>{{localize "CYPHER.Choice.Skill"}}</label>
+          <div class="form-fields">
+            <select data-bind="choices.{{slot.slot}}.skills.{{skill.index}}">
+              {{#each skill.choices as |name|}}
+                <option value="{{name}}" {{#if (eq name skill.chosen)}}selected{{/if}}>{{name}}</option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
+      {{/each}}
+      {{#if slot.focus}}
+        <div class="focus-picks">
+          <p class="hint focus-count">{{localize "CYPHER.Creator.FocusPicks"}} {{@root.focusCount}}</p>
+          {{#each slot.focus as |ability|}}
+            {{> "systems/cypher/templates/apps/ability-pick.hbs" ability}}
+          {{else}}
+            <p class="hint">{{localize "CYPHER.Choice.NoAbilities"}}</p>
+          {{/each}}
+        </div>
+      {{/if}}
+    </fieldset>
+  {{/each}}
+</section>

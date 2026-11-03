@@ -1,0 +1,1001 @@
+import TaskDialog from "../applications/task-dialog.mjs";
+import { renderAttackCard, renderIntrusionCard, renderRoutineCard } from "../chat.mjs";
+import TaskRoll from "../rolls/task-roll.mjs";
+import {
+  canShieldBlock,
+  damageNPC,
+  damageObject,
+  defenseOutcome,
+  defenseSkill,
+  shieldTakesWound,
+  woundAfterDefense
+} from "../rules/combat.mjs";
+import {
+  nextRecovery,
+  placeRecovery,
+  rally,
+  recoveryPoints,
+  restWounds,
+  treatment
+} from "../rules/recovery.mjs";
+import {
+  applyEdge,
+  initiativeFormula,
+  initiativeSteps,
+  resolveTask,
+  taskCost,
+  validateEffort
+} from "../rules/task.mjs";
+import {
+  activeRules,
+  applyRules,
+  armorSpeedRule,
+  cooperativeDefenseRules,
+  defenseRules,
+  effortDamagePerLevel,
+  weaponRules
+} from "../rules/attack.mjs";
+import { deferredDefense } from "../rules/roll-request.mjs";
+import { hitTaken, undoHit } from "../rules/defense-card.mjs";
+import { damagePool, healWounds, takeWounds } from "../rules/wounds.mjs";
+import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
+import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
+import { applyCreation } from "./creation.mjs";
+import * as progress from "./progress.mjs";
+import { applySentenceItem, removeSentenceItem } from "./sentence.mjs";
+import { SYSTEM_ID, getSetting } from "../settings.mjs";
+
+/**
+ * Actor document for Cypher. Data lives in the type data models; this class holds the
+ * actions players and the GM take with an actor. The rules themselves are in module/rules/.
+ */
+export default class CypherActor extends Actor {
+  /**
+   * Save arcs migrated from the old single arc text, so that every client keeps the same list.
+   * Run once by the GM when the world is ready.
+   * @returns {Promise<void>}
+   */
+  static async persistMigratedArcs() {
+    if (!game.user.isGM) return;
+    const legacy = CONFIG.Actor.dataModels.character.LEGACY_ARC_ID;
+    const updates = game.actors
+      .filter(actor => actor.type === "character" && actor._source.system.arcs.some(arc => arc.id === legacy))
+      .filter(actor => !actor.getFlag(SYSTEM_ID, "arcsMigrated"))
+      .map(actor => ({
+        _id: actor.id,
+        "system.arcs": actor._source.system.arcs,
+        [`flags.${SYSTEM_ID}.arcsMigrated`]: true
+      }));
+    if (updates.length) await Actor.implementation.updateDocuments(updates);
+  }
+
+  /* -------------------------------------------- */
+  /*  Tasks                                       */
+  /* -------------------------------------------- */
+
+  /**
+   * @typedef {object} TaskOptions
+   * @property {string} [stat="might"]
+   * @property {number} [difficulty=0]
+   * @property {string|null} [skill]          Id of an embedded skill item.
+   * @property {number} [assets=0]
+   * @property {{ease?: number, damage?: number, free?: number}} [effort]
+   * @property {number} [ease=0]              Easing that isn't an asset.
+   * @property {number} [hinder=0]            Hindrance besides wounds, which are added automatically.
+   * @property {number} [abilityCost=0]       Pool cost of the ability used.
+   * @property {boolean} [attack=false]       Whether Effort can go to damage.
+   * @property {number|null} [damage=null]    Base damage on a hit.
+   * @property {string} [label]
+   * @property {boolean} [dialog=true]        Whether to let the player adjust the task first.
+   * @property {"block"|"dodge"|null} [defense]  The defense being rolled, if any (dodge already carries the armor penalty).
+   * @property {import("../rules/attack.mjs").TaskRule[]} [rules]  Suggested rules; detected from the actor if omitted.
+   * @property {{messageId: string, visibility: string, revealed: boolean, requestedStat: string|null, hint: string}} [request]  The GM's roll request this answers.
+   * @property {{stat?: boolean, difficulty?: "locked"|"hidden"}} [dialogLock]  What the dialog doesn't let the player change or see.
+   */
+
+  /**
+   * @typedef {object} RoutineTask
+   * @property {true} routine
+   * @property {import("../rolls/task-roll.mjs").TaskData} task
+   * @property {{success: true}} outcome
+   * @property {string} messageId
+   */
+
+  /**
+   * Attempt a task: resolve the difficulty, spend Pool points, roll a d20 and post the result.
+   * A 20 gives the points back. A task eased to difficulty 0 is routine: it succeeds without a roll
+   * (though the GM can still intrude).
+   * @param {TaskOptions} [options]
+   * @returns {Promise<TaskRoll|RoutineTask|null>}  The evaluated roll or the routine result, or null
+   *                                                if cancelled or not allowed.
+   */
+  async rollTask(options = {}) {
+    if (!this.#requireCharacter()) return null;
+    let config = {
+      stat: "might",
+      // The GM doesn't have to announce it (p. 7), so a free roll starts without one.
+      difficulty: null,
+      skill: null,
+      assets: 0,
+      ease: 0,
+      hinder: 0,
+      abilityCost: 0,
+      attack: false,
+      damage: null,
+      label: "",
+      ...options,
+      effort: { ease: 0, damage: 0, free: 0, ...options.effort }
+    };
+    config.rules ??= this.rulesFor({ stat: config.stat, defense: config.defense });
+    if (options.dialog !== false) {
+      config = await TaskDialog.prompt(this, config);
+      if (!config) return null;
+    }
+    if (!config.attack) config.effort.damage = 0;
+
+    const pool = this.system.pools[config.stat];
+    if (!pool) throw new Error(`Unknown stat: ${config.stat}`);
+    const effort = validateEffort(config.effort, this.system.effort);
+    if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
+    const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
+    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
+
+    const skill = this.items.get(config.skill);
+    // Suggested rules the player left checked (and that fit the final stat) add to the manual modifiers.
+    const applied = applyRules(config.rules, config.stat);
+    // A lucky shot pays its XP here, once nothing can cancel the roll any more.
+    const spent = spendXP(this.system.xp, applied.xp);
+    if (!spent.ok) return this.#warn(`CYPHER.Warning.${spent.reason}`);
+    if (applied.xp) await this.update({ "system.xp": spent.xp });
+    const resolved = resolveTask({
+      ...config,
+      skill: skill?.system.steps ?? 0,
+      assets: config.assets + applied.assets,
+      ease: config.ease + applied.ease,
+      hinder: config.hinder + applied.hinder + this.system.hindrance
+    });
+    const damage =
+      config.damage === null
+        ? null
+        : config.damage + config.effort.damage * effortDamagePerLevel(applied.area);
+
+    const task = {
+      stat: config.stat,
+      label: config.label,
+      skill: skill?.name ?? null,
+      ...resolved,
+      effort: config.effort,
+      // What the player chose, for the card; the sums above are all the rules need.
+      choices: {
+        skillLevel: skill?.system.level ?? null,
+        assets: config.assets,
+        ease: config.ease,
+        hinder: config.hinder,
+        woundHindrance: this.system.hindrance,
+        rules: activeRules(config.rules, config.stat).map(
+          ({ reason, data, source, ease, hinder, assets }) => ({ reason, data, source, ease, hinder, assets })
+        )
+      },
+      cost,
+      refunded: false,
+      damage,
+      ignoreArmor: applied.ignoreArmor,
+      area: applied.area,
+      // Only attacks keep their targets, for Apply damage on the card.
+      targets:
+        config.attack || damage !== null ? [...game.user.targets].map(token => token.document.uuid) : [],
+      actor: this.uuid,
+      request: config.request ?? null
+    };
+    const speaker = ChatMessage.implementation.getSpeaker({ actor: this });
+    if (resolved.routine) return this.#routineTask({ ...task, routine: true }, speaker);
+
+    const roll = new TaskRoll("1d20", {}, { task });
+    await roll.evaluate();
+
+    // A 20 makes the action free, so the points are never spent.
+    const refunded = roll.outcome.free && cost > 0;
+    roll.options.task.refunded = refunded;
+    if (cost > 0 && !refunded)
+      await this.update({ [`system.pools.${config.stat}.value`]: pool.value - cost });
+
+    // The card already names the Pool, so only a label goes in the flavor.
+    const message = await roll.toMessage({ speaker, flavor: config.label });
+    roll.messageId = message.id;
+    return roll;
+  }
+
+  /**
+   * Rules the system suggests for a task, pre-checked in the dialog. Includes the weapon's rows when
+   * `weapon` is given and the armor penalty for Speed tasks (INT-18). The rows say which stat they
+   * apply to, so the dialog re-evaluates them if the player changes the stat.
+   * @param {object} [options]
+   * @param {Item} [options.weapon]
+   * @param {"block"|"dodge"|null} [options.defense]
+   * @param {boolean} [options.area]  Whether the defense is against an area attack.
+   * @param {string} [options.defenseStat]  The stat of any defense, for the rows every defense can use.
+   * @returns {import("../rules/attack.mjs").TaskRule[]}
+   */
+  rulesFor({ weapon, defense, area, defenseStat } = {}) {
+    // NPCs have no proficiencies: no suggested rows for them.
+    const proficiencies = this.system.proficiencies;
+    if (!proficiencies) return [];
+    const rules = [];
+    if (weapon) {
+      const typeFamilies = this.itemTypes.type[0]?.system.weaponFamilies ?? [];
+      rules.push(
+        ...weaponRules(
+          { weight: weapon.system.weight, families: weapon.system.families },
+          { weapons: proficiencies.weapons, typeFamilies }
+        )
+      );
+    }
+    const armor = this.wornArmor;
+    if (defense) rules.push(...defenseRules(defense, { armor: armor?.system, armorName: armor?.name, area }));
+    if (defenseStat) rules.push(...cooperativeDefenseRules(defenseStat));
+    const armorRule = armor && armorSpeedRule(armor.system, proficiencies.armor, { defense });
+    if (armorRule) rules.push(armorRule);
+    return rules;
+  }
+
+  /**
+   * The equipped armor that counts: the heaviest, if there are several.
+   * @type {Item|null}
+   */
+  get wornArmor() {
+    return this.itemTypes.armor
+      .filter(a => a.system.equipped)
+      .reduce((best, a) => (!best || a.system.steps > best.system.steps ? a : best), null);
+  }
+
+  /**
+   * A routine task: spend the points and post the automatic success.
+   * @param {object} task
+   * @param {object} speaker
+   * @returns {Promise<RoutineTask>}
+   */
+  async #routineTask(task, speaker) {
+    const pool = this.system.pools[task.stat];
+    if (task.cost > 0) await this.update({ [`system.pools.${task.stat}.value`]: pool.value - task.cost });
+    const message = await ChatMessage.implementation.create({
+      speaker,
+      content: await renderRoutineCard(task),
+      flags: { [SYSTEM_ID]: { task } }
+    });
+    return { routine: true, task, outcome: { success: true }, messageId: message.id };
+  }
+
+  /* -------------------------------------------- */
+  /*  Intrusions and XP                           */
+  /* -------------------------------------------- */
+
+  /**
+   * The GM intrudes on this character. Unless the intrusion is free (a roll of 1), the character
+   * gets 2 XP and their player passes 1 to another player's character from the chat card.
+   * @param {object} [options]
+   * @param {boolean} [options.free=false]
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async gmIntrusion({ free = false } = {}) {
+    if (!this.#requireCharacter()) return null;
+    if (!game.user.isGM) return this.#warn("CYPHER.Warning.gmOnly");
+    const recipients = game.actors
+      .filter(a => a.type === "character" && a.hasPlayerOwner && a !== this)
+      .map(a => ({ uuid: a.uuid, name: a.name }));
+    const xp = gmIntrusionXP({ free, hasRecipient: recipients.length > 0 });
+    if (xp.award) await this.update({ "system.xp": this.system.xp + xp.award });
+    const intrusion = {
+      kind: "gmIntrusion",
+      actor: this.uuid,
+      actorName: this.name,
+      free,
+      award: xp.award,
+      share: xp.share ? "pending" : "none",
+      recipients
+    };
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ alias: game.user.name }),
+      content: await renderIntrusionCard(intrusion),
+      flags: { [SYSTEM_ID]: { intrusion } }
+    });
+  }
+
+  /**
+   * Propose a player intrusion. The GM accepts or refuses it from the chat card, and the 1 XP is only
+   * spent on accepting (if the GM refuses, the XP is not spent).
+   * @param {string} [description]   What the player changes in the world.
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async playerIntrusion(description = "") {
+    if (!this.#requireCharacter()) return null;
+    const cost = CONFIG.CYPHER.xp.playerIntrusion;
+    const spent = spendXP(this.system.xp, cost);
+    if (!spent.ok) return this.#warn(`CYPHER.Warning.${spent.reason}`);
+    const intrusion = {
+      kind: "playerIntrusion",
+      actor: this.uuid,
+      actorName: this.name,
+      cost,
+      description: description.trim(),
+      status: "pending"
+    };
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: await renderIntrusionCard(intrusion),
+      flags: { [SYSTEM_ID]: { intrusion } }
+    });
+  }
+
+  /**
+   * Prepare this character's initiative roll: the player may ease it like any Speed task, paying
+   * for Effort from the Speed Pool. Wounds hinder it.
+   * @param {object} [options]
+   * @param {boolean} [options.dialog=true]
+   * @returns {Promise<string|null>}  The initiative formula, or null if cancelled or not allowed.
+   */
+  async prepareInitiative({ dialog = true } = {}) {
+    if (!this.#requireCharacter()) return null;
+    let config = {
+      stat: "speed",
+      skill: null,
+      assets: 0,
+      ease: 0,
+      hinder: 0,
+      effort: { ease: 0, free: 0 },
+      // Initiative is a Speed task, so armor not freely used hinders it too (INT-18).
+      rules: this.rulesFor({ stat: "speed" })
+    };
+    if (dialog) {
+      config = await TaskDialog.prompt(this, {
+        ...config,
+        initiative: true,
+        label: game.i18n.localize("CYPHER.Task.Initiative")
+      });
+      if (!config) return null;
+    }
+    const pool = this.system.pools.speed;
+    const effort = validateEffort({ ...config.effort, damage: 0 }, this.system.effort);
+    if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
+    const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
+    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
+    if (cost > 0) await this.update({ "system.pools.speed.value": pool.value - cost });
+    const applied = applyRules(config.rules, "speed");
+    const steps = initiativeSteps({
+      ...config,
+      skill: this.items.get(config.skill)?.system.steps ?? 0,
+      assets: config.assets + applied.assets,
+      ease: config.ease + applied.ease,
+      hinder: config.hinder + applied.hinder + this.system.hindrance
+    });
+    return initiativeFormula(steps);
+  }
+
+  /**
+   * Make a defense roll against an attack. Worn armor eases block and hinders dodge. A stat defense
+   * (poison, mental attacks, traps) rolls the given stat with no armor modifiers and avoids the
+   * outcome on success. The skill marked with that kind of defense starts chosen, so the player can
+   * still change it (the GM may forbid skills on a surprise attack, p. 306). If the incoming wound
+   * is given, the wound that gets through is taken
+   * automatically; a successful block that only reduces it, with an equipped shield, offers to let
+   * the shield take it instead. Pool damage is taken unless the attack was avoided entirely (INT-20).
+   * An attack with Pool damage and no wound is avoided on a success and taken on a failure.
+   * @param {"block"|"dodge"|"stat"} defense
+   * @param {object} [options]
+   * @param {number|null} [options.difficulty]  The attacker's level; none for a defense rolled from the sheet.
+   * @param {string|null} [options.wound]     Severity of the incoming wound (none for a Pool-only attack).
+   * @param {boolean} [options.area=false]    Whether it's an area attack.
+   * @param {string} [options.stat]           The stat rolled for a "stat" defense.
+   * @param {string} [options.shieldId]       The shield item to offer on a successful block.
+   * @param {{stat: string, amount: number}} [options.poolDamage]  Applied unless the attack is avoided.
+   * @param {TaskOptions} [options.task]      Extra task options.
+   * @param {boolean} [options.defer=false]   Only roll: apply nothing and ask nothing about shields,
+   *                                          so `settleDefense` can do it when the GM reveals the result.
+   * @returns {Promise<{roll: TaskRoll, outcome: "avoided"|"reduced"|"taken"|null, wound: string|null, shield: boolean}|{roll: TaskRoll, deferred: true}|null>}
+   *   `outcome` is null when neither an incoming wound nor Pool damage was given.
+   */
+  async rollDefense(
+    defense,
+    { difficulty = null, wound, area = false, stat, shieldId, poolDamage, task = {}, defer = false } = {}
+  ) {
+    if (!this.#requireCharacter()) return null;
+    const isStat = defense === "stat";
+    if (isStat && !CONFIG.CYPHER.stats[stat])
+      throw new Error(`rollDefense("stat") needs a valid stat, got: ${stat}`);
+    const defenseStat = isStat ? stat : CONFIG.CYPHER.defenses[defense].stat;
+    const roll = await this.rollTask({
+      stat: defenseStat,
+      difficulty,
+      label: game.i18n.localize(
+        isStat ? CONFIG.CYPHER.statDefenses[stat] : CONFIG.CYPHER.defenses[defense].label
+      ),
+      skill: defenseSkill(this.itemTypes.skill, isStat ? stat : defense)?.id ?? null,
+      defense: isStat ? null : defense,
+      rules: this.rulesFor({ defense: isStat ? null : defense, area, defenseStat }),
+      ...task
+    });
+    if (!roll) return null;
+    if (defer) return { roll, deferred: true };
+    const success = roll.outcome.success;
+
+    let result = null;
+    if (wound) result = isStat ? (success ? null : wound) : woundAfterDefense(wound, defense, success);
+    let outcome = wound || poolDamage ? defenseOutcome(wound || null, result, success) : null;
+
+    // A successful block that still lets a wound through may let an equipped, unbroken shield take it.
+    let shield = false;
+    if (wound && result && defense === "block" && success && shieldId) {
+      const item = this.items.get(shieldId);
+      if (item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds)) {
+        shield = await this.#chooseShield(item, wound);
+        if (shield) {
+          await this.#shieldAbsorb(item, wound);
+          result = null;
+          outcome = "avoided";
+        }
+      }
+    }
+
+    // INT-20: Pool damage comes with any hit, i.e. unless the attack was avoided entirely (a dodge,
+    // a stat defense, a block that left no wound, or the shield took it). A reduced wound still takes it.
+    const hit = await this.applyHit({
+      wound: result,
+      poolDamage: outcome !== "avoided" ? poolDamage : undefined
+    });
+    return { roll, outcome, wound: result, shield, hit };
+  }
+
+  /**
+   * Apply a hit's wound and Pool damage, and measure what they changed.
+   * @param {object} [options]
+   * @param {string|null} [options.wound]
+   * @param {{stat: string, amount: number}} [options.poolDamage]
+   * @returns {Promise<{wounds: Record<string, number>, pool: number}>}
+   */
+  async applyHit({ wound, poolDamage } = {}) {
+    const state = () => ({
+      wounds: foundry.utils.deepClone(this.system.wounds),
+      pool: poolDamage ? this.system.pools[poolDamage.stat].value : 0
+    });
+    const before = state();
+    if (wound) await this.takeWound(wound);
+    if (poolDamage) await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
+    return hitTaken(before, state());
+  }
+
+  /**
+   * Give back a hit measured by `applyHit`, when someone else takes the attack.
+   * @param {{wounds: Record<string, number>, pool: number}|null} hit
+   * @param {string} [stat]  The Pool the hit damaged.
+   * @returns {Promise<boolean>}  False if part of it has to be fixed by hand.
+   */
+  async restoreHit(hit, stat) {
+    const pool = this.system.pools[stat];
+    const undone = undoHit({ wounds: this.system.wounds, pool: pool ?? { value: 0, max: 0 } }, hit);
+    await this.update({
+      ...Object.fromEntries(
+        Object.entries(undone.wounds).map(([s, value]) => [`system.wounds.${s}.value`, value])
+      ),
+      ...(pool ? { [`system.pools.${stat}.value`]: undone.pool } : {})
+    });
+    return undone.clean;
+  }
+
+  /**
+   * Apply a defense rolled earlier with `defer`, once the GM reveals its result.
+   * @param {object} options
+   * @param {"block"|"dodge"|"shield"|"stat"|"none"} options.defense
+   * @param {string|null} [options.wound]      Severity of the incoming wound.
+   * @param {{stat: string, amount: number}} [options.poolDamage]
+   * @param {string} [options.shieldId]        The shield chosen on the card.
+   * @param {boolean} options.success          Whether the kept roll succeeded.
+   * @returns {Promise<{wound: string|null, outcome: "avoided"|"reduced"|"taken", shield: boolean}>}
+   */
+  async settleDefense({ defense, wound = null, poolDamage, shieldId, success }) {
+    const item = shieldId ? this.items.get(shieldId) : null;
+    const shieldUsable = !!item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds);
+    const result = deferredDefense({ defense, wound, success, shieldUsable });
+    if (result.shield) await this.#shieldAbsorb(item, wound);
+    if (result.wound) await this.takeWound(result.wound);
+    if (poolDamage && result.poolDamage) {
+      await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
+    }
+    return { wound: result.wound, outcome: result.outcome, shield: result.shield };
+  }
+
+  /**
+   * A shield takes a wound on its own track.
+   * @param {Item} shield
+   * @param {string} wound
+   */
+  async #shieldAbsorb(shield, wound) {
+    const absorbed = shieldTakesWound(shield.system.wounds, wound);
+    await shield.update({ "system.wounds": absorbed.track });
+    if (absorbed.broken) {
+      ui.notifications.info(game.i18n.format("CYPHER.Defense.Shield.Broken", { shield: shield.name }));
+    }
+  }
+
+  /**
+   * Ask whether the shield takes a blocked wound or the wound is reduced one step.
+   * @param {Item} shield
+   * @param {string} wound  Severity of the incoming wound.
+   * @returns {Promise<boolean>}  True only on an explicit "Shield takes it"; closing the dialog reduces one step.
+   */
+  async #chooseShield(shield, wound) {
+    const label = game.i18n.localize(CONFIG.CYPHER.wounds[wound]?.label ?? "").toLocaleLowerCase();
+    const content = game.i18n.format("CYPHER.Defense.Shield.Content", {
+      wound: foundry.utils.escapeHTML(label),
+      shield: foundry.utils.escapeHTML(shield.name)
+    });
+    const choice = await foundry.applications.api.DialogV2.wait({
+      classes: ["cypher", "themed", "theme-dark"],
+      window: { title: game.i18n.format("CYPHER.Defense.Shield.Title", { shield: shield.name }) },
+      content: `<p>${content}</p>`,
+      rejectClose: false,
+      buttons: [
+        { action: "shield", label: game.i18n.localize("CYPHER.Defense.Shield.Absorb"), default: true },
+        { action: "reduce", label: game.i18n.localize("CYPHER.Defense.Shield.Reduce") }
+      ]
+    });
+    return choice === "shield";
+  }
+
+  /* -------------------------------------------- */
+  /*  NPC attacks                                 */
+  /* -------------------------------------------- */
+
+  /**
+   * Make one of this NPC's attacks. A card goes out for each targeted character, with the defenses
+   * its owner can roll (difficulty = this NPC's level, editable in the dialog); without a character
+   * targeted, one card any character can defend against, once each.
+   * @param {string} attackId
+   * @param {object} [options]
+   * @param {Iterable<Token|TokenDocument>} [options.targets]  The current user's targets by default.
+   * @returns {Promise<ChatMessage[]>}
+   */
+  async attack(attackId, { targets = [...(game.user.targets ?? [])] } = {}) {
+    if (this.type !== "npc" || this.system.object) {
+      this.#warn("CYPHER.Warning.npcOnly");
+      return [];
+    }
+    const attack = this.system.attacks.find(a => a.id === attackId);
+    if (!attack) {
+      this.#warn("CYPHER.Warning.unknownAttack");
+      return [];
+    }
+    const characters = new Map();
+    let skipped = false;
+    for (const token of targets) {
+      const actor = token.actor;
+      if (actor?.type === "character") characters.set(actor.uuid, actor);
+      else skipped = true;
+    }
+    if (skipped) this.#warn("CYPHER.Warning.attackCharactersOnly");
+
+    const base = {
+      npc: this.uuid,
+      npcName: this.name,
+      attack: {
+        id: attack.id,
+        name: attack.name,
+        wound: attack.wound,
+        area: attack.area,
+        stat: attack.stat,
+        poolDamage: { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
+      },
+      difficulty: this.system.level,
+      results: {}
+    };
+    const cards = characters.size
+      ? [...characters.values()].map(actor => ({ ...base, target: actor.uuid, targetName: actor.name }))
+      : [{ ...base, target: null, targetName: null }];
+    const speaker = ChatMessage.implementation.getSpeaker({ actor: this, token: this.token });
+    const data = [];
+    for (const card of cards) {
+      data.push({
+        speaker,
+        content: await renderAttackCard(card),
+        flags: { [SYSTEM_ID]: { npcAttack: card } }
+      });
+    }
+    return ChatMessage.implementation.createDocuments(data);
+  }
+
+  /* -------------------------------------------- */
+  /*  Pools and damage                            */
+  /* -------------------------------------------- */
+
+  /**
+   * Spend points from a Pool, subtracting Edge unless told not to.
+   * @param {string} stat
+   * @param {number} amount
+   * @param {object} [options]
+   * @param {boolean} [options.edge=true]
+   * @returns {Promise<number|null>}  Points spent, or null if the Pool can't pay.
+   */
+  async spendPoints(stat, amount, { edge = true } = {}) {
+    if (!this.#requireCharacter()) return null;
+    const pool = this.system.pools[stat];
+    const cost = edge ? applyEdge(amount, pool.edge) : Math.max(amount, 0);
+    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
+    await this.update({ [`system.pools.${stat}.value`]: pool.value - cost });
+    return cost;
+  }
+
+  /**
+   * Apply damage. For a character, Pool damage past 0 converts to a wound; for an NPC, Armor
+   * reduces the damage unless ignored; an NPC in object mode loses level instead (its level is its
+   * Armor, so `ignoreArmor` has no effect).
+   * @param {number} amount
+   * @param {object} [options]
+   * @param {string} [options.stat]              Pool to damage (characters).
+   * @param {boolean} [options.ignoreArmor=false] For NPCs.
+   * @returns {Promise<object>}  What happened: the rule helper's result.
+   */
+  async applyDamage(amount, { stat, ignoreArmor = false } = {}) {
+    if (this.type === "npc" && this.system.object) {
+      const { level, originalLevel, excess } = this.system;
+      const result = damageObject({ level, originalLevel, excess }, amount);
+      await this.update({ "system.level": result.level, "system.excess": result.excess });
+      // Damage that got through: lost levels, or all of it once the object is already at level 0.
+      const taken = level > 0 ? level - result.level : Math.max(amount, 0);
+      return { taken, broken: result.broken, destroyed: result.destroyed, level: result.level };
+    }
+    if (this.type === "npc") {
+      const { health, armor } = this.system;
+      const result = damageNPC(health.value, amount, { armor, ignoreArmor });
+      await this.update({ "system.health.value": result.health });
+      return result;
+    }
+    if (!this.#requireCharacter()) return null;
+    if (!this.system.pools[stat]) throw new Error(`Unknown stat: ${stat}`);
+    const result = damagePool(this.system.pools[stat].value, amount);
+    await this.update({ [`system.pools.${stat}.value`]: result.value });
+    if (result.wound) await this.takeWound(result.wound);
+    return result;
+  }
+
+  /**
+   * Take wounds of a severity; full severities roll over to the next.
+   * @param {string} severity
+   * @param {number} [count=1]
+   * @returns {Promise<this>}
+   */
+  async takeWound(severity, count = 1) {
+    if (!this.#requireCharacter()) return this;
+    const wounds = takeWounds(this.system.wounds, severity, count);
+    await this.#updateWounds(wounds);
+    if (this.system.dead) ui.notifications.error(game.i18n.format("CYPHER.Notify.Dead", { name: this.name }));
+    return this;
+  }
+
+  /**
+   * Remove wounds of a severity.
+   * @param {string} severity
+   * @param {number} [count=1]
+   * @returns {Promise<this>}
+   */
+  async healWound(severity, count = 1) {
+    if (!this.#requireCharacter()) return this;
+    await this.#updateWounds(healWounds(this.system.wounds, severity, count));
+    return this;
+  }
+
+  /* -------------------------------------------- */
+  /*  Healing                                     */
+  /* -------------------------------------------- */
+
+  /**
+   * Rally to remove one wound by spending Might (no roll, no Edge).
+   * @param {string} severity
+   * @returns {Promise<boolean>}
+   */
+  async rally(severity) {
+    if (!this.#requireCharacter()) return false;
+    const result = rally(this.system.pools.might.value, this.system.wounds, severity, {
+      majorRally: getSetting("majorRally")
+    });
+    if (!result.ok) return !!this.#warn(`CYPHER.Warning.${result.reason}`);
+    await this.update({
+      "system.pools.might.value": result.might,
+      ...this.#woundUpdate(result.wounds)
+    });
+    await this.#chat("CYPHER.Notify.Rallied", {
+      wound: game.i18n.localize(CONFIG.CYPHER.wounds[severity].label),
+      cost: result.cost
+    });
+    return true;
+  }
+
+  /**
+   * Treat a patient's wound: this character makes the Intellect (healing) task.
+   * @param {string} severity
+   * @param {object} [options]
+   * @param {Actor} [options.patient=this]
+   * @param {TaskOptions} [options.task]
+   * @returns {Promise<TaskRoll|null>}
+   */
+  async treat(severity, { patient = this, task = {} } = {}) {
+    if (!this.#requireCharacter()) return null;
+    if (!patient.system.wounds?.[severity]?.value) return this.#warn("CYPHER.Warning.noWound");
+    const { difficulty, time } = treatment(severity, getSetting("genre"));
+    const healing = this.itemTypes.skill.find(s => /heal/i.test(s.name));
+    const roll = await this.rollTask({
+      stat: "intellect",
+      difficulty,
+      skill: healing?.id ?? null,
+      label: game.i18n.format("CYPHER.Task.Treatment", {
+        wound: game.i18n.localize(CONFIG.CYPHER.wounds[severity].label),
+        time: game.i18n.localize(CONFIG.CYPHER.durations[time])
+      }),
+      ...task
+    });
+    if (roll?.outcome.success) await patient.healWound(severity);
+    return roll;
+  }
+
+  /**
+   * Take a recovery: roll 1d6 + tier, restore Pool points and, for longer rests, remove wounds.
+   * @param {string} [key]                 Recovery to use; the next unused one by default.
+   * @param {object} [options]
+   * @param {Record<string, number>} [options.allocation]  Points per Pool; automatic if omitted.
+   * @param {boolean} [options.lastAction=false]   Take the one-action recovery as a Last action (+2).
+   * @param {"moderate"|"minor"} [options.choice]   Which wounds a one- or ten-hour rest removes.
+   * @returns {Promise<object|null>}
+   */
+  async useRecovery(key, { allocation, lastAction = false, choice } = {}) {
+    if (!this.#requireCharacter()) return null;
+    const { recoveries, tier, pools } = this.system;
+    key ??= nextRecovery(recoveries);
+    if (!key) return this.#warn("CYPHER.Warning.noRecoveries");
+    if (recoveries[key]) return this.#warn("CYPHER.Warning.recoveryUsed");
+
+    const bonus =
+      recoveries.bonus + (lastAction && key === "action" ? CONFIG.CYPHER.lastActionRecoveryBonus : 0);
+    const roll = await new Roll("1d6 + @tier + @bonus", { tier, bonus }).evaluate();
+    const die = roll.dice[0].total;
+    const points = recoveryPoints(die, tier, bonus);
+    const placed = placeRecovery(pools, points, allocation);
+
+    // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
+    let majorSuccess = false;
+    if (key === "tenHours" && this.system.wounds.major.value > 0) {
+      const task = await this.rollTask({
+        stat: "might",
+        difficulty: CONFIG.CYPHER.restMajorDifficulty,
+        label: game.i18n.localize("CYPHER.Task.RestMajor")
+      });
+      majorSuccess = !!task?.outcome.success;
+    }
+    const wounds = restWounds(key, this.system.wounds, { choice, majorSuccess });
+
+    const removed = Object.fromEntries(
+      Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
+    );
+
+    await this.update({
+      [`system.recoveries.${key}`]: true,
+      ...Object.fromEntries(
+        Object.entries(placed.pools).map(([s, p]) => [`system.pools.${s}.value`, p.value])
+      ),
+      ...this.#woundUpdate(wounds)
+    });
+    const card = {
+      key,
+      tier,
+      bonus,
+      dice: [die],
+      points,
+      pending: placed.pending,
+      lost: placed.lost,
+      restored: placed.restored,
+      removed,
+      rerolls: []
+    };
+    const message = await ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: await renderRecoveryCard(card),
+      sound: CONFIG.sounds.dice,
+      flags: { [SYSTEM_ID]: { recovery: card } }
+    });
+    if (placed.pending) await distributeFromCard(message);
+    return { key, points, ...placed, wounds };
+  }
+
+  /**
+   * Spend a recovery against an ongoing effect (p. 307): it takes its time, but gives no points and
+   * removes no wounds. A defense can come with it; cancelling that defense spends nothing.
+   * @param {string} key
+   * @param {object} [options]
+   * @param {string} [options.stat]  The stat of the defense to attempt, if any.
+   * @returns {Promise<string|null>}  The recovery spent.
+   */
+  async useNonRestRecovery(key, { stat } = {}) {
+    if (!this.#requireCharacter()) return null;
+    if (this.system.recoveries[key]) return this.#warn("CYPHER.Warning.recoveryUsed");
+    if (stat && !(await this.rollDefense("stat", { stat }))) return null;
+    await this.update({ [`system.recoveries.${key}`]: true });
+    await this.#chat("CYPHER.Sheet.NonRestRecoveryCard", {
+      name: foundry.utils.escapeHTML(this.name),
+      recovery: game.i18n.localize(CONFIG.CYPHER.recoveries[key])
+    });
+    return key;
+  }
+
+  /**
+   * Start a new day: all four recoveries become available again, posting a card.
+   * @returns {Promise<ChatMessage|null>}
+   */
+  resetRecoveries() {
+    if (!this.#requireCharacter()) return null;
+    return progress.startNewDay(this);
+  }
+
+  /* -------------------------------------------- */
+  /*  Progression                                 */
+  /* -------------------------------------------- */
+
+  /**
+   * The GM gives XP to several characters at once (a story award), posting one card.
+   * @param {Actor[]} actors
+   * @param {number} amount
+   * @param {string} [reason]
+   * @returns {Promise<ChatMessage|null>}
+   */
+  static awardStoryXP(actors, amount, reason) {
+    return progress.awardStoryXP(actors, amount, reason);
+  }
+
+  /**
+   * Spend XP on something with no button of its own, posting a card.
+   * @param {number} amount
+   * @param {string} [reason]
+   * @returns {Promise<ChatMessage|null>}
+   */
+  spendXP(amount, reason) {
+    if (!this.#requireCharacter()) return null;
+    return progress.spendFreeXP(this, amount, reason);
+  }
+
+  /**
+   * Buy an advancement for 4 XP; the fourth of the tier reaches the next tier.
+   * @param {string} key  A key of CONFIG.CYPHER.advancements.
+   * @param {import("./progress.mjs").AdvancementChoice} [choice]
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async buyAdvancement(key, choice) {
+    if (!this.#requireCharacter()) return null;
+    return progress.buyAdvancement(this, key, choice);
+  }
+
+  /**
+   * Free abilities still to choose from the tiers reached.
+   * @returns {{focus: number, genre: number}}
+   */
+  get pendingAbilities() {
+    return progress.pendingAbilities(this);
+  }
+
+  /**
+   * Take a free focus or genre ability of a new tier.
+   * @param {"focus"|"genre"} kind
+   * @param {string} uuid  The ability to copy.
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async pickFreeAbility(kind, uuid) {
+    if (!this.#requireCharacter()) return null;
+    return progress.pickFreeAbility(this, kind, uuid);
+  }
+
+  /**
+   * Start a character arc (the first one is free, later ones cost 1 XP).
+   * @param {{name: string, description?: string}} arc
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async startArc(arc) {
+    if (!this.#requireCharacter()) return null;
+    return progress.startArc(this, arc);
+  }
+
+  /**
+   * Record a step, climax or resolution of an arc (GM), or abandon it (player).
+   * @param {string} id
+   * @param {"step"|"climaxSuccess"|"climaxFailure"|"resolution"|"abandon"} event
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async arcEvent(id, event) {
+    if (!this.#requireCharacter()) return null;
+    return progress.arcEvent(this, id, event);
+  }
+
+  /* -------------------------------------------- */
+  /*  Character sentence                          */
+  /* -------------------------------------------- */
+
+  /**
+   * Add a descriptor, species, type or focus with its benefits: Pool bonuses, Edge, extra wounds,
+   * skills, weapons and armor used freely, and abilities (type and others: every ability of tier ≤
+   * the character's tier; focus: the picks in `choices`).
+   * @param {Item} source
+   * @param {import("./sentence.mjs").SentenceChoices} [choices]
+   * @returns {Promise<Item|null>}
+   */
+  async applySentenceItem(source, choices = {}) {
+    if (!this.#requireCharacter()) return null;
+    return applySentenceItem(this, source, choices);
+  }
+
+  /**
+   * Build a new character from the creation wizard's choices.
+   * @param {import("./creation.mjs").CreationResult} result
+   * @returns {Promise<Actor|null>}
+   */
+  async applyCreation(result) {
+    if (!this.#requireCharacter()) return null;
+    return applyCreation(this, result);
+  }
+
+  /**
+   * Remove a sentence item, taking back what it gave the character.
+   * @param {Item} item  An embedded descriptor, species, type or focus.
+   * @returns {Promise<void>}
+   */
+  async removeSentenceItem(item) {
+    if (!this.#requireCharacter()) return;
+    await removeSentenceItem(this, item);
+  }
+
+  /* -------------------------------------------- */
+  /*  Helpers                                     */
+  /* -------------------------------------------- */
+
+  /**
+   * Only characters roll and have Pools; warn otherwise.
+   * @returns {boolean}
+   */
+  #requireCharacter() {
+    if (this.type === "character") return true;
+    this.#warn("CYPHER.Warning.characterOnly");
+    return false;
+  }
+
+  /**
+   * @param {string} key
+   * @returns {null}
+   */
+  #warn(key) {
+    ui.notifications.warn(game.i18n.localize(key));
+    return null;
+  }
+
+  /**
+   * @param {object} wounds  A wound track.
+   * @returns {object}       Update data for the wound values.
+   */
+  #woundUpdate(wounds) {
+    return Object.fromEntries(
+      Object.entries(wounds).map(([s, box]) => [`system.wounds.${s}.value`, box.value])
+    );
+  }
+
+  /**
+   * @param {object} wounds
+   * @returns {Promise<this>}
+   */
+  #updateWounds(wounds) {
+    return this.update(this.#woundUpdate(wounds));
+  }
+
+  /**
+   * Post a short chat message as this actor.
+   * @param {string} key
+   * @param {object} data
+   * @returns {Promise<ChatMessage>}
+   */
+  #chat(key, data) {
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: `<p>${game.i18n.format(key, data)}</p>`
+    });
+  }
+}

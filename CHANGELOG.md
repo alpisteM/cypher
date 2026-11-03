@@ -1,0 +1,79 @@
+# Changelog
+
+## [Unreleased]
+
+### Changed
+
+- The system is now called **Cypher** (id `cypher`, previously `cypher-2026`). Worlds created with the old id must be pointed at the new one; world settings and flags stored under the old id are not migrated.
+- Development files (plan, status, rules notes, the book, agent instructions) moved out of the system folder to `Cypher_dev`.
+- The system ships with no compendia and works without any module: create your own content as world Items. A content module can name a default cypher table in its manifest (`flags.cypher.cypherTable`). The content generator and its tests left the repository.
+- The character sheet and the setup screen show the "Compatible with Cypher" logo, and the license carries the Cypher Open License's legal text.
+
+### Added
+
+- Take the attack: a button on an NPC attack card, after a character takes the hit. Another character takes it instead, with one more minor wound, and the first gets the hit back.
+- Non-rest recovery: an hourglass beside the recoveries spends one with no points and no wounds removed, with an optional stat defense.
+- Task dialog: unchecked rows on every defense for guarding and for a drawn attack, and rule hints on the asset and other-steps fields for help and distraction, which stay by hand.
+- Recovery: a card with the roll, and a window to split the points across the Pools as the player likes. Recovery and depletion rolls can be rerolled for 1 XP from their cards.
+- Lucky shot: a row in the weapon attack dialog (1 XP, hindered by four steps).
+- Party: a `party` Actor, opened by the GM and players from the Actors directory, with a table of the group (Pools, wounds, recoveries, cyphers, XP and story awards to the marked characters), an Advancement & Arcs tab, a hidden Item Awards tab and a Claims tab. Players see full details only for their own characters. They claim revealed items, the GM settles ties by choosing or rolling, and one Award button delivers everything. The old inventory setting migrates once on the active GM's ready.
+- Character sheet: hand edits to values that affect the game post a public chat card with the old and new values. A Spend button replaces the XP steppers in Play mode.
+- New characters have linked tokens, so what happens to a token reaches the actor, its sheet and the Party Sheet.
+- Roll Request: the GM asks one or more characters for a task or a hazard roll from the token tools, with the difficulty visible, hinted or hidden, and reveals concealed results and their consequences from the card.
+
+### Changed
+
+- Player intrusion: the card asks the GM to Accept or Refuse, and the XP is spent only on Accept.
+
+### Fixed
+
+- Character sheet: a Pool value typed in Play mode no longer stays above the maximum.
+- Item sheet: Play mode benefits left out Pool choices, such as "+2 Speed / Might".
+- NPC attack card: the defense buttons stayed disabled after cancelling the dialog.
+- Task card: free Effort was counted twice in the Effort shown on the list's title.
+
+### Documentation
+
+- Phase 7c: README rewritten in English (features, installation, compendia build, development, layout) and a new user guide, `docs/USER-GUIDE.md`.
+
+### Changed
+
+- Item sheets: a one-line header in every family, with Play/Edit in the window title bar and a fade under the header. Mechanics come before the description, and flavor is set apart. Cyphers read Cypher, Manifest Cypher or Power Boost Cypher, with power and NS icons beside the name and a small level.
+- Compendia: descriptions no longer repeat what the item sheet shows. Rebuild the packs to get them; items already in a world keep their old text.
+- Rolls from the sheet start with the difficulty not announced: the card shows the die and steps, and the GM rules with Success or Failure buttons. Picking a number still resolves the roll at once, and treatment and the rest roll for a major wound keep their set difficulty.
+- Roll Request: a visible request's dialog states the difficulty and target number the GM set, instead of a row of disabled choices.
+- NPC attack card: the defense dialog states the difficulty and target number from the NPC's level, so the player can no longer change them.
+- Roll Request: Hazard is now a switch with a framed panel. Defense takes the Stat's place in the same row, wounds have an explicit None, the Pool damage stat stays off until there is an amount, Area fades on a stat defense, and a line sums up what a failure costs.
+- Character sheet: tooltips with the rule of each wound, recovery and advancement; the recovery roll moved to the Recoveries title; hovering a wound box no longer changes its fill.
+- Task dialog and card: every eased and hindered step names its source (skill, assets, Effort, armor, area attack, wounds, other). Worn armor and area attacks on block and dodge are now pre-checked rule rows instead of hidden values in the manual steppers. The card's list is always titled Details, and the skill moved to the card's header.
+- Character sheet: wound capacity editable in Edit mode, and Weapon Use / Armor Use shown in the Equipment tab (toggled in Edit mode), as on the official sheet.
+- NPC sheet: creature card layout (band with `level (target number)`, pinned health and quick damage, stat block lines in book order, Notes fold) and a new Combat field; replaces the Apply Damage dialog and the health steppers.
+- Item sheets: five visual families drawn from the rulebook (Sentence banner, Ability glyph line, Skill box, Cypher catalogue entry, Equipment number blocks), each with its own accent, header and part order.
+- Phase 8a: book-style motifs (double-rule headings, stepped header band, cut-corner right-column panels, rail dash, hatched Tier tag), colour tokens, 24 px steppers, keyboard-activatable portraits, tablist rail, wound tooltips, Apply damage disabled after success.
+- Phase 7b visual theme: dark theme split into `styles/tokens.css`, `base.css`, `character.css`, `npc.css`, `chat.css`, `items.css`, `apps.css` (replaces `styles/cypher.css`).
+- Character sheet: header band, Pool cards with ring gauge, Edge hexagon and +/− steppers, left tab rail, right column with wounds, recoveries, cypher limit and intrusions; XP editable in Play mode.
+- NPC sheet, chat cards, item sheets, item picker, character creator and dialogs restyled on the same tokens.
+- Accessibility: labelled icon-only buttons, keyboard-reachable clickable names, visible focus everywhere, AA text contrast, reduced-motion support.
+
+### Fixed
+
+- NPC sheet with attacks failing to render in Play mode; empty NPC health bar; raw keys in the NPC Move select; item sheet body clipped at small heights; task roll breakdown not expanding.
+
+### Added
+
+- Rules engine: task resolution (skill, assets, Effort, hindrance), Edge, special rolls, attack damage, defenses with armor, NPC and object damage, recoveries, rest, rally and treatment, with unit tests.
+- `TaskRoll` and a task dialog (`DialogV2`) with live difficulty and cost preview.
+- Actor actions: `rollTask`, `rollDefense`, `spendPoints`, `applyDamage`, `takeWound`, `healWound`, `rally`, `treat`, `useRecovery`, `resetRecoveries`; `Item#roll` for skills, abilities and weapons.
+- Initiative: PCs roll Speed (±3 per step), NPCs use their target number, ties go to PCs.
+- World settings: genre (treatment times) and rallying major wounds.
+
+## [0.1.0]
+
+### Added
+
+- System manifest for Foundry VTT v14 (`cypher`).
+- Actor types `character` and `npc`; Item types `type`, `descriptor`, `focus`, `species`, `ability`, `skill`, `cypher`, `artifact`, `equipment`, `weapon`, `armor`, each with a `TypeDataModel`.
+- `CONFIG.CYPHER` with stats, task difficulties, skill levels, wound severities, ranges and recoveries.
+- Pure task helpers (target number, Effort cost, Edge) with unit tests.
+- Localization: English, Português (Portugal), Português (Brasil).
+- Tooling: ESLint, Prettier, Vitest, Foundry type links, release workflow.

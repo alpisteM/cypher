@@ -1,0 +1,626 @@
+/* Item sheets and compendium description fragments. */
+@layer cypher.components {
+  /* Accent of each item family; ratios in tokens.css. */
+  .cypher.item {
+    &.type-descriptor {
+      --cy-accent: #006fa0;
+      --cy-accent-text: #5db8e6;
+    }
+    &.type-type,
+    &.type-species {
+      --cy-accent: #8c6810;
+      --cy-accent-text: #d9ac3a;
+    }
+    &.type-focus {
+      --cy-accent: #582980;
+      --cy-accent-text: #b58be0;
+    }
+    &.family-ability {
+      --cy-accent: #ae1e22;
+      --cy-accent-text: #f2a3a3;
+    }
+    &.family-skill {
+      --cy-accent: #00823f;
+      --cy-accent-text: #57cf8f;
+    }
+    &.family-cypher {
+      --cy-accent: #d91f1f;
+      --cy-accent-text: #ff8080;
+    }
+    &.family-equipment {
+      --cy-accent: #a30772;
+      --cy-accent-text: #ee6fc0;
+    }
+  }
+
+  .application.cypher.item {
+    min-width: 440px;
+    min-height: 400px;
+  }
+
+  /* Not only windows: the item picker shows the same view inside its own. */
+  .cypher.item {
+    /* A single thin rule in the family accent, in place of the actor sheets' double red rule. */
+    :not(.status) > .cy-heading:not(legend) {
+      align-items: center;
+      min-height: 0;
+      padding-top: 0;
+      color: var(--cy-accent-text);
+      &::before {
+        content: none;
+      }
+      &::after {
+        position: static;
+        align-self: center;
+        min-width: 0;
+        height: 1px;
+        margin-top: 0;
+        background: var(--cy-accent);
+      }
+    }
+    /* A short description takes only its height, so what follows it stays close. */
+    .item-description prose-mirror.inactive {
+      min-height: 2rem;
+      height: auto;
+    }
+    .item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .cypher-sidebar {
+      background: var(--cy-panel-deep);
+    }
+    .item-tag {
+      padding: 0 0.4rem;
+      border: 1px solid var(--cy-accent);
+      background: var(--cy-panel-deep);
+      font-size: var(--font-size-11);
+      letter-spacing: 0.04em;
+      color: var(--cy-text);
+      &.item-tag--filled {
+        background: var(--cy-accent);
+        color: #fff;
+      }
+    }
+
+    /* The body scrolls as one; the header band stays pinned at the top. */
+    .window-content {
+      gap: 0;
+      padding: 0;
+      overflow: hidden auto;
+    }
+
+    /* Pinned one-line header; each family below gives it its own shape. */
+    .sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.5rem;
+      flex: none;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      margin: 0;
+      padding: 0.25rem 0.75rem;
+      background: var(--cy-panel-deep);
+
+      /* The text fades as it scrolls under the header. */
+      &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        height: 0.75rem;
+        background: linear-gradient(var(--cy-panel-deep), transparent);
+        pointer-events: none;
+      }
+
+      .profile {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        object-fit: cover;
+        border: 1px solid var(--cy-accent);
+        cursor: pointer;
+      }
+      /* An input in Edit mode, a heading in Play mode. */
+      .name {
+        flex: 1 1 8rem;
+        width: auto;
+        min-width: 0;
+        height: auto;
+        padding: 0 0.2rem;
+        background: none;
+        font-family: var(--cy-font);
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-stretch: condensed;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+        text-transform: uppercase;
+      }
+      h1.name {
+        margin: 0;
+        border: 1px solid transparent;
+        overflow-wrap: anywhere;
+      }
+      input.name {
+        border-color: transparent;
+        &:hover,
+        &:focus {
+          border-color: var(--cy-line);
+          background: rgb(0 0 0 / 25%);
+        }
+      }
+      .item-type {
+        flex: none;
+        font-size: var(--font-size-12);
+        letter-spacing: 0.04em;
+        color: var(--cy-muted);
+      }
+    }
+
+    /* Details, benefits and description sit in the scrolling body. */
+    .item-details,
+    .item-grants,
+    .item-description {
+      padding: 0.75rem 1rem 0.25rem;
+      &[hidden] {
+        display: none;
+      }
+    }
+    .item-description {
+      padding-bottom: 0.75rem;
+    }
+
+    /* Play mode: a field as text, label then value. */
+    .item-fact {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin: 0 0 0.3rem;
+    }
+    /* Long text goes under its label, one background per line. */
+    .item-fact:is([data-field="bundleNotes"], [data-field="backgrounds"]) {
+      flex-direction: column;
+      gap: 0.15rem;
+      margin-top: 0.5rem;
+      .item-fact-value,
+      .item-fact-chips {
+        font-weight: 400;
+      }
+      .item-fact-chips {
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+    }
+    .item-fact-label {
+      flex: none;
+      color: var(--cy-muted);
+    }
+    .item-fact-value {
+      font-weight: 600;
+    }
+    .item-fact-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.15rem 0.75rem;
+      font-weight: 600;
+      .stat-might {
+        color: var(--cy-might);
+      }
+      .stat-speed {
+        color: var(--cy-speed);
+      }
+      .stat-intellect {
+        color: var(--cy-intellect);
+      }
+    }
+    .grant-number {
+      flex: none;
+      color: var(--cy-muted);
+      white-space: nowrap;
+    }
+
+    .item-details {
+      flex: none;
+      .notification {
+        margin: 0 0 0.5rem;
+      }
+      .form-group {
+        align-items: center;
+        margin: 0 0 0.35rem;
+        > label {
+          color: var(--cy-muted);
+        }
+        .hint {
+          color: var(--cy-muted);
+        }
+      }
+    }
+    .item-description {
+      flex: none;
+    }
+    /* A checkbox sits at the start of its field, in line with the inputs and selects above it. */
+    .item-details,
+    .item-grants {
+      .form-fields:has(> input[type="checkbox"]) {
+        justify-content: flex-start;
+        input {
+          margin: 0;
+        }
+      }
+    }
+    .item-grants {
+      flex: none;
+      .grant-group {
+        margin: 0 0 0.6rem;
+      }
+      .form-group {
+        align-items: center;
+        margin: 0 0 0.35rem;
+        > label {
+          color: var(--cy-muted);
+        }
+        .hint {
+          color: var(--cy-muted);
+        }
+      }
+      /* Three numbers under their title, in equal columns so Pools and wounds line up. */
+      .form-group.grant-numbers {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.2rem;
+      }
+      .grant-numbers .form-fields {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        label {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.25rem;
+          min-width: 0;
+        }
+        input {
+          flex: none;
+          width: 3rem;
+          text-align: center;
+        }
+        .stat-might {
+          color: var(--cy-might);
+        }
+        .stat-speed {
+          color: var(--cy-speed);
+        }
+        .stat-intellect {
+          color: var(--cy-intellect);
+        }
+      }
+      ol.plain {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .grant {
+        min-height: 1.75rem;
+        .name {
+          flex: 1;
+        }
+        .name.missing {
+          color: var(--color-level-error);
+          text-decoration: line-through;
+        }
+        input {
+          width: 3rem;
+          text-align: center;
+        }
+        .remove-grant {
+          flex: none;
+          width: 1.75rem;
+          height: 1.75rem;
+          min-height: 0;
+          padding: 0;
+          border: none;
+          background: none;
+          color: var(--cy-muted);
+          &:hover:not(:disabled) {
+            background: var(--cy-red);
+            color: #fff;
+          }
+        }
+      }
+      .hint {
+        color: var(--cy-muted);
+      }
+    }
+  }
+
+  /* Flavor: set apart from the mechanics above it. Abilities and cyphers have mechanics as their text. */
+  .cypher.item:is(.family-sentence, .family-skill, .family-equipment) .item-description > .editor-content {
+    padding-left: 0.6rem;
+    border-left: 2px solid var(--cy-line);
+    color: var(--cy-muted);
+  }
+
+  /* Sentence: a filled band with a cut corner, flush with the window. */
+  .cypher.item.family-sentence .sheet-header {
+    /* On a layer of its own: a clip on the header would also cut the fade. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--cy-accent);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--cy-cut)),
+        calc(100% - var(--cy-cut)) 100%,
+        0 100%
+      );
+    }
+    .profile {
+      border-color: #fff;
+    }
+    .name {
+      color: #fff;
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -3px;
+      }
+    }
+    .item-type {
+      color: #fff;
+    }
+  }
+
+  /* Ability: the name and the cost over a thick rule, with no band. */
+  .cypher.item.family-ability {
+    .sheet-header {
+      border-bottom: 2px solid var(--cy-accent);
+      .name {
+        font-stretch: normal;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--cy-accent-text);
+      }
+    }
+    .item-cost {
+      flex: none;
+      font-weight: 700;
+      color: var(--cy-accent-text);
+    }
+    .item-activation {
+      font-weight: 700;
+      color: var(--cy-accent-text);
+    }
+    .item-details .item-fact {
+      margin-top: 0.3rem;
+    }
+  }
+
+  /* Skill: two columns of facts under the name. */
+  .cypher.item.family-skill {
+    .item-details .cy-heading {
+      display: none;
+    }
+    .item-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      .item-fact {
+        flex-direction: column;
+        gap: 0;
+        margin: 0;
+      }
+      .form-group {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        margin: 0;
+        /* Stacked, each piece takes its own height: a taller group beside this one must not push the field down. */
+        > label,
+        .form-fields,
+        .hint {
+          flex: none;
+        }
+      }
+    }
+  }
+
+  /* Skill, Cypher and Equipment: the name over a rule. */
+  .cypher.item:is(.family-skill, .family-cypher, .family-equipment) .sheet-header {
+    border-bottom: 1px solid var(--cy-accent);
+    .name {
+      color: var(--cy-accent-text);
+    }
+  }
+
+  /* Cypher and Artifact: the main item type, the whole sheet in an outlined box. */
+  .cypher.item.family-cypher {
+    .window-content {
+      margin: 0.6rem;
+      border: 1.5px solid var(--cy-accent);
+      border-radius: 0 0 12px;
+    }
+    /* The book's icons beside a name. */
+    .cy-item-icon {
+      flex: none;
+      padding: 0 0.4rem;
+      background: var(--cy-accent);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
+      font-size: var(--font-size-11);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .item-kind {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      margin-left: auto;
+      line-height: 1.2;
+      text-align: right;
+    }
+    .item-level {
+      font-size: var(--font-size-11);
+      color: var(--cy-muted);
+    }
+    .item-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 0.75rem;
+      .cy-heading {
+        display: none;
+      }
+      .notification {
+        grid-column: 1 / -1;
+        order: -2;
+        margin: 0;
+      }
+      .item-fact {
+        flex-direction: column;
+        gap: 0;
+        margin: 0;
+      }
+      .item-fact[data-field="depletion"] {
+        grid-column: 1 / -1;
+        order: -1;
+        .item-fact-value {
+          font-size: var(--font-size-16);
+          font-weight: 700;
+        }
+      }
+      .form-group {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        margin: 0;
+        /* Stacked, each piece takes its own height: a taller group beside this one must not push the field down. */
+        > label,
+        .form-fields,
+        .hint {
+          flex: none;
+        }
+      }
+      /* Depletion decides whether an artifact keeps working: it comes first, larger. */
+      .form-group:has([name="system.depletion"]) {
+        grid-column: 1 / -1;
+        order: -1;
+        input {
+          font-size: var(--font-size-16);
+          font-weight: 700;
+        }
+      }
+    }
+    .item-description p > strong:first-child {
+      color: var(--cy-accent-text);
+    }
+  }
+
+  /* Equipment: sober number blocks with a coloured bar on top; the value is the field itself. */
+  .cypher.item.family-equipment .item-details {
+    .item-blocks {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 0.4rem;
+      margin: 0 0 0.5rem;
+    }
+    .item-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.15rem;
+      min-width: 0;
+      padding: 0.35rem 0.25rem 0.3rem;
+      border-top: 3px solid var(--cy-accent);
+      background: var(--cy-row);
+      text-align: center;
+    }
+    .item-block-value {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-height: 2rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      label {
+        min-width: 0;
+      }
+    }
+    .item-block-value input,
+    .item-block-value select {
+      width: 100%;
+      min-width: 0;
+      height: 2rem;
+      padding: 0 0.15rem;
+      border-color: transparent;
+      background: none;
+      color: var(--cy-text);
+      font-weight: 700;
+      text-align: center;
+      &:hover,
+      &:focus {
+        border-color: var(--cy-accent-text);
+        background: rgb(0 0 0 / 25%);
+      }
+    }
+    .item-block-value input {
+      font-size: 1.25rem;
+    }
+    .item-block-value select {
+      font-size: var(--font-size-13);
+      text-align-last: center;
+    }
+    .item-block-label {
+      font-size: var(--font-size-11);
+      letter-spacing: 0.04em;
+      color: var(--cy-muted);
+    }
+    .item-block-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .item-rest {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      .form-group {
+        flex: 1 1 10rem;
+        margin: 0;
+      }
+      .item-fact {
+        margin: 0;
+      }
+    }
+  }
+
+  /* Book sidebars and margin references inside compendium descriptions. */
+  .cypher-sidebar {
+    margin: 0.5rem 0;
+    padding: 0.25rem 0.75rem;
+    border-left: 3px solid var(--color-border-highlight, #ff6400);
+    background: rgb(0 0 0 / 5%);
+    h4 {
+      margin: 0.25rem 0;
+      border: none;
+    }
+  }
+  .cypher-see-also {
+    margin: 0.25rem 0;
+    font-size: var(--font-size-12);
+    font-style: italic;
+    opacity: 0.8;
+    p {
+      margin: 0;
+    }
+  }
+}

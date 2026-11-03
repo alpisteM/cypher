@@ -1,0 +1,10 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <section class="note-block">
+    <h4 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.biography.label"}}</h4>
+    {{formInput systemFields.biography value=systemSource.biography enriched=enriched.biography toggled=true}}
+  </section>
+  <section class="note-block">
+    <h4 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.notes.label"}}</h4>
+    {{formInput systemFields.notes value=systemSource.notes enriched=enriched.notes toggled=true}}
+  </section>
+</section>

@@ -1,0 +1,88 @@
+<section class="tab advancement {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <section class="advancements">
+    <h4 class="cy-heading"><span class="rule-hint" data-tooltip="CYPHER.Sheet.AdvancementsHint">{{localize "CYPHER.Actor.Character.FIELDS.advancements.label"}}</span></h4>
+    {{#if locked}}
+      <ol class="plain advancement-list">
+        {{#each advancements as |adv|}}
+          <li class="cy-row {{#if adv.bought}}bought{{/if}}">
+            <span class="name"><span class="rule-hint" data-tooltip="{{adv.hint}}">{{localize adv.label}}</span>{{#if adv.otherChoice}} ({{localize adv.otherChoice}}){{/if}}</span>
+            {{#if adv.bought}}
+              <i class="fa-solid fa-circle-check bought-mark" inert></i>
+            {{else if @root.editable}}
+              <button type="button" class="cy-button" data-action="buyAdvancement" data-key="{{adv.key}}"
+                {{#if adv.reason}}disabled data-tooltip="{{localize adv.reason}}"{{/if}}>
+                {{localize "CYPHER.Sheet.Buy"}} · {{localize "CYPHER.Sheet.BuyCost" xp=@root.config.advancementCost}}
+              </button>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ol>
+    {{else}}
+      <p class="hint">{{localize "CYPHER.Sheet.AdvancementHint"}}</p>
+      <ul class="plain advancement-list">
+        {{#each advancements as |adv|}}
+          <li class="cy-row">
+            <label class="advancement-check">
+              {{formInput adv.field value=adv.bought}}
+              <span class="name rule-hint" data-tooltip="{{adv.hint}}">{{localize adv.label}}</span>
+            </label>
+          </li>
+        {{/each}}
+      </ul>
+      {{formGroup systemFields.advancements.fields.otherChoice value=systemSource.advancements.otherChoice localize=true}}
+    {{/if}}
+    {{#if pending.any}}
+      <div class="pending">
+        {{#if pending.focus}}
+          <button type="button" class="cy-button cy-button--primary" data-action="pickFreeAbility" data-kind="focus">
+            <i class="fa-solid fa-bolt" inert></i> {{localize "CYPHER.Sheet.PendingFocus" count=pending.focus}}
+          </button>
+        {{/if}}
+        {{#if pending.genre}}
+          <button type="button" class="cy-button cy-button--primary" data-action="pickFreeAbility" data-kind="genre">
+            <i class="fa-solid fa-star" inert></i> {{localize "CYPHER.Sheet.PendingGenre" count=pending.genre}}
+          </button>
+        {{/if}}
+      </div>
+    {{/if}}
+    {{formGroup systemFields.resourcePoints value=systemSource.resourcePoints localize=true}}
+  </section>
+
+  <section class="arcs">
+    <h4 class="cy-heading">
+      {{localize "CYPHER.Actor.Character.FIELDS.arcs.label"}}
+      {{#if editable}}
+        <button type="button" class="cy-add" data-action="newArc"
+          aria-label="{{localize 'CYPHER.Sheet.NewArc'}}"><i class="fa-solid fa-plus" inert></i></button>
+      {{/if}}
+    </h4>
+    <ol class="plain arc-list">
+      {{#each arcs as |arc|}}
+        <li class="arc {{arc.status}}" data-arc-id="{{arc.id}}">
+          <div class="arc-header">
+            <strong>{{arc.name}}</strong>
+            <span class="hint">{{localize arc.statusLabel}} · {{localize "CYPHER.Sheet.ArcSteps" steps=arc.steps}}</span>
+          </div>
+          {{#if arc.description}}<p>{{arc.description}}</p>{{/if}}
+          <div class="arc-controls">
+            {{#if @root.isGM}}
+              {{#if arc.active}}
+                <button type="button" class="cy-button" data-action="arcEvent" data-event="step">{{localize "CYPHER.Sheet.ArcStep"}}</button>
+                <button type="button" class="cy-button" data-action="arcEvent" data-event="climaxSuccess">{{localize "CYPHER.Sheet.ArcClimaxSuccess"}}</button>
+                <button type="button" class="cy-button" data-action="arcEvent" data-event="climaxFailure">{{localize "CYPHER.Sheet.ArcClimaxFailure"}}</button>
+              {{/if}}
+              {{#if arc.succeeded}}
+                <button type="button" class="cy-button" data-action="arcEvent" data-event="resolution">{{localize "CYPHER.Sheet.ArcResolution"}}</button>
+              {{/if}}
+            {{/if}}
+            {{#if (and @root.editable arc.open)}}
+              <button type="button" class="cy-button" data-action="arcEvent" data-event="abandon">{{localize "CYPHER.Sheet.ArcAbandon"}}</button>
+            {{/if}}
+          </div>
+        </li>
+      {{else}}
+        <li class="hint">{{localize "CYPHER.Sheet.NoArcs"}}</li>
+      {{/each}}
+    </ol>
+  </section>
+</section>

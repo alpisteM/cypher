@@ -1,0 +1,29 @@
+{{#if (or entries.length (not @root.locked))}}
+<div class="grant-list grant-group" data-grant-list="{{list}}">
+  <h4 class="cy-heading">{{localize label}}</h4>
+  <ol class="plain">
+    {{#each entries as |entry|}}
+      <li class="grant cy-row" data-index="{{entry.index}}">
+        {{#if entry.choice}}
+          <span class="name choice">{{entry.name}}</span>
+        {{else}}
+          <button type="button" class="name cy-link {{#unless entry.found}}missing{{/unless}}" data-action="openGrant" data-uuid="{{entry.uuid}}">
+            {{entry.name}}
+          </button>
+        {{/if}}
+        {{#if @root.locked}}
+          <span class="grant-number">{{localize ../numberLabel}} {{entry.number}}</span>
+        {{else}}
+          <label>{{localize ../numberLabel}}
+            <input type="number" name="{{../list}}Number.{{entry.index}}" value="{{entry.number}}" min="1" step="1" />
+          </label>
+          <button type="button" class="icon remove-grant" data-action="removeGrant" data-list="{{../list}}" data-index="{{entry.index}}"
+            aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+        {{/if}}
+      </li>
+    {{else}}
+      <li class="hint">{{localize "CYPHER.Item.Sentence.DropHint"}}</li>
+    {{/each}}
+  </ol>
+</div>
+{{/if}}

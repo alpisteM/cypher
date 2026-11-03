@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { fitsGenre, matchesChoice, migrateGenre, moduleCypherTable } from "../module/rules/content.mjs";
+
+describe("moduleCypherTable", () => {
+  const table = uuid => ({ active: true, flags: { cypher: { cypherTable: uuid } } });
+  it("takes the first active module that names a table", () => {
+    expect(
+      moduleCypherTable([{ active: true }, { ...table("A"), active: false }, table("B"), table("C")])
+    ).toBe("B");
+  });
+  it("gives null when none does", () => {
+    expect(moduleCypherTable([])).toBeNull();
+    expect(moduleCypherTable([{ active: true, flags: {} }])).toBeNull();
+  });
+});
+
+describe("fitsGenre", () => {
+  it("fits an item with no genre tag in any genre", () => {
+    expect(fitsGenre([], "dungeonFantasy")).toBe(true);
+  });
+
+  it("fits every item when the genre is standard", () => {
+    expect(fitsGenre(["spaceOpera"], "standard")).toBe(true);
+  });
+
+  it("lets Real World (action) take Real World items", () => {
+    expect(fitsGenre(["realWorld"], "realWorldAction")).toBe(true);
+  });
+
+  it("keeps a space opera item out of dungeon fantasy", () => {
+    expect(fitsGenre(["spaceOpera"], "dungeonFantasy")).toBe(false);
+    expect(fitsGenre(["spaceOpera", "dungeonFantasy"], "dungeonFantasy")).toBe(true);
+  });
+
+  it("fits everything for an unknown genre key", () => {
+    expect(fitsGenre(["spaceOpera"], "unknownGenre")).toBe(true);
+  });
+});
+
+describe("matchesChoice", () => {
+  const sword = { type: "weapon", system: { weight: "medium", families: ["sword"] } };
+
+  it("matches the type and any weight when none is given", () => {
+    expect(matchesChoice(sword, { type: "weapon", weights: [], families: [] })).toBe(true);
+  });
+
+  it("filters by weight", () => {
+    expect(matchesChoice(sword, { type: "weapon", weights: ["light"], families: [] })).toBe(false);
+    expect(matchesChoice(sword, { type: "weapon", weights: ["light", "medium"], families: [] })).toBe(true);
+  });
+
+  it("filters by family", () => {
+    expect(matchesChoice(sword, { type: "weapon", weights: [], families: ["axe"] })).toBe(false);
+    expect(matchesChoice(sword, { type: "weapon", weights: [], families: ["sword"] })).toBe(true);
+  });
+
+  it("rejects another item type", () => {
+    expect(
+      matchesChoice(
+        { type: "armor", system: { weight: "medium" } },
+        { type: "weapon", weights: [], families: [] }
+      )
+    ).toBe(false);
+  });
+});
+
+describe("migrateGenre", () => {
+  it("maps the old fantasy key to dungeon fantasy", () => {
+    expect(migrateGenre("fantasy")).toBe("dungeonFantasy");
+  });
+
+  it("keeps a known key and resets an unknown one", () => {
+    expect(migrateGenre("spaceOpera")).toBe("spaceOpera");
+    expect(migrateGenre("nonsense")).toBe("standard");
+  });
+});

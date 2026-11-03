@@ -1,0 +1,11 @@
+<div class="picker-detail">
+  {{#if preview}}
+    <div class="picker-preview cypher item {{preview.classes}}">{{{preview.html}}}</div>
+    <div class="picker-actions">
+      <button type="button" class="cy-button cy-button--primary" data-action="choose"><i class="fa-solid fa-check" inert></i>
+        {{localize "CYPHER.Picker.Choose"}}</button>
+    </div>
+  {{else}}
+    <p class="hint">{{localize "CYPHER.Picker.SelectHint"}}</p>
+  {{/if}}
+</div>

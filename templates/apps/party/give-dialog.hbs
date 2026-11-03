@@ -1,0 +1,12 @@
+<div class="party-give-list">
+  {{#each choices as |choice|}}
+    <label>
+      <input type="radio" name="actor" value="{{choice.id}}" {{checked choice.selected}} />
+      <span class="name">{{choice.name}}</span>
+      {{#if @root.isCypher}}
+        <span class="count">{{choice.count}}/{{choice.limit}}</span>
+        {{#if choice.over}}<i class="fa-solid fa-triangle-exclamation warn" data-tooltip="CYPHER.Inventory.OverLimit" role="img" aria-label="{{localize 'CYPHER.Inventory.OverLimit'}}"></i>{{/if}}
+      {{/if}}
+    </label>
+  {{/each}}
+</div>

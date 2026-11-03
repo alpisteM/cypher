@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import {
+  creationWarnings,
+  extraPointsLeft,
+  focusPicksNeeded,
+  poolChoiceBonuses,
+  lowerSkillLevel,
+  poolTotals,
+  withoutSlotChoices,
+  raiseSkillLevel,
+  replaceExtraPoints
+} from "../module/rules/creation.mjs";
+
+/** A complete, legal plan: Fast Warrior who Bears a Halo of Fire. */
+const legal = () => ({
+  descriptors: ["Fast"],
+  secondDescriptor: false,
+  type: "Warrior",
+  focus: "Bears a Halo of Fire",
+  extra: { might: 3, speed: 3, intellect: 0 },
+  coreSkills: ["Athletics", "Perception"],
+  thirdSkill: "",
+  inability: "",
+  grantedSkills: ["Running"],
+  focusPicks: ["a", "b"],
+  equipmentRoute: "bundle",
+  equipment: []
+});
+
+describe("poolTotals", () => {
+  it("adds the type and descriptor bonuses and the extra points to 8/8/8", () => {
+    const totals = poolTotals({
+      bonuses: [
+        { might: 3, speed: 1, intellect: 0 },
+        { might: 0, speed: 2, intellect: 0 }
+      ],
+      extra: { might: 3, speed: 3 }
+    });
+    expect(totals).toEqual({ might: 14, speed: 14, intellect: 8 });
+  });
+});
+
+describe("extraPointsLeft", () => {
+  it("counts down from 6", () => {
+    expect(extraPointsLeft({ might: 3, speed: 3, intellect: 0 })).toBe(0);
+    expect(extraPointsLeft({ might: 2 })).toBe(4);
+    expect(extraPointsLeft({ might: 8 })).toBe(-2);
+  });
+});
+
+describe("replaceExtraPoints", () => {
+  it("adds the points on a first run", () => {
+    expect(replaceExtraPoints({ max: 8, value: 8 }, 0, 3)).toEqual({ max: 11, value: 11 });
+  });
+  it("swaps the points of an earlier run instead of adding to them", () => {
+    expect(replaceExtraPoints({ max: 11, value: 11 }, 3, 0)).toEqual({ max: 8, value: 8 });
+    expect(replaceExtraPoints({ max: 11, value: 9 }, 3, 6)).toEqual({ max: 14, value: 12 });
+  });
+  it("treats missing points as 0 and never goes below 0", () => {
+    expect(replaceExtraPoints({ max: 8, value: 8 })).toEqual({ max: 8, value: 8 });
+    expect(replaceExtraPoints({ max: 11, value: 1 }, 3, 0)).toEqual({ max: 8, value: 0 });
+  });
+});
+
+describe("focusPicksNeeded", () => {
+  it("is 2 at tier 1 and one more per tier", () => {
+    expect(focusPicksNeeded(1)).toBe(2);
+    expect(focusPicksNeeded(4)).toBe(5);
+  });
+});
+
+describe("creationWarnings", () => {
+  it("is empty for a complete, legal character", () => {
+    expect(creationWarnings(legal())).toEqual([]);
+  });
+
+  it("flags missing sentence parts", () => {
+    const plan = { ...legal(), descriptors: [], type: null, focus: null };
+    expect(creationWarnings(plan)).toEqual(
+      expect.arrayContaining(["missingDescriptor", "missingType", "missingFocus"])
+    );
+  });
+
+  it("asks for a second descriptor when the species gives one", () => {
+    expect(creationWarnings({ ...legal(), secondDescriptor: true })).toContain("missingSecondDescriptor");
+    const human = { ...legal(), secondDescriptor: true, descriptors: ["Fast", "Brash"] };
+    expect(creationWarnings(human)).toEqual([]);
+  });
+
+  it("flags extra points that don't add up to 6", () => {
+    expect(creationWarnings({ ...legal(), extra: { might: 2 } })).toContain("extraPoints");
+  });
+
+  it("flags two equal core skills", () => {
+    expect(creationWarnings({ ...legal(), coreSkills: ["Athletics", " athletics"] })).toContain(
+      "duplicateSkill"
+    );
+  });
+
+  it("flags a core skill the sentence already trains (INT-13)", () => {
+    expect(creationWarnings({ ...legal(), coreSkills: ["Running", "Perception"] })).toContain(
+      "overlappingSkill"
+    );
+  });
+
+  it("flags a third skill without an inability", () => {
+    expect(creationWarnings({ ...legal(), thirdSkill: "Climbing" })).toContain("thirdSkillNoInability");
+    expect(creationWarnings({ ...legal(), thirdSkill: "Climbing", inability: "Charm" })).toEqual([]);
+  });
+
+  it("flags a third skill equal to a core skill", () => {
+    const plan = { ...legal(), thirdSkill: "Perception", inability: "Charm" };
+    expect(creationWarnings(plan)).toContain("duplicateSkill");
+  });
+
+  it("asks for two tier 1 focus abilities", () => {
+    expect(creationWarnings({ ...legal(), focusPicks: ["a"] })).toContain("focusPicks");
+  });
+
+  it("checks hand-picked equipment against the book's counts", () => {
+    const equipment = [{ price: "expensive" }, { price: "expensive" }];
+    expect(creationWarnings({ ...legal(), equipmentRoute: "manual", equipment })).toContain("bundleCount");
+    expect(creationWarnings({ ...legal(), equipmentRoute: "bundle", equipment })).toEqual([]);
+  });
+});
+
+describe("raiseSkillLevel / lowerSkillLevel", () => {
+  it("moves one step: inability, practiced, trained, specialized, expert", () => {
+    expect(raiseSkillLevel("trained")).toBe("specialized");
+    expect(raiseSkillLevel("inability")).toBe("practiced");
+    expect(lowerSkillLevel("specialized")).toBe("trained");
+  });
+
+  it("stops at specialized: expert only comes from an ability that allows it (p. 20)", () => {
+    expect(raiseSkillLevel("specialized")).toBe("specialized");
+    expect(raiseSkillLevel("expert")).toBe("expert");
+  });
+
+  it("stops at inability going down", () => {
+    expect(lowerSkillLevel("inability")).toBe("inability");
+  });
+});
+
+describe("poolChoiceBonuses", () => {
+  const choices = [{ points: 2, stats: ["speed", "might"] }];
+
+  it("adds the points to the chosen Pool", () => {
+    expect(poolChoiceBonuses(choices, ["might"])).toEqual({ might: 2, speed: 0, intellect: 0 });
+  });
+
+  it("falls back to the first Pool offered when nothing valid is chosen", () => {
+    expect(poolChoiceBonuses(choices, [])).toEqual({ might: 0, speed: 2, intellect: 0 });
+    expect(poolChoiceBonuses(choices, ["intellect"])).toEqual({ might: 0, speed: 2, intellect: 0 });
+  });
+});
+
+describe("withoutSlotChoices", () => {
+  it("forgets the bundle choices of the slot that changed and keeps the others", () => {
+    const choices = { "type:0": "Item.a", "type:3": "Item.b", "focus:0": "Item.c" };
+    expect(withoutSlotChoices(choices, "type")).toEqual({ "focus:0": "Item.c" });
+    expect(choices).toEqual({ "type:0": "Item.a", "type:3": "Item.b", "focus:0": "Item.c" });
+  });
+});

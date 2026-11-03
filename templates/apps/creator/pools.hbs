@@ -1,0 +1,36 @@
+<section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="pools">
+  <p>{{localize "CYPHER.Creator.PoolsHint"}}</p>
+  <table class="pool-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>{{localize "CYPHER.Creator.Base"}}</th>
+        <th>{{localize "CYPHER.Creator.Bonus"}}</th>
+        <th>{{localize "CYPHER.Creator.Extra"}}</th>
+        <th>{{localize "CYPHER.Creator.Total"}}</th>
+        <th>{{localize "CYPHER.Sheet.Edge"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each pools as |pool|}}
+        <tr class="stat-{{pool.stat}}">
+          <th>{{localize pool.label}}</th>
+          <td>{{pool.base}}</td>
+          <td>+{{pool.bonus}}</td>
+          <td class="extra">
+            <button type="button" class="icon" data-action="extraPoint" data-stat="{{pool.stat}}" data-delta="-1"
+              aria-label="{{localize 'CYPHER.Creator.PointLess'}}" data-tooltip="{{localize 'CYPHER.Creator.PointLess'}}"><i class="fa-solid fa-minus" inert></i></button>
+            <span>{{pool.extra}}</span>
+            <button type="button" class="icon" data-action="extraPoint" data-stat="{{pool.stat}}" data-delta="1"
+              aria-label="{{localize 'CYPHER.Creator.PointMore'}}" data-tooltip="{{localize 'CYPHER.Creator.PointMore'}}"><i class="fa-solid fa-plus" inert></i></button>
+          </td>
+          <td><strong>{{pool.total}}</strong></td>
+          <td>{{pool.edge}}</td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  <p class="points-left {{#unless (eq pointsLeft 0)}}warning{{/unless}}">
+    {{localize "CYPHER.Creator.PointsLeft" points=pointsLeft}}
+  </p>
+</section>

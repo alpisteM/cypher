@@ -1,0 +1,1364 @@
+{
+  "TYPES": {
+    "Actor": {
+      "character": "Character",
+      "npc": "NPC",
+      "party": "Party"
+    },
+    "Item": {
+      "type": "Type",
+      "descriptor": "Descriptor",
+      "focus": "Focus",
+      "species": "Species",
+      "ability": "Ability",
+      "skill": "Skill",
+      "cypher": "Cypher",
+      "artifact": "Artifact",
+      "equipment": "Equipment",
+      "weapon": "Weapon",
+      "armor": "Armor"
+    }
+  },
+  "CYPHER": {
+    "Actor": {
+      "Party": {
+        "FIELDS": {
+          "members": { "label": "Members" },
+          "done": { "label": "Finished choosing" }
+        }
+      },
+      "Character": {
+        "FIELDS": {
+          "currency": {
+            "label": "Currency"
+          },
+          "showCurrency": {
+            "label": "Show currency"
+          },
+          "biography": {
+            "label": "Biography"
+          },
+          "notes": {
+            "label": "Notes"
+          },
+          "tier": {
+            "label": "Tier"
+          },
+          "xp": {
+            "label": "XP"
+          },
+          "effort": {
+            "label": "Effort"
+          },
+          "cypherLimit": {
+            "label": "Cypher Limit"
+          },
+          "resourcePoints": {
+            "label": "Resource Points"
+          },
+          "pools": {
+            "label": "Pools",
+            "might": {
+              "label": "Might",
+              "value": {
+                "label": "Current"
+              },
+              "max": {
+                "label": "Maximum"
+              },
+              "edge": {
+                "label": "Edge"
+              }
+            },
+            "speed": {
+              "label": "Speed",
+              "value": {
+                "label": "Current"
+              },
+              "max": {
+                "label": "Maximum"
+              },
+              "edge": {
+                "label": "Edge"
+              }
+            },
+            "intellect": {
+              "label": "Intellect",
+              "value": {
+                "label": "Current"
+              },
+              "max": {
+                "label": "Maximum"
+              },
+              "edge": {
+                "label": "Edge"
+              }
+            }
+          },
+          "wounds": {
+            "label": "Wounds",
+            "minor": {
+              "label": "Minor",
+              "value": {
+                "label": "Taken"
+              },
+              "max": {
+                "label": "Maximum"
+              }
+            },
+            "moderate": {
+              "label": "Moderate",
+              "value": {
+                "label": "Taken"
+              },
+              "max": {
+                "label": "Maximum"
+              }
+            },
+            "major": {
+              "label": "Major",
+              "value": {
+                "label": "Taken"
+              },
+              "max": {
+                "label": "Maximum"
+              }
+            }
+          },
+          "recoveries": {
+            "label": "Recoveries Used",
+            "action": {
+              "label": "One Action"
+            },
+            "tenMinutes": {
+              "label": "Ten Minutes"
+            },
+            "oneHour": {
+              "label": "One Hour"
+            },
+            "tenHours": {
+              "label": "Ten Hours"
+            },
+            "bonus": {
+              "label": "Recovery Bonus"
+            }
+          },
+          "advancements": {
+            "label": "Advancements This Tier",
+            "capabilities": {
+              "label": "Increasing Capabilities"
+            },
+            "perfection": {
+              "label": "Moving Toward Perfection"
+            },
+            "effort": {
+              "label": "Extra Effort"
+            },
+            "skill": {
+              "label": "Skill"
+            },
+            "other": {
+              "label": "Other"
+            },
+            "otherChoice": {
+              "label": "Other Advancement"
+            }
+          },
+          "arcs": {
+            "label": "Character Arcs",
+            "element": {
+              "id": {
+                "label": "ID"
+              },
+              "name": {
+                "label": "Name"
+              },
+              "description": {
+                "label": "Description"
+              },
+              "steps": {
+                "label": "Steps"
+              },
+              "status": {
+                "label": "Status"
+              },
+              "free": {
+                "label": "Free"
+              }
+            }
+          },
+          "proficiencies": {
+            "label": "Used Freely",
+            "weapons": {
+              "label": "Weapons"
+            },
+            "armor": {
+              "label": "Armor"
+            }
+          },
+          "creation": {
+            "label": "Creation",
+            "extraPoints": {
+              "label": "Extra Pool Points",
+              "might": {
+                "label": "Might"
+              },
+              "speed": {
+                "label": "Speed"
+              },
+              "intellect": {
+                "label": "Intellect"
+              }
+            }
+          }
+        }
+      },
+      "NPC": {
+        "FIELDS": {
+          "level": {
+            "label": "Level"
+          },
+          "description": {
+            "label": "Description"
+          },
+          "notes": {
+            "label": "Notes"
+          },
+          "health": {
+            "label": "Health",
+            "value": {
+              "label": "Current"
+            },
+            "max": {
+              "label": "Maximum"
+            }
+          },
+          "armor": {
+            "label": "Armor"
+          },
+          "movement": {
+            "label": "Movement"
+          },
+          "modifications": {
+            "label": "Modifications"
+          },
+          "combat": {
+            "label": "Combat"
+          },
+          "attacks": {
+            "label": "Attacks"
+          },
+          "object": {
+            "label": "Object",
+            "hint": "Its level is both its Armor and its health."
+          },
+          "originalLevel": {
+            "label": "Original Level"
+          },
+          "excess": {
+            "label": "Excess Damage"
+          }
+        },
+        "Attack": {
+          "BlockOrDodge": "Block or Dodge",
+          "NoPoolDamage": "No Pool damage",
+          "NoWound": "No wound (Pool damage only)",
+          "FIELDS": {
+            "name": { "label": "Name" },
+            "wound": { "label": "Wound" },
+            "area": { "label": "Area" },
+            "stat": {
+              "label": "Defense roll",
+              "hint": "Stat the target rolls to defend; Block or Dodge if blank."
+            },
+            "poolDamage": { "label": "Pool damage", "amount": { "label": "Pool damage amount" } }
+          }
+        }
+      }
+    },
+    "Item": {
+      "Base": {
+        "FIELDS": {
+          "description": {
+            "label": "Description"
+          },
+          "genres": {
+            "label": "Genres",
+            "hint": "Genres this item belongs to. Empty: every genre."
+          }
+        }
+      },
+      "Physical": {
+        "FIELDS": {
+          "quantity": {
+            "label": "Quantity"
+          },
+          "price": {
+            "label": "Price"
+          }
+        }
+      },
+      "Skill": {
+        "FIELDS": {
+          "level": {
+            "label": "Level"
+          },
+          "stat": {
+            "label": "Stat"
+          },
+          "defense": {
+            "label": "Defense",
+            "hint": "The kind of defense this skill covers. It starts chosen when you roll that defense."
+          },
+          "assets": {
+            "label": "Asset",
+            "hint": "Only assets that always apply to this skill, such as one from an ability. They start filled in when you roll it."
+          }
+        }
+      },
+      "Ability": {
+        "FIELDS": {
+          "cost": {
+            "label": "Cost",
+            "value": {
+              "label": "Cost"
+            },
+            "pools": {
+              "label": "Paid From"
+            },
+            "plus": {
+              "label": "Can Spend More (+)"
+            }
+          },
+          "activation": {
+            "label": "Activation"
+          },
+          "tier": {
+            "label": "Tier"
+          },
+          "origin": {
+            "label": "Origin"
+          },
+          "genreList": {
+            "label": "Genre Ability List",
+            "hint": "For genre abilities: the genre whose list it belongs to."
+          }
+        }
+      },
+      "Weapon": {
+        "FIELDS": {
+          "weight": {
+            "label": "Weight"
+          },
+          "damage": {
+            "label": "Damage",
+            "hint": "Leave empty to use the weight's base damage (2/4/6)."
+          },
+          "range": {
+            "label": "Range"
+          },
+          "equipped": {
+            "label": "Equipped"
+          },
+          "families": {
+            "label": "Weapon Families",
+            "hint": "Families a type may use freely, e.g. axes or swords."
+          }
+        }
+      },
+      "Equipment": {
+        "FIELDS": {
+          "shield": {
+            "label": "Shield",
+            "hint": "A shield keeps its own wound track and can absorb a wound on a successful block."
+          },
+          "equipped": {
+            "label": "Equipped"
+          },
+          "wounds": {
+            "label": "Wounds",
+            "minor": { "value": { "label": "Minor Wounds" }, "max": { "label": "Minor Capacity" } },
+            "moderate": { "value": { "label": "Moderate Wounds" }, "max": { "label": "Moderate Capacity" } },
+            "major": { "value": { "label": "Major Wounds" }, "max": { "label": "Major Capacity" } }
+          }
+        }
+      },
+      "Armor": {
+        "StepsLabel": "Block / Dodge steps",
+        "FIELDS": {
+          "weight": {
+            "label": "Weight"
+          },
+          "equipped": {
+            "label": "Equipped"
+          }
+        }
+      },
+      "Cypher": {
+        "FIELDS": {
+          "kind": {
+            "label": "Kind"
+          },
+          "level": {
+            "label": "Level"
+          },
+          "powerLevel": {
+            "label": "Power Level",
+            "hint": "Manifest cyphers: the power level table they come from."
+          },
+          "powerBoost": {
+            "label": "Power Boost",
+            "hint": "An optional superhero cypher that boosts one of the character's abilities."
+          },
+          "nonstandard": {
+            "label": "Nonstandard",
+            "hint": "Breaks the normal cypher rules, for example with a fixed duration."
+          }
+        },
+        "NonstandardIcon": "NS",
+        "NonstandardHint": "Nonstandard: this cypher doesn't follow the normal cypher rules."
+      },
+      "Artifact": {
+        "FIELDS": {
+          "level": {
+            "label": "Level"
+          },
+          "depletion": {
+            "label": "Depletion"
+          },
+          "depleted": {
+            "label": "Depleted"
+          }
+        }
+      },
+      "Sentence": {
+        "Benefits": "Benefits",
+        "DropHint": "Drop items here.",
+        "Remove": "Remove",
+        "FIELDS": {
+          "pools": {
+            "label": "Pool Bonuses",
+            "might": {
+              "label": "Might"
+            },
+            "speed": {
+              "label": "Speed"
+            },
+            "intellect": {
+              "label": "Intellect"
+            }
+          },
+          "edge": {
+            "label": "Edge of Choice",
+            "hint": "Points of Edge the player assigns to a stat of their choice."
+          },
+          "wounds": {
+            "label": "Extra Wounds",
+            "minor": {
+              "label": "Minor"
+            },
+            "moderate": {
+              "label": "Moderate"
+            },
+            "major": {
+              "label": "Major"
+            }
+          },
+          "skills": {
+            "label": "Skill Training",
+            "hint": "One skill per line. Separate alternatives with | (e.g. Climbing | Jumping)."
+          },
+          "abilities": {
+            "label": "Abilities"
+          },
+          "poolChoices": {
+            "label": "Pool Bonuses of Choice",
+            "hint": "Points the player adds to one of the Pools offered."
+          }
+        },
+        "Choice": "Choose: {item}"
+      },
+      "Type": {
+        "FIELDS": {
+          "weapons": {
+            "label": "Weapons Used Freely"
+          },
+          "armor": {
+            "label": "Armor Used Freely"
+          },
+          "bundle": {
+            "label": "Equipment Bundle"
+          },
+          "bundleNotes": {
+            "label": "Bundle Notes",
+            "hint": "Money and anything else in the bundle that is not an item."
+          },
+          "backgrounds": {
+            "label": "Background Options",
+            "hint": "One per line."
+          },
+          "weaponFamilies": {
+            "label": "Weapon Families Used Freely"
+          }
+        }
+      },
+      "Focus": {
+        "FIELDS": {
+          "equipment": {
+            "label": "Additional Equipment"
+          }
+        }
+      },
+      "Species": {
+        "FIELDS": {
+          "secondDescriptor": {
+            "label": "Second Descriptor",
+            "hint": "The character also takes a second descriptor (e.g. Human)."
+          }
+        }
+      }
+    },
+    "Stat": {
+      "Might": "Might",
+      "Speed": "Speed",
+      "Intellect": "Intellect",
+      "Any": "Any"
+    },
+    "Difficulty": {
+      "Routine": "Routine",
+      "Simple": "Simple",
+      "Standard": "Standard",
+      "Demanding": "Demanding",
+      "Difficult": "Difficult",
+      "Challenging": "Challenging",
+      "Intimidating": "Intimidating",
+      "Formidable": "Formidable",
+      "Heroic": "Heroic",
+      "Immortal": "Immortal",
+      "Impossible": "Impossible"
+    },
+    "Skill": {
+      "Inability": "Inability",
+      "Practiced": "Practiced",
+      "Trained": "Trained",
+      "Specialized": "Specialized",
+      "Expert": "Expert"
+    },
+    "Wound": {
+      "MinorHint": "No penalty. Once the boxes are full, new minor wounds become moderate.",
+      "ModerateHint": "The last box hinders all actions by 1. Once the boxes are full, new moderate wounds become major.",
+      "MajorHint": "Each one hinders all actions by 1. The last box means death.",
+      "Minor": "Minor",
+      "Moderate": "Moderate",
+      "Major": "Major"
+    },
+    "Range": {
+      "Immediate": "Immediate",
+      "Short": "Short",
+      "Long": "Long",
+      "VeryLong": "Very Long"
+    },
+    "Recovery": {
+      "ActionHint": "Removes no wounds. As a Last action, the roll gets +2.",
+      "TenMinutesHint": "Also removes all minor wounds.",
+      "OneHourHint": "Also removes one moderate wound or all minor wounds.",
+      "TenHoursHint": "Also removes all moderate wounds, and you can give up one of them to remove all minor wounds. A difficulty 6 Might task removes one major wound too. Afterward, a new day starts.",
+      "Action": "One Action",
+      "TenMinutes": "Ten Minutes",
+      "OneHour": "One Hour",
+      "TenHours": "Ten Hours"
+    },
+    "Advancement": {
+      "CapabilitiesHint": "+4 points to your Pool maximums, split as you like.",
+      "PerfectionHint": "+1 to an Edge of your choice.",
+      "EffortHint": "+1 to your Effort, up to 6.",
+      "SkillHint": "Become trained in a skill, or take another skill option: cancel an inability, or specialize from tier 2.",
+      "OtherHint": "Replaces one of the four: Recovery, Focus, Armor, Weapons or Genre.",
+      "Capabilities": "Increasing Capabilities",
+      "Perfection": "Moving Toward Perfection",
+      "Effort": "Extra Effort",
+      "Skill": "Skill",
+      "Other": "Other",
+      "OtherRecovery": "Recovery",
+      "OtherFocus": "Focus",
+      "OtherArmor": "Armor",
+      "OtherWeapons": "Weapons",
+      "OtherGenre": "Genre",
+      "SkillTrain": "Become trained in a skill",
+      "SkillSpecialize": "Trained to specialized in a skill",
+      "SkillCancelInability": "Remove an inability",
+      "SkillAbility": "Become trained in one of your abilities",
+      "OtherRecoveryHint": "+2 to recovery rolls.",
+      "OtherFocusHint": "Another focus ability of your tier or lower.",
+      "OtherArmorHint": "Use all kinds of armor freely.",
+      "OtherWeaponsHint": "Use all kinds of weapons freely.",
+      "OtherGenreHint": "Another genre ability (tier 3 and higher)."
+    },
+    "Activation": {
+      "Action": "Action",
+      "FirstAction": "First Action",
+      "LastAction": "Last Action",
+      "Enabler": "Enabler",
+      "Time": "Minutes or Hours",
+      "Perpetual": "Perpetual"
+    },
+    "Origin": {
+      "Other": "Other",
+      "Genre": "Genre"
+    },
+    "Weight": {
+      "Light": "Light",
+      "Medium": "Medium",
+      "Heavy": "Heavy",
+      "LightShort": "L",
+      "MediumShort": "M",
+      "HeavyShort": "H"
+    },
+    "CypherKind": {
+      "Nonphysical": "Nonphysical",
+      "Manifest": "Manifest",
+      "Cypher": "Cypher",
+      "ManifestCypher": "Manifest Cypher",
+      "PowerBoostCypher": "Power Boost Cypher"
+    },
+    "Price": {
+      "Inexpensive": "Inexpensive",
+      "Moderate": "Moderately Priced",
+      "Expensive": "Expensive",
+      "VeryExpensive": "Very Expensive",
+      "Exorbitant": "Exorbitant"
+    },
+    "Duration": {
+      "LastAction": "Last action",
+      "OneMinute": "One minute",
+      "TenMinutes": "Ten minutes",
+      "OneHour": "One hour",
+      "OneWeek": "One week"
+    },
+    "Genre": {
+      "Standard": "Standard",
+      "RealWorld": "Real world",
+      "RealWorldAction": "Real world (action)",
+      "DungeonFantasy": "Dungeon fantasy",
+      "SwordsSorcery": "Swords & sorcery",
+      "EpicFantasy": "Epic fantasy",
+      "HardSciFi": "Hard science fiction",
+      "SpaceOpera": "Space opera",
+      "Postapocalypse": "Postapocalypse",
+      "Superhero": "Superhero"
+    },
+    "Defense": {
+      "Block": "Block",
+      "Dodge": "Dodge",
+      "Might": "Might Defense",
+      "Speed": "Speed Defense",
+      "Intellect": "Intellect Defense",
+      "StatShort": "Defense",
+      "Shield": {
+        "Title": "Block with {shield}",
+        "Reduce": "Reduce one step",
+        "Absorb": "Shield takes it",
+        "Broken": "{shield} is broken.",
+        "Content": "Your block succeeded against a {wound} wound. Should {shield} take it, or is the wound reduced one step?"
+      }
+    },
+    "Setting": {
+      "Genre": {
+        "Name": "Genre",
+        "Hint": "Sets the suggested time to treat wounds and which compendium content is offered when creating and advancing characters."
+      },
+      "MajorRally": {
+        "Name": "Rally Major Wounds",
+        "Hint": "Allow characters to rally a major wound by spending 10 Might, as in superheroic games."
+      },
+      "CypherTable": {
+        "Name": "Cypher Table",
+        "Hint": "RollTable the Cyphers panel starts on; if empty, a table named by a content module. Results can link cypher items or be plain text."
+      },
+      "ShowAllGenres": {
+        "Name": "Offer Every Genre",
+        "Hint": "Let players see compendium content from every genre when creating and advancing characters, not only the world's genre."
+      },
+      "ContentSources": {
+        "Name": "Content Sources",
+        "Label": "Choose Compendia",
+        "Hint": "Item compendia offered when creating and advancing characters. Unticked compendia stay available in the Compendium tab.",
+        "None": "There are no Item compendia."
+      }
+    },
+    "Rule": {
+      "Light": "Light weapon: eased by one step; may be used as a First action.",
+      "Heavy": "Heavy weapon: a Last action, used with two hands.",
+      "NotFreelyUsed": "Not freely used: hindered by one step.",
+      "Area": "Area attack: Effort on damage adds less per level.",
+      "IgnoreArmor": "The damage ignores Armor.",
+      "AllyHelps": "An ally helps: one asset.",
+      "ArmorNotFreelyUsed": "Armor not freely used hinders Speed tasks.",
+      "ArmorBlock": "{name}: Block eased by {steps}.",
+      "ArmorDodge": "{name}: Dodge hindered by {steps}.",
+      "AreaDodge": "Area attack: Dodge hindered by 1.",
+      "LuckyShot": "Lucky shot at an unseen foe (1 XP): hindered by 4.",
+      "Guarding": "Guarding: eased by 1.",
+      "DrawnAttack": "Drew this attack with an Intellect action: hindered by 2."
+    },
+    "RuleSource": {
+      "Light": "Light weapon",
+      "NotFreelyUsed": "Weapon not freely used",
+      "AllyHelps": "Ally",
+      "ArmorNotFreelyUsed": "Armor not freely used",
+      "AreaDodge": "Area attack",
+      "LuckyShot": "Lucky shot (1 XP)",
+      "Guarding": "Guarding",
+      "DrawnAttack": "Drew the attack"
+    },
+    "Task": {
+      "Rules": "Rules",
+      "Title": "Task",
+      "Roll": "Roll",
+      "Stat": "Stat",
+      "Difficulty": "Difficulty",
+      "NotAnnounced": "Not announced",
+      "DifficultyNotAnnounced": "Difficulty not announced",
+      "NoSkill": "No skill",
+      "Assets": "Asset steps",
+      "AssetsHint": "At most 2. Someone using their action to help gives 1, or 2 if trained or better in the task, and none with an inability. A successful complementary action gives 1. Help with defenses counts on all defense tasks until the helper's next turn.",
+      "EaseHint": "Steps from the situation. For example: defenses against a distracted foe are eased for one round (1 step at most, however many distract it), and a guarding character's Speed task to stop a foe is eased.",
+      "HinderHint": "Steps from the situation. For example: attacking a guarding target is hindered by 1, and so is a Speed task to get past a guarding NPC.",
+      "EffortEase": "Effort to ease",
+      "EffortDamage": "Effort to damage",
+      "FreeEffort": "Free Effort",
+      "Ease": "Other easing steps",
+      "Hinder": "Other hindering steps",
+      "Eased": "Eased {steps}",
+      "Hindered": "Hindered {steps}",
+      "SourceAssets": "Assets",
+      "SourceEffort": "Effort",
+      "SourceWounds": "Wounds",
+      "SourceOther": "Other",
+      "Rule": "Rule",
+      "Details": "Details",
+      "CostLabel": "Cost",
+      "DifficultyTarget": "Difficulty {difficulty} ({label}), target {target}",
+      "DifficultyFromTo": "Difficulty {base} → {difficulty} ({label}), target {target}",
+      "CostOf": "Cost {cost} of {pool}",
+      "Success": "Success",
+      "Failure": "Failure",
+      "Intrusion": "GM intrusion!",
+      "MinorEffect": "Minor effect (or +3 damage)",
+      "MajorEffect": "Major effect (or +4 damage)",
+      "Refunded": "The action is free: {cost} points not spent.",
+      "Damage": "Damage: {damage}",
+      "Targets": "Targets: {names}",
+      "Treatment": "Treat a {wound} wound ({time})",
+      "RestMajor": "Rest: remove a major wound",
+      "Routine": "Routine: automatic success",
+      "Rerolled": "Rerolled for 1 XP by {name}: {die}",
+      "Initiative": "Initiative",
+      "InitiativeFormula": "Initiative {formula}"
+    },
+    "Warning": {
+      "characterOnly": "Only characters can do this.",
+      "notRollable": "This item can't be rolled.",
+      "maxEffort": "Effort is already at its maximum of 6.",
+      "effortScore": "That's more Effort than the character's Effort score.",
+      "notEnoughPoints": "Not enough points in that Pool.",
+      "cannotRally": "This wound can't be rallied.",
+      "noWound": "No wound of that severity.",
+      "notEnoughMight": "Not enough Might to rally.",
+      "noRecoveries": "No recoveries left today.",
+      "recoveryUsed": "That recovery was already used today.",
+      "notEnoughXP": "Not enough XP.",
+      "gmOnly": "Only the GM can do this.",
+      "needsGM": "A GM must be connected to do this.",
+      "notAllowed": "You can't do that.",
+      "noTargets": "Target one or more tokens first.",
+      "targetMissing": "A target no longer exists and was skipped.",
+      "damageNPCOnly": "{name} isn't an NPC: characters take wounds, not damage.",
+      "noCharacter": "You need a character of your own to pay for this.",
+      "noDefender": "You need a character of your own to defend.",
+      "noTaker": "Select or assign a character to take the attack.",
+      "noAnswerer": "You need a character of your own to answer: be assigned one, or select its token.",
+      "shieldBroken": "This shield is broken: it can't take wounds until it is repaired.",
+      "notUsable": "Only a character's cyphers and artifacts can be used.",
+      "depletionEmpty": "No depletion set: this artifact never depletes.",
+      "depletionUnknown": "Depletion not understood (use e.g. \"1 in 1d6\"): this artifact never depletes.",
+      "artifactDepleted": "{name} is depleted.",
+      "noCypherTable": "There is no RollTable to draw cyphers from.",
+      "notAnAbility": "Only abilities can go in this list.",
+      "missingItem": "Could not find {uuid}; it was skipped.",
+      "alreadyBought": "This advancement was already bought this tier.",
+      "otherTaken": "An \"Other\" advancement was already bought this tier.",
+      "unknownAdvancement": "Unknown advancement.",
+      "capabilityPoints": "Split exactly 4 points among the Pools.",
+      "chooseStat": "Choose a stat.",
+      "chooseSkill": "Choose a skill.",
+      "chooseOption": "Choose an option.",
+      "chooseAbility": "Choose an ability.",
+      "noPendingAbility": "There is no free ability of that kind to choose.",
+      "arcName": "Give the arc a name.",
+      "arcState": "The arc can't do that now.",
+      "abilityTier": "That ability is above the character's tier.",
+      "noFocus": "The character has no focus.",
+      "skillMaxed": "That skill is already specialized; only an ability can make it expert.",
+      "npcOnly": "Only an NPC that isn't an object can attack.",
+      "unknownAttack": "That attack no longer exists.",
+      "attackCharactersOnly": "Targets that aren't characters were left out of the attack.",
+      "alreadyDefended": "That character already defended against this attack.",
+      "alreadyAnswered": "This character has already answered.",
+      "taskCardMissing": "The task card of {name} was deleted. Reset the row to ask again.",
+      "noShield": "Your character has no equipped, unbroken shield."
+    },
+    "Notify": {
+      "Dead": "{name} has taken their last major wound.",
+      "Rallied": "Rallied a {wound} wound for {cost} Might.",
+      "DamageTaken": "{name} takes {taken} damage (health {health}).",
+      "DamageDefeated": "{name} takes {taken} damage and is defeated.",
+      "DamageObject": "{name} takes {taken} damage (level {level}).",
+      "DamageBroken": "{name} takes {taken} damage and is broken (level {level}).",
+      "DamageDestroyed": "{name} takes {taken} damage and is destroyed.",
+      "DamagePool": "{name} takes damage to {stat} (Pool {value}).",
+      "DamagePoolWound": "{name} takes damage to {stat} (Pool {value}) and a {wound} wound.",
+      "Rerolled": "Rerolled a {die}; keeping {kept}."
+    },
+    "Sheet": {
+      "Label": "Cypher Sheet",
+      "Details": "Details",
+      "Tab": {
+        "abilities": "Abilities",
+        "skills": "Skills",
+        "cyphers": "Cyphers",
+        "equipment": "Equipment",
+        "advancement": "Arc & Advancement",
+        "notes": "Notes"
+      },
+      "SentenceA": "I am a",
+      "SentenceAn": "I am an",
+      "Who": "who",
+      "DropHint": "Drag a {type} item onto the sheet.",
+      "Current": "Current",
+      "Max": "Max",
+      "Edge": "Edge",
+      "PoolField": "{pool} · {field}",
+      "WeaponUse": "Weapon Use",
+      "ArmorUse": "Armor Use",
+      "FreeUse": "Use",
+      "FreeUseHint": "Kinds you can freely use, with no penalty.",
+      "FreeUseAlso": "Also: {list}",
+      "Increase": "Increase {label}",
+      "Decrease": "Decrease {label}",
+      "RollStat": "Roll {stat}",
+      "Dead": "Dead",
+      "Hindered": "All tasks hindered by {steps}",
+      "Rally": "Rally: spend {cost} Might",
+      "Treat": "Treat this wound",
+      "Recoveries": "Recoveries",
+      "ResetRecoveries": "New day: reset recoveries",
+      "NonRestRecovery": "Non-rest recovery",
+      "NonRestRecoveryHint": "Spend a recovery against an ongoing effect: it takes its time, but gives no points and removes no wounds. It can come with a new defense.",
+      "NonRestRecoveryCard": "{name} spends the {recovery} recovery with no benefit, against an ongoing effect.",
+      "NonRestRecoveryKey": "Recovery",
+      "NonRestDefense": "Defense to attempt",
+      "NonRestNoDefense": "None",
+      "NonRestSpend": "Spend",
+      "RecoveryActionHint": "Take the recovery as an action, or as a Last action for +2 points?",
+      "LastActionBonus": "Last action (+2)",
+      "RestChoiceHint": "Which wounds does this rest remove?",
+      "Edit": "Edit",
+      "Delete": "Delete",
+      "NoDescription": "No description.",
+      "Create": "Create {type}",
+      "Character": "Character",
+      "Abilities": "Abilities",
+      "UseAbility": "Use this ability",
+      "Skills": "Skills",
+      "RollSkill": "Roll this skill",
+      "NoSkills": "No skills yet.",
+      "OverLimit": "Over the cypher limit!",
+      "Cyphers": "Cyphers",
+      "Artifacts": "Artifacts",
+      "Weapons": "Weapons",
+      "Attack": "Attack with this weapon",
+      "Armor": "Armor",
+      "ArmorSteps": "Steps",
+      "ArmorEffects": "Block eased {steps}, Dodge hindered {steps}",
+      "ArmorEffectsSpeed": "Block eased {steps}, Dodge hindered {steps}, all Speed tasks hindered {speed}",
+      "SkillAssets": "x{count}",
+      "SkillAssetsHint": "Permanent assets: they start filled in when you roll this skill.",
+      "Equipment": "Equipment",
+      "Equip": "Equip",
+      "Unequip": "Unequip",
+      "AdvancementHint": "Edit mode: tick or untick by hand to correct mistakes. Nothing is posted to chat.",
+      "TargetNumber": "Target number",
+      "DamageInflicted": "Damage Inflicted",
+      "WoundInflicted": "{wound} wound",
+      "PoolDamageInflicted": "{amount} {stat}",
+      "StatDefense": "{stat} defense",
+      "UnnamedAttack": "Attack",
+      "AddAttack": "Add attack",
+      "NoAttacks": "No attacks. Switch to Edit mode to add some.",
+      "ObjectHint": "Level = Armor and health.",
+      "ObjectBroken": "Broken",
+      "ObjectDestroyed": "Destroyed",
+      "ApplyDamage": "Apply damage (Armor reduces it)",
+      "ApplyDamageIgnoreArmor": "Apply damage, ignoring Armor",
+      "DamageAmount": "Damage",
+      "PlayerIntrusion": "Player intrusion (1 XP)",
+      "PlayerIntrusionHint": "Propose a way the situation changes in your favor. The XP is only spent if the GM accepts.",
+      "AskGM": "Ask the GM",
+      "Optional": "Optional",
+      "SpendXP": "Spend",
+      "SpendXPTitle": "Spend XP",
+      "SpendXPHint": "Spend XP on something with no button of its own, such as a lucky shot. Posts to chat.",
+      "SpendXPAmount": "XP to spend",
+      "SpendXPReason": "What for",
+      "PlayerIntrusionLabel": "Player intrusion",
+      "PlayerIntrusionCost": "1 XP",
+      "Intrusions": "Intrusions",
+      "CypherLimit": "Cypher limit",
+      "RecoveryRollHint": "Recovery roll: 1d6 + tier + recovery bonus.",
+      "RecoveriesHint": "Four a day, in any order. Each gives the recovery roll in points, split among your Pools as you like.",
+      "WoundsHint": "Four ways to heal: rally, treatment, rest and healing abilities.",
+      "AdvancementsHint": "Four per tier, 4 XP each, each one once per tier. The fourth takes you to the next tier.",
+      "UseCypher": "Use cypher",
+      "UseArtifact": "Use artifact",
+      "DepletedArtifact": "Depleted",
+      "DepletedArtifactHint": "Depleted: this artifact can't be used any more.",
+      "ShieldBroken": "Broken",
+      "UseCypherConfirm": "Use {name}? It is used up and removed.",
+      "And": "and",
+      "ReplaceSentence": "Replace",
+      "ReplaceSentenceHint": "This replaces the following, and takes back what they gave the character:",
+      "RemoveSentence": "Remove",
+      "RemoveSentenceHint": "Remove {name} and take back what it gave the character, including:",
+      "PlayMode": "Play",
+      "EditMode": "Edit",
+      "Buy": "Buy",
+      "BuyCost": "{xp} XP",
+      "PendingFocus": "Choose a focus ability ({count})",
+      "PendingGenre": "Choose a genre ability ({count})",
+      "NewArc": "New Arc",
+      "NewArcHint": "Your first arc is free; each later one costs 1 XP.",
+      "ArcSteps": "Steps: {steps}",
+      "ArcStep": "+ Step",
+      "ArcClimaxSuccess": "Climax: success",
+      "ArcClimaxFailure": "Climax: failure",
+      "ArcResolution": "Resolution",
+      "ArcAbandon": "Abandon",
+      "NoArcs": "No character arcs yet.",
+      "CreateCharacter": "Create Character",
+      "CreateCharacterHint": "Build this character step by step: sentence, Pools, skills and equipment."
+    },
+    "RecoveryCard": {
+      "Title": "Recovery: {recovery}",
+      "Roll": "{formula}: die {die}, {points} points",
+      "Removed": "Wounds removed: {wounds}",
+      "Pending": "Points to distribute: {points}",
+      "Lost": "Points lost, no room in the Pools: {points}",
+      "Distribute": "Distribute",
+      "Left": "Points left to distribute: {points}",
+      "Apply": "Apply"
+    },
+    "Card": {
+      "ApplyDamage": "Apply {damage} damage",
+      "ApplyDamageShort": "Apply",
+      "DamagePool": "Damage to {name}",
+      "DamagePoolLabel": "Pool that takes the damage",
+      "ApplyDamageEffect": "Apply {damage} and take the effect",
+      "Reroll": "Reroll (1 XP)",
+      "ChangeVerdict": "Change verdict",
+      "GMIntrusion": "GM intrusion (2 XP)",
+      "AcceptIntrusion": "Accept (spends the XP)",
+      "RefuseIntrusion": "Refuse",
+      "UsedCypher": "Uses {name}",
+      "ReceivedCypher": "Receives {name}",
+      "UsedArtifact": "Uses {name}",
+      "DepletionRoll": "Depletion {die}: {total}",
+      "LastUse": "Last use: the artifact is now depleted.",
+      "Level": "Level {level}",
+      "CostsAction": "Costs your action"
+    },
+    "NPCAttack": {
+      "Title": "{npc} (level {level}) attacks {target}",
+      "TitleUntargeted": "{npc} (level {level}) attacks",
+      "Wound": "{wound} wound",
+      "NoWound": "no wound",
+      "Difficulty": "difficulty {difficulty}",
+      "Area": "area",
+      "PoolDamage": "{amount} {stat} damage",
+      "DefendStat": "Defend ({stat})",
+      "Defense": {
+        "shield": "Shield",
+        "none": "Don't defend"
+      },
+      "AnyoneHint": "No character was targeted: anyone with a character can defend once.",
+      "Reset": "Reset this result",
+      "ResetHint": "Clear this result so the character can defend again. A wound already taken isn't undone: fix it on the sheet.",
+      "Take": "Take the attack",
+      "TakeHint": "Step in front of this hit with your character. It hits you automatically, with one more minor wound, and you can't do it again until the start of your next turn.",
+      "TakeNotUndone": "Part of the hit on {name} couldn't be given back: fix it on the sheet.",
+      "Result": {
+        "TakenBy": "{taker} took the attack for {name}, with one more minor wound",
+        "Pending": "{name} is defending…",
+        "Avoided": "{name}: avoided ({defense})",
+        "Reduced": "{name}: reduced to {wound} ({defense})",
+        "Taken": "{name}: took a {wound} wound ({defense})",
+        "Shield": "{name}: blocked, the shield took it",
+        "Blocked": "{name}: blocked (no wound)",
+        "None": "{name}: didn't defend, took a {wound} wound",
+        "PoolTaken": "{name}: took {amount} {stat} damage ({defense})",
+        "PoolNone": "{name}: didn't defend, took {amount} {stat} damage"
+      }
+    },
+    "RollRequest": {
+      "Steps": "Net steps eased: {steps}",
+      "Awaiting": "Awaiting the GM",
+      "NotRevealed": "Not revealed to the player yet",
+      "PoolChanged": "Requested {requested}, rolled {rolled}",
+      "Who": "Who rolls",
+      "Anyone": "Nobody chosen: anyone with a character can answer.",
+      "AnyoneHint": "Nobody was chosen: anyone with a character can answer once.",
+      "Label": "Label",
+      "Show": "Difficulty shown",
+      "Visible": "Visible",
+      "Hint": "Hint",
+      "Hidden": "Hidden",
+      "HintEasy": "Easy",
+      "HintAverage": "Average",
+      "HintDifficult": "Difficult",
+      "HintImpossible": "Impossible",
+      "Hazard": "Hazard",
+      "HazardHint": "The roll is a defense, and failure has a consequence.",
+      "OnFailure": "On a failure: {consequence}",
+      "NoConsequence": "Choose a wound or Pool damage to send this hazard.",
+      "AreaHint": "Dodge is hindered 1 step.",
+      "Wound": "Wound",
+      "NoWound": "None",
+      "PoolDamage": "Pool damage",
+      "Area": "Area",
+      "Defense": "Defense",
+      "BlockOrDodge": "Block or Dodge",
+      "Request": "Request",
+      "Title": "Roll Request",
+      "Row": "{name}: {text}",
+      "Roll": "Roll",
+      "Rolling": "Rolling…",
+      "Rolled": "Rolled",
+      "Reveal": "Reveal",
+      "RevealAll": "Reveal all",
+      "Reset": "Reset",
+      "ResetHint": "Clear this result so the character can answer again. A consequence already applied isn't undone: fix it on the sheet."
+    },
+    "Intrusion": {
+      "GMTitle": "GM Intrusion",
+      "PlayerTitle": "Player Intrusion",
+      "OnTask": "The GM intrudes on this task.",
+      "Free": "A free intrusion on {name}: no XP is awarded.",
+      "Award": "{name} gains {xp} XP.",
+      "SharePrompt": "Choose who gets 1 of those XP:",
+      "Shared": "{name} gave 1 XP to {recipient}.",
+      "NoRecipient": "No other player has a character, so {name} keeps both.",
+      "React": "React: player intrusion (1 XP)",
+      "Proposed": "{name} proposes a player intrusion for {xp} XP. Awaiting the GM.",
+      "Accepted": "The GM accepted the intrusion; {name} spends {xp} XP.",
+      "Refused": "The GM refused the intrusion; {name} keeps the XP."
+    },
+    "SheetLog": {
+      "Change": "{label}: {from} → {to}",
+      "PoolMax": "{pool} maximum",
+      "PoolEdge": "{pool} Edge",
+      "Wounds": "{wound} wounds",
+      "WoundMax": "{wound} wound capacity",
+      "Used": "used",
+      "Available": "available",
+      "Bought": "bought",
+      "NotBought": "not bought"
+    },
+    "Arc": {
+      "Active": "Active",
+      "Succeeded": "Climax succeeded",
+      "Failed": "Climax failed",
+      "Resolved": "Resolved",
+      "Abandoned": "Abandoned"
+    },
+    "Choice": {
+      "Title": "Choices for {name}",
+      "Edge": "+1 Edge to",
+      "Skill": "Trained in",
+      "FocusPicks": "Focus abilities (choose {count})",
+      "Tier": "tier {tier}",
+      "Picked": "{count}/{needed} chosen",
+      "NoAbilities": "This focus has no abilities for your tier yet.",
+      "Apply": "Apply",
+      "Pool": "+{points} to the Pool"
+    },
+    "Progress": {
+      "XPSpent": "−{xp} XP ({total} left)",
+      "XPGained": "+{xp} XP ({total} total)",
+      "SpendsXP": "{name} spends {xp} XP",
+      "NewDay": "{name} starts a new day",
+      "StoryAward": "Story award: +{xp} XP",
+      "AwardedTo": "To {names}.",
+      "Bought": "{name} buys {advancement}",
+      "PoolPoints": "+{points} {stat}",
+      "EdgeUp": "+1 {stat} Edge",
+      "EffortUp": "Effort {effort}",
+      "SkillTrained": "Trained in {skill}",
+      "SkillLevel": "{skill}: {level}",
+      "RecoveryBonus": "+{bonus} to recovery rolls",
+      "AllArmor": "Uses all armor freely",
+      "AllWeapons": "Uses all weapons freely",
+      "AbilityGained": "Gains {ability}",
+      "ResourcePoints": "+{points} resource points",
+      "NewTier": "{name} reaches tier {tier}",
+      "PendingFocus": "Choose a new focus ability.",
+      "PendingGenre": "Choose a genre ability.",
+      "FreeAbility": "{name} gains {ability}",
+      "ArcStarted": "{name} starts the arc {arc}",
+      "FirstArcFree": "First arc: free",
+      "Arc": {
+        "step": "{name} makes progress in {arc}",
+        "climaxSuccess": "{name} succeeds at the climax of {arc}",
+        "climaxFailure": "{name} fails at the climax of {arc}",
+        "resolution": "{name} resolves {arc}",
+        "abandon": "{name} abandons {arc}"
+      },
+      "Warning": {
+        "skillTier": "Normally not allowed at this tier, unless an ability allows it.",
+        "genreTier": "Genre abilities from this advancement are normally for tier 3 and higher."
+      },
+      "ResourcePoint": "+{points} resource point"
+    },
+    "Dialog": {
+      "BuyAnyway": "Buy it anyway?",
+      "CapabilitiesHint": "Split {points} points among your Pools.",
+      "EdgeStat": "+1 Edge to",
+      "EffortHint": "Your Effort becomes {effort}.",
+      "SkillVariant": "Kind",
+      "SkillName": "New skill",
+      "SkillNameHint": "For \"Become trained in a skill\".",
+      "SkillExisting": "Skill",
+      "SkillExistingHint": "For specializing or removing an inability.",
+      "SkillAbility": "Ability",
+      "Combat": "Attack or defense",
+      "CombatHint": "The skill is attacking or defending, or the ability is an attack.",
+      "Choose": {
+        "focus": "Choose a Focus Ability",
+        "genre": "Choose a Genre Ability"
+      }
+    },
+    "Picker": {
+      "Filter": "Filter…",
+      "Empty": "Nothing found in the world or the compendiums.",
+      "DropHint": "You can also drop an item here.",
+      "Choose": "Choose",
+      "SelectHint": "Click an entry to read its description.",
+      "WrongType": "That item can't go here.",
+      "NothingInGenre": "Nothing here fits this world's genre.",
+      "ShowAll": "Show every genre"
+    },
+    "PartySheet": {
+      "Title": "Party",
+      "Tab": {
+        "party": "Party",
+        "advancement": "Advancement & Arcs",
+        "awards": "Item Awards",
+        "claims": "Claims"
+      },
+      "Condition": {
+        "dead": "Dead",
+        "hindered": "Hindered",
+        "wounded": "Wounded",
+        "unhurt": "Unhurt"
+      },
+      "NotMembers": "Not in the party:",
+      "Remove": "Remove from the party",
+      "ManageMembers": "Show or hide Remove from the party",
+      "GMIntrusion": "GM intrusion on {name} (2 XP)",
+      "NotCharacter": "Only a character can join the party.",
+      "NoParty": "There is no party with one of your characters.",
+      "NoToken": "A party can't be placed on a scene.",
+      "PoolAbbr": {
+        "might": "MGT",
+        "speed": "SPD",
+        "intellect": "INT"
+      },
+      "PoolLine": "{pool} {value} of {max}",
+      "AdvancementAbbr": {
+        "capabilities": "Cap",
+        "perfection": "Edge",
+        "effort": "Eff",
+        "skill": "Skill",
+        "other": "Other"
+      },
+      "RecoveryShort": {
+        "action": "1A",
+        "tenMinutes": "10M",
+        "oneHour": "1H",
+        "tenHours": "10H"
+      },
+      "Wounds": "Wounds",
+      "WoundLine": "{severity} {value} of {max}",
+      "RecoveryUsed": "{recovery}: used",
+      "RecoveryAvailable": "{recovery}: available",
+      "Hindered": "Hindered",
+      "HinderedSteps": "Hindered {steps}",
+      "NoPlayers": "Nobody is in the party yet. Drop a character here to add them."
+    },
+    "Awards": {
+      "Chose": "chose",
+      "Choosing": "choosing",
+      "BackToAwards": "Nobody asked: back to Item Awards",
+      "Assign": "Assign",
+      "Roll": "Roll",
+      "RollAll": "Roll all ties",
+      "WithdrawHint": "Withdraw: back to Item Awards",
+      "Asked": "Asked: {names}",
+      "Winner": "Goes to {name}",
+      "Want": "I want it",
+      "Done": "I'm done choosing",
+      "NoClaims": "Nothing is up for claims.",
+      "AwardMany": "Award {count} items",
+      "AwardOne": "Award 1 item",
+      "EndClaims": "End claims",
+      "EndClaimsHint": "Everything in Claims goes back to Item Awards, and the claims are cleared.",
+      "Add": "Add",
+      "Draw": "Draw from a table",
+      "RevealSelected": "Reveal selected ({count})",
+      "RowMenuFor": "More actions for {name}",
+      "GiveTo": "Give to…",
+      "Reroll": "Reroll",
+      "Discard": "Discard",
+      "Empty": "Add items here, or drop one. Players see nothing until you reveal it.",
+      "Revealed": "{count} items are up for claims",
+      "RevealedOne": "1 item is up for claims",
+      "OpenClaims": "Open Claims",
+      "RollTitle": "Roll-off",
+      "RollLine": "{item}: {rounds}. {winner} gets it.",
+      "AwardTitle": "Items awarded",
+      "GotLine": "{item} goes to {actor}.",
+      "OverLimitLine": "{actor} is over the cypher limit.",
+      "GiveFailed": "{item} couldn't be given to {actor}. It stays with the party.",
+      "PartyGone": "That party no longer exists.",
+      "WhoClaims": "Who is this for?",
+      "Choose": "Choose",
+      "NotMember": "You have no character in this party."
+    },
+    "Inventory": {
+      "Table": "Table",
+      "Count": "How many",
+      "Draw": "Draw",
+      "Choose": "Choose a cypher",
+      "AddItem": "Add an item",
+      "Item": "Item",
+      "Type": "Type",
+      "Level": "Level",
+      "Give": "Give to a character",
+      "GiveTitle": "Give {name}",
+      "OverLimit": "This goes over the character's cypher limit: they must use or discard a cypher first.",
+      "NoResult": "That table gave no cypher."
+    },
+    "XPManager": {
+      "Title": "Experience",
+      "Character": "Character",
+      "SelectAll": "Select all",
+      "ForceAdvancement": "10 or more XP: the GM may ask the player to spend some on an advancement.",
+      "NoArc": "No active arc",
+      "NoCharacters": "There are no characters.",
+      "StoryAward": "Story award to the selected:",
+      "Reason": "Reason (optional)",
+      "NoneSelected": "Select at least one character."
+    },
+    "Creator": {
+      "Title": "Create Character: {name}",
+      "Step": {
+        "sentence": "1. Sentence",
+        "pools": "2. Pools",
+        "skills": "3. Skills",
+        "equipment": "4. Equipment",
+        "summary": "5. Summary"
+      },
+      "Slot": {
+        "descriptor": "Descriptor",
+        "descriptor2": "Second Descriptor",
+        "species": "Species",
+        "type": "Type",
+        "focus": "Focus"
+      },
+      "SentenceHint": "I am a [descriptor] [species] [type] who [focus].",
+      "Optional": "optional",
+      "Choose": "Choose…",
+      "Change": "Change",
+      "Clear": "Clear",
+      "PointLess": "Remove a point",
+      "PointMore": "Add a point",
+      "ChooseSlot": "Choose a {slot}",
+      "DropOrChoose": "Drop an item here or choose from the list.",
+      "FocusPicks": "Choose 2 tier 1 abilities.",
+      "PoolsHint": "Every Pool starts at 8. Your type and descriptor add fixed points; spread 6 more as you like.",
+      "Base": "Base",
+      "Bonus": "Sentence",
+      "Extra": "Extra",
+      "Total": "Total",
+      "PointsLeft": "Extra points left: {points}",
+      "SkillsHint": "Choose two skills from your genre. The first one is your background skill.",
+      "BackgroundSkill": "Background skill",
+      "CoreSkill": "Second skill",
+      "OptionalSkill": "Third skill (optional)",
+      "OptionalSkillHint": "Take a third skill in exchange for an inability in a significant skill.",
+      "ThirdSkill": "Third skill",
+      "GrantedSkills": "From your sentence",
+      "NoGrantedSkills": "None yet.",
+      "Bundle": "Take the type's equipment bundle",
+      "Manual": "Choose items yourself",
+      "ManualHint": "Drop items below. The book allows clothing, money for one moderate item, and at most:",
+      "NoBundle": "The chosen type has no bundle items.",
+      "Background": "Background",
+      "BackgroundPick": "Choose one from your type…",
+      "Warnings": "Check before creating",
+      "WarningsHint": "These are warnings only: the GM may allow exceptions.",
+      "WarningCount": "Warnings: {count}",
+      "Back": "Back",
+      "Next": "Next",
+      "Create": "Create",
+      "ChooseItem": "Choose…"
+    },
+    "Creation": {
+      "Warning": {
+        "missingDescriptor": "No descriptor chosen.",
+        "missingSecondDescriptor": "The species gives a second descriptor, but only one is chosen.",
+        "missingType": "No type chosen.",
+        "missingFocus": "No focus chosen.",
+        "extraPoints": "The 6 extra Pool points are not all spent (or too many are).",
+        "duplicateSkill": "Starting skills must all be different.",
+        "overlappingSkill": "A starting skill is already trained by your sentence; at tier 1 a skill can't be specialized this way.",
+        "thirdSkillNoInability": "A third skill needs an inability in exchange.",
+        "focusPicks": "Choose exactly 2 tier 1 focus abilities.",
+        "bundleCount": "More items than the book allows for some price, or items of another price.",
+        "bundleChoice": "A bundle item of your choice has not been chosen yet."
+      }
+    },
+    "GenreList": {
+      "Fantasy": "Fantasy",
+      "SciFi": "Science fiction"
+    },
+    "WeaponFamily": {
+      "Axe": "Axes",
+      "Knife": "Knives",
+      "Sword": "Swords"
+    },
+    "CypherPower": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "Advanced": "Advanced",
+      "High": "High",
+      "Ultra": "Ultra",
+      "Icon": {
+        "Low": "LOW",
+        "Medium": "MED",
+        "Advanced": "ADV",
+        "High": "HIGH",
+        "Ultra": "ULTRA"
+      }
+    }
+  }
+}

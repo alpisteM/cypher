@@ -1,0 +1,45 @@
+# Publishing a GitHub release tagged vX.Y.Z builds cypher.zip and attaches it
+# together with system.json, so Foundry can install from the "latest" manifest URL.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+      - name: Set version and download URL in system.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          VERSION="${TAG#v}"
+          jq --arg v "$VERSION" \
+             --arg d "https://github.com/$REPO/releases/download/$TAG/cypher.zip" \
+             '.version = $v | .download = $d' system.json > system.tmp && mv system.tmp system.json
+
+      - name: Build zip
+        run: |
+          FILES="system.json cypher.mjs LICENSE README.md CHANGELOG.md"
+          for dir in module templates styles lang assets; do
+            [ -d "$dir" ] && FILES="$FILES $dir"
+          done
+          zip -r cypher.zip $FILES
+
+      - name: Upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" cypher.zip system.json --clobber

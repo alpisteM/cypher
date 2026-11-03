@@ -1,0 +1,18 @@
+<div class="cypher cypher-card cypher-party-award">
+  <div class="cypher-card-title"><i class="{{icon}}" inert></i> {{title}}</div>
+  {{#if party}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="openClaims" data-visible="player" data-party="{{party}}">
+        <i class="fa-solid fa-hand" inert></i>
+        {{localize "CYPHER.Awards.OpenClaims"}}
+      </button>
+    </div>
+  {{/if}}
+  {{#if lines.length}}
+    <ul class="cypher-defense-results">
+      {{#each lines as |line|}}
+        <li{{#if line.gmOnly}} data-gm-only{{/if}}><span>{{line.text}}</span></li>
+      {{/each}}
+    </ul>
+  {{/if}}
+</div>

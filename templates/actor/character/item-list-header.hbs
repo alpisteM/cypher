@@ -1,0 +1,26 @@
+<li class="item-list-header">
+  <h4 class="cy-heading">
+    {{localize label}}
+    {{#if (and @root.editable (or (not gmOnly) @root.isGM))}}
+      <button
+        type="button"
+        class="cy-add"
+        data-action="createItem"
+        data-type="{{type}}"
+        aria-label="{{localize 'CYPHER.Sheet.Create' type=(localize (concat "TYPES.Item." type))}}"
+      ><i class="fa-solid fa-plus" inert></i></button>
+    {{/if}}
+  </h4>
+</li>
+{{#if columns}}
+  <li class="item-columns">
+    {{#if freeUse}}
+      {{> "systems/cypher/templates/actor/character/free-use.hbs" freeUse=freeUse}}
+    {{else}}
+      <span class="item-img"></span>
+      <span class="item-name"></span>
+    {{/if}}
+    {{#each columns as |column|}}<span class="item-detail" aria-hidden="true">{{localize column}}</span>{{/each}}
+    <span class="item-controls"></span>
+  </li>
+{{/if}}

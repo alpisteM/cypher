@@ -1,0 +1,280 @@
+/**
+ * Cards for the rolls that aren't tasks but can be rerolled with XP (p. 314): recovery and artifact
+ * depletion. The dice live in the card's flag, and a reroll keeps the best of them.
+ */
+import RecoveryDialog from "./applications/recovery-dialog.mjs";
+import {
+  CHAT_TEMPLATES,
+  cardActor,
+  owns,
+  queueCardWrite,
+  registerCardActions,
+  rerollPayer,
+  runAction,
+  woundLabel
+} from "./chat.mjs";
+import { rerollDepletion } from "./rules/artifact.mjs";
+import { canRerollRecovery, placeRecovery, recoveryFormula, rerollRecovery } from "./rules/recovery.mjs";
+import { spendXP } from "./rules/xp.mjs";
+import { SYSTEM_ID } from "./settings.mjs";
+
+const { renderTemplate } = foundry.applications.handlebars;
+
+/**
+ * @typedef {object} RecoveryCard  The `recovery` flag.
+ * @property {string} key                       Which recovery.
+ * @property {number} tier
+ * @property {number} bonus
+ * @property {number[]} dice                    Every d6 rolled.
+ * @property {number} points                    What the best die gives.
+ * @property {number} pending                   Points still to place.
+ * @property {number} lost                      Points no Pool had room for.
+ * @property {Record<string, number>} restored  Points placed, by Pool.
+ * @property {Record<string, number>} removed   Wounds the rest removed, by severity.
+ * @property {{die: number, by: string}[]} rerolls
+ */
+
+/**
+ * @typedef {object} DepletionCard  The `depletion` flag.
+ * @property {string} item      The artifact's UUID.
+ * @property {string} die       The depletion die, like "1d6".
+ * @property {number} min
+ * @property {number} max
+ * @property {number[]} dice    Every roll so far.
+ * @property {boolean} depleted
+ * @property {{die: number, by: string}[]} rerolls
+ */
+
+/**
+ * Register the cards' actions. Called during init, after registerChat.
+ */
+export function registerRerollCards() {
+  registerCardActions(ACTIONS);
+}
+
+/** Display name of a recovery. */
+const recoveryName = key => game.i18n.localize(CONFIG.CYPHER.recoveries[key]);
+
+/**
+ * Content of a recovery card from its flag.
+ * @param {RecoveryCard} card
+ * @returns {Promise<string>}
+ */
+export function renderRecoveryCard(card) {
+  const list = entries => entries.filter(([, amount]) => amount > 0);
+  const restored = list(Object.entries(card.restored))
+    .map(([stat, amount]) => `${game.i18n.localize(CONFIG.CYPHER.stats[stat])} +${amount}`)
+    .join(", ");
+  const removed = list(Object.entries(card.removed))
+    .map(([severity, amount]) => `${amount} ${woundLabel(severity)}`)
+    .join(", ");
+  return renderTemplate(CHAT_TEMPLATES.recovery, {
+    title: game.i18n.format("CYPHER.RecoveryCard.Title", { recovery: recoveryName(card.key) }),
+    roll: game.i18n.format("CYPHER.RecoveryCard.Roll", {
+      formula: recoveryFormula(card.tier, card.bonus),
+      die: Math.max(...card.dice),
+      points: card.points
+    }),
+    rerolls: card.rerolls,
+    restored,
+    removed: removed && game.i18n.format("CYPHER.RecoveryCard.Removed", { wounds: removed }),
+    pending: card.pending,
+    lost: card.lost,
+    canReroll: canRerollRecovery(card.dice)
+  });
+}
+
+/**
+ * Content of an artifact card. With no depletion roll, the artifact never depletes.
+ * @param {Item} item
+ * @param {DepletionCard|null} card
+ * @returns {Promise<string>}
+ */
+export async function renderArtifactCard(item, card) {
+  const details = [];
+  if (item.system.level) details.push(game.i18n.format("CYPHER.Card.Level", { level: item.system.level }));
+  if (card) {
+    const { die } = rerollDepletion(card.dice, card);
+    details.push(game.i18n.format("CYPHER.Card.DepletionRoll", { die: card.die, total: die }));
+  }
+  return renderTemplate(CHAT_TEMPLATES.item, {
+    item,
+    action: "CYPHER.Card.UsedArtifact",
+    details,
+    rerolls: card?.rerolls ?? [],
+    lastUse: !!card?.depleted,
+    canReroll: !!card?.depleted,
+    description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description, {
+      relativeTo: item,
+      secrets: false
+    })
+  });
+}
+
+/**
+ * Ask the player where a card's pending points go, and place them. On a failure the points stay
+ * pending, and Distribute on the card can try again.
+ * @param {ChatMessage} message
+ * @returns {Promise<void>}
+ */
+export async function distributeFromCard(message) {
+  try {
+    const data = await ACTIONS.distributeRecovery.collect(null, message);
+    if (data) await runAction("distributeRecovery", message, data);
+  } catch (error) {
+    ui.notifications.error(error.message, { localize: true });
+  }
+}
+
+/**
+ * Pay for a reroll from the payer's XP.
+ * @param {string} payerUuid
+ * @returns {Promise<Actor>}  The payer.
+ */
+async function payForReroll(payerUuid) {
+  const payer = await fromUuid(payerUuid);
+  const spent = spendXP(payer.system.xp, CONFIG.CYPHER.xp.reroll);
+  if (!spent.ok) throw new Error(`CYPHER.Warning.${spent.reason}`);
+  await payer.update({ "system.xp": spent.xp });
+  return payer;
+}
+
+/**
+ * Write what a placement changed: the Pools, then the card.
+ * @param {ChatMessage} message
+ * @param {Actor} actor
+ * @param {RecoveryCard} card
+ * @param {ReturnType<typeof placeRecovery>} placed
+ * @returns {Promise<RecoveryCard>}  The new card.
+ */
+async function writeRecovery(message, actor, card, placed) {
+  const updates = Object.entries(placed.restored)
+    .filter(([, amount]) => amount > 0)
+    .map(([stat]) => [`system.pools.${stat}.value`, placed.pools[stat].value]);
+  if (updates.length) await actor.update(Object.fromEntries(updates));
+  const next = {
+    ...card,
+    pending: placed.pending,
+    lost: card.lost + placed.lost,
+    restored: Object.fromEntries(
+      Object.entries(card.restored).map(([stat, amount]) => [stat, amount + (placed.restored[stat] ?? 0)])
+    )
+  };
+  await message.update({
+    content: await renderRecoveryCard(next),
+    [`flags.${SYSTEM_ID}.recovery`]: next
+  });
+  return next;
+}
+
+/** @type {Record<string, import("./chat.mjs").CardAction>} */
+const ACTIONS = {
+  /** The player places a recovery's pending points. */
+  distributeRecovery: {
+    async collect(_button, message) {
+      const card = message.getFlag(SYSTEM_ID, "recovery");
+      const allocation = await RecoveryDialog.prompt(
+        cardActor(message),
+        recoveryName(card.key),
+        card.pending
+      );
+      return allocation === undefined ? null : { allocation };
+    },
+    allowed(message, user) {
+      return message.getFlag(SYSTEM_ID, "recovery")?.pending > 0 && owns(cardActor(message), user);
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message, { allocation }) {
+      return queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "recovery");
+        const actor = cardActor(message);
+        await writeRecovery(
+          message,
+          actor,
+          card,
+          placeRecovery(actor.system.pools, card.pending, allocation)
+        );
+      });
+    }
+  },
+
+  /** Reroll a recovery for 1 XP. A better die adds the difference to the points still to place. */
+  rerollRecovery: {
+    collect: (_button, message) => rerollPayer(message),
+    allowed(message, user, { payer }) {
+      const card = message.getFlag(SYSTEM_ID, "recovery");
+      return !!card && canRerollRecovery(card.dice) && owns(fromUuidSync(payer), user);
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message, { payer: payerUuid }) {
+      return queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "recovery");
+        if (!canRerollRecovery(card.dice)) throw new Error("CYPHER.Warning.notAllowed");
+        const payer = await payForReroll(payerUuid);
+        const roll = await new Roll("1d6").evaluate();
+        const dice = [...card.dice, roll.total];
+        const best = rerollRecovery({ dice, tier: card.tier, bonus: card.bonus, points: card.points });
+        const actor = cardActor(message);
+        const next = await writeRecovery(
+          message,
+          actor,
+          {
+            ...card,
+            dice,
+            points: best.points,
+            rerolls: [...card.rerolls, { die: roll.total, by: payer.name }]
+          },
+          placeRecovery(actor.system.pools, card.pending + best.extra)
+        );
+        return {
+          die: roll.total,
+          kept: best.die,
+          messageId: message.id,
+          ask: best.extra > 0 && next.pending > 0
+        };
+      });
+    },
+    notify({ die, kept, messageId, ask }) {
+      ui.notifications.info(game.i18n.format("CYPHER.Notify.Rerolled", { die, kept }));
+      const message = game.messages.get(messageId);
+      if (ask && cardActor(message)?.isOwner) distributeFromCard(message);
+    }
+  },
+
+  /** Reroll a depletion roll that spent the artifact, for 1 XP. Any roll outside the range saves it. */
+  rerollDepletion: {
+    collect: (_button, message) => rerollPayer(message),
+    allowed(message, user, { payer }) {
+      const card = message.getFlag(SYSTEM_ID, "depletion");
+      return !!card?.depleted && !!fromUuidSync(card.item) && owns(fromUuidSync(payer), user);
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message, { payer: payerUuid }) {
+      return queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "depletion");
+        if (!card.depleted) throw new Error("CYPHER.Warning.notAllowed");
+        const item = await fromUuid(card.item);
+        if (!item) throw new Error("CYPHER.Warning.notAllowed");
+        const payer = await payForReroll(payerUuid);
+        const roll = await new Roll(card.die).evaluate();
+        const dice = [...card.dice, roll.total];
+        const { die, depleted } = rerollDepletion(dice, card);
+        const next = {
+          ...card,
+          dice,
+          depleted,
+          rerolls: [...card.rerolls, { die: roll.total, by: payer.name }]
+        };
+        if (!depleted) await item.update({ "system.depleted": false });
+        await message.update({
+          content: await renderArtifactCard(item, next),
+          [`flags.${SYSTEM_ID}.depletion`]: next
+        });
+        return { die: roll.total, kept: die };
+      });
+    },
+    notify({ die, kept }) {
+      ui.notifications.info(game.i18n.format("CYPHER.Notify.Rerolled", { die, kept }));
+    }
+  }
+};

@@ -1,0 +1,150 @@
+# User guide
+
+How to run a game with the Cypher system. It assumes you know the Cypher System rules; the system suggests, it never enforces: detected rules arrive pre-checked with a reason and can be unchecked, and everything can be fixed by hand.
+
+## World setup
+
+Open **Game Settings → Configure Settings → Cypher**:
+
+| Setting                | Effect                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| Genre                  | Sets the suggested time to treat wounds and which compendium content is offered in pickers and wizard |
+| Show all genres        | Shows items from every genre instead of only the world's genre                                        |
+| Content Sources (menu) | GM only. Picks which Item compendia feed character creation                                           |
+| Rally major wounds     | Allows rallying a major wound (a superhero genre rule), costing 10 Might                              |
+| Cypher table           | A RollTable used to draw random cyphers                                                               |
+
+## Your own content
+
+The system ships with no compendia. To play, create your content as Items in the Items directory: descriptors, species, types, foci, abilities, skills, equipment, weapons, armor, cyphers and artifacts. The creation wizard and the item pickers offer every world Item, along with any Item compendia you have.
+
+- A type, focus, descriptor or species lists what it gives (Pool bonuses, Edge, skills, abilities, equipment) in Edit mode on its sheet. Drop abilities and items on those lists.
+- To draw cyphers, create a RollTable whose results link your cyphers, and choose it in the **Cypher table** setting. A content module can also name a default table in its manifest, under `flags.cypher.cypherTable`; the setting wins.
+
+## Characters
+
+### Creating one
+
+Creating a character opens the **creation wizard** (it can be reopened from the sheet while the character is not marked as created). Five steps: Sentence, Pools, Skills, Equipment, Summary. Warnings (for example overlapping skills or unspent extra points) never block you; the GM may allow exceptions.
+
+The sentence is "I am a/an [descriptor] [species] [type] who [focus]". Dropping a descriptor, species, type or focus on the sheet replaces the previous one, applies its benefits (Pool bonuses, Edge, skills, abilities, wounds) and reverses them exactly if you remove it.
+
+### The sheet
+
+- **Header:** portrait, name, sentence, Tier, Effort, XP, and the **Play / Edit** toggle.
+- **Play mode** locks the structural values (Pool maximums, Edge, Effort, Tier, XP, cypher limit, recovery bonus). Pool current values stay editable with +/− or by typing, up to the maximum. **Spend**, next to XP, spends XP on something with no button of its own, such as a lucky shot, and posts a card.
+- **Edit mode** unlocks everything, for building or correcting by hand. Here a Pool can be typed above its maximum, for Perfected Form.
+- **Hand edits go to chat:** a change to XP, Pools, Edge, wounds, recoveries, Tier, Effort, cypher limit, resource points or advancements posts a public card with the old and new values and who made it. Quick clicks on the same sheet make one card. A character with no sentence yet posts nothing, because it is still being built. Weapon and Armor Use and changes to items post nothing.
+- **Pool cards:** current/max with a ring gauge, Edge, and a roll button per stat. Might has a **Block** button and Speed a **Dodge** button.
+- **Right column** (always visible): wounds, rally and treat buttons, recoveries, cypher limit, intrusions.
+- **Tabs** (left rail): Abilities, Skills, Cyphers, Equipment, Arc & Advancement, Notes.
+
+### Wounds and recoveries
+
+- Click an empty wound box to take that wound, a filled box to heal it. Wounds hinder tasks automatically and a character with all major wounds is dead.
+- **Rally** and **Treat** are listed by severity; the tooltip shows the cost. Major rally only appears if the setting is on.
+- **Recoveries** (one action, ten minutes, one hour, ten hours) roll 1d6 + tier + bonus and remove wounds as the rest rules say. A card shows the roll and a window asks how to split the points across the Pools; if you close it, **Distribute** on the card opens it again. With room in a single Pool the points go there on their own, and points no Pool has room for are lost. **Reroll** (1 XP) on the card keeps the better die, and a better one adds the difference to split. Using the one-action recovery as your last action gives +2. **Reset** clears the used marks.
+- **Non-rest recovery:** the hourglass beside the Recoveries title spends a recovery against an ongoing effect, with no points and no wounds removed. Pick the recovery and, if you get a new defense, its stat. Cancelling that defense spends nothing.
+
+### Abilities, skills and items
+
+- Every item row works the same way: the **name** opens or closes the description in the row, the **icon** does the item's action and the **pencil** opens the item.
+- The icon shows its action on hover: a d20 rolls an ability, skill or weapon (abilities pay their cost from the indicated Pool), a wand uses a cypher and a bolt uses an artifact. Items with no action, such as armor or a perpetual ability with no cost, have a plain icon.
+- **Equipment tab:** equip and unequip weapons, armor and shields. Armor and shields eased or hindered defenses are applied from what is equipped.
+- **Cyphers tab:** the count against the cypher limit (a warning shows above it), the wand on a cypher's icon (posts it to chat and removes it) and, for the GM, **Draw random cyphers**. An artifact's icon uses it; the card rolls depletion where the artifact has a depletion line (for example "1 in 1d6").
+
+## Rolling tasks
+
+Any roll opens the **task dialog**: stat, difficulty, skill, assets, Effort (to ease, to add damage or to make the action free) and extra easing or hindrance. A live preview shows the final difficulty, the target number and the cost. A **Rules** section pre-checks weapon and armor rules it detected (light or heavy weapon, weapon or armor you are not trained in, area attacks, ignores Armor, an ally helping) with the reason; uncheck any you disagree with.
+
+- A roll made from the sheet starts with its difficulty **not announced** (the **?** choice), since the GM doesn't have to tell it. The card shows the die and the steps eased and waits: the GM clicks **Success** or **Failure**, and an attack's damage appears after a success. **Change verdict** clears the ruling, and a reroll asks for a new one. If the GM says the difficulty, pick its number and the card shows the outcome at once. Treatment and the rest roll for a major wound keep their set difficulty.
+- Final difficulty 0 is a routine task: no d20, the card says "Routine: automatic success", and the GM can still intrude.
+- Effort above your Effort score is refused. Edge is applied once to the total cost.
+- A natural 1 and 17–20 trigger the special roll results; a 20 makes the action free and refunds the cost.
+
+### The task card
+
+The header shows the difficulty before and after easing. The line below it opens the list of everything chosen in the dialog (values at zero are left out).
+
+Besides the result, the card offers buttons by who may use them:
+
+- **Apply damage** to the targets marked at roll time (selected tokens as fallback). For NPC targets Armor is applied; for PC targets you choose which Pool. Ignores-Armor is passed along.
+- **Minor / major effect** on a 19 or 20.
+- **Reroll** (1 XP): keeps the better d20. An artifact card has it too when the depletion roll spends the artifact: any roll outside the range saves it.
+- **Lucky shot** (1 XP): a row in the Rules of a weapon attack, for a foe whose location you don't know. The attack is hindered by four steps, and the XP goes when you roll.
+- **GM intrusion** (GM only, once per card).
+- Click the roll to expand its breakdown.
+
+### Roll requests
+
+The GM asks for a roll with the **Roll Request** button (d20 icon) in the token tools of the scene controls. Every choice is a button you click directly. Selected tokens fill in who rolls and a targeted NPC or object sets the difficulty to its level; everything stays editable. A difficulty's name is in its tooltip and beside the row.
+
+- **Difficulty shown:** Visible (the player's dialog states the difficulty and target number, with nothing to change), Hint (the player reads your text instead of the number) or Hidden.
+- **Hazard:** open this fold for a trap, poison or gas: choose a wound (click it again to clear it) and/or Pool damage, and which defense applies. The Pool field goes away, since the defense decides it. A failed defense takes the consequence.
+
+The card has one row per character, and only that character's owners (and the GM) can answer. With nobody chosen, the card is open: anyone with a character clicks it and answers once, with their assigned character or the token they have selected, and a row appears for each answer. Each answer posts the normal task card. Cancelling the dialog frees the row.
+
+With Hint or Hidden, the player sees the die, its special results and the steps eased, not the difficulty, target or outcome. The GM sees everything and uses **Reveal** on a row or **Reveal all**; a hazard's consequence applies then, once. Rerolls are open until the Reveal, so use the shield button up front on a concealed hazard: the usual shield prompt would give away the result. The GM can reset a row to ask again; a consequence already applied stays and is fixed on the sheet.
+
+If a player picks another Pool, the card says so. Nothing stops it: that's for the table to discuss.
+
+Hiding is a courtesy: the data is in the message, so a curious player could read it from the console.
+
+## Intrusions and XP
+
+- **GM intrusion** from a task card, or from the bolt on a character's row in the Party tab: the player gains 2 XP and picks on the card who gets 1 of them. With no other player, the affected player keeps both. A free intrusion costs no XP. The player cannot refuse a GM intrusion.
+- **Player intrusion** (button next to XP, or React on the GM intrusion card): posts a proposal, with an optional description. The 1 XP is spent only when the GM clicks Accept; on Refuse nothing is spent. As a reaction it improves the situation and does not undo the GM intrusion.
+- XP and advancement are in the **Arc & Advancement** tab.
+
+## Advancement and arcs
+
+- Four advancements per tier, 4 XP each: capabilities, perfection, effort, skill (and one "Other"). The **Buy** buttons open a dialog; each purchase posts a short progress card. After four the character advances a tier, receives resource points and picks up free focus and genre abilities (shown as pending until chosen).
+- **Character arcs:** the first is free, further ones cost 1 XP. The GM moves an arc through step, climax and resolution; the player can start or abandon an arc.
+
+## Party
+
+The party is an Actor of its own type, created by the system when the world has none. The **Party** button in the Actors directory opens its sheet, for the GM and for players. It can't be placed on a scene.
+
+**Members:** drop a character on the sheet to add them, and use the button on their row to remove them. Characters with a player owner who aren't members show in a line under the table, with a button to add them.
+
+**What each person sees:**
+
+| Tab                | GM                                           | Player                                                        |
+| ------------------ | -------------------------------------------- | ------------------------------------------------------------- |
+| Party              | Full table, marks, story award, Roll Request | Full row for their own characters, a reduced row for the rest |
+| Advancement & Arcs | Yes                                          | No                                                            |
+| Item Awards        | Yes                                          | No                                                            |
+| Claims             | Yes, to settle                               | Yes, to claim                                                 |
+
+A reduced row shows the portrait, name, player, Tier, sentence and one word for the condition: Dead, Hindered, Wounded or Unhurt. This is a filter in the interface: a player's console can still read the documents.
+
+- **Party:** one row per character with Pools, wounds, recoveries (filled when still available), cyphers against the limit and XP, updated live. Click a name to open the sheet. The bar below the table gives a story award (+1, +2, +3) to the marked characters, with the reason typed in it, if any, and opens the Roll Request with the marked characters checked.
+- **Advancement & Arcs:** each character's tier, advancements of the tier and arcs, where you mark arc progress.
+- **Item Awards:** what you hold for the group, out of the players' sight. **Add** draws from a table, chooses a cypher or adds an item; you can also drop an Item on the tab. The `⋯` button on a row has Give to…, Reroll (when it came from a table) and Discard. **Reveal selected** moves the marked rows to Claims and posts a card with a button that opens the tab. Nothing opens by itself.
+- **Claims:** players click **I want it** and, when finished, **I'm done choosing**. Sole askers win without a click. Two or more with no winner are a tie: click a candidate or **Roll** (a d20 each, highest wins, the tied reroll; this is a table tool, not a rule). **Roll all ties** does every tie on one card. A row nobody asked for offers **Assign**. A cypher that would go over the limit warns on the candidate, and on the card for the GM (p. 253), without blocking.
+- **Award N items** gives every settled row to its winner, whoever is still choosing, on one public card. Rows nobody asked for go back to Item Awards and ties stay. **Withdraw** takes one row back and **End claims** takes them all.
+
+The marks, the reason and the selection stay when you close the sheet, and are lost when the page reloads.
+
+## NPCs
+
+The NPC sheet is a creature card: a band with the name and `level (target number)`, then health, and below them description, Damage Inflicted, Armor, Movement, Modifications, Combat and a Notes fold. Play mode shows the fields as text; Edit mode makes them editable.
+
+- **Quick damage:** type an amount next to the health bar and press Enter to apply it after Armor, or use the buttons (the second ignores Armor).
+- **Damage Inflicted:** a list of attacks (wound inflicted, area, defense stat, Pool damage). Target the PCs and click an attack: each target gets a chat card with Block, Dodge, Shield, Defend and Don't defend. The defense dialog states the difficulty (the NPC's level) and target number, with nothing to change; steps still ease or hinder it.
+- **Take the attack:** after a character takes a full hit, another can step in from the card's row, using their assigned character or a selected token. The first character gets the hit back and the new one takes it, with one more minor wound. The once-per-turn limit is up to the table.
+- **Object mode:** level equals Armor and health. Damage lowers the level; at 0 the object is broken, and excess damage equal to the original level destroys it.
+
+## Combat
+
+Initiative: a PC rolls 1d20 modified by 3 per step of ease or hindrance (wounds hinder), an NPC uses its target number, ties go to PCs. When a single player rolls their own PC, the task dialog opens in initiative mode so skill, assets and Effort (paid from Speed) can ease it. "Roll all" applies wounds only.
+
+Cooperative actions are mostly in your hands, so the GM can rule on them as needed. Every defense has unchecked rows for **Guarding** and a **drawn attack**. To draw an attack, the GM attacks the character who drew it. Help and distraction use the Asset and Other easing fields of the task dialog, whose labels explain the rule on hover.
+
+## Known limits
+
+The current open items are listed in [ESTADO.md](ESTADO.md), under "Known issues". The main ones for the table:
+
+- Two-user flows (a player defending from a card, a player applying damage) have been tested only as GM.
+- Real World characters in the wizard are not done. Inexplicably Unbroken is handled by hand: a player intrusion, then the GM clears Depleted on the artifact.
+- Where the book is ambiguous the system follows an interpretation recorded in `docs/rules/INTERPRETATIONS.md`; the book always wins.

@@ -1,0 +1,164 @@
+<section class="npc-body">
+  {{#if locked}}
+    {{#if system.description}}
+      <div class="npc-prose npc-description">{{{enriched.description}}}</div>
+    {{/if}}
+  {{else}}
+    <section class="npc-field">
+      <span class="npc-label">{{localize systemFields.description.label}}:</span>
+      {{formInput
+        systemFields.description
+        value=systemSource.description
+        enriched=enriched.description
+        toggled=true
+      }}
+    </section>
+    {{formGroup systemFields.object value=systemSource.object localize=true}}
+  {{/if}}
+
+  {{#unless system.object}}
+    <section class="npc-attacks">
+      <h4 class="npc-label">
+        {{localize "CYPHER.Sheet.DamageInflicted"}}:
+        {{#unless locked}}
+          <button
+            type="button"
+            class="cy-add"
+            data-action="addAttack"
+            aria-label="{{localize 'CYPHER.Sheet.AddAttack'}}"
+          ><i class="fa-solid fa-plus" inert></i></button>
+        {{/unless}}
+      </h4>
+      {{#if locked}}
+        {{#each attackRows as |attack|}}
+          <button type="button" class="attack-row wound-{{attack.wound}}" data-action="attack" data-attack-id="{{attack.id}}">
+            <i class="fa-solid fa-burst" inert></i>
+            <span class="attack-name">{{#if attack.name}}{{attack.name}}{{else}}{{localize "CYPHER.Sheet.UnnamedAttack"}}{{/if}}</span>
+            {{#if attack.woundLabel}}<span class="attack-wound">{{attack.woundLabel}}</span>{{/if}}
+            {{#if attack.poolLabel}}<span class="attack-detail">{{attack.poolLabel}}</span>{{/if}}
+            {{#if attack.area}}<span class="attack-detail">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.area.label"}}</span>{{/if}}
+            {{#if attack.defenseLabel}}<span class="attack-detail">{{attack.defenseLabel}}</span>{{/if}}
+          </button>
+        {{else}}
+          <p class="hint">{{localize "CYPHER.Sheet.NoAttacks"}}</p>
+        {{/each}}
+      {{else}}
+        {{#each systemSource.attacks as |attack i|}}
+          <div class="attack-editor" data-attack-id="{{attack.id}}">
+            <input type="hidden" name="system.attacks.{{i}}.id" value="{{attack.id}}" />
+            <input
+              type="text"
+              name="system.attacks.{{i}}.name"
+              value="{{attack.name}}"
+              placeholder="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.name.label'}}"
+              aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.name.label'}}"
+            />
+            <select
+              name="system.attacks.{{i}}.wound"
+              aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.wound.label'}}"
+            >
+              {{selectOptions
+                @root.woundOptions
+                selected=attack.wound
+                blank=(localize "CYPHER.Actor.NPC.Attack.NoWound")
+                localize=true
+              }}
+            </select>
+            <label class="checkbox">
+              <input type="checkbox" name="system.attacks.{{i}}.area" {{checked attack.area}} />
+              {{localize "CYPHER.Actor.NPC.Attack.FIELDS.area.label"}}
+            </label>
+            <select
+              name="system.attacks.{{i}}.stat"
+              aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.stat.label'}}"
+              data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.stat.hint"
+            >
+              {{selectOptions
+                @root.statOptions
+                selected=attack.stat
+                blank=(localize "CYPHER.Actor.NPC.Attack.BlockOrDodge")
+                localize=true
+              }}
+            </select>
+            <select
+              name="system.attacks.{{i}}.poolDamage.stat"
+              aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.label'}}"
+            >
+              {{selectOptions
+                @root.statOptions
+                selected=attack.poolDamage.stat
+                blank=(localize "CYPHER.Actor.NPC.Attack.NoPoolDamage")
+                localize=true
+              }}
+            </select>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              name="system.attacks.{{i}}.poolDamage.amount"
+              value="{{attack.poolDamage.amount}}"
+              aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.amount.label'}}"
+            />
+            <button
+              type="button"
+              class="icon fa-solid fa-trash"
+              data-action="removeAttack"
+              aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+            ></button>
+          </div>
+        {{/each}}
+      {{/if}}
+    </section>
+  {{/unless}}
+
+  {{#if locked}}
+    <p class="npc-line">
+      {{#unless system.object}}
+        <span><span class="npc-label">{{localize systemFields.armor.label}}:</span> {{system.armor}}</span>
+      {{/unless}}
+      <span><span class="npc-label">{{localize systemFields.movement.label}}:</span> {{movementLabel}}</span>
+      {{#if system.object}}
+        <span><span class="npc-label">{{localize systemFields.originalLevel.label}}:</span> {{system.originalLevel}}</span>
+      {{/if}}
+    </p>
+    {{#if system.modifications}}
+      <p class="npc-line">
+        <span><span class="npc-label">{{localize systemFields.modifications.label}}:</span> {{system.modifications}}</span>
+      </p>
+    {{/if}}
+    {{#if system.combat}}
+      <div class="npc-combat">
+        <span class="npc-label">{{localize systemFields.combat.label}}:</span>
+        <div class="npc-prose">{{{enriched.combat}}}</div>
+      </div>
+    {{/if}}
+  {{else}}
+    <div class="npc-line editing">
+      {{#unless system.object}}
+        <label><span class="npc-label">{{localize systemFields.armor.label}}:</span>
+          {{formInput systemFields.armor value=systemSource.armor}}</label>
+      {{/unless}}
+      <label><span class="npc-label">{{localize systemFields.movement.label}}:</span>
+        {{formInput systemFields.movement value=systemSource.movement localize=true}}</label>
+      {{#if system.object}}
+        <label><span class="npc-label">{{localize systemFields.originalLevel.label}}:</span>
+          {{formInput systemFields.originalLevel value=systemSource.originalLevel}}</label>
+        <label><span class="npc-label">{{localize systemFields.excess.label}}:</span>
+          {{formInput systemFields.excess value=systemSource.excess}}</label>
+      {{/if}}
+    </div>
+    <label class="npc-field">
+      <span class="npc-label">{{localize systemFields.modifications.label}}:</span>
+      {{formInput systemFields.modifications value=systemSource.modifications}}
+    </label>
+    <section class="npc-field">
+      <span class="npc-label">{{localize systemFields.combat.label}}:</span>
+      {{formInput systemFields.combat value=systemSource.combat enriched=enriched.combat toggled=true}}
+    </section>
+  {{/if}}
+
+  <details class="npc-fold" {{#if notesOpen}}open{{/if}}>
+    <summary>{{localize systemFields.notes.label}}</summary>
+    {{formInput systemFields.notes value=systemSource.notes enriched=enriched.notes toggled=true}}
+  </details>
+</section>

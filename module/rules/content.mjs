@@ -1,0 +1,63 @@
+/**
+ * Rules for offering content: which items fit the world's genre, which items a bundle choice
+ * accepts. Pure: no Foundry globals.
+ */
+import { CYPHER } from "../config.mjs";
+
+/**
+ * Whether an item fits a genre. An item without genre tags fits every genre; a genre whose tags are
+ * null (Standard) or unknown (e.g. registered later by a setting module without tags) takes every item.
+ * @param {Iterable<string>} itemGenres   The item's system.genres.
+ * @param {string} genreKey               A key of CYPHER.genres (the world setting).
+ * @param {object} [genres]               CYPHER.genres.
+ * @returns {boolean}
+ */
+export function fitsGenre(itemGenres, genreKey, genres = CYPHER.genres) {
+  const tags = [...(itemGenres ?? [])];
+  if (!tags.length) return true;
+  const genre = genres[genreKey];
+  if (!genre || genre.tags === null) return true;
+  const accepted = genre.tags ?? [genreKey];
+  return tags.some(tag => accepted.includes(tag));
+}
+
+/**
+ * Whether an item answers a bundle choice ("one weapon of your choice", "a light or medium weapon").
+ * @param {{type: string, system?: object}} item   An Item or a compendium index entry.
+ * @param {{type: string, weights?: Iterable<string>, families?: Iterable<string>}} choose
+ * @returns {boolean}
+ */
+export function matchesChoice(item, choose) {
+  if (item.type !== choose.type) return false;
+  const weights = [...(choose.weights ?? [])];
+  const families = [...(choose.families ?? [])];
+  if (weights.length && !weights.includes(item.system?.weight)) return false;
+  if (families.length && !families.some(family => [...(item.system?.families ?? [])].includes(family)))
+    return false;
+  return true;
+}
+
+/**
+ * The cypher table a content module names in its manifest (flags.cypher.cypherTable).
+ * @param {Iterable<{active: boolean, flags?: object}>} modules   game.modules.
+ * @returns {string|null}  The table of the first active module that names one.
+ */
+export function moduleCypherTable(modules) {
+  for (const module of modules) {
+    const table = module.active && module.flags?.cypher?.cypherTable;
+    if (table) return table;
+  }
+  return null;
+}
+
+/**
+ * The genre setting value after Phase 6: "fantasy" became Dungeon Fantasy (Swords & Sorcery is now
+ * its own genre); unknown values fall back to Standard.
+ * @param {string} value
+ * @param {object} [genres]
+ * @returns {string}
+ */
+export function migrateGenre(value, genres = CYPHER.genres) {
+  if (value === "fantasy") return "dungeonFantasy";
+  return value in genres ? value : "standard";
+}

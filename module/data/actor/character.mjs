@@ -1,0 +1,118 @@
+import { CYPHER } from "../../config.mjs";
+import { isDead, woundHindrance } from "../../rules/wounds.mjs";
+import { integerField as integer, labelChoices } from "../fields.mjs";
+
+const { ArrayField, BooleanField, HTMLField, SchemaField, SetField, StringField } = foundry.data.fields;
+
+/** Item types that make up the character sentence. */
+const SENTENCE_TYPES = ["descriptor", "species", "type", "focus"];
+
+/**
+ * Player character data: Pools, wounds, recoveries and advancement.
+ */
+export default class CharacterData extends foundry.abstract.TypeDataModel {
+  /** @override */
+  static LOCALIZATION_PREFIXES = ["CYPHER.Actor.Character"];
+
+  /** @override */
+  static defineSchema() {
+    const { coreCharacter, limits, tiers } = CYPHER;
+
+    const pool = () =>
+      new SchemaField({
+        value: integer(coreCharacter.pool),
+        max: integer(coreCharacter.pool),
+        edge: integer(coreCharacter.edge)
+      });
+
+    const wound = base => new SchemaField({ value: integer(0), max: integer(base) });
+
+    return {
+      tier: integer(tiers.min, { min: tiers.min }),
+      xp: integer(0),
+      effort: integer(coreCharacter.effort, { min: 1, max: limits.maxEffort }),
+      cypherLimit: integer(coreCharacter.cypherLimit),
+      resourcePoints: integer(0),
+      pools: new SchemaField(Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, pool()]))),
+      wounds: new SchemaField(
+        Object.fromEntries(Object.entries(CYPHER.wounds).map(([key, { base }]) => [key, wound(base)]))
+      ),
+      recoveries: new SchemaField({
+        ...Object.fromEntries(Object.keys(CYPHER.recoveries).map(key => [key, new BooleanField()])),
+        bonus: integer(0, { min: null })
+      }),
+      advancements: new SchemaField({
+        ...Object.fromEntries(Object.keys(CYPHER.advancements).map(key => [key, new BooleanField()])),
+        otherChoice: new StringField({ required: true, blank: true, choices: CYPHER.advancementOthers })
+      }),
+      arcs: new ArrayField(
+        new SchemaField({
+          id: new StringField({ required: true, blank: false }),
+          name: new StringField({ required: true, blank: true }),
+          description: new StringField({ required: true, blank: true }),
+          steps: integer(0),
+          status: new StringField({ required: true, choices: CYPHER.arcStatuses, initial: "active" }),
+          free: new BooleanField()
+        })
+      ),
+      // Weapon and armor weights used freely, besides the core character's light weapons.
+      proficiencies: new SchemaField({
+        weapons: new SetField(new StringField({ choices: () => labelChoices(CYPHER.weaponWeights) })),
+        armor: new SetField(new StringField({ choices: () => labelChoices(CYPHER.armorWeights) }))
+      }),
+      creation: new SchemaField({
+        extraPoints: new SchemaField(
+          Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, integer(0)]))
+        )
+      }),
+      // Free text: the unit depends on the genre and on whether the GM uses exact currency at all.
+      currency: new StringField({ required: true, blank: true }),
+      showCurrency: new BooleanField(),
+      biography: new HTMLField(),
+      notes: new HTMLField()
+    };
+  }
+
+  /** Id of an arc migrated from the old single arc text, the same on every client. */
+  static LEGACY_ARC_ID = "legacyArc0000000";
+
+  /** @override */
+  async _preCreate(data, options, user) {
+    if ((await super._preCreate(data, options, user)) === false) return false;
+    // A character is one person: damage taken on a token must reach the actor, its sheet and the Party Sheet.
+    if (foundry.utils.hasProperty(data, "prototypeToken.actorLink")) return;
+    this.parent.updateSource({ "prototypeToken.actorLink": true });
+  }
+
+  /** @override */
+  static migrateData(source) {
+    // Phase 5: the single arc text became a list of arcs. Once the list has been saved, the old text is
+    // ignored; CypherActor.persistMigratedArcs saves it.
+    if (typeof source.arc === "string") {
+      if (source.arc.trim() && source.arcs === undefined) {
+        const name = source.arc.trim();
+        source.arcs = [{ id: this.LEGACY_ARC_ID, name, steps: 0, status: "active", free: true }];
+      }
+      delete source.arc;
+    }
+    return super.migrateData(source);
+  }
+
+  /** @override */
+  prepareDerivedData() {
+    for (const box of Object.values(this.wounds)) box.value = Math.min(box.value, box.max);
+
+    /** Steps by which all actions are hindered because of wounds. */
+    this.hindrance = woundHindrance(this.wounds);
+    this.dead = isDead(this.wounds);
+
+    /** The items that make up "I am a [descriptor] [species] [type] who [focus]". */
+    this.sentence = Object.fromEntries(
+      SENTENCE_TYPES.map(type => [type, this.parent.items.find(item => item.type === type) ?? null])
+    );
+    /** Human characters (and some sci-fi types) have two descriptors. */
+    this.sentence.descriptors = this.parent.items.filter(item => item.type === "descriptor");
+    /** A character with no part of the sentence yet is offered the creation wizard. */
+    this.needsCreation = SENTENCE_TYPES.every(type => !this.sentence[type]);
+  }
+}

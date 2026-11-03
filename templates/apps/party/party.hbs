@@ -1,0 +1,115 @@
+<section class="tab party-panel {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <div class="party-scroll">
+    {{#if rows.length}}
+      <table style="--wound-boxes: {{woundBoxes}}">
+        <thead>
+          <tr>
+            {{#if @root.isGM}}
+              <th class="select"><button type="button" class="icon select-all" data-action="selectAll" aria-label="{{localize 'CYPHER.XPManager.SelectAll'}}"><i class="fa-regular fa-square-check" inert></i></button></th>
+            {{/if}}
+            <th class="character">{{localize "CYPHER.XPManager.Character"}}</th>
+            {{#each poolHeads as |head|}}
+              <th class="pool {{head.key}}">{{localize head.abbr}}</th>
+            {{/each}}
+            <th class="wounds">{{localize "CYPHER.PartySheet.Wounds"}}</th>
+            <th class="recoveries">{{localize "CYPHER.Sheet.Recoveries"}}</th>
+            <th class="cyphers">{{localize "CYPHER.Sheet.Tab.cyphers"}}</th>
+            <th class="xp">{{localize "CYPHER.Actor.Character.FIELDS.xp.label"}}</th>
+            {{#if @root.isGM}}<th class="row-action"></th>{{/if}}
+            {{#if @root.managing}}<th class="row-action"></th>{{/if}}
+          </tr>
+        </thead>
+        <tbody>
+          {{#each rows as |row|}}
+            {{#if row.reduced}}
+              <tr data-actor-id="{{row.id}}">
+                <td class="character">
+                  <div class="who">
+                    <img src="{{row.img}}" alt="" />
+                    <div class="names">
+                      <div class="name-line"><span class="party-name">{{row.name}}</span></div>
+                      <span class="hint">{{localize "CYPHER.Actor.Character.FIELDS.tier.label"}} {{row.tier}}{{#if row.players}} · {{row.players}}{{/if}}</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="reduced" colspan="7">
+                  <div class="reduced-line">
+                    <span class="party-sentence">{{row.sentence}}</span>
+                    <span class="party-condition">{{localize row.condition}}</span>
+                  </div>
+                </td>
+              </tr>
+            {{else}}
+            <tr data-actor-id="{{row.id}}">
+              {{#if @root.isGM}}<td class="select"><input type="checkbox" data-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" /></td>{{/if}}
+              <td class="character">
+                <div class="who">
+                  <img src="{{row.img}}" alt="" />
+                  <div class="names">
+                    <div class="name-line">
+                      <button type="button" class="cy-link" data-action="openSheet">{{row.name}}</button>
+                      {{#if row.tag}}<span class="party-tag">{{row.tag}}</span>{{/if}}
+                    </div>
+                    {{! The GM reads the tier in Advancement & Arcs, a tab players don't have. }}
+                    <span class="hint">{{#unless @root.isGM}}{{localize "CYPHER.Actor.Character.FIELDS.tier.label"}} {{row.tier}}{{#if row.players}} · {{/if}}{{/unless}}{{row.players}}</span>
+                  </div>
+                </div>
+              </td>
+              {{#each row.pools as |pool|}}
+                <td class="pool {{pool.key}}">
+                  <div class="pool-ring" style="--cy-pct: {{pool.percent}}%" role="img" aria-label="{{pool.label}}" data-tooltip="{{pool.label}}"><span>{{pool.value}}</span></div>
+                </td>
+              {{/each}}
+              <td class="wounds">
+                {{#each row.wounds as |wound|}}
+                  <div class="wound-line {{wound.key}}" role="img" aria-label="{{wound.label}}">
+                    {{#each wound.boxes as |filled|}}<span class="{{#if filled}}filled{{/if}}"></span>{{/each}}
+                  </div>
+                {{/each}}
+              </td>
+              <td class="recoveries">
+                <div class="recovery-chips" role="img" aria-label="{{row.recoveriesLabel}}">
+                  {{#each row.recoveries as |recovery|}}<span class="{{#if recovery.used}}used{{/if}}" data-tooltip="{{recovery.label}}">{{localize recovery.short}}</span>{{/each}}
+                </div>
+              </td>
+              <td class="cyphers"><span class="cypher-count {{#if row.cyphers.over}}over{{/if}}">{{row.cyphers.count}}/{{row.cyphers.limit}}</span></td>
+              <td class="xp">
+                <div class="xp-cell">
+                  <span class="xp-value">{{row.xp.value}}</span>
+                  {{#if row.xp.forceAdvancement}}<i class="fa-solid fa-triangle-exclamation warn" data-tooltip="CYPHER.XPManager.ForceAdvancement" role="img" aria-label="{{localize 'CYPHER.XPManager.ForceAdvancement'}}"></i>{{/if}}
+                </div>
+              </td>
+              {{#if @root.isGM}}
+                <td class="row-action"><button type="button" class="icon" data-action="gmIntrusion" data-tooltip="{{localize 'CYPHER.PartySheet.GMIntrusion' name=row.name}}" aria-label="{{localize 'CYPHER.PartySheet.GMIntrusion' name=row.name}}"><i class="fa-solid fa-bolt-lightning" inert></i></button></td>
+                {{#if @root.managing}}<td class="row-action"><button type="button" class="icon" data-action="removeMember" aria-label="{{localize 'CYPHER.PartySheet.Remove'}}"><i class="fa-solid fa-user-minus" inert></i></button></td>{{/if}}
+              {{/if}}
+            </tr>
+            {{/if}}
+          {{/each}}
+        </tbody>
+      </table>
+    {{else}}
+      <p class="hint">{{localize "CYPHER.PartySheet.NoPlayers"}}</p>
+    {{/if}}
+    {{#if notMembers.length}}
+      <p class="party-not-members hint">
+        {{localize "CYPHER.PartySheet.NotMembers"}}
+        {{#each notMembers as |actor|}}
+          <button type="button" class="cy-link" data-action="addMember" data-actor-id="{{actor.id}}"><i class="fa-solid fa-user-plus" inert></i> {{actor.name}}</button>
+        {{/each}}
+      </p>
+    {{/if}}
+  </div>
+  {{#if isGM}}
+  <footer class="award">
+    <span>{{localize "CYPHER.XPManager.StoryAward"}}</span>
+    {{#each awards as |amount|}}
+      <button type="button" class="cy-button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
+    {{/each}}
+    <input type="text" name="reason" value="{{reason}}" placeholder="{{localize 'CYPHER.XPManager.Reason'}}" />
+    <button type="button" class="cy-button roll-request" data-action="rollRequest">
+      <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}} <span data-marked-count>{{#if markedCount}}({{markedCount}}){{/if}}</span>
+    </button>
+  </footer>
+  {{/if}}
+</section>

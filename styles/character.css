@@ -1,0 +1,1410 @@
+/* Shared sheet chrome and the character sheet. */
+
+/* Registered so the Pool rings can animate their fill. */
+@property --cy-pct {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+/* -------------------------------------------- */
+/*  Sheets                                      */
+/* -------------------------------------------- */
+
+@layer cypher.base {
+  .cypher.sheet {
+    .window-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cy-gap);
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--cy-gap);
+      flex: none;
+
+      .profile {
+        flex: none;
+        width: 96px;
+        height: 96px;
+        object-fit: cover;
+        border: 1px solid var(--color-border);
+        border-radius: var(--cy-radius);
+        cursor: pointer;
+      }
+      .identity {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+      input.name {
+        font-family: var(--font-h1, var(--font-header));
+        font-size: var(--font-size-24);
+        height: auto;
+      }
+    }
+
+    .vitals {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+      .form-group {
+        flex: 0 0 auto;
+        label {
+          flex: none;
+        }
+        input[type="number"] {
+          width: 3.5rem;
+          text-align: center;
+        }
+      }
+    }
+
+    .tab {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .tab:not(.active) {
+      display: none;
+    }
+
+    fieldset {
+      border: 1px solid var(--color-border);
+      border-radius: var(--cy-radius);
+    }
+
+    button.icon {
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      &:disabled {
+        opacity: 0.35;
+      }
+    }
+
+    .hint {
+      color: var(--color-text-subtle);
+      font-size: var(--font-size-12);
+      margin: 0;
+    }
+  }
+}
+
+@layer cypher.components {
+  /* Character sentence: "I am a [descriptor] [species] [type] who [focus]". */
+  .cypher.sheet .sentence {
+    margin: 0;
+    font-size: var(--font-size-16);
+    .sentence-word {
+      font-weight: bold;
+      &.empty {
+        font-weight: normal;
+        font-style: italic;
+        color: var(--color-text-subtle);
+      }
+    }
+  }
+
+  /* The scrollbar's room is always reserved, so an open description can't push the columns aside. */
+  .cypher.character section.tab[data-tab] {
+    scrollbar-gutter: stable;
+  }
+
+  /* Item lists in the character tabs: heading, column labels, striped rows. */
+  .cypher.sheet .item-list {
+    container-type: inline-size;
+    list-style: none;
+    margin: 0 0 var(--cy-gap);
+    padding: 0;
+
+    .item-list-header {
+      display: block;
+      padding: 0;
+    }
+    .item-columns {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0 0.4rem 0.1rem;
+      border-left: 2px solid transparent;
+      font-size: var(--font-size-11);
+      letter-spacing: 0.04em;
+      color: var(--cy-muted);
+      /* Only keeps the column labels aligned with the rows below. */
+      .item-img {
+        visibility: hidden;
+      }
+    }
+    .item-img {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #3a2f3d, #241d28);
+      object-fit: cover;
+    }
+    .item-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-detail {
+      flex: 0 0 6rem;
+      text-align: center;
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+      .cy-cost {
+        font-size: var(--font-size-12);
+        &:not(.might, .speed, .intellect) {
+          color: var(--cy-text);
+        }
+      }
+    }
+    .item-controls {
+      flex: 0 0 4rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      .icon {
+        color: var(--cy-muted);
+        &:hover:not(:disabled),
+        &:focus-visible {
+          color: #fff;
+        }
+      }
+    }
+    .item-empty {
+      padding: 0.2rem 0.4rem;
+      color: var(--cy-muted);
+      font-style: italic;
+    }
+    .armor-effects {
+      padding: 0.2rem 0.4rem;
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+    }
+    .skill-inability {
+      color: var(--cy-skill-inability);
+    }
+    .skill-practiced {
+      color: var(--cy-skill-practiced);
+    }
+    .skill-trained {
+      color: var(--cy-skill-trained);
+    }
+    .skill-specialized {
+      color: var(--cy-skill-specialized);
+    }
+    .skill-expert {
+      color: var(--cy-skill-expert);
+    }
+    /* The item type's icon: dim outline, or solid in the text colour when equipped; no accent colour. The dim
+       colour keeps 3:1 on the rows. Not .active: Foundry draws a permanent outline on button.active. */
+    .equip {
+      margin-inline: auto;
+      font-size: var(--font-size-14);
+      color: color-mix(in srgb, var(--cy-muted) 65%, var(--cy-row));
+      &[aria-pressed="true"] {
+        color: var(--cy-text);
+      }
+      &:hover:not(:disabled),
+      &:focus-visible {
+        color: #fff;
+      }
+    }
+    .item-state {
+      flex: none;
+      padding: 0 0.4rem;
+      border-radius: 2px;
+      font-size: var(--font-size-11);
+      color: #ff8a82;
+      background: rgb(192 53 47 / 25%);
+    }
+    /* The icon of an item with an action: on hover or keyboard focus it shows what a click does. */
+    button.item-act {
+      position: relative;
+      display: block;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      color: #fff;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: none;
+        object-fit: cover;
+      }
+      i {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        font-size: var(--font-size-16);
+        background: rgb(0 0 0 / 70%);
+        opacity: 0;
+      }
+      &:hover:not(:disabled) i,
+      &:focus-visible i {
+        opacity: 1;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--cy-gold);
+        outline-offset: -2px;
+      }
+      &:disabled {
+        cursor: default;
+        img {
+          filter: grayscale(1);
+          opacity: 0.6;
+        }
+      }
+    }
+    .item-caret {
+      display: inline-block;
+      width: 1em;
+      margin-right: 0.25rem;
+      font-size: var(--font-size-11);
+      color: var(--cy-muted);
+    }
+    [aria-expanded="true"] .item-caret {
+      transform: rotate(90deg);
+    }
+    /* The open description takes a line of its own below the row, starting under the name. */
+    .item.cy-row {
+      flex-wrap: wrap;
+    }
+    .item-description {
+      flex: 0 0 100%;
+      padding: 0.2rem 0.4rem 0.3rem calc(26px + 0.6rem);
+      font-size: var(--font-size-13);
+      color: var(--cy-text);
+      > :first-child {
+        margin-top: 0;
+      }
+      > :last-child {
+        margin-bottom: 0;
+      }
+      em:only-child {
+        color: var(--cy-muted);
+      }
+    }
+    /* In a narrow sheet the columns shrink and long names wrap, so the name and controls keep their room. */
+    @container (max-width: 36rem) {
+      .item-detail {
+        flex-basis: 4.5rem;
+      }
+      .item-controls {
+        flex-basis: 3.25rem;
+        .icon {
+          width: 1.5rem;
+          height: 1.5rem;
+        }
+      }
+      button.cy-link.item-name {
+        white-space: normal;
+        line-height: 1.15;
+      }
+    }
+  }
+
+  /* Weapon Use / Armor Use: in the free space of the Weapons and Armor column rows. */
+  .cypher.sheet .free-use {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    letter-spacing: normal;
+    .free-use-label {
+      flex: none;
+      margin-right: 3px;
+      font-size: var(--font-size-12);
+      font-weight: 700;
+      color: var(--cy-text);
+    }
+    .free-use-box {
+      flex: none;
+      width: 18px;
+      min-height: 18px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid var(--cy-muted);
+      border-radius: 50%;
+      background: var(--cy-row);
+      color: var(--cy-muted);
+      font-size: 10px;
+      line-height: 1;
+      &.on {
+        border-color: var(--cy-gold-light);
+        color: var(--cy-gold-light);
+        font-weight: 700;
+      }
+    }
+  }
+
+  /* Skills: the asset column only holds "x1" or "x2". */
+  .cypher.sheet .tab[data-tab="skills"] .item-detail:nth-child(3) {
+    flex-basis: 3rem;
+  }
+
+  /* Abilities: the cost needs the most room and the tier (the last column) the least. */
+  @container (max-width: 36rem) {
+    .cypher.sheet .ability-list {
+      .item-detail:nth-child(3) {
+        flex-basis: 5rem;
+      }
+      /* Not by the row's end: an open description is a child of the row too. */
+      .item-detail:nth-last-child(1 of .item-detail) {
+        flex-basis: 2.5rem;
+      }
+    }
+  }
+
+  /* Equipment: its short values give the name more room. Rem columns grow with Foundry's font size, the sheet does not. */
+  @container (max-width: 36rem) {
+    .cypher.sheet .tab[data-tab="equipment"] .item-detail {
+      flex-basis: 3.75rem;
+    }
+  }
+
+  /* Character sentence items: small cards with a red left bar. */
+  .cypher.sheet .sentence-list .sentence-cards {
+    padding: 0;
+    > ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sentence-card {
+      flex: 0 1 auto;
+      gap: 0.4rem;
+      padding: 0.2rem 0.4rem 0.2rem 0.25rem;
+      border-left: 2px solid var(--cy-red);
+      border-radius: 0;
+      background: var(--cy-row-alt);
+      font-size: var(--font-size-12);
+      /* An open description needs the whole line. */
+      &:has(.item-description) {
+        flex-basis: 100%;
+      }
+      &:hover,
+      &:focus-within {
+        background: rgb(196 35 44 / 14%);
+      }
+      .item-img {
+        width: 22px;
+        height: 22px;
+      }
+      .item-name {
+        flex: none;
+        max-width: 14rem;
+        color: var(--cy-text);
+      }
+      .item-type {
+        font-size: var(--font-size-11);
+        color: var(--cy-muted);
+      }
+      .item-controls {
+        flex: none;
+        .icon {
+          width: 1.5rem;
+          height: 1.5rem;
+        }
+      }
+    }
+  }
+
+  .cypher.character .cypher-count {
+    display: flex;
+    align-items: center;
+    gap: var(--cy-gap);
+    margin: 0 0 var(--cy-gap);
+    &.over-limit {
+      color: var(--cy-wound-major-text);
+    }
+  }
+
+  .cypher.character .note-block {
+    margin-bottom: var(--cy-gap);
+  }
+
+  .cypher.sheet prose-mirror {
+    min-height: 10rem;
+    /* Read mode grows with its content: the sheet body or tab is the only thing that scrolls. Core
+       positions the content absolutely, which would let it spill over what comes next. */
+    &.inactive {
+      height: auto;
+      overflow: visible;
+      .editor-content {
+        position: static;
+        height: auto;
+        overflow: visible;
+      }
+    }
+    /* While editing, the text scrolls inside the editor so its toolbar stays in view. */
+    &.active {
+      height: 24rem;
+    }
+  }
+}
+
+@layer cypher.components {
+  .cypher.character {
+    input:disabled {
+      border-color: transparent;
+      background: none;
+      color: var(--color-text-primary);
+      opacity: 1;
+    }
+    .advancement {
+      .advancement-list {
+        margin: 0 0 var(--cy-gap);
+        padding: 0;
+        list-style: none;
+      }
+      .advancement-list li {
+        justify-content: space-between;
+        min-height: 2rem;
+      }
+      .advancement-list li.bought .name {
+        color: var(--cy-muted);
+      }
+      /* Edit mode: the checkbox sits right beside its name. */
+      .advancement-check {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        input {
+          flex: none;
+          margin: 0;
+        }
+      }
+      .bought-mark {
+        color: var(--cy-speed);
+      }
+      .advancement-list button {
+        flex: 0 0 auto;
+      }
+      .pending {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.5rem 0;
+      }
+      .arc-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .arc {
+        margin-bottom: 6px;
+        padding: 0.35rem 0.5rem;
+        border-left: 2px solid var(--cy-red);
+        background: var(--cy-row-alt);
+        &.resolved {
+          border-left-color: var(--cy-speed);
+        }
+        &.failed {
+          border-left-color: var(--cy-wound-major);
+        }
+        &.resolved,
+        &.failed,
+        &.abandoned {
+          opacity: 0.7;
+        }
+        p {
+          margin: 0.2rem 0;
+          color: var(--cy-muted);
+        }
+      }
+      .arc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .arc-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        button {
+          flex: 0 0 auto;
+        }
+      }
+    }
+  }
+}
+
+/* -------------------------------------------- */
+/*  Character header band and Pool cards        */
+/* -------------------------------------------- */
+
+@layer cypher.components {
+  /* Neutral band with a faint red glow. */
+  .cypher.character .sheet-header {
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--cy-line);
+    background:
+      radial-gradient(ellipse 60% 120% at 0% 0%, rgb(196 35 44 / 15%), transparent 70%),
+      linear-gradient(180deg, var(--cy-panel), var(--cy-panel-deep));
+
+    .header-top {
+      display: flex;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    /* As tall as the name, sentence and value blocks beside it. */
+    .profile {
+      width: 118px;
+      height: 118px;
+      border: 2px solid var(--cy-red);
+      border-radius: 10px;
+    }
+    .identity {
+      justify-content: space-between;
+      gap: 0.15rem;
+    }
+    input.name {
+      height: auto;
+      padding: 0 0.2rem;
+      border-color: transparent;
+      background: none;
+      font-family: var(--cy-font);
+      font-size: 1.6rem;
+      font-weight: 700;
+      font-stretch: condensed;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      &:hover,
+      &:focus {
+        border-color: var(--cy-line);
+        background: rgb(0 0 0 / 25%);
+      }
+    }
+    .create-character {
+      align-self: flex-start;
+      width: auto;
+    }
+    .sentence {
+      padding: 0 0.2rem;
+      font-size: var(--font-size-13);
+      color: var(--cy-muted);
+      .sentence-word {
+        font-weight: normal;
+        font-style: italic;
+        color: #f3b7a5;
+        text-decoration: none;
+        border-bottom: 1px dashed rgb(243 183 165 / 40%);
+        &.empty {
+          color: var(--cy-muted);
+          border-bottom-color: transparent;
+        }
+      }
+      /* Edit mode: removes the word's item. The negative margin keeps the line height of the text. */
+      .sentence-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        min-height: 0;
+        margin: -0.25rem -0.2rem;
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: var(--font-size-11);
+        vertical-align: middle;
+        color: var(--cy-muted);
+        &:hover,
+        &:focus-visible {
+          color: #fff;
+        }
+      }
+    }
+
+    /* Tier, Effort and XP value blocks. */
+    .values {
+      display: flex;
+      align-items: stretch;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+      padding-left: 0.2rem;
+    }
+    .cy-value input {
+      width: 2.6rem;
+      height: 1.4rem;
+      padding: 0;
+      border: none;
+      border-bottom: 1px dashed rgb(255 255 255 / 25%);
+      border-radius: 0;
+      background: rgb(0 0 0 / 25%);
+      font-size: var(--font-size-18);
+      font-weight: 700;
+      text-align: center;
+      &:disabled {
+        border-bottom-color: transparent;
+        background: none;
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+    .cy-value.xp {
+      flex-direction: row;
+      gap: 0.5rem;
+      label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .spend-xp {
+        flex: none;
+        min-height: 24px;
+        height: auto;
+        padding: 0 0.4rem;
+        font-size: var(--font-size-11);
+      }
+    }
+
+    .header-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .logo {
+      flex: none;
+      width: 80px;
+      border: none;
+    }
+  }
+
+  /*
+   * Pool card: hatching in the Pool colour, the roll button (label + d20), + / - steppers,
+   * the decorative ring gauge with the current value as a number input, "/max" and the
+   * Edge hexagon in the ring's bottom gap, and the defense button.
+   */
+  .cypher.character .pools {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .cypher.character .pool-card {
+    --pool-color: var(--cy-might);
+    --pool-light: var(--cy-might-light);
+    --pool-dark: var(--cy-might-dark);
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.5rem 1.4rem;
+    overflow: hidden;
+    text-align: center;
+    border: 1px solid color-mix(in srgb, var(--pool-color) 70%, transparent);
+    border-radius: 10px;
+    background:
+      repeating-linear-gradient(
+        115deg,
+        transparent 0 9px,
+        color-mix(in srgb, var(--pool-color) 9%, transparent) 9px 12px
+      ),
+      linear-gradient(0deg, color-mix(in srgb, var(--pool-dark) 55%, #120f15), rgb(18 15 21 / 93%));
+    &.speed {
+      --pool-color: var(--cy-speed);
+      --pool-light: var(--cy-speed-light);
+      --pool-dark: var(--cy-speed-dark);
+    }
+    &.intellect {
+      --pool-color: var(--cy-intellect);
+      --pool-light: var(--cy-intellect-light);
+      --pool-dark: var(--cy-intellect-dark);
+    }
+
+    /* The label rolls; its d20 sits in the card's top-left corner. */
+    .pool-roll {
+      display: inline-block;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      padding: 0 0.3rem;
+      border: none;
+      background: none;
+      font-family: var(--cy-font);
+      font-size: var(--font-size-12);
+      font-weight: 700;
+      font-stretch: condensed;
+      letter-spacing: 0.07em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--pool-color);
+      i {
+        /* Outside the label's box, so it takes clicks itself (Foundry disables them on button icons). */
+        pointer-events: auto;
+        position: absolute;
+        left: 0.45rem;
+        top: 0.4rem;
+        font-size: var(--font-size-12);
+        color: var(--cy-muted);
+        opacity: 0.45;
+        transition: opacity 150ms ease;
+      }
+      &:hover:not(:disabled),
+      &:focus-visible {
+        border: none;
+        background: none;
+        color: var(--pool-light);
+        i {
+          color: var(--pool-light);
+          opacity: 1;
+        }
+      }
+    }
+
+    .pool-steppers {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.4rem;
+      z-index: 3;
+      opacity: 0.3;
+      transition: opacity 150ms ease;
+      button {
+        width: 24px;
+        height: 24px;
+        border-radius: 3px;
+        background: rgb(255 255 255 / 11%);
+        font-size: var(--font-size-11);
+        line-height: 24px;
+        color: var(--cy-text);
+        &:hover:not(:disabled) {
+          background: var(--pool-color);
+          color: #fff;
+        }
+        &:focus-visible {
+          outline-offset: 0;
+        }
+      }
+    }
+    &:hover .pool-steppers,
+    .pool-steppers:focus-within {
+      opacity: 1;
+    }
+    &:hover .pool-roll i {
+      opacity: 1;
+    }
+
+    .pool-ring {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      margin: 0.2rem auto 0;
+    }
+    /* 270 degrees of fill (dark, base, light), the open gap at the bottom. */
+    .ring-gauge {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 225deg,
+        var(--pool-dark),
+        var(--pool-color) calc(var(--cy-pct) * 0.5),
+        var(--pool-light) calc(var(--cy-pct) * 0.75),
+        rgb(255 255 255 / 8%) 0 75%,
+        transparent 0
+      );
+      transition: --cy-pct 300ms ease;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border-radius: 50%;
+        background: #16121a;
+      }
+    }
+    .pool-numbers {
+      position: absolute;
+      inset: 0 0 18px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    /* A number input that looks like the big number: click to type; it never rolls. */
+    input.pool-current {
+      width: 3.4rem;
+      height: 1.9rem;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background: none;
+      font-family: var(--cy-font);
+      font-size: 1.75rem;
+      font-weight: 700;
+      text-align: center;
+      appearance: textfield;
+      &:hover,
+      &:focus {
+        background: rgb(255 255 255 / 6%);
+      }
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+    .pool-max {
+      display: flex;
+      align-items: center;
+      font-size: var(--font-size-11);
+      color: var(--cy-muted);
+      input {
+        width: 1.8rem;
+        height: 0.95rem;
+        padding: 0;
+        border: none;
+        border-bottom: 1px dashed var(--cy-muted);
+        border-radius: 0;
+        background: rgb(0 0 0 / 30%);
+        font-size: var(--font-size-11);
+        text-align: center;
+        appearance: textfield;
+      }
+    }
+
+    /* Edge: flat-topped hexagon in the ring's bottom gap; grey when 0. */
+    .pool-edge {
+      position: absolute;
+      left: 50%;
+      bottom: -15px;
+      z-index: 2;
+      flex-direction: column;
+      width: 42px;
+      height: 36px;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+      background: linear-gradient(160deg, var(--pool-light), var(--pool-color) 50%, var(--pool-dark));
+      clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+      transform: translateX(-50%);
+      &.cy-hex--zero {
+        color: var(--cy-muted);
+        text-shadow: none;
+        background: #3a3340;
+      }
+      b {
+        font-size: var(--font-size-16);
+      }
+      input {
+        width: 1.6rem;
+        height: 1rem;
+        padding: 0;
+        border: none;
+        border-radius: 2px;
+        background: rgb(0 0 0 / 35%);
+        color: inherit;
+        font-size: var(--font-size-14);
+        font-weight: 700;
+        text-align: center;
+        appearance: textfield;
+        /* The hexagon clips outlines, so the focus ring is drawn inside the input. */
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+      }
+    }
+    .pool-edge-label {
+      margin-top: 1px;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Either side of the Edge hexagon: block or dodge on the left, the stat defense on the right. */
+    .defense {
+      position: absolute;
+      left: 0.5rem;
+      bottom: 0.4rem;
+      z-index: 3;
+      height: 1.25rem;
+      min-height: 0;
+      padding: 0 0.5rem;
+      border: 1px solid rgb(255 255 255 / 13%);
+      border-radius: 0.65rem;
+      background: rgb(0 0 0 / 33%);
+      font-size: 0.65rem;
+      color: var(--cy-muted);
+      &[data-stat] {
+        right: 0.5rem;
+        left: auto;
+      }
+      &:hover:not(:disabled),
+      &:focus-visible {
+        border-color: var(--pool-color);
+        background: rgb(0 0 0 / 50%);
+        color: #fff;
+      }
+    }
+  }
+}
+
+/* -------------------------------------------- */
+/*  Layout: header, tab rail, tab, fixed column */
+/* -------------------------------------------- */
+
+@layer cypher.components {
+  .application.cypher.character {
+    /* The height fits the right column in edit mode without a scrollbar. */
+    min-width: 760px;
+    min-height: 760px;
+
+    .window-content {
+      display: grid;
+      grid-template-areas:
+        "header header header"
+        "rail main aside";
+      grid-template-columns: 46px minmax(0, 1fr) 240px;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    .sheet-header {
+      grid-area: header;
+    }
+    /* Every tab shares the middle cell; only the active one is displayed. */
+    .tab {
+      grid-area: main;
+      min-width: 0;
+      min-height: 0;
+      padding: 0.6rem 0.75rem;
+      overflow-y: auto;
+    }
+  }
+
+  /* Vertical tab rail. */
+  .cypher.character .tab-rail {
+    grid-area: rail;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 8px 5px;
+    overflow-y: auto;
+    background: var(--cy-rail);
+    border-right: 1px solid var(--cy-line);
+
+    button {
+      flex: none;
+      width: 100%;
+      height: 36px;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      font-size: var(--font-size-16);
+      color: var(--cy-muted);
+      &:hover:not(:disabled) {
+        border: none;
+        background: rgb(255 255 255 / 5%);
+        color: #fff;
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+      &.active {
+        position: relative;
+        background: var(--cy-red-dark);
+        box-shadow: inset 3px 0 0 var(--cy-red);
+        color: #fff;
+        /* Slanted red dash on the edge facing the content. */
+        &::after {
+          content: "";
+          position: absolute;
+          top: 7px;
+          right: -1px;
+          width: 3px;
+          height: 22px;
+          background: var(--cy-red);
+          transform: skewY(-35deg);
+          pointer-events: none;
+        }
+      }
+    }
+  }
+
+  /* Text with a rule in its tooltip. */
+  .cypher.character .rule-hint,
+  .cypher .cypher-task-dialog .rule-hint {
+    cursor: help;
+  }
+
+  /* Right column: wounds, recovery and cypher limit. Always visible, scrolls on its own. */
+  .cypher.character .status {
+    grid-area: aside;
+    min-height: 0;
+    padding: 0.6rem 0.75rem;
+    overflow: hidden auto;
+    background: var(--cy-texture), var(--cy-column);
+    border-left: 1px solid var(--cy-line);
+
+    /* Sidebar titles: small caps over a thin red rule, like the book's "Tier" headings. */
+    .cy-heading {
+      margin-top: 1rem;
+      padding-bottom: 1px;
+      border-bottom: 1px solid var(--cy-red);
+      font-size: var(--font-size-16);
+      font-stretch: condensed;
+      font-variant: small-caps;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      text-transform: none;
+      &:first-child {
+        margin-top: 0;
+      }
+      &::after {
+        content: none;
+      }
+      .icon {
+        margin-left: auto;
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--cy-muted);
+        &:hover:not(:disabled) {
+          color: #fff;
+        }
+      }
+    }
+    .hindrance,
+    .dead {
+      order: 3;
+      margin-left: auto;
+      padding: 0 0.45rem;
+      border-radius: 2px;
+      font-size: var(--font-size-11);
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .hindrance {
+      background: rgb(224 123 42 / 20%);
+      color: #ffb070;
+    }
+    .dead {
+      background: rgb(192 53 47 / 25%);
+      color: #ff8a82;
+    }
+
+    /* The number of boxes varies by character, so they get a full line of their own and can wrap. */
+    .wound-track {
+      --wound-color: var(--cy-wound-minor);
+      display: grid;
+      grid-template:
+        "label max controls" auto
+        "boxes boxes boxes" auto / minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 0.2rem 0.3rem;
+      margin: 0.4rem 0 0.7rem;
+      &.moderate {
+        --wound-color: var(--cy-wound-moderate);
+      }
+      &.major {
+        --wound-color: var(--cy-wound-major);
+        .wound-label {
+          color: var(--cy-wound-major-text);
+        }
+      }
+    }
+    .wound-label {
+      grid-area: label;
+      font-size: var(--font-size-12);
+      font-weight: 700;
+      color: var(--wound-color);
+    }
+    .wound-max {
+      grid-area: max;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: var(--font-size-11);
+      color: var(--cy-muted);
+      input {
+        width: 2.2rem;
+        height: 1.4rem;
+        padding: 0;
+        text-align: center;
+      }
+    }
+    .wound-boxes {
+      grid-area: boxes;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .wound-box {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      min-height: 0;
+      padding: 0;
+      border: 2px solid var(--wound-color);
+      border-radius: 4px;
+      background: var(--cy-rail);
+      /* The glow fades in and out when a box is filled or cleared. */
+      transition:
+        background-color 300ms ease,
+        box-shadow 300ms ease;
+      /* Hover only lightens the border: a fill would read as the box being marked or cleared. */
+      &:hover:not(:disabled) {
+        border-color: #fff;
+        background: var(--cy-rail);
+      }
+      &.filled,
+      &.filled:hover:not(:disabled) {
+        background: var(--wound-color);
+        box-shadow: 0 0 8px var(--wound-color);
+      }
+      /* 24 px hit area around the 16 px box; with the 8 px gap the areas touch without overlapping. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+      }
+    }
+    .wound-controls {
+      grid-area: controls;
+      display: flex;
+      gap: 0.1rem;
+      color: var(--cy-muted);
+      .icon {
+        width: 1.2rem;
+        height: 1.2rem;
+        font-size: var(--font-size-11);
+        &:hover:not(:disabled) {
+          color: #fff;
+        }
+      }
+    }
+
+    .recoveries {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .recovery {
+      justify-content: center;
+      gap: 0.3rem;
+      height: 30px;
+      min-height: 0;
+      padding: 0 0.25rem;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 7px;
+      background: var(--cy-panel);
+      font-size: var(--font-size-11);
+      white-space: nowrap;
+      &:hover:not(:disabled) {
+        border-color: var(--cy-red);
+      }
+      &.used {
+        border-style: dashed;
+        background: var(--cy-column);
+        color: var(--cy-muted);
+        text-decoration: line-through;
+        opacity: 1;
+      }
+    }
+    .recovery-formula {
+      margin-left: auto;
+      font-size: var(--font-size-14);
+      font-variant: normal;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: #fff;
+      & + .icon {
+        margin-left: 0.3rem;
+      }
+    }
+
+    .form-group {
+      margin-top: 0.4rem;
+      label {
+        flex: 1;
+        font-size: var(--font-size-11);
+      }
+      input {
+        flex: none;
+        width: 3rem;
+        text-align: center;
+      }
+    }
+
+    .currency {
+      margin-top: 0.4rem;
+      input {
+        width: 100%;
+      }
+    }
+
+    /* One gold diamond per slot of the limit; slots past the limit are red. */
+    .cypher-slots {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-left: 4px;
+      margin: 0.4rem 0 0.1rem;
+    }
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 3px;
+    }
+    .slot {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--cy-gold);
+      transform: rotate(45deg);
+      &.lit {
+        background: linear-gradient(135deg, var(--cy-gold-light), var(--cy-gold));
+        box-shadow: 0 0 8px rgb(201 162 74 / 53%);
+      }
+      &.over {
+        border-color: var(--cy-red);
+        &.lit {
+          background: linear-gradient(135deg, #ff7a80, var(--cy-red));
+          box-shadow: 0 0 8px rgb(196 35 44 / 60%);
+        }
+      }
+    }
+    .slot-count {
+      margin-left: auto;
+      font-size: var(--font-size-16);
+      font-weight: 700;
+      white-space: nowrap;
+      small {
+        font-size: var(--font-size-11);
+        font-weight: 400;
+        color: var(--cy-muted);
+      }
+      &.over,
+      &.over small {
+        color: #ff6b73;
+      }
+    }
+  }
+}
+
+@layer cypher.components {
+  /*
+   * Titles in every window except the character's right column (book chapter rule): a solid red bar
+   * over the title breaks into slanted segments, then steps down at 45 degrees and continues as a
+   * double line. The ::after paints the segments and the step, and masks the bar with the colour
+   * behind the title (--cy-heading-bg on panels that are not the page colour).
+   */
+  .application.cypher :not(.status) > .cy-heading:not(legend) {
+    position: relative;
+    align-items: flex-end;
+    min-height: 24px;
+    padding-top: 8px;
+    line-height: 1.2;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(100% - 2rem);
+      height: 5px;
+      pointer-events: none;
+      background: var(--cy-red);
+    }
+    &::after {
+      position: relative;
+      align-self: stretch;
+      min-width: 5rem;
+      height: auto;
+      margin-top: -8px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='22'%3E%3Cpath d='M3 0h10l2 5H5zM17 0h10l2 5H19zM31 0h10l2 5H33z' fill='%23c4232c'/%3E%3Cpath d='M45 0L65 20H76' fill='none' stroke='%23c4232c' stroke-width='2'/%3E%3Cpath d='M52 0L68 16H76' fill='none' stroke='%23c4232c' stroke-width='1' opacity='.7'/%3E%3C/svg%3E")
+          left 0 top 0 / 76px 22px no-repeat,
+        linear-gradient(var(--cy-red), var(--cy-red)) left 76px top 19px / calc(100% - 76px) 2px no-repeat,
+        linear-gradient(rgb(196 35 44 / 70%), rgb(196 35 44 / 70%)) left 76px top 15.5px / calc(100% - 76px)
+          1px no-repeat,
+        linear-gradient(var(--cy-heading-bg, var(--cy-bg)), var(--cy-heading-bg, var(--cy-bg))) left 0 top 0 /
+          100% 5px no-repeat;
+    }
+    .hint {
+      align-self: stretch;
+      display: flex;
+      align-items: flex-end;
+      margin: -8px 0 0 -0.5rem;
+      padding-left: 0.5rem;
+      background: var(--cy-heading-bg, var(--cy-bg));
+    }
+  }
+
+  /* Intrusion buttons in the header, slanted like the book's dashes. */
+  .cypher.character .header-side .intrusions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 4px;
+    .intrusion {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 0.35rem;
+      height: 26px;
+      min-height: 0;
+      padding: 0 0.9rem;
+      border: none;
+      border-top: 2px solid rgb(255 255 255 / 15%);
+      border-radius: 0;
+      background: var(--cy-button);
+      font-size: var(--font-size-11);
+      white-space: nowrap;
+      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+      small {
+        font-size: var(--font-size-11);
+        color: var(--cy-muted);
+      }
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: color-mix(in srgb, var(--cy-red) 45%, var(--cy-button));
+        color: #fff;
+      }
+    }
+  }
+}

@@ -1,0 +1,1103 @@
+/**
+ * Interactive chat cards: buttons on task cards and intrusion cards.
+ *
+ * Every button runs a card action. A user who may change everything the action touches runs it
+ * directly; otherwise the active GM runs it through a query, after checking the requesting user is
+ * allowed to. The rules themselves live in module/rules/ and the actor methods.
+ */
+import { proposePlayerIntrusion } from "./applications/player-intrusion.mjs";
+import TaskRoll from "./rolls/task-roll.mjs";
+import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
+import {
+  canTakeAttack,
+  defenseChoices,
+  getResult,
+  recordResult,
+  resetResult,
+  resultKey
+} from "./rules/defense-card.mjs";
+import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
+import { hitDamage } from "./rules/task.mjs";
+import { rerollTask, spendXP } from "./rules/xp.mjs";
+import { SYSTEM_ID } from "./settings.mjs";
+
+const { renderTemplate } = foundry.applications.handlebars;
+
+/** Name of the query the GM answers for card actions. */
+const QUERY = `${SYSTEM_ID}.cardAction`;
+
+/** Chat templates, including the partials the task cards share. */
+export const CHAT_TEMPLATES = {
+  routine: "systems/cypher/templates/chat/task-routine.hbs",
+  gmIntrusion: "systems/cypher/templates/chat/gm-intrusion.hbs",
+  playerIntrusion: "systems/cypher/templates/chat/player-intrusion.hbs",
+  item: "systems/cypher/templates/chat/item-card.hbs",
+  recovery: "systems/cypher/templates/chat/recovery.hbs",
+  progress: "systems/cypher/templates/chat/progress.hbs",
+  npcAttack: "systems/cypher/templates/chat/npc-attack.hbs",
+  partials: [
+    "systems/cypher/templates/chat/task-summary.hbs",
+    "systems/cypher/templates/chat/task-choices.hbs",
+    "systems/cypher/templates/chat/task-outcome.hbs"
+  ]
+};
+
+/**
+ * Register the chat hooks, the GM query and the card partials. Called during init.
+ */
+export function registerChat() {
+  CONFIG.queries[QUERY] = onQuery;
+  Hooks.on("renderChatMessageHTML", onRenderMessage);
+  foundry.applications.handlebars.loadTemplates(CHAT_TEMPLATES.partials);
+}
+
+/* -------------------------------------------- */
+/*  Card data                                   */
+/* -------------------------------------------- */
+
+/** Outcome of a routine task: an automatic success with no die. */
+const ROUTINE_OUTCOME = Object.freeze({
+  success: true,
+  margin: 0,
+  intrusion: false,
+  damage: 0,
+  effect: null,
+  free: false
+});
+
+/**
+ * The task on a chat card, whether rolled or routine.
+ * @param {ChatMessage} message
+ * @returns {{task: object, outcome: object, die: number|null, roll: TaskRoll|null}|null}
+ */
+export function messageTask(message) {
+  const roll = message.rolls.find(r => r instanceof TaskRoll);
+  if (roll?.task) return { task: roll.task, outcome: roll.outcome, die: roll.die, roll };
+  const task = message.getFlag(SYSTEM_ID, "task");
+  return task ? { task, outcome: ROUTINE_OUTCOME, die: null, roll: null } : null;
+}
+
+/**
+ * Content of a routine task card.
+ * @param {object} task
+ * @returns {Promise<string>}
+ */
+export function renderRoutineCard(task) {
+  return renderTemplate(CHAT_TEMPLATES.routine, {
+    flavor: task.label,
+    ...TaskRoll.cardContext(task, ROUTINE_OUTCOME, null)
+  });
+}
+
+/**
+ * Content of an intrusion card from its flags.
+ * @param {object} intrusion  The `intrusion` flag.
+ * @returns {Promise<string>}
+ */
+export function renderIntrusionCard(intrusion) {
+  return renderTemplate(CHAT_TEMPLATES[intrusion.kind], intrusion);
+}
+
+/** Icons of the defense buttons on an NPC attack card. */
+export const DEFENSE_ICONS = {
+  block: "fa-solid fa-hand",
+  dodge: "fa-solid fa-person-running",
+  shield: "fa-solid fa-shield-halved",
+  stat: "fa-solid fa-shield",
+  none: "fa-solid fa-heart-crack"
+};
+
+/**
+ * A character's first equipped, unbroken shield.
+ * @param {Actor|null} actor
+ * @returns {Item|null}
+ */
+export function usableShield(actor) {
+  return (
+    actor?.items.find(
+      item => item.type === "equipment" && item.system.shield && item.system.equipped && !item.system.broken
+    ) ?? null
+  );
+}
+
+/**
+ * Localized label of a wound severity, in lower case for running text.
+ * @param {string} severity
+ * @returns {string}
+ */
+export function woundLabel(severity) {
+  const label = CONFIG.CYPHER.wounds[severity]?.label;
+  return label ? game.i18n.localize(label).toLocaleLowerCase() : "";
+}
+
+/**
+ * Localized name of a defense on an attack card.
+ * @param {string} defense
+ * @param {object} attack
+ * @returns {string}
+ */
+export function defenseLabel(defense, attack) {
+  if (defense === "stat") {
+    const stat = game.i18n.localize(CONFIG.CYPHER.stats[attack.stat] ?? "");
+    return game.i18n.format("CYPHER.NPCAttack.DefendStat", { stat });
+  }
+  if (defense in CONFIG.CYPHER.defenses) return game.i18n.localize(CONFIG.CYPHER.defenses[defense].label);
+  return game.i18n.localize(`CYPHER.NPCAttack.Defense.${defense}`);
+}
+
+/**
+ * One line of the results list: what happened to a defender.
+ * @param {import("./rules/defense-card.mjs").DefenseResult & {name: string}} result
+ * @param {object} attack
+ * @returns {string}
+ */
+export function resultText(result, attack) {
+  if (result.pending) return game.i18n.format("CYPHER.NPCAttack.Result.Pending", { name: result.name });
+  if (result.takenBy) {
+    return game.i18n.format("CYPHER.NPCAttack.Result.TakenBy", { name: result.name, taker: result.takenBy });
+  }
+  const pool = attack.poolDamage ?? {};
+  const data = {
+    name: result.name,
+    defense: defenseLabel(result.defense, attack),
+    wound: woundLabel(result.wound),
+    amount: pool.amount ?? 0,
+    stat: game.i18n.localize(CONFIG.CYPHER.stats[pool.stat] ?? "")
+  };
+  if (result.shield) return game.i18n.format("CYPHER.NPCAttack.Result.Shield", data);
+  // An attack with no wound only deals Pool damage: say how much was taken.
+  const poolOnly = !attack.wound && result.outcome !== "avoided";
+  if (result.defense === "none") {
+    return game.i18n.format(`CYPHER.NPCAttack.Result.${poolOnly ? "PoolNone" : "None"}`, data);
+  }
+  if (poolOnly) return game.i18n.format("CYPHER.NPCAttack.Result.PoolTaken", data);
+  // A block that left no wound: the GM may still apply the attack's other effects.
+  const blocked =
+    result.outcome === "avoided" && ["block", "shield"].includes(result.defense) && attack.wound;
+  if (blocked) return game.i18n.format("CYPHER.NPCAttack.Result.Blocked", data);
+  const key = { avoided: "Avoided", reduced: "Reduced", taken: "Taken" }[result.outcome] ?? "Taken";
+  return game.i18n.format(`CYPHER.NPCAttack.Result.${key}`, data);
+}
+
+/**
+ * Content of an NPC attack card from its flag. A card for a target hides the defense buttons once
+ * the target has a result; an untargeted card keeps them for the other characters.
+ * @param {object} card  The `npcAttack` flag.
+ * @returns {Promise<string>}
+ */
+export function renderAttackCard(card) {
+  const { attack } = card;
+  const target = card.target ? fromUuidSync(card.target) : null;
+  const title = game.i18n.format(
+    card.target ? "CYPHER.NPCAttack.Title" : "CYPHER.NPCAttack.TitleUntargeted",
+    {
+      npc: card.npcName,
+      level: card.difficulty,
+      target: card.targetName
+    }
+  );
+  const details = [
+    attack.name || game.i18n.localize("CYPHER.Sheet.UnnamedAttack"),
+    attack.wound
+      ? game.i18n.format("CYPHER.NPCAttack.Wound", { wound: woundLabel(attack.wound) })
+      : game.i18n.localize("CYPHER.NPCAttack.NoWound"),
+    game.i18n.format("CYPHER.NPCAttack.Difficulty", { difficulty: card.difficulty })
+  ];
+  if (attack.area) details.push(game.i18n.localize("CYPHER.NPCAttack.Area"));
+  if (attack.poolDamage?.stat && attack.poolDamage.amount > 0) {
+    details.push(
+      game.i18n.format("CYPHER.NPCAttack.PoolDamage", {
+        amount: attack.poolDamage.amount,
+        stat: game.i18n.localize(CONFIG.CYPHER.stats[attack.poolDamage.stat])
+      })
+    );
+  }
+  const done = card.target && getResult(card.results, card.target);
+  // An untargeted card can't know who defends: Shield is offered and checked on the click.
+  const shield = !card.target || !!usableShield(target);
+  const buttons = done
+    ? []
+    : defenseChoices(attack, { shield }).map(key => ({
+        key,
+        icon: DEFENSE_ICONS[key],
+        label: defenseLabel(key, attack)
+      }));
+  const results = Object.values(card.results ?? {}).map(result => ({
+    actor: result.actor,
+    text: resultText(result, attack),
+    takeable: canTakeAttack(result)
+  }));
+  return renderTemplate(CHAT_TEMPLATES.npcAttack, {
+    title,
+    details,
+    buttons,
+    results,
+    untargeted: !card.target
+  });
+}
+
+/**
+ * The actor the current user defends with on an attack card: the target, or for an untargeted
+ * card their own character (or, failing that, a character token they control).
+ * @param {object} card  The `npcAttack` flag.
+ * @returns {Actor|null}
+ */
+export function attackDefender(card) {
+  if (card.target) return fromUuidSync(card.target);
+  const controlled = canvas?.tokens?.controlled.map(token => token.actor) ?? [];
+  return (
+    game.user.character ?? controlled.find(actor => actor?.type === "character" && actor.isOwner) ?? null
+  );
+}
+
+/**
+ * The actor a card is about.
+ * @param {ChatMessage} message
+ * @returns {Actor|null}
+ */
+export function cardActor(message) {
+  const uuid = messageTask(message)?.task.actor ?? message.getFlag(SYSTEM_ID, "intrusion")?.actor;
+  return (uuid && fromUuidSync(uuid)) || message.speakerActor || null;
+}
+
+/* -------------------------------------------- */
+/*  Rendering                                   */
+/* -------------------------------------------- */
+
+/**
+ * Hide buttons the user can't use and wire up the rest.
+ * - `data-visible="gm"`: only the GM.
+ * - `data-visible="owner"`: owners of the card's actor and the GM.
+ * - `data-visible="player"`: anyone (the action checks what they can do).
+ * @param {ChatMessage} message
+ * @param {HTMLElement} html
+ */
+function onRenderMessage(message, html) {
+  // A concealed roll request: each viewer keeps only their side of the card.
+  const otherSide = game.user.isGM ? "[data-player-only]" : "[data-gm-only]";
+  for (const element of html.querySelectorAll(otherSide)) element.remove();
+  const card = message.getFlag(SYSTEM_ID, "npcAttack");
+  if (card) wireDefenseButtons(message, html, card);
+  // Who has no character to step in, or is the one hit, has no Take the attack. The GM's selection can
+  // change without a render, so the GM keeps the button and the click checks it.
+  if (!game.user.isGM) {
+    const taker = attackDefender({});
+    for (const button of html.querySelectorAll('[data-card-action="takeAttack"]')) {
+      if (!taker || taker.uuid === button.dataset.actor) button.remove();
+    }
+  }
+  const buttons = html.querySelectorAll("[data-card-action]");
+  const actor = buttons.length ? cardActor(message) : null;
+  for (const button of buttons) {
+    const visible = button.dataset.visible;
+    const allowed =
+      game.user.isGM || visible === "player" || (visible === "owner" && actor?.isOwner) || false;
+    if (!allowed) {
+      button.remove();
+      continue;
+    }
+    button.addEventListener("click", event => onClickButton(event, message));
+  }
+  for (const group of html.querySelectorAll(".cypher-card-buttons")) {
+    if (!group.childElementCount) group.remove();
+  }
+}
+
+/**
+ * Show the defense buttons of an NPC attack card only to who can defend: the target's owners (and
+ * the GM), or on an untargeted card anyone with a character. Disabled once that actor has a result.
+ * @param {ChatMessage} message
+ * @param {HTMLElement} html
+ * @param {object} card  The `npcAttack` flag.
+ */
+function wireDefenseButtons(message, html, card) {
+  const buttons = html.querySelectorAll("[data-defense]");
+  if (!buttons.length) return;
+  const defender = attackDefender(card);
+  const visible = card.target ? !!defender?.isOwner : game.user.isGM || !!defender;
+  const done = !!defender && !!getResult(card.results, defender.uuid);
+  for (const button of buttons) {
+    if (!visible) {
+      button.remove();
+      continue;
+    }
+    button.disabled = done || defending.has(defenseLock(message, defender));
+    button.addEventListener("click", event => onDefend(event, message));
+  }
+}
+
+/** Defenses being rolled on this client, so a double click can't defend twice. */
+const defending = new Set();
+
+/**
+ * @param {ChatMessage} message
+ * @param {Actor|null} actor
+ * @returns {string}
+ */
+function defenseLock(message, actor) {
+  return `${message.id}.${actor?.uuid}`;
+}
+
+/**
+ * A defense button: claim the defense on the card (one per character, checked by the GM), roll it
+ * here with the attack pre-filled, then record what happened. The wound is applied by the roll, so
+ * the claim comes first: a second click, here or on another client, is refused before any roll.
+ * @param {PointerEvent} event
+ * @param {ChatMessage} message
+ */
+async function onDefend(event, message) {
+  event.preventDefault();
+  const defense = event.currentTarget.dataset.defense;
+  const card = message.getFlag(SYSTEM_ID, "npcAttack");
+  const defender = attackDefender(card);
+  const warn = key => ui.notifications.warn(key, { localize: true });
+  if (!defender) return warn(card.target ? "CYPHER.Warning.notAllowed" : "CYPHER.Warning.noDefender");
+  if (!defender.isOwner || defender.type !== "character") return warn("CYPHER.Warning.notAllowed");
+  if (getResult(card.results, defender.uuid)) return warn("CYPHER.Warning.alreadyDefended");
+  if (!defenseChoices(card.attack, { shield: true }).includes(defense)) return;
+  const shield = defense === "shield" ? usableShield(defender) : null;
+  if (defense === "shield" && !shield) return warn("CYPHER.Warning.noShield");
+
+  const lock = defenseLock(message, defender);
+  if (defending.has(lock)) return;
+  defending.add(lock);
+  const buttons = [
+    ...(event.currentTarget.closest(".cypher-card")?.querySelectorAll("[data-defense]") ?? [])
+  ];
+  for (const button of buttons) button.disabled = true;
+  try {
+    await runAction("claimDefense", message, { actor: defender.uuid });
+    // The difficulty is the attacker's level (p. 291): the player reads it, and only eases or hinders it.
+    const result = await rollAttackDefense(defender, defense, card, shield, {
+      task: { dialogLock: { difficulty: "locked" } }
+    });
+    // Cancelled before anything happened: free the card for another try.
+    if (!result) {
+      // Unlock first: the release re-renders the card, and a locked render disables the new buttons.
+      defending.delete(lock);
+      return await runAction("releaseDefense", message, { actor: defender.uuid });
+    }
+    await runAction("recordDefense", message, {
+      actor: defender.uuid,
+      defense,
+      outcome: result.outcome,
+      wound: result.wound || null,
+      shield: !!result.shield,
+      hit: result.hit ?? null
+    });
+  } catch (error) {
+    // A failure after the claim stays claimed (a wound may already be taken); the GM can reset it.
+    ui.notifications.error(error.message, { localize: true });
+  } finally {
+    defending.delete(lock);
+    for (const button of buttons) button.disabled = false;
+  }
+}
+
+/**
+ * The Pool damage an attack deals, if any.
+ * @param {object} attack
+ * @returns {{stat: string, amount: number}|undefined}
+ */
+export function attackPoolDamage(attack) {
+  return attack.poolDamage?.stat && attack.poolDamage.amount > 0
+    ? { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
+    : undefined;
+}
+
+/**
+ * Roll the chosen defense against the card's attack, applying the wound and any Pool damage.
+ * Not defending takes the full wound (if the attack has one) and the Pool damage.
+ * @param {Actor} defender
+ * @param {string} defense
+ * @param {object} card     The `npcAttack` flag.
+ * @param {Item|null} shield
+ * @param {object} [options]
+ * @param {object} [options.task]     Extra task options.
+ * @param {boolean} [options.defer]   Apply nothing: a roll request settles it at Reveal.
+ * @returns {Promise<{outcome: string, wound: string|null, shield: boolean}|{roll?: object, deferred: true}|null>}
+ *   Null if cancelled.
+ */
+export async function rollAttackDefense(defender, defense, card, shield, { task, defer = false } = {}) {
+  const { attack, difficulty } = card;
+  const poolDamage = attackPoolDamage(attack);
+  const wound = attack.wound || null;
+  if (defense === "none") {
+    if (defer) return { deferred: true };
+    const hit = await defender.applyHit({ wound, poolDamage });
+    return { outcome: "taken", wound, shield: false, hit };
+  }
+  const options = { difficulty, wound, area: attack.area, poolDamage, task, defer };
+  let result;
+  if (defense === "stat") result = await defender.rollDefense("stat", { ...options, stat: attack.stat });
+  else if (defense === "shield")
+    result = await defender.rollDefense("block", { ...options, shieldId: shield.id });
+  else result = await defender.rollDefense(defense, options);
+  // An attack with neither a wound nor Pool damage still records whether the defense held.
+  if (result && !defer && !result.outcome) {
+    result.outcome = defenseOutcome(null, null, result.roll.outcome.success);
+  }
+  return result;
+}
+
+/**
+ * @param {PointerEvent} event
+ * @param {ChatMessage} message
+ */
+async function onClickButton(event, message) {
+  event.preventDefault();
+  const button = event.currentTarget;
+  const name = button.dataset.cardAction;
+  const action = ACTIONS[name];
+  button.disabled = true;
+  let done = false;
+  try {
+    const data = action.collect ? await action.collect(button, message) : { ...button.dataset };
+    if (!data) return;
+    const result = await runAction(name, message, data);
+    action.notify?.(result);
+    done = !!action.once;
+  } catch (error) {
+    ui.notifications.error(error.message, { localize: true });
+  } finally {
+    // A one-shot action stays disabled after it succeeded; a re-render of the card restores it.
+    button.disabled = done;
+  }
+}
+
+/**
+ * Run a card action here if this user can, otherwise ask the active GM.
+ * @param {string} name
+ * @param {ChatMessage} message
+ * @param {object} data
+ * @returns {Promise<*>}
+ */
+export async function runAction(name, message, data) {
+  const action = ACTIONS[name];
+  const user = game.user;
+  const gm = game.users.activeGM;
+  const here = runsOnThisClient({
+    activeGMOnly: action.activeGMOnly,
+    isActiveGM: gm?.id === user.id,
+    local: user.isGM || !!action.local?.(message, user, data)
+  });
+  if (here) return perform(name, message, data, user);
+  if (!gm) throw new Error("CYPHER.Warning.needsGM");
+  return gm.query(QUERY, { action: name, messageId: message.id, data });
+}
+
+/**
+ * Check and perform a card action.
+ * @param {string} name
+ * @param {ChatMessage} message
+ * @param {object} data
+ * @param {User} user        The user who clicked.
+ * @returns {Promise<*>}
+ */
+function perform(name, message, data, user) {
+  const action = ACTIONS[name];
+  if (!action.allowed(message, user, data)) throw new Error("CYPHER.Warning.notAllowed");
+  return action.run(message, data, user);
+}
+
+/**
+ * The GM's side of a card action requested by another user.
+ * @param {{action: string, messageId: string, data: object}} query
+ * @param {{user: User}} options
+ * @returns {Promise<*>}
+ */
+async function onQuery({ action, messageId, data }, { user }) {
+  const message = game.messages.get(messageId);
+  if (!message || !(action in ACTIONS)) throw new Error("CYPHER.Warning.notAllowed");
+  return perform(action, message, data, user);
+}
+
+/**
+ * @param {Document} document
+ * @param {User} user
+ * @returns {boolean}
+ */
+export function owns(document, user) {
+  return !!document?.testUserPermission(user, "OWNER");
+}
+
+/**
+ * Whether a user may defend with an actor on an NPC attack card: a character they own, and the
+ * card's target if it has one.
+ * @param {ChatMessage} message
+ * @param {User} user
+ * @param {string} actorUuid
+ * @returns {boolean}
+ */
+function canDefend(message, user, actorUuid) {
+  const card = message.getFlag(SYSTEM_ID, "npcAttack");
+  if (!card || typeof actorUuid !== "string") return false;
+  if (card.target && card.target !== actorUuid) return false;
+  const actor = fromUuidSync(actorUuid);
+  return actor?.type === "character" && owns(actor, user);
+}
+
+/**
+ * How the card writers reach a card with one result per character.
+ * @typedef {object} ResultCard
+ * @property {string} flag                                The message flag holding the card.
+ * @property {(card: object) => Promise<string>} render   Renders the card's content from the flag.
+ * @property {string} takenKey                            The warning when the character has a result.
+ */
+
+/** @type {ResultCard} */
+const ATTACK_CARD = {
+  flag: "npcAttack",
+  render: renderAttackCard,
+  takenKey: "CYPHER.Warning.alreadyDefended"
+};
+
+/** Results being written on this client (the GM's, for queries), keyed by message and actor. */
+const writing = new Set();
+
+/** The last write to each card on this client. */
+const cardWrites = new Map();
+
+/**
+ * Run a card write after the ones before it. Each write renders the whole card from the flags, so two
+ * players answering at once would otherwise overwrite each other's row in the content.
+ * @param {ChatMessage} message
+ * @param {() => Promise<*>} write
+ * @returns {Promise<*>}
+ */
+export function queueCardWrite(message, write) {
+  const run = () => write();
+  const next = (cardWrites.get(message.id) ?? Promise.resolve()).then(run, run);
+  cardWrites.set(message.id, next);
+  const forget = () => {
+    if (cardWrites.get(message.id) === next) cardWrites.delete(message.id);
+  };
+  next.then(forget, forget);
+  return next;
+}
+
+/**
+ * Record a character's result on a card, re-reading the flag first. Refuses an actor that already has
+ * a result, including one written at the same moment by another request.
+ * @param {ChatMessage} message
+ * @param {ResultCard} target
+ * @param {string} actorUuid
+ * @param {object} result
+ * @returns {Promise<true>}  Returned through the GM query, so not the message itself.
+ */
+export async function writeCardResult(message, { flag, render, takenKey }, actorUuid, result) {
+  const lock = `${message.id}.${resultKey(actorUuid)}`;
+  if (writing.has(lock)) throw new Error(takenKey);
+  writing.add(lock);
+  try {
+    return await queueCardWrite(message, async () => {
+      const card = message.getFlag(SYSTEM_ID, flag);
+      const name = fromUuidSync(actorUuid)?.name ?? "?";
+      const recorded = recordResult(card.results, actorUuid, { ...result, name });
+      if (!recorded.ok) throw new Error(takenKey);
+      const key = resultKey(actorUuid);
+      await message.update({
+        content: await render({ ...card, results: recorded.results }),
+        [`flags.${SYSTEM_ID}.${flag}.results.${key}`]: recorded.results[key]
+      });
+      return true;
+    });
+  } finally {
+    writing.delete(lock);
+  }
+}
+
+/**
+ * Change fields of a character's result on a card.
+ * @param {ChatMessage} message
+ * @param {ResultCard} target
+ * @param {string} actorUuid
+ * @param {object} changes
+ * @returns {Promise<true>}
+ */
+export function patchCardResult(message, { flag, render }, actorUuid, changes) {
+  return queueCardWrite(message, async () => {
+    const card = message.getFlag(SYSTEM_ID, flag);
+    const key = resultKey(actorUuid);
+    const result = { ...getResult(card.results, actorUuid), ...changes };
+    await message.update({
+      content: await render({ ...card, results: { ...card.results, [key]: result } }),
+      [`flags.${SYSTEM_ID}.${flag}.results.${key}`]: result
+    });
+    return true;
+  });
+}
+
+/**
+ * Remove a character's result from a card. A wound already taken stays: it is fixed by hand.
+ * @param {ChatMessage} message
+ * @param {ResultCard} target
+ * @param {string} actorUuid
+ * @returns {Promise<true>}
+ */
+export function removeCardResult(message, { flag, render }, actorUuid) {
+  return queueCardWrite(message, async () => {
+    const card = message.getFlag(SYSTEM_ID, flag);
+    const results = resetResult(card.results, actorUuid);
+    await message.update({
+      content: await render({ ...card, results }),
+      [`flags.${SYSTEM_ID}.${flag}.results.${resultKey(actorUuid)}`]:
+        new foundry.data.operators.ForcedDeletion()
+    });
+    return true;
+  });
+}
+
+/**
+ * Ask which Pool takes damage for a character target (Might by default).
+ * @param {Actor} actor
+ * @returns {Promise<string|null>}  The stat, or null when cancelled.
+ */
+async function askPool(actor) {
+  const options = Object.entries(CONFIG.CYPHER.stats)
+    .map(
+      ([stat, label]) =>
+        `<option value="${stat}"${stat === "might" ? " selected" : ""}>${game.i18n.localize(label)}</option>`
+    )
+    .join("");
+  const result = await foundry.applications.api.DialogV2.input({
+    window: {
+      title: game.i18n.format("CYPHER.Card.DamagePool", { name: actor.name }),
+      icon: "fa-solid fa-burst"
+    },
+    classes: ["cypher", "themed", "theme-dark"],
+    content: `<div class="form-group"><label>${game.i18n.localize("CYPHER.Card.DamagePoolLabel")}</label><div class="form-fields"><select name="stat">${options}</select></div></div>`,
+    ok: { label: "CYPHER.Card.ApplyDamageShort", icon: "fa-solid fa-burst" },
+    rejectClose: false
+  });
+  return result?.stat ?? null;
+}
+
+/* -------------------------------------------- */
+/*  Actions                                     */
+/* -------------------------------------------- */
+
+/**
+ * @typedef {object} CardAction
+ * @property {(button: HTMLElement, message: ChatMessage) => object|null|Promise<object|null>} [collect]  Data from the clicking client.
+ * @property {(message: ChatMessage, user: User, data: object) => boolean} allowed   Whether the user may do it.
+ * @property {(message: ChatMessage, user: User, data: object) => boolean} [local]   Whether they can do it alone.
+ * @property {(message: ChatMessage, data: object, user: User) => Promise<*>} run
+ * @property {(result: *) => void} [notify]
+ * @property {boolean} [once]   The button stays disabled after a successful run.
+ * @property {boolean} [activeGMOnly]  Runs only on the active GM's client, even for another GM.
+ */
+
+/** What the GM can rule on a task with no announced difficulty; null clears the ruling. */
+const VERDICTS = ["success", "failure", null];
+
+/** @type {Record<string, CardAction>} */
+const ACTIONS = {
+  /**
+   * Apply a successful attack's damage to the targets stored on the card (or the selected tokens
+   * when none were stored). Characters take it from a Pool chosen by the clicking user.
+   */
+  applyDamage: {
+    once: true,
+    async collect(button, message) {
+      const stored = messageTask(message)?.task.targets;
+      const selected = [...game.user.targets].map(token => token.document.uuid);
+      const targets = resolveTargets(stored, selected);
+      if (!targets.length) {
+        ui.notifications.warn("CYPHER.Warning.noTargets", { localize: true });
+        return null;
+      }
+      // Choose the Pool for each character here: the run may happen on the GM's client.
+      const stats = {};
+      for (const uuid of targets) {
+        const actor = fromUuidSync(uuid)?.actor;
+        if (actor?.type !== "character") continue;
+        const stat = await askPool(actor);
+        if (!stat) return null;
+        stats[uuid] = stat;
+      }
+      return { targets, stats, effect: button.dataset.effect === "true" };
+    },
+    allowed: (message, user) => user.isGM || message.author?.id === user.id,
+    local: (_message, user, { targets }) => targets.every(uuid => owns(fromUuidSync(uuid)?.actor, user)),
+    async run(message, { targets, stats = {}, effect }) {
+      const { task, outcome, die } = messageTask(message);
+      const amount = hitDamage({ damage: task.damage, success: outcome.success, die, useEffect: effect });
+      if (amount === null) return [];
+      const results = [];
+      for (const uuid of targets) {
+        const actor = (await fromUuid(uuid))?.actor;
+        if (!actor) {
+          results.push({ name: "?", missing: true });
+          continue;
+        }
+        const result =
+          actor.type === "character"
+            ? await actor.applyDamage(amount, { stat: stats[uuid] ?? "might" })
+            : await actor.applyDamage(amount, { ignoreArmor: !!task.ignoreArmor });
+        results.push({
+          name: actor.name,
+          character: actor.type === "character",
+          stat: stats[uuid],
+          ...result
+        });
+      }
+      return results;
+    },
+    notify(results) {
+      for (const result of results) {
+        if (result.missing) {
+          ui.notifications.warn(game.i18n.format("CYPHER.Warning.targetMissing", { name: result.name }));
+        } else if (result.destroyed) {
+          ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageDestroyed", result));
+        } else if (result.broken) {
+          ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageBroken", result));
+        } else if (result.level !== undefined) {
+          ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageObject", result));
+        } else if (result.character) {
+          const stat = game.i18n.localize(CONFIG.CYPHER.stats[result.stat]);
+          const key = result.wound ? "CYPHER.Notify.DamagePoolWound" : "CYPHER.Notify.DamagePool";
+          const wound = result.wound ? game.i18n.localize(CONFIG.CYPHER.wounds[result.wound].label) : "";
+          ui.notifications.info(
+            game.i18n.format(key, { name: result.name, stat, wound, value: result.value })
+          );
+        } else {
+          const key = result.defeated ? "CYPHER.Notify.DamageDefeated" : "CYPHER.Notify.DamageTaken";
+          ui.notifications.info(game.i18n.format(key, result));
+        }
+      }
+    }
+  },
+
+  /**
+   * Reroll the d20 for 1 XP, keeping the best roll. Anyone may pay for anyone's reroll:
+   * the clicking user's own character pays, or the card's actor if they own it.
+   */
+  reroll: {
+    collect: (_button, message) => rerollPayer(message),
+    allowed(message, user, { payer }) {
+      const task = messageTask(message);
+      return !!task?.roll && rerollOpen(task.task.request) && owns(fromUuidSync(payer), user);
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    async run(message, { payer: payerUuid }) {
+      const payer = await fromUuid(payerUuid);
+      const spent = spendXP(payer.system.xp, CONFIG.CYPHER.xp.reroll);
+      if (!spent.ok) throw new Error(`CYPHER.Warning.${spent.reason}`);
+      await payer.update({ "system.xp": spent.xp });
+
+      const { roll, task } = messageTask(message);
+      const reroll = await new Roll("1d20").evaluate();
+      const data = roll.toJSON();
+      const results = [...data.terms[0].results, { result: reroll.total, active: true }];
+      const best = rerollTask({
+        dice: results.map(r => r.result),
+        target: task.target,
+        cost: task.cost,
+        refunded: task.refunded
+      });
+      data.terms[0].results = results.map((r, index) => ({
+        result: r.result,
+        active: index === best.index,
+        discarded: index !== best.index
+      }));
+      data.total = best.die;
+      data.options.task = {
+        ...task,
+        refunded: task.refunded || best.refund,
+        // A verdict judged the old die: with no announced difficulty, the GM judges the new one.
+        verdict: null,
+        rerolls: [...(task.rerolls ?? []), { die: reroll.total, by: payer.name }]
+      };
+
+      // A 20 makes the action free: the points the task cost come back.
+      if (best.refund) {
+        const actor = cardActor(message);
+        const pool = actor.system.pools[task.stat];
+        await actor.update({
+          [`system.pools.${task.stat}.value`]: Math.min(pool.value + task.cost, pool.max)
+        });
+      }
+      await message.update({ rolls: [TaskRoll.fromData(data)] });
+      return { die: reroll.total, kept: best.die };
+    },
+    notify({ die, kept }) {
+      ui.notifications.info(game.i18n.format("CYPHER.Notify.Rerolled", { die, kept }));
+    }
+  },
+
+  /**
+   * The GM rules on a task with no announced difficulty, or clears the ruling to change it. Damage
+   * already applied stays: it is fixed on the sheet.
+   */
+  taskVerdict: {
+    collect: button => ({ verdict: button.dataset.verdict ?? null }),
+    allowed(message, user, { verdict }) {
+      const task = messageTask(message);
+      return user.isGM && !!task?.roll && task.task.target === null && VERDICTS.includes(verdict);
+    },
+    async run(message, { verdict }) {
+      const { roll, task } = messageTask(message);
+      const data = roll.toJSON();
+      data.options.task = { ...task, verdict };
+      await message.update({ rolls: [TaskRoll.fromData(data)] });
+    }
+  },
+
+  /** The GM intrudes on a task (2 XP), marking the card. */
+  gmIntrusion: {
+    collect: () => ({}),
+    allowed: (_message, user) => user.isGM,
+    async run(message) {
+      const actor = cardActor(message);
+      if (actor?.type !== "character") throw new Error("CYPHER.Warning.characterOnly");
+      await markIntruded(message);
+      return actor.gmIntrusion();
+    }
+  },
+
+  /** The player passes 1 XP from a GM intrusion to another player's character. */
+  shareXP: {
+    collect: button => ({ recipient: button.dataset.recipient }),
+    allowed(message, user, { recipient }) {
+      const intrusion = message.getFlag(SYSTEM_ID, "intrusion");
+      return (
+        intrusion?.kind === "gmIntrusion" &&
+        intrusion.share === "pending" &&
+        intrusion.recipients.some(r => r.uuid === recipient) &&
+        (user.isGM || owns(cardActor(message), user))
+      );
+    },
+    async run(message, { recipient: recipientUuid }) {
+      const intrusion = message.getFlag(SYSTEM_ID, "intrusion");
+      const actor = cardActor(message);
+      const recipient = await fromUuid(recipientUuid);
+      const share = CONFIG.CYPHER.xp.intrusionShare;
+      await actor.update({ "system.xp": Math.max(actor.system.xp - share, 0) });
+      await recipient.update({ "system.xp": recipient.system.xp + share });
+      await updateIntrusion(message, { ...intrusion, share: "done", recipientName: recipient.name });
+    }
+  },
+
+  /** The player reacts to a GM intrusion with a player intrusion, proposed from this client. */
+  reactIntrusion: {
+    allowed(message, user) {
+      const intrusion = message.getFlag(SYSTEM_ID, "intrusion");
+      return intrusion?.kind === "gmIntrusion" && (user.isGM || owns(cardActor(message), user));
+    },
+    local: (message, user) => owns(cardActor(message), user),
+    run: message => proposePlayerIntrusion(cardActor(message))
+  },
+
+  /**
+   * Claim an actor's defense on an NPC attack card before rolling it, so nobody can defend with
+   * that actor at the same time. Called by the defense buttons, not by a button of its own.
+   */
+  claimDefense: {
+    allowed: (message, user, { actor }) => canDefend(message, user, actor),
+    local: message => message.isOwner,
+    run: (message, { actor }, user) =>
+      writeCardResult(message, ATTACK_CARD, actor, { pending: true, user: user.id })
+  },
+
+  /** Settle a claimed defense with what happened (the wound was already applied by the defender). */
+  recordDefense: {
+    allowed(message, user, data) {
+      return (
+        canDefend(message, user, data.actor) &&
+        ["block", "dodge", "shield", "stat", "none"].includes(data.defense) &&
+        ["avoided", "reduced", "taken"].includes(data.outcome) &&
+        (data.wound === null || data.wound in CONFIG.CYPHER.wounds)
+      );
+    },
+    local: message => message.isOwner,
+    run: (message, { actor, defense, outcome, wound, shield, hit }, user) =>
+      writeCardResult(message, ATTACK_CARD, actor, {
+        user: user.id,
+        defense,
+        outcome,
+        wound,
+        shield: !!shield,
+        hit: hit ?? null
+      })
+  },
+
+  /**
+   * Another character steps in front of an attack that hit (p. 308): the hit is given back, and they
+   * take it with one more minor wound. On the active GM, who can write to both characters. Once per
+   * turn stays with the table.
+   */
+  takeAttack: {
+    activeGMOnly: true,
+    collect(button) {
+      const taker = attackDefender({});
+      if (taker) return { actor: button.dataset.actor, taker: taker.uuid };
+      ui.notifications.warn("CYPHER.Warning.noTaker", { localize: true });
+      return null;
+    },
+    allowed(message, user, { actor, taker }) {
+      const character = typeof taker === "string" ? fromUuidSync(taker) : null;
+      const card = message.getFlag(SYSTEM_ID, "npcAttack");
+      return (
+        character?.type === "character" &&
+        owns(character, user) &&
+        canTakeAttack(getResult(card?.results, actor), taker)
+      );
+    },
+    run: (message, { actor, taker }) =>
+      queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "npcAttack");
+        const result = getResult(card.results, actor);
+        if (!canTakeAttack(result, taker)) throw new Error("CYPHER.Warning.notAllowed");
+        const { attack } = card;
+        const hitActor = fromUuidSync(actor);
+        const clean = hitActor ? await hitActor.restoreHit(result.hit, attack.poolDamage?.stat) : false;
+        const stepper = fromUuidSync(taker);
+        await stepper.applyHit({ wound: attack.wound || null, poolDamage: attackPoolDamage(attack) });
+        await stepper.takeWound("minor");
+        const key = resultKey(actor);
+        const changed = { ...result, takenBy: stepper.name };
+        await message.update({
+          content: await renderAttackCard({ ...card, results: { ...card.results, [key]: changed } }),
+          [`flags.${SYSTEM_ID}.npcAttack.results.${key}`]: changed
+        });
+        return { clean, name: result.name };
+      }),
+    notify({ clean, name }) {
+      if (!clean) ui.notifications.warn(game.i18n.format("CYPHER.NPCAttack.TakeNotUndone", { name }));
+    }
+  },
+
+  /** Free a claimed defense that was cancelled before anything was rolled. */
+  releaseDefense: {
+    allowed(message, user, { actor }) {
+      const result = getResult(message.getFlag(SYSTEM_ID, "npcAttack")?.results, actor);
+      return canDefend(message, user, actor) && !!result?.pending && result.user === user.id;
+    },
+    local: message => message.isOwner,
+    run: (message, { actor }) => removeCardResult(message, ATTACK_CARD, actor)
+  },
+
+  /** The GM clears an actor's defense result so they can defend again; the wound isn't undone. */
+  resetDefense: {
+    collect: button => ({ actor: button.dataset.actor }),
+    allowed: (message, user, { actor }) =>
+      user.isGM && !!getResult(message.getFlag(SYSTEM_ID, "npcAttack")?.results, actor),
+    run: (message, { actor }) => removeCardResult(message, ATTACK_CARD, actor)
+  },
+
+  /** The GM accepts a player intrusion: only now is the XP spent. On the active GM, so it's spent once. */
+  acceptIntrusion: {
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed: (message, user) => user.isGM && !!pendingIntrusion(message),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const intrusion = pendingIntrusion(message);
+        if (!intrusion) return;
+        const actor = cardActor(message);
+        const spent = spendXP(actor.system.xp, intrusion.cost);
+        if (!spent.ok) throw new Error(`CYPHER.Warning.${spent.reason}`);
+        await actor.update({ "system.xp": spent.xp });
+        await updateIntrusion(message, { ...intrusion, status: "accepted" });
+      })
+  },
+
+  /** The GM refuses a player intrusion: the XP isn't spent. */
+  refuseIntrusion: {
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed: (message, user) => user.isGM && !!pendingIntrusion(message),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const intrusion = pendingIntrusion(message);
+        if (intrusion) await updateIntrusion(message, { ...intrusion, status: "refused" });
+      })
+  }
+};
+
+/**
+ * Who pays for a reroll clicked on a card: the card's character if this user owns them, otherwise
+ * this user's own character.
+ * @param {ChatMessage} message
+ * @returns {{payer: string}|null}  Null, after a warning, with nobody to pay.
+ */
+export function rerollPayer(message) {
+  const actor = cardActor(message);
+  const payer = actor?.isOwner && actor.type === "character" ? actor : game.user.character;
+  if (!payer) {
+    ui.notifications.warn("CYPHER.Warning.noCharacter", { localize: true });
+    return null;
+  }
+  return { payer: payer.uuid };
+}
+
+/**
+ * A card's player intrusion, while the GM hasn't answered it.
+ * @param {ChatMessage} message
+ * @returns {object|null}
+ */
+function pendingIntrusion(message) {
+  const intrusion = message.getFlag(SYSTEM_ID, "intrusion");
+  return intrusion?.kind === "playerIntrusion" && intrusion.status === "pending" ? intrusion : null;
+}
+
+/**
+ * Add actions from another card module.
+ * @param {Record<string, CardAction>} actions
+ */
+export function registerCardActions(actions) {
+  Object.assign(ACTIONS, actions);
+}
+
+/**
+ * Mark a task card as intruded on, so the GM can't award the same intrusion twice.
+ * @param {ChatMessage} message
+ * @returns {Promise<ChatMessage>}
+ */
+async function markIntruded(message) {
+  const { roll, task } = messageTask(message);
+  if (roll) {
+    const data = roll.toJSON();
+    data.options.task = { ...task, intruded: true };
+    return message.update({ rolls: [TaskRoll.fromData(data)] });
+  }
+  const updated = { ...task, intruded: true };
+  return message.update({
+    content: await renderRoutineCard(updated),
+    [`flags.${SYSTEM_ID}.task`]: updated
+  });
+}
+
+/**
+ * Store new roll request state on a task card, rolled or routine.
+ * @param {ChatMessage} message
+ * @param {object} request  The new `task.request`.
+ * @returns {Promise<ChatMessage>}
+ */
+export async function updateTaskRequest(message, request) {
+  const { roll, task } = messageTask(message);
+  if (roll) {
+    const data = roll.toJSON();
+    data.options.task = { ...task, request };
+    return message.update({ rolls: [TaskRoll.fromData(data)] });
+  }
+  const updated = { ...task, request };
+  return message.update({
+    content: await renderRoutineCard(updated),
+    [`flags.${SYSTEM_ID}.task`]: updated
+  });
+}
+
+/**
+ * Store new intrusion state and re-render the card from it.
+ * @param {ChatMessage} message
+ * @param {object} intrusion
+ * @returns {Promise<ChatMessage>}
+ */
+async function updateIntrusion(message, intrusion) {
+  return message.update({
+    content: await renderIntrusionCard(intrusion),
+    [`flags.${SYSTEM_ID}.intrusion`]: intrusion
+  });
+}

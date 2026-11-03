@@ -1,0 +1,25 @@
+<div class="cypher cypher-card cypher-recovery-card">
+  <div class="cypher-card-title"><i class="fa-solid fa-heart-pulse" inert></i> {{title}}</div>
+  <p class="cypher-card-details"><span>{{roll}}</span></p>
+  {{#each rerolls}}
+    <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=die name=by}}</div>
+  {{/each}}
+  {{#if restored}}<p>{{restored}}</p>{{/if}}
+  {{#if removed}}<p>{{removed}}</p>{{/if}}
+  {{#if pending}}<p><strong>{{localize "CYPHER.RecoveryCard.Pending" points=pending}}</strong></p>{{/if}}
+  {{#if lost}}<p>{{localize "CYPHER.RecoveryCard.Lost" points=lost}}</p>{{/if}}
+  <div class="cypher-card-buttons">
+    {{#if pending}}
+      <button type="button" class="cy-button" data-card-action="distributeRecovery" data-visible="owner">
+        <i class="fa-solid fa-heart-circle-plus" inert></i>
+        {{localize "CYPHER.RecoveryCard.Distribute"}}
+      </button>
+    {{/if}}
+    {{#if canReroll}}
+      <button type="button" class="cy-button" data-card-action="rerollRecovery" data-visible="player">
+        <i class="fa-solid fa-rotate" inert></i>
+        {{localize "CYPHER.Card.Reroll"}}
+      </button>
+    {{/if}}
+  </div>
+</div>

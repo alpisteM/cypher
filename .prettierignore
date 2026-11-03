@@ -1,0 +1,11 @@
+node_modules/
+.foundry/
+dist/
+package-lock.json
+
+# Prettier's Glimmer parser rejects Handlebars partials and blocks inside attributes.
+templates/actor/
+templates/chat/
+templates/item/
+templates/apps/
+templates/dialog/

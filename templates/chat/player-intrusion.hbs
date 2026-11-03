@@ -1,0 +1,22 @@
+<div class="cypher cypher-card cypher-intrusion">
+  <div class="cypher-card-title"><i class="fa-solid fa-hand-sparkles" inert></i>
+    {{localize "CYPHER.Intrusion.PlayerTitle"}}</div>
+  {{#if description}}<blockquote>{{description}}</blockquote>{{/if}}
+  {{#if (eq status "accepted")}}
+    <p>{{localize "CYPHER.Intrusion.Accepted" name=actorName xp=cost}}</p>
+  {{else if (eq status "refused")}}
+    <p class="refused">{{localize "CYPHER.Intrusion.Refused" name=actorName}}</p>
+  {{else}}
+    <p>{{localize "CYPHER.Intrusion.Proposed" name=actorName xp=cost}}</p>
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="acceptIntrusion" data-visible="gm">
+        <i class="fa-solid fa-check" inert></i>
+        {{localize "CYPHER.Card.AcceptIntrusion"}}
+      </button>
+      <button type="button" class="cy-button" data-card-action="refuseIntrusion" data-visible="gm">
+        <i class="fa-solid fa-ban" inert></i>
+        {{localize "CYPHER.Card.RefuseIntrusion"}}
+      </button>
+    </div>
+  {{/if}}
+</div>

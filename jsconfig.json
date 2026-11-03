@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ESNext",
+    "checkJs": false,
+    "skipLibCheck": true,
+    "baseUrl": "."
+  },
+  "include": [
+    "cypher.mjs",
+    "module/**/*.mjs",
+    ".foundry/client/global.d.mts",
+    ".foundry/common/global.d.mts"
+  ],
+  "exclude": ["node_modules", "docs"]
+}

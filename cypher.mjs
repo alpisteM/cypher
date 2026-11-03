@@ -1,0 +1,108 @@
+/**
+ * Cypher — entry point.
+ * Registers configuration, document classes, data models, rolls and settings.
+ */
+import * as sheets from "./module/applications/sheets/_module.mjs";
+import CharacterCreator from "./module/applications/character-creator.mjs";
+import RollRequest from "./module/applications/roll-request.mjs";
+import { registerChat } from "./module/chat.mjs";
+import { CYPHER } from "./module/config.mjs";
+import * as dataModels from "./module/data/_module.mjs";
+import * as documents from "./module/documents/_module.mjs";
+import { dropFromParties, ensureParty, openParty } from "./module/documents/party.mjs";
+import { migratePartyInventory, registerPartyAwards } from "./module/party-awards.mjs";
+import { registerRerollCards } from "./module/reroll-cards.mjs";
+import { registerRollRequestCard } from "./module/roll-request-card.mjs";
+import TaskRoll from "./module/rolls/task-roll.mjs";
+import * as advancement from "./module/rules/advancement.mjs";
+import * as combat from "./module/rules/combat.mjs";
+import * as content from "./module/rules/content.mjs";
+import * as creation from "./module/rules/creation.mjs";
+import * as cypher from "./module/rules/cypher.mjs";
+import * as recovery from "./module/rules/recovery.mjs";
+import * as task from "./module/rules/task.mjs";
+import * as wounds from "./module/rules/wounds.mjs";
+import * as xp from "./module/rules/xp.mjs";
+import { migrateGenreSetting, registerSettings } from "./module/settings.mjs";
+
+globalThis.cypher = {
+  config: CYPHER,
+  dataModels,
+  documents,
+  rolls: { TaskRoll },
+  sheets,
+  apps: { CharacterCreator, RollRequest },
+  rules: { advancement, combat, content, creation, cypher, recovery, task, wounds, xp }
+};
+
+Hooks.once("init", () => {
+  console.log("Cypher | Initializing system");
+
+  CONFIG.CYPHER = CYPHER;
+
+  CONFIG.Actor.documentClass = documents.CypherActor;
+  CONFIG.Item.documentClass = documents.CypherItem;
+  CONFIG.Combat.documentClass = documents.CypherCombat;
+  CONFIG.Combatant.documentClass = documents.CypherCombatant;
+
+  Object.assign(CONFIG.Actor.dataModels, dataModels.actor.config);
+  Object.assign(CONFIG.Item.dataModels, dataModels.item.config);
+
+  CONFIG.Dice.rolls.push(TaskRoll);
+  CONFIG.Combat.initiative = { formula: "1d20", decimals: 0 };
+
+  registerSettings();
+  registerChat();
+  registerRollRequestCard();
+  registerPartyAwards();
+  registerRerollCards();
+  sheets.registerSheets();
+});
+
+/** Everyone opens the Party from the Actors directory. */
+Hooks.on("renderActorDirectory", (app, html) => {
+  if (html.querySelector(".cypher-party-button")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "cypher-party-button";
+  button.innerHTML = `<i class="fa-solid fa-users" inert></i> ${game.i18n.localize("CYPHER.PartySheet.Title")}`;
+  button.addEventListener("click", () => openParty());
+  (html.querySelector(".header-actions") ?? html.querySelector(".directory-header"))?.append(button);
+});
+
+/** The GM opens the roll request window from the token tools. */
+Hooks.on("getSceneControlButtons", controls => {
+  controls.tokens.tools.rollRequest = {
+    name: "rollRequest",
+    order: 90,
+    title: "CYPHER.RollRequest.Title",
+    icon: "fa-solid fa-dice-d20",
+    button: true,
+    visible: game.user.isGM,
+    onChange: () => RollRequest.open()
+  };
+});
+
+/** A new character opens the creation wizard for whoever created it. */
+Hooks.on("createActor", (actor, options, userId) => {
+  if (userId !== game.user.id || actor.type !== "character" || !actor.system.needsCreation) return;
+  if (options.cypherCreator === false || options.fromCompendium) return;
+  CharacterCreator.open(actor);
+});
+
+/** A Party never goes on a canvas: that also keeps it out of combat and targeting. */
+Hooks.on("preCreateToken", document => {
+  if (game.actors.get(document.actorId)?.type !== "party") return;
+  ui.notifications.warn("CYPHER.PartySheet.NoToken", { localize: true });
+  return false;
+});
+
+Hooks.on("deleteActor", actor => dropFromParties(actor));
+
+/** One-time saves of data migrated in memory. */
+Hooks.once("ready", async () => {
+  await ensureParty();
+  await migratePartyInventory();
+  documents.CypherActor.persistMigratedArcs();
+  migrateGenreSetting();
+});

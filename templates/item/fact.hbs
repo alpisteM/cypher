@@ -1,0 +1,10 @@
+<div class="item-fact" data-field="{{path}}">
+  <span class="item-fact-label">{{label}}</span>
+  {{#if chips}}
+    <span class="item-fact-chips">
+      {{#each chips as |chip|}}<span {{#if chip.stat}}class="stat-{{chip.stat}}"{{/if}}>{{chip.text}}</span>{{/each}}
+    </span>
+  {{else}}
+    <span class="item-fact-value">{{text}}</span>
+  {{/if}}
+</div>

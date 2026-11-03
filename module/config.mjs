@@ -1,0 +1,380 @@
+/**
+ * System configuration, exposed as CONFIG.CYPHER.
+ * Keep this module free of Foundry globals so it can be imported by unit tests.
+ */
+export const CYPHER = {};
+
+/** The three stats. Each has a Pool and an Edge. */
+CYPHER.stats = {
+  might: "CYPHER.Stat.Might",
+  speed: "CYPHER.Stat.Speed",
+  intellect: "CYPHER.Stat.Intellect"
+};
+
+/** Task difficulty 0–10; target number = difficulty × 3. */
+CYPHER.difficulties = {
+  0: "CYPHER.Difficulty.Routine",
+  1: "CYPHER.Difficulty.Simple",
+  2: "CYPHER.Difficulty.Standard",
+  3: "CYPHER.Difficulty.Demanding",
+  4: "CYPHER.Difficulty.Difficult",
+  5: "CYPHER.Difficulty.Challenging",
+  6: "CYPHER.Difficulty.Intimidating",
+  7: "CYPHER.Difficulty.Formidable",
+  8: "CYPHER.Difficulty.Heroic",
+  9: "CYPHER.Difficulty.Immortal",
+  10: "CYPHER.Difficulty.Impossible"
+};
+
+/** Skill levels and how many steps each one eases a task. */
+CYPHER.skillLevels = {
+  inability: { label: "CYPHER.Skill.Inability", steps: -1 },
+  practiced: { label: "CYPHER.Skill.Practiced", steps: 0 },
+  trained: { label: "CYPHER.Skill.Trained", steps: 1 },
+  specialized: { label: "CYPHER.Skill.Specialized", steps: 2 },
+  expert: { label: "CYPHER.Skill.Expert", steps: 3 }
+};
+
+/** Wound severities, in roll-over order, with the core character's capacity. */
+CYPHER.wounds = {
+  minor: { label: "CYPHER.Wound.Minor", hint: "CYPHER.Wound.MinorHint", base: 3 },
+  moderate: { label: "CYPHER.Wound.Moderate", hint: "CYPHER.Wound.ModerateHint", base: 3 },
+  major: { label: "CYPHER.Wound.Major", hint: "CYPHER.Wound.MajorHint", base: 3 }
+};
+
+/** Wound capacity of a shield: it breaks when its last major box is filled. */
+CYPHER.shieldWounds = { minor: 3, moderate: 2, major: 1 };
+
+/** Range categories. */
+CYPHER.ranges = {
+  immediate: "CYPHER.Range.Immediate",
+  short: "CYPHER.Range.Short",
+  long: "CYPHER.Range.Long",
+  veryLong: "CYPHER.Range.VeryLong"
+};
+
+/** Recoveries available each day, in the order they are usually taken. */
+CYPHER.recoveries = {
+  action: "CYPHER.Recovery.Action",
+  tenMinutes: "CYPHER.Recovery.TenMinutes",
+  oneHour: "CYPHER.Recovery.OneHour",
+  tenHours: "CYPHER.Recovery.TenHours"
+};
+
+/** What each recovery does besides the points, for its tooltip. */
+CYPHER.recoveryHints = {
+  action: "CYPHER.Recovery.ActionHint",
+  tenMinutes: "CYPHER.Recovery.TenMinutesHint",
+  oneHour: "CYPHER.Recovery.OneHourHint",
+  tenHours: "CYPHER.Recovery.TenHoursHint"
+};
+
+/** Hard limits from the rules. */
+CYPHER.limits = {
+  maxDifficulty: 10,
+  maxSkillSteps: 3,
+  maxAssetSteps: 2,
+  maxEffort: 6
+};
+
+/** Character tiers. There is no maximum: tier 6 tops focus and genre abilities, but advancement goes on. */
+CYPHER.tiers = { min: 1 };
+
+/** The core character's starting values (chapter 2). */
+CYPHER.coreCharacter = {
+  pool: 8,
+  edge: 0,
+  effort: 1,
+  cypherLimit: 2
+};
+
+/**
+ * Character creation: the 6 extra Pool points, the 2 core skills, the 2 tier 1 focus abilities, and
+ * the items bought by hand instead of taking the type's bundle (most of each price category).
+ */
+CYPHER.creation = {
+  extraPoints: 6,
+  coreSkills: 2,
+  focusPicks: 2,
+  equipment: { expensive: 1, moderate: 5, inexpensive: 6 }
+};
+
+/**
+ * Pool damage that spills past 0 converts to a wound of this severity.
+ * Each entry is the lowest amount that produces it, from the most severe down.
+ */
+CYPHER.poolDamageWounds = [
+  { min: 9, severity: "major" },
+  { min: 5, severity: "moderate" },
+  { min: 1, severity: "minor" }
+];
+
+/**
+ * Advancements, each bought once per tier for 4 XP. Buying four of them reaches the next tier.
+ * "Other" can replace one of the four main ones, choosing one of CYPHER.advancementOthers.
+ */
+CYPHER.advancements = {
+  capabilities: "CYPHER.Advancement.Capabilities",
+  perfection: "CYPHER.Advancement.Perfection",
+  effort: "CYPHER.Advancement.Effort",
+  skill: "CYPHER.Advancement.Skill",
+  other: "CYPHER.Advancement.Other"
+};
+
+/** What each advancement gives, for its tooltip. */
+CYPHER.advancementHints = {
+  capabilities: "CYPHER.Advancement.CapabilitiesHint",
+  perfection: "CYPHER.Advancement.PerfectionHint",
+  effort: "CYPHER.Advancement.EffortHint",
+  skill: "CYPHER.Advancement.SkillHint",
+  other: "CYPHER.Advancement.OtherHint"
+};
+
+/** XP cost of one advancement, and how many reach the next tier. */
+CYPHER.advancementCost = 4;
+CYPHER.advancementsPerTier = 4;
+
+/** Pool points added by Increasing Capabilities. */
+CYPHER.capabilityPoints = 4;
+
+/** Choices for the "Other" advancement. */
+CYPHER.advancementOthers = {
+  recovery: "CYPHER.Advancement.OtherRecovery",
+  focus: "CYPHER.Advancement.OtherFocus",
+  armor: "CYPHER.Advancement.OtherArmor",
+  weapons: "CYPHER.Advancement.OtherWeapons",
+  genre: "CYPHER.Advancement.OtherGenre"
+};
+
+/** Variants of the Skill advancement. */
+CYPHER.skillAdvancements = {
+  train: "CYPHER.Advancement.SkillTrain",
+  specialize: "CYPHER.Advancement.SkillSpecialize",
+  cancelInability: "CYPHER.Advancement.SkillCancelInability",
+  ability: "CYPHER.Advancement.SkillAbility"
+};
+
+/**
+ * Minimum tiers from the advancement rules: specializing (2), training in a combat skill or an attack
+ * ability (2), specializing in a combat skill (4), taking a genre ability with Other (3).
+ */
+CYPHER.advancementTiers = { specialize: 2, combat: 2, specializeCombat: 4, genre: 3 };
+
+/** Bonus to recovery rolls from the Recovery option of the "Other" advancement. */
+CYPHER.recoveryAdvancementBonus = 2;
+
+/** Resource points per advancement, by the tier it is bought at (highest first). */
+CYPHER.resourcePoints = [
+  { tier: 5, points: 3 },
+  { tier: 3, points: 2 },
+  { tier: 1, points: 1 }
+];
+
+/** A free genre ability every this many tiers (3, 6, 9…). */
+CYPHER.genreAbilityEvery = 3;
+
+/** Genre ability lists in the book. */
+CYPHER.genreLists = {
+  fantasy: "CYPHER.GenreList.Fantasy",
+  scifi: "CYPHER.GenreList.SciFi"
+};
+
+/** XP from a character arc. */
+CYPHER.arcRewards = { step: 1, climaxSuccess: 4, climaxFailure: 2, resolution: 1 };
+
+/** Where a character arc stands. */
+CYPHER.arcStatuses = {
+  active: "CYPHER.Arc.Active",
+  succeeded: "CYPHER.Arc.Succeeded",
+  failed: "CYPHER.Arc.Failed",
+  resolved: "CYPHER.Arc.Resolved",
+  abandoned: "CYPHER.Arc.Abandoned"
+};
+
+/** How long an ability takes to activate. Abilities that state nothing are perpetual. */
+CYPHER.abilityActivations = {
+  action: "CYPHER.Activation.Action",
+  firstAction: "CYPHER.Activation.FirstAction",
+  lastAction: "CYPHER.Activation.LastAction",
+  enabler: "CYPHER.Activation.Enabler",
+  time: "CYPHER.Activation.Time",
+  perpetual: "CYPHER.Activation.Perpetual"
+};
+
+/** Where an ability comes from. */
+CYPHER.abilityOrigins = {
+  type: "TYPES.Item.type",
+  descriptor: "TYPES.Item.descriptor",
+  focus: "TYPES.Item.focus",
+  species: "TYPES.Item.species",
+  genre: "CYPHER.Origin.Genre",
+  other: "CYPHER.Origin.Other"
+};
+
+/** Weapon weights and their base damage against NPCs. */
+CYPHER.weaponWeights = {
+  light: { label: "CYPHER.Weight.Light", short: "CYPHER.Weight.LightShort", damage: 2 },
+  medium: { label: "CYPHER.Weight.Medium", short: "CYPHER.Weight.MediumShort", damage: 4 },
+  heavy: { label: "CYPHER.Weight.Heavy", short: "CYPHER.Weight.HeavyShort", damage: 6 }
+};
+
+/** Armor weights: steps by which block rolls are eased and dodge rolls hindered. */
+CYPHER.armorWeights = {
+  light: { label: "CYPHER.Weight.Light", short: "CYPHER.Weight.LightShort", steps: 1 },
+  medium: { label: "CYPHER.Weight.Medium", short: "CYPHER.Weight.MediumShort", steps: 2 },
+  heavy: { label: "CYPHER.Weight.Heavy", short: "CYPHER.Weight.HeavyShort", steps: 3 }
+};
+
+/**
+ * Weapon families some types use freely ("all axes", module 14 § type tables); each weapon of the
+ * equipment compendium says which families it belongs to.
+ */
+CYPHER.weaponFamilies = {
+  axe: "CYPHER.WeaponFamily.Axe",
+  knife: "CYPHER.WeaponFamily.Knife",
+  sword: "CYPHER.WeaponFamily.Sword"
+};
+
+/**
+ * Cyphers are nonphysical by default; manifest cyphers are physical objects. The key "subtle" is
+ * the previous edition's word for nonphysical, kept so stored data needs no migration.
+ */
+CYPHER.cypherKinds = {
+  subtle: "CYPHER.CypherKind.Nonphysical",
+  manifest: "CYPHER.CypherKind.Manifest"
+};
+
+/** Fixed level of a cypher by kind: nonphysical 4, manifest 6 (pp. 267-268). */
+CYPHER.cypherLevels = { subtle: 4, manifest: 6 };
+
+/** Power levels of manifest cyphers (p. 268), used by abilities that turn a cypher into a spell. */
+CYPHER.cypherPowerLevels = {
+  low: "CYPHER.CypherPower.Low",
+  medium: "CYPHER.CypherPower.Medium",
+  advanced: "CYPHER.CypherPower.Advanced",
+  high: "CYPHER.CypherPower.High",
+  ultra: "CYPHER.CypherPower.Ultra"
+};
+
+/** Price categories; each costs about ten times the previous one. */
+CYPHER.prices = {
+  inexpensive: "CYPHER.Price.Inexpensive",
+  moderate: "CYPHER.Price.Moderate",
+  expensive: "CYPHER.Price.Expensive",
+  veryExpensive: "CYPHER.Price.VeryExpensive",
+  exorbitant: "CYPHER.Price.Exorbitant"
+};
+
+/** Extra damage per level of Effort spent on damage instead of easing an attack. */
+CYPHER.effortDamage = 3;
+// Effort on an area attack (explosives, etc.) adds less damage per level.
+CYPHER.effortDamageArea = 2;
+
+/**
+ * Special d20 results. A 1 is a free GM intrusion; 17–20 add damage to a damaging attack that hits,
+ * and a 19 or 20 can give a minor or major effect instead. A 20 also makes the action free.
+ */
+CYPHER.specialRolls = {
+  1: { intrusion: true },
+  17: { damage: 1 },
+  18: { damage: 2 },
+  19: { damage: 3, effect: "minor" },
+  20: { damage: 4, effect: "major", free: true }
+};
+
+/**
+ * Experience points earned and spent at the table. A GM intrusion gives the player 2 XP, one of which
+ * they pass to another player; a roll of 1 is a free intrusion with no XP. Rerolls and player intrusions
+ * cost 1 XP each, and so does every character arc after the first. A lucky shot costs 1 XP.
+ */
+CYPHER.xp = { gmIntrusion: 2, intrusionShare: 1, reroll: 1, playerIntrusion: 1, newArc: 1, luckyShot: 1 };
+
+/** A lucky shot's attack is hindered by four steps (p. 315). */
+CYPHER.luckyShotHinder = 4;
+
+/** Each step an initiative roll is eased or hindered counts as ±3 on the d20. */
+CYPHER.initiativeStep = 3;
+
+/** Bonus to a one-action recovery taken as a Last action. */
+CYPHER.lastActionRecoveryBonus = 2;
+
+/** Might cost to rally one wound (Edge does not apply). Major wounds rally only in superheroic games. */
+CYPHER.rally = { minor: 2, moderate: 5, major: 10 };
+
+/** Difficulty of the Intellect (healing) task to treat one wound. */
+CYPHER.treatment = { minor: 0, moderate: 3, major: 6 };
+
+/** Difficulty of the Might task to remove a major wound with a ten-hour rest. */
+CYPHER.restMajorDifficulty = 6;
+
+/** Durations used by treatment times. */
+CYPHER.durations = {
+  lastAction: "CYPHER.Duration.LastAction",
+  oneMinute: "CYPHER.Duration.OneMinute",
+  tenMinutes: "CYPHER.Duration.TenMinutes",
+  oneHour: "CYPHER.Duration.OneHour",
+  oneWeek: "CYPHER.Duration.OneWeek"
+};
+
+/**
+ * Genres (the book's subgenres), with the suggested time to treat a minor, moderate and major wound,
+ * the genre ability lists their characters choose from (none named: every list) and the item genre
+ * tags they offer at creation (`tags` null: every item; missing: the genre's own key).
+ */
+CYPHER.genres = {
+  standard: { label: "CYPHER.Genre.Standard", treatment: ["oneMinute", "tenMinutes", "oneHour"], tags: null },
+  realWorld: { label: "CYPHER.Genre.RealWorld", treatment: ["tenMinutes", "oneHour", "oneWeek"] },
+  realWorldAction: {
+    label: "CYPHER.Genre.RealWorldAction",
+    treatment: ["lastAction", "oneMinute", "tenMinutes"],
+    tags: ["realWorld"]
+  },
+  dungeonFantasy: {
+    label: "CYPHER.Genre.DungeonFantasy",
+    treatment: ["oneMinute", "tenMinutes", "oneHour"],
+    abilities: ["fantasy"]
+  },
+  swordsSorcery: {
+    label: "CYPHER.Genre.SwordsSorcery",
+    treatment: ["oneMinute", "tenMinutes", "oneHour"],
+    abilities: ["fantasy"]
+  },
+  epicFantasy: {
+    label: "CYPHER.Genre.EpicFantasy",
+    treatment: ["tenMinutes", "oneHour", "oneWeek"],
+    abilities: ["fantasy"]
+  },
+  hardSciFi: {
+    label: "CYPHER.Genre.HardSciFi",
+    treatment: ["tenMinutes", "oneHour", "oneWeek"],
+    abilities: ["scifi"]
+  },
+  spaceOpera: {
+    label: "CYPHER.Genre.SpaceOpera",
+    treatment: ["lastAction", "oneMinute", "tenMinutes"],
+    abilities: ["scifi"]
+  },
+  postapocalypse: {
+    label: "CYPHER.Genre.Postapocalypse",
+    treatment: ["tenMinutes", "oneHour", "oneWeek"],
+    abilities: ["scifi"]
+  },
+  superhero: {
+    label: "CYPHER.Genre.Superhero",
+    treatment: ["lastAction", "oneMinute", "tenMinutes"],
+    abilities: ["fantasy", "scifi"]
+  }
+};
+
+/** Defense tasks against attacks. */
+CYPHER.defenses = {
+  block: { label: "CYPHER.Defense.Block", stat: "might" },
+  dodge: { label: "CYPHER.Defense.Dodge", stat: "speed" }
+};
+
+/** Defenses that roll a stat instead of a block or dodge, by stat (p. 307). */
+CYPHER.statDefenses = {
+  might: "CYPHER.Defense.Might",
+  speed: "CYPHER.Defense.Speed",
+  intellect: "CYPHER.Defense.Intellect"
+};

@@ -1,0 +1,166 @@
+/**
+ * Pure helpers for character creation: Pool totals, the 6 extra points, focus picks and the warnings
+ * the creation wizard shows. Nothing here refuses a choice: the GM may allow exceptions.
+ * No Foundry globals: covered by unit tests.
+ */
+import { CYPHER } from "../config.mjs";
+
+const STATS = Object.keys(CYPHER.stats);
+
+/**
+ * Pool maximums: the core 8 in each stat, plus fixed bonuses (type, descriptors) and the extra points.
+ * @param {object} options
+ * @param {number} [options.base]                         Starting value of each Pool.
+ * @param {Array<Record<string, number>>} [options.bonuses]  Pool bonuses by stat.
+ * @param {Record<string, number>} [options.extra]         The extra points, by stat.
+ * @returns {Record<string, number>}
+ */
+export function poolTotals({ base = CYPHER.coreCharacter.pool, bonuses = [], extra = {} } = {}) {
+  return Object.fromEntries(
+    STATS.map(stat => [
+      stat,
+      base + (extra[stat] ?? 0) + bonuses.reduce((sum, bonus) => sum + (bonus?.[stat] ?? 0), 0)
+    ])
+  );
+}
+
+/**
+ * Pool points a sentence item gives to a Pool of the player's choice ("+2 to your Speed or Might
+ * Pool"), with the Pool chosen for each; an invalid or missing choice takes the first Pool offered.
+ * @param {Array<{points: number, stats: Iterable<string>}>} [poolChoices]
+ * @param {string[]} [chosen]   Stat chosen for each entry.
+ * @returns {Record<string, number>}
+ */
+export function poolChoiceBonuses(poolChoices = [], chosen = []) {
+  const bonuses = Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, 0]));
+  poolChoices.forEach(({ points, stats }, index) => {
+    const offered = [...(stats ?? [])];
+    const stat = offered.includes(chosen[index]) ? chosen[index] : offered[0];
+    if (stat in bonuses) bonuses[stat] += points;
+  });
+  return bonuses;
+}
+
+/**
+ * Extra Pool points still to spend; negative when too many were spent.
+ * @param {Record<string, number>} extra
+ * @returns {number}
+ */
+export function extraPointsLeft(extra = {}) {
+  return CYPHER.creation.extraPoints - STATS.reduce((sum, stat) => sum + (extra[stat] ?? 0), 0);
+}
+
+/**
+ * A Pool with one set of extra points swapped for another.
+ * @param {{max: number, value: number}} pool
+ * @param {number} [previous]  Extra points the Pool already holds.
+ * @param {number} [next]      Extra points it should hold.
+ * @returns {{max: number, value: number}}
+ */
+export function replaceExtraPoints({ max, value }, previous = 0, next = 0) {
+  const change = next - previous;
+  return { max: Math.max(max + change, 0), value: Math.max(value + change, 0) };
+}
+
+/**
+ * Focus abilities a character of this tier holds: 2 at tier 1 and one more for each tier after it.
+ * @param {number} tier
+ * @returns {number}
+ */
+export function focusPicksNeeded(tier) {
+  return CYPHER.creation.focusPicks + Math.max(tier - 1, 0);
+}
+
+/** Skill names compare without case or surrounding spaces. */
+const skillKey = name =>
+  String(name ?? "")
+    .trim()
+    .toLowerCase();
+
+/**
+ * @typedef {object} CreationPlan
+ * @property {string[]} descriptors          Names (or ids) of the chosen descriptors.
+ * @property {boolean} secondDescriptor      Whether the species gives a second descriptor (Human).
+ * @property {string|null} type
+ * @property {string|null} focus
+ * @property {Record<string, number>} extra  The 6 extra Pool points, by stat.
+ * @property {string[]} coreSkills           The 2 core skills.
+ * @property {string} thirdSkill             Optional 3rd skill, taken with an inability.
+ * @property {string} inability
+ * @property {string[]} grantedSkills        Skills trained by the descriptor, type, focus or species.
+ * @property {string[]} focusPicks           Tier 1 focus abilities chosen.
+ * @property {"bundle"|"manual"} equipmentRoute
+ * @property {Array<{price: string}>} equipment  Items bought by hand.
+ */
+
+/**
+ * Warnings for a character being created. Each is a key under CYPHER.Creation.Warning.
+ * @param {CreationPlan} plan
+ * @returns {string[]}
+ */
+export function creationWarnings(plan) {
+  const warnings = new Set();
+  const descriptors = (plan.descriptors ?? []).filter(Boolean);
+  if (!descriptors.length) warnings.add("missingDescriptor");
+  else if (plan.secondDescriptor && descriptors.length < 2) warnings.add("missingSecondDescriptor");
+  if (!plan.type) warnings.add("missingType");
+  if (!plan.focus) warnings.add("missingFocus");
+
+  if (extraPointsLeft(plan.extra) !== 0) warnings.add("extraPoints");
+
+  // Starting skills must all differ, and the core character can't be specialized at tier 1 (p. 20).
+  const chosen = [...(plan.coreSkills ?? []), plan.thirdSkill].map(skillKey).filter(Boolean);
+  if (new Set(chosen).size < chosen.length) warnings.add("duplicateSkill");
+  // INT-13: a core skill the sentence already trains would make it specialized at tier 1.
+  const granted = new Set((plan.grantedSkills ?? []).map(skillKey));
+  if (chosen.some(skill => granted.has(skill))) warnings.add("overlappingSkill");
+  if (skillKey(plan.thirdSkill) && !skillKey(plan.inability)) warnings.add("thirdSkillNoInability");
+
+  if (plan.focus && (plan.focusPicks ?? []).length !== CYPHER.creation.focusPicks) warnings.add("focusPicks");
+
+  if (plan.equipmentRoute === "manual") {
+    const counts = {};
+    for (const { price } of plan.equipment ?? []) counts[price] = (counts[price] ?? 0) + 1;
+    const over = Object.entries(CYPHER.creation.equipment).some(
+      ([price, most]) => (counts[price] ?? 0) > most
+    );
+    const other = Object.keys(counts).some(price => price && !(price in CYPHER.creation.equipment));
+    if (over || other) warnings.add("bundleCount");
+  }
+  return [...warnings];
+}
+
+/** Skill levels from worst to best. */
+const SKILL_ORDER = Object.keys(CYPHER.skillLevels);
+
+/**
+ * One step better: being trained in a skill twice makes you specialized (p. 20). Training never goes
+ * past specialized: expert only comes from an ability that expressly allows it.
+ * @param {string} level  A key of CYPHER.skillLevels.
+ * @returns {string}
+ */
+export function raiseSkillLevel(level) {
+  const index = SKILL_ORDER.indexOf(level);
+  const cap = SKILL_ORDER.indexOf("specialized");
+  return index >= cap ? level : SKILL_ORDER[index + 1];
+}
+
+/**
+ * One step worse, undoing raiseSkillLevel.
+ * @param {string} level  A key of CYPHER.skillLevels.
+ * @returns {string}
+ */
+export function lowerSkillLevel(level) {
+  return SKILL_ORDER[Math.max(SKILL_ORDER.indexOf(level) - 1, 0)];
+}
+
+/**
+ * The bundle choices ("<slot>:<index>" → item UUID) without those of one slot: a new type or focus
+ * has a different bundle, so the old picks no longer apply.
+ * @param {Record<string, string>} choices
+ * @param {string} slot
+ * @returns {Record<string, string>}
+ */
+export function withoutSlotChoices(choices, slot) {
+  return Object.fromEntries(Object.entries(choices).filter(([key]) => !key.startsWith(`${slot}:`)));
+}

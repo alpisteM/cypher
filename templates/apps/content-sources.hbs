@@ -1,0 +1,16 @@
+<section class="content-sources-list">
+  <p class="hint">{{localize "CYPHER.Setting.ContentSources.Hint"}}</p>
+  {{#each groups as |group|}}
+    <fieldset>
+      <legend class="cy-heading">{{group.title}}</legend>
+      {{#each group.packs as |pack|}}
+        <label class="checkbox">
+          <input type="checkbox" data-pack="{{pack.id}}" {{checked pack.enabled}} />
+          {{pack.label}}
+        </label>
+      {{/each}}
+    </fieldset>
+  {{else}}
+    <p class="hint">{{localize "CYPHER.Setting.ContentSources.None"}}</p>
+  {{/each}}
+</section>

@@ -1,0 +1,13 @@
+<div class="cypher cypher-card cypher-progress">
+  {{#if title}}
+    <div class="cypher-card-title"><i class="fa-solid {{icon}}" inert></i> {{title}}</div>
+    {{#each lines as |line|}}<p>{{line}}</p>{{/each}}
+  {{else}}
+    <div class="cypher-progress-changes">
+      <i class="fa-solid {{icon}}" inert></i>
+      <div>{{#each lines as |line|}}<p>{{line}}</p>{{/each}}</div>
+    </div>
+  {{/if}}
+  {{#if reason}}<blockquote>{{reason}}</blockquote>{{/if}}
+  {{#if xp}}<p class="cypher-progress-xp">{{xp}}</p>{{/if}}
+</div>

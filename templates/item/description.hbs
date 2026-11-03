@@ -1,0 +1,13 @@
+<section class="item-description" {{#if descriptionHidden}}hidden{{/if}}>
+  {{#if locked}}
+    {{#if system.description}}<div class="editor-content">{{{enrichedDescription}}}</div>{{/if}}
+  {{else}}
+    <h4 class="cy-heading">{{localize "CYPHER.Item.Base.FIELDS.description.label"}}</h4>
+    {{formInput
+      systemFields.description
+      value=system._source.description
+      enriched=enrichedDescription
+      toggled=true
+    }}
+  {{/if}}
+</section>

@@ -1,0 +1,28 @@
+<section class="item-details" {{#if detailsHidden}}hidden{{/if}}>
+  {{#if abilityTags}}
+    <div class="item-tags">
+      <span class="item-tag item-tag--filled">{{localize "CYPHER.Item.Ability.FIELDS.tier.label"}} {{system.tier}}</span>
+      {{#if abilityTags.origin}}<span class="item-tag">{{abilityTags.origin}}</span>{{/if}}
+      {{#if abilityTags.activation}}<span class="item-activation">{{abilityTags.activation}}</span>{{/if}}
+    </div>
+  {{else}}
+    <h4 class="cy-heading">{{localize "CYPHER.Sheet.Details"}}</h4>
+  {{/if}}
+  {{#if warning}}<p class="notification warning">{{warning}}</p>{{/if}}
+  {{#if locked}}
+    {{#each facts as |fact|}}
+      {{> "systems/cypher/templates/item/fact.hbs" fact}}
+    {{/each}}
+  {{else}}
+    {{#each details as |detail|}}
+      {{formGroup
+        detail.field
+        value=detail.value
+        type=detail.type
+        options=detail.options
+        placeholder=detail.placeholder
+        localize=true
+      }}
+    {{/each}}
+  {{/if}}
+</section>

@@ -1,0 +1,13 @@
+<div class="cypher cypher-task{{#if task.stat}} card-{{task.stat}}{{/if}} dice-roll">
+  <header class="cypher-card-head">
+    {{#if flavor}}<div class="cypher-task-label">{{flavor}}</div>{{/if}}
+    {{#if task}}{{> "systems/cypher/templates/chat/task-summary.hbs"}}{{/if}}
+  </header>
+  {{#if task}}{{> "systems/cypher/templates/chat/task-choices.hbs"}}{{/if}}
+  <div class="dice-result" data-action="expandRoll">
+    <div class="dice-formula">{{formula}}</div>
+    {{{tooltip}}}
+    <h4 class="dice-total">{{total}}</h4>
+  </div>
+  {{#if outcome}}{{> "systems/cypher/templates/chat/task-outcome.hbs"}}{{/if}}
+</div>

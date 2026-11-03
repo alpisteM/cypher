@@ -1,0 +1,15 @@
+{{#if (and action @root.editable)}}
+  <button
+    type="button"
+    class="item-img item-act"
+    data-action="{{action}}"
+    {{#if tip}}data-tooltip="{{label}}"{{/if}}
+    aria-label="{{localize label}}"
+    {{#if disabled}}disabled{{/if}}
+  >
+    <img src="{{item.img}}" alt="" />
+    <i class="fa-solid {{icon}}" inert></i>
+  </button>
+{{else}}
+  <img class="item-img" src="{{item.img}}" alt="" />
+{{/if}}

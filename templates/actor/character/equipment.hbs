@@ -1,0 +1,74 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <ul class="item-list">
+    {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
+      label="CYPHER.Sheet.Weapons"
+      type="weapon"
+      columns=columns.weapon
+      freeUse=weaponUse
+    }}
+    {{#each weapons as |item|}}
+      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+        {{> "systems/cypher/templates/actor/character/item-icon.hbs"
+          item=item
+          action="rollItem"
+          icon="fa-dice-d20"
+          label="CYPHER.Sheet.Attack"
+        }}
+        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
+        <span class="item-detail">{{item.system.effectiveDamage}}</span>
+        <span class="item-detail">{{localize (lookup @root.config.ranges item.system.range)}}</span>
+        {{> "systems/cypher/templates/actor/character/equip-toggle.hbs" item=item icon="fa-sword"}}
+        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
+      </li>
+    {{/each}}
+  </ul>
+  <ul class="item-list">
+    {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
+      label="CYPHER.Sheet.Armor"
+      type="armor"
+      columns=columns.armor
+      freeUse=armorUse
+    }}
+    {{#if armorEffects}}<li class="armor-effects">{{armorEffects}}</li>{{/if}}
+    {{#each armor as |item|}}
+      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+        {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
+        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
+        <span class="item-detail">
+          {{localize (lookup (lookup @root.config.armorWeights item.system.weight) "label")}}
+        </span>
+        <span class="item-detail">{{item.system.steps}}</span>
+        {{> "systems/cypher/templates/actor/character/equip-toggle.hbs" item=item icon="fa-shirt"}}
+        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
+      </li>
+    {{/each}}
+  </ul>
+  <ul class="item-list">
+    {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
+      label="CYPHER.Sheet.Equipment"
+      type="equipment"
+      columns=gearColumns
+    }}
+    {{#each equipment as |item|}}
+      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+        {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
+        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
+        {{#if item.system.broken}}
+          <span class="item-state broken" data-tooltip="CYPHER.Warning.shieldBroken">
+            {{localize "CYPHER.Sheet.ShieldBroken"}}
+          </span>
+        {{/if}}
+        <span class="item-detail">{{item.system.quantity}}</span>
+        {{#if item.system.shield}}
+          {{> "systems/cypher/templates/actor/character/equip-toggle.hbs" item=item icon="fa-shield"}}
+        {{else if @root.hasShield}}
+          <span class="item-detail"></span>
+        {{/if}}
+        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
+      </li>
+    {{/each}}
+  </ul>
+</section>

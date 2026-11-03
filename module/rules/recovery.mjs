@@ -1,0 +1,261 @@
+/**
+ * Pure recovery, rest, rally and treatment helpers. No Foundry globals: covered by unit tests.
+ *
+ * Pools are `{ might: {value, max}, speed: {value, max}, intellect: {value, max} }`;
+ * wound tracks are as in wounds.mjs.
+ */
+import { CYPHER } from "../config.mjs";
+import { healWounds, SEVERITIES } from "./wounds.mjs";
+
+/** Recoveries in the order they are usually taken. */
+export const RECOVERIES = Object.freeze(Object.keys(CYPHER.recoveries));
+
+/** Faces of the recovery die. */
+const RECOVERY_DIE = 6;
+
+/**
+ * Points restored by a recovery: 1d6 + tier, plus any bonus.
+ * @param {number} die    The d6 result.
+ * @param {number} tier
+ * @param {number} [bonus=0]
+ * @returns {number}
+ */
+export function recoveryPoints(die, tier, bonus = 0) {
+  return Math.max(die + tier + bonus, 0);
+}
+
+/**
+ * The dice expression for a recovery roll: 1d6 + tier, plus any bonus (rules module 07, p. 302).
+ * @param {number} tier
+ * @param {number} [bonus=0]
+ * @returns {string}  "1d6", "1d6+N" or "1d6-N", where N = tier + bonus.
+ */
+export function recoveryFormula(tier, bonus = 0) {
+  const modifier = tier + bonus;
+  if (modifier === 0) return "1d6";
+  return modifier > 0 ? `1d6+${modifier}` : `1d6-${-modifier}`;
+}
+
+/**
+ * The first recovery not yet used today.
+ * @param {Record<string, boolean>} used
+ * @returns {string|null}
+ */
+export function nextRecovery(used) {
+  return RECOVERIES.find(key => !used[key]) ?? null;
+}
+
+/**
+ * The recoveries still available.
+ * @param {object} used
+ * @returns {string[]}
+ */
+export function unusedRecoveries(used) {
+  return RECOVERIES.filter(key => !used[key]);
+}
+
+/**
+ * Split recovered points among the Pools. An explicit allocation is applied as given (capped by
+ * each Pool's maximum and the points available); without one, each point goes to the Pool missing
+ * the most, in stat order on ties.
+ * @param {object} pools
+ * @param {number} points
+ * @param {Record<string, number>} [allocation]
+ * @returns {{pools: object, restored: Record<string, number>, leftover: number}}
+ */
+export function distributeRecovery(pools, points, allocation) {
+  const result = clonePools(pools);
+  const restored = Object.fromEntries(Object.keys(result).map(stat => [stat, 0]));
+  let remaining = Math.max(points, 0);
+
+  const give = (stat, amount) => {
+    const pool = result[stat];
+    const taken = Math.min(Math.max(pool.max - pool.value, 0), Math.max(amount, 0), remaining);
+    pool.value += taken;
+    restored[stat] += taken;
+    remaining -= taken;
+  };
+
+  if (allocation) {
+    for (const [stat, amount] of Object.entries(allocation)) if (result[stat]) give(stat, Math.trunc(amount));
+  } else {
+    while (remaining > 0) {
+      const [stat, missing] = Object.entries(result)
+        .map(([key, pool]) => [key, pool.max - pool.value])
+        .reduce((best, entry) => (entry[1] > best[1] ? entry : best));
+      if (missing <= 0) break;
+      give(stat, 1);
+    }
+  }
+  return { pools: result, restored, leftover: remaining };
+}
+
+/**
+ * The allocation when there is no choice to make: only one Pool has room for the points.
+ * @param {object} pools
+ * @param {number} points
+ * @returns {Record<string, number>|null}  Null when several Pools have room, or none does.
+ */
+export function soleAllocation(pools, points) {
+  const open = Object.keys(pools).filter(stat => pools[stat].max > pools[stat].value);
+  return open.length === 1 ? { [open[0]]: points } : null;
+}
+
+/**
+ * Points the Pools can still take.
+ * @param {object} pools
+ * @returns {number}
+ */
+export function recoveryRoom(pools) {
+  return Object.values(pools).reduce((room, pool) => room + Math.max(pool.max - pool.value, 0), 0);
+}
+
+/**
+ * Place recovery points the player has chosen where to put. With no allocation, the points go in only
+ * when a single Pool can take them, and otherwise wait for the player's choice. Points that no Pool
+ * has room for are lost (p. 302).
+ * @param {object} pools
+ * @param {number} pending                 Points waiting to be placed.
+ * @param {Record<string, number>|null} [allocation]
+ * @returns {{pools: object, restored: Record<string, number>, pending: number, lost: number}}
+ */
+export function placeRecovery(pools, pending, allocation) {
+  const chosen = allocation ?? soleAllocation(pools, pending) ?? {};
+  const placed = distributeRecovery(pools, pending, chosen);
+  const left = Math.min(placed.leftover, recoveryRoom(placed.pools));
+  return { pools: placed.pools, restored: placed.restored, pending: left, lost: placed.leftover - left };
+}
+
+/**
+ * Points still to place in a choice of Pools. Negative when too many were chosen.
+ * @param {object} pools
+ * @param {number} pending
+ * @param {Record<string, number>} allocation
+ * @returns {number}
+ */
+export function allocationLeft(pools, pending, allocation) {
+  const chosen = Object.values(allocation).reduce((sum, amount) => sum + amount, 0);
+  return Math.min(pending, recoveryRoom(pools)) - chosen;
+}
+
+/** Whether rerolling can still improve a recovery: the best die isn't the highest face yet. */
+export function canRerollRecovery(dice) {
+  return Math.max(...dice) < RECOVERY_DIE;
+}
+
+/**
+ * Result of rerolling a recovery: the best of all the rolls counts (p. 314).
+ * @param {object} options
+ * @param {number[]} options.dice  Every d6 rolled so far, including the reroll.
+ * @param {number} options.tier
+ * @param {number} [options.bonus=0]
+ * @param {number} options.points  Points the recovery gave before this reroll.
+ * @returns {{die: number, points: number, extra: number}}
+ */
+export function rerollRecovery({ dice, tier, bonus = 0, points }) {
+  const die = Math.max(...dice);
+  const total = recoveryPoints(die, tier, bonus);
+  return { die, points: total, extra: Math.max(total - points, 0) };
+}
+
+/**
+ * Wounds removed by resting during a recovery.
+ * - Ten minutes: all minor wounds.
+ * - One hour: one moderate wound, or (option "minor") all minor wounds.
+ * - Ten hours: all moderate wounds, plus one major wound if the difficulty 6 Might task succeeded;
+ *   with option "minor", one moderate wound stays and all minor wounds are removed instead.
+ * @param {string} recovery
+ * @param {object} track
+ * @param {object} [options]
+ * @param {"moderate"|"minor"} [options.choice="moderate"]
+ * @param {boolean} [options.majorSuccess=false]
+ * @returns {object} The new wound track.
+ */
+export function restWounds(recovery, track, { choice = "moderate", majorSuccess = false } = {}) {
+  let result = track;
+  const all = severity => (result = healWounds(result, severity, result[severity].value));
+  switch (recovery) {
+    case "tenMinutes":
+      all("minor");
+      break;
+    case "oneHour":
+      if (choice === "minor") all("minor");
+      else result = healWounds(result, "moderate", 1);
+      break;
+    case "tenHours":
+      if (choice === "minor") {
+        all("minor");
+        result = healWounds(result, "moderate", Math.max(result.moderate.value - 1, 0));
+      } else all("moderate");
+      if (majorSuccess) result = healWounds(result, "major", 1);
+      break;
+    default:
+      result = healWounds(result, "minor", 0);
+  }
+  return result;
+}
+
+/**
+ * The wound option a one- or ten-hour rest should use when the character's wounds leave no real choice.
+ * @param {string} recovery
+ * @param {object} track
+ * @returns {"moderate"|"minor"|null}  null when the player has to choose between moderate and minor wounds.
+ */
+export function restChoice(recovery, track) {
+  if (!["oneHour", "tenHours"].includes(recovery) || !track.minor.value) return "moderate";
+  if (!track.moderate.value) return "minor";
+  return null;
+}
+
+/**
+ * Might cost to rally one wound, or null if that severity can't be rallied.
+ * @param {string} severity
+ * @param {object} [options]
+ * @param {boolean} [options.majorRally=false]  Superheroic games allow rallying major wounds.
+ * @returns {number|null}
+ */
+export function rallyCost(severity, { majorRally = false } = {}) {
+  if (!SEVERITIES.includes(severity)) throw new Error(`Unknown wound severity: ${severity}`);
+  if (severity === "major" && !majorRally) return null;
+  return CYPHER.rally[severity];
+}
+
+/**
+ * Rally to remove one wound by spending Might. Never needs a roll; Edge doesn't apply.
+ * @param {number} might    Current Might Pool.
+ * @param {object} track
+ * @param {string} severity
+ * @param {object} [options]
+ * @param {boolean} [options.majorRally=false]
+ * @returns {{ok: true, might: number, wounds: object, cost: number} | {ok: false, reason: string}}
+ */
+export function rally(might, track, severity, options = {}) {
+  const cost = rallyCost(severity, options);
+  if (cost === null) return { ok: false, reason: "cannotRally" };
+  if (track[severity].value <= 0) return { ok: false, reason: "noWound" };
+  if (might < cost) return { ok: false, reason: "notEnoughMight" };
+  return { ok: true, might: might - cost, wounds: healWounds(track, severity, 1), cost };
+}
+
+/**
+ * Treatment of one wound: the difficulty of the Intellect (healing) task and the time it takes.
+ * @param {string} severity
+ * @param {string} [genre="standard"]
+ * @returns {{difficulty: number, time: string}}
+ */
+export function treatment(severity, genre = "standard") {
+  const index = SEVERITIES.indexOf(severity);
+  if (index < 0) throw new Error(`Unknown wound severity: ${severity}`);
+  const times = (CYPHER.genres[genre] ?? CYPHER.genres.standard).treatment;
+  return { difficulty: CYPHER.treatment[severity], time: times[index] };
+}
+
+/**
+ * @param {object} pools
+ * @returns {object}
+ */
+function clonePools(pools) {
+  return Object.fromEntries(
+    Object.entries(pools).map(([stat, pool]) => [stat, { value: pool.value, max: pool.max }])
+  );
+}

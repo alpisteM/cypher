@@ -1,0 +1,113 @@
+import { taskChoices } from "../helpers/display.mjs";
+import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
+import { hitDamage, rollOutcome } from "../rules/task.mjs";
+
+/**
+ * @typedef {object} TaskData
+ * @property {string} stat              Pool the task uses.
+ * @property {string} [label]           What is being attempted.
+ * @property {number|null} base         Difficulty before easing and hindering; null if not announced.
+ * @property {number} steps             Net steps eased (negative when hindered).
+ * @property {number|null} difficulty   Final difficulty; null if not announced.
+ * @property {number|null} target       Target number; null if not announced.
+ * @property {"success"|"failure"|null} [verdict]  The GM's ruling on a task with no announced difficulty.
+ * @property {{ease: number, damage: number, free: number}} effort
+ * @property {number} cost              Pool points spent, after Edge.
+ * @property {boolean} refunded         Whether a 20 gave the points back.
+ * @property {number|null} damage       Damage on a hit (before choosing an effect over the bonus).
+ * @property {string} [actor]           UUID of the character who attempted the task.
+ * @property {boolean} [routine]        Whether the task was routine, so no die was rolled.
+ * @property {{die: number, by: string}[]} [rerolls]  Rerolls bought with XP, in order.
+ * @property {boolean} [intruded]       Whether the GM has intruded on this task.
+ * @property {object} [choices]         What the player chose in the dialog, for the card.
+ * @property {object|null} [request]    The GM's roll request this task answers.
+ */
+
+/**
+ * A d20 task roll. The die is never modified; the task data travels in the roll options,
+ * so the outcome can be read back from a chat message.
+ */
+export default class TaskRoll extends Roll {
+  /** @override */
+  static CHAT_TEMPLATE = "systems/cypher/templates/chat/task-roll.hbs";
+
+  /**
+   * @param {string} [formula="1d20"]
+   * @param {object} [data]
+   * @param {object} [options]
+   * @param {TaskData} [options.task]
+   */
+  constructor(formula = "1d20", data = {}, options = {}) {
+    super(formula, data, options);
+  }
+
+  /** @type {TaskData} */
+  get task() {
+    return this.options.task;
+  }
+
+  /** The natural d20 result, once evaluated. */
+  get die() {
+    return this.dice[0]?.total ?? null;
+  }
+
+  /** Success, margin and special results, once evaluated. */
+  get outcome() {
+    if (!this._evaluated) return null;
+    return rollOutcome(this.die, this.task.target, this.task.verdict);
+  }
+
+  /** @override */
+  async _prepareChatRenderContext(options = {}) {
+    const context = await super._prepareChatRenderContext(options);
+    if (options.isPrivate) return context;
+    return { ...context, ...TaskRoll.cardContext(this.task, this.outcome, this.die) };
+  }
+
+  /**
+   * Context for the parts of a task card shared by rolled and routine tasks.
+   * @param {TaskData} task
+   * @param {ReturnType<typeof rollOutcome>} outcome
+   * @param {number|null} die
+   * @returns {object}
+   */
+  static cardContext(task, outcome, die) {
+    const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
+    const unannounced = task.target === null;
+    const awaitingVerdict = outcome.success === null;
+    return {
+      task,
+      outcome,
+      unannounced,
+      awaitingVerdict,
+      canChangeVerdict: unannounced && !awaitingVerdict,
+      outcomeClass: awaitingVerdict ? "" : outcome.success ? "success" : "failure",
+      stat: CONFIG.CYPHER.stats[task.stat],
+      // A skill rolled from its row is already the card's title.
+      skillName: task.skill === task.label ? null : task.skill,
+      difficultyLabel: CONFIG.CYPHER.difficulties[task.difficulty],
+      difficultyChanged: task.base !== task.difficulty,
+      choices: taskChoices(task, {
+        t: (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key)),
+        stats: CONFIG.CYPHER.stats,
+        skillLevels: CONFIG.CYPHER.skillLevels
+      }),
+      damage,
+      effectDamage:
+        damage !== null && outcome.effect
+          ? hitDamage({ damage: task.damage, success: true, die, useEffect: true })
+          : null,
+      targetNames: (task.targets ?? []).map(uuid => fromUuidSync(uuid)?.name ?? "?").join(", "),
+      rerolls: task.rerolls ?? [],
+      canReroll: !task.routine && rerollOpen(task.request),
+      concealed: isConcealed(task.request),
+      poolChange: poolChanged(task.request, task.stat)
+        ? game.i18n.format("CYPHER.RollRequest.PoolChanged", {
+            requested: game.i18n.localize(CONFIG.CYPHER.stats[task.request.requestedStat]),
+            rolled: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
+          })
+        : null,
+      canIntrude: !task.intruded && !outcome.intrusion
+    };
+  }
+}

@@ -1,0 +1,495 @@
+/*
+ * Cypher — dark window base and shared components.
+ * Windows are forced dark through the "themed theme-dark" classes on every
+ * application; the rules here refine the core dark theme. They target
+ * .application so chat cards (which also carry .cypher) are untouched.
+ */
+
+@layer cypher.base {
+  .application.cypher {
+    --background: var(--cy-bg);
+    --color-text-primary: var(--cy-text);
+    --color-text-subtle: var(--cy-muted);
+    --color-border: var(--cy-line);
+    font-family: var(--cy-font);
+    color: var(--cy-text);
+    background: var(--cy-bg);
+
+    .window-content {
+      background: var(--cy-texture), var(--cy-bg);
+      color: var(--cy-text);
+    }
+
+    a {
+      color: var(--cy-gold-light);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--cy-font);
+      color: var(--cy-text);
+    }
+
+    /* Form controls. */
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    select,
+    textarea {
+      color: var(--cy-text);
+      background: var(--cy-rail);
+      border: 1px solid var(--cy-line);
+      border-radius: 3px;
+      &:hover:not(:disabled) {
+        border-color: var(--cy-muted);
+      }
+      &:disabled {
+        color: var(--cy-muted);
+        opacity: 0.8;
+      }
+      &::placeholder {
+        color: var(--cy-muted);
+      }
+    }
+    select option {
+      color: var(--cy-text);
+      background: var(--cy-bg);
+    }
+
+    button:not(.icon, .header-control) {
+      color: var(--cy-text);
+      background: var(--cy-panel);
+      border: 1px solid var(--cy-line);
+      border-radius: 3px;
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: color-mix(in srgb, var(--cy-red) 35%, var(--cy-panel));
+        border-color: var(--cy-red);
+        color: #fff;
+      }
+      &:disabled {
+        opacity: 0.45;
+      }
+    }
+
+    /* Hover/focus colour changes ease in over 150 ms (off under reduced motion). */
+    button,
+    a {
+      transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    }
+
+    hr {
+      border-color: var(--cy-line);
+    }
+
+    /* Keyboard focus: always visible, never removed without a replacement. */
+    :focus-visible {
+      outline: 2px solid var(--cy-gold);
+      outline-offset: 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cypher *,
+    .cypher *::before,
+    .cypher *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer cypher.components {
+  /*
+   * Section heading with a fading red line.
+   * <h4 class="cy-heading">Title <button type="button" class="cy-add">+</button></h4>
+   */
+  .cypher .cy-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.6rem 0 0.25rem;
+    padding: 0;
+    border: none;
+    font-size: var(--font-size-12);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #f0d9d2;
+    &:first-child {
+      margin-top: 0;
+    }
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--cy-red);
+    }
+    .cy-add {
+      order: 2;
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background: var(--cy-panel);
+      font-size: var(--font-size-11);
+      line-height: 1;
+      &:hover:not(:disabled) {
+        background: var(--cy-red);
+        color: #fff;
+      }
+    }
+  }
+
+  /*
+   * Value block with cut corners; --accent adds a red top border.
+   * <div class="cy-value cy-value--accent"><span class="cy-value-label">Tier</span>
+   * <span class="cy-value-number">2</span></div>
+   */
+  .cypher .cy-value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.6rem;
+    padding: 0.2rem 0.6rem 0.25rem;
+    border-top: 2px solid rgb(255 255 255 / 13%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 2%));
+    clip-path: polygon(
+      var(--cy-cut) 0,
+      100% 0,
+      100% calc(100% - var(--cy-cut)),
+      calc(100% - var(--cy-cut)) 100%,
+      0 100%,
+      0 var(--cy-cut)
+    );
+    &.cy-value--accent {
+      border-top-color: var(--cy-red);
+    }
+    .cy-value-label {
+      font-size: var(--font-size-11);
+      line-height: 1.2;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--cy-muted);
+    }
+    .cy-value-number {
+      font-size: var(--font-size-18);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+  }
+
+  /*
+   * Hexagon badge. Colours come from --hex-color / --hex-light / --hex-dark
+   * (for instance var(--cy-might) and its -light / -dark variants).
+   * <span class="cy-hex" style="--hex-color: var(--cy-might)">3</span>
+   */
+  .cypher .cy-hex {
+    --hex-color: var(--cy-gold);
+    --hex-light: var(--cy-gold-light);
+    --hex-dark: var(--cy-red-dark);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.5rem;
+    font-weight: 700;
+    color: var(--hex-light);
+    background: linear-gradient(180deg, var(--hex-color), var(--hex-dark));
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    &.cy-hex--zero {
+      color: var(--cy-muted);
+      background: var(--cy-line);
+    }
+  }
+
+  /* Button with cut corners. <button type="button" class="cy-button cy-button--primary"> */
+  .cypher .cy-button {
+    padding: 0 0.9rem;
+    min-height: 1.75rem;
+    border: none;
+    border-top: 2px solid rgb(255 255 255 / 15%);
+    border-radius: 0;
+    color: var(--cy-text);
+    background: var(--cy-button);
+    clip-path: polygon(
+      var(--cy-cut) 0,
+      100% 0,
+      100% calc(100% - var(--cy-cut)),
+      calc(100% - var(--cy-cut)) 100%,
+      0 100%,
+      0 var(--cy-cut)
+    );
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: color-mix(in srgb, var(--cy-red) 45%, var(--cy-button));
+      color: #fff;
+    }
+    &.cy-button--primary {
+      border-top-color: var(--cy-gold);
+      background: var(--cy-red);
+      color: #fff;
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: color-mix(in srgb, var(--cy-red) 75%, #fff);
+      }
+    }
+  }
+
+  /*
+   * Text-styled button for a clickable name (roll, open, select): keyboard reachable like any button.
+   * <button type="button" class="cy-link" data-action="rollItem">Name</button>
+   */
+  .application.cypher button.cy-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    width: auto;
+    height: auto;
+    min-height: 1.5rem;
+    margin: 0;
+    padding: 0 0.2rem;
+    border: none;
+    border-radius: 2px;
+    background: none;
+    box-shadow: none;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: none;
+      color: var(--cy-gold-light);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cy-gold);
+      outline-offset: -2px;
+      background: none;
+    }
+    /* Item names truncate with an ellipsis inside their row. */
+    &.item-name {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.5rem;
+    }
+  }
+
+  /*
+   * Vertical pair of small buttons.
+   * <span class="cy-stepper"><button type="button">▲</button><button type="button">▼</button></span>
+   */
+  .cypher .cy-stepper {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    button {
+      width: 1.5rem;
+      height: 1.5rem;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      border-radius: 2px;
+      background: rgb(255 255 255 / 8%);
+      font-size: var(--font-size-11);
+      line-height: 1.5rem;
+      color: var(--cy-muted);
+      &:hover:not(:disabled) {
+        background: var(--cy-red);
+        color: #fff;
+      }
+    }
+  }
+
+  /*
+   * Direct-click choices instead of a dropdown: radios or checkboxes styled as buttons.
+   * <div class="cy-choices"> + templates/dialog/choice.hbs per option. "even" gives equal
+   * columns, "numbers" a row of eleven (difficulty 0–10).
+   */
+  .cypher .cy-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    .hint {
+      margin: 0;
+    }
+    &.even {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    &.numbers {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      .cy-choice span {
+        padding: 0;
+      }
+      /* One more: the "not announced" choice before the difficulties. */
+      &.open {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .cypher .cy-choice {
+    position: relative;
+    display: flex;
+    cursor: pointer;
+    /* The input stays focusable and clickable through the label. */
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+      appearance: none;
+    }
+    span {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 2rem;
+      padding: 0 0.5rem;
+      border: 1px solid var(--cy-line);
+      border-radius: 3px;
+      background: var(--cy-button);
+      color: var(--cy-text);
+      text-align: center;
+      transition: background-color 150ms;
+    }
+    &:hover span {
+      border-color: var(--cy-muted);
+    }
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--cy-gold-light);
+      outline-offset: 1px;
+    }
+    &:has(input:checked) span {
+      border-color: var(--cy-red);
+      background: var(--cy-red-dark);
+      color: #fff;
+      font-weight: bold;
+    }
+    &.might:has(input:checked) span {
+      border-color: var(--cy-might);
+      background: var(--cy-might-dark);
+    }
+    &.speed:has(input:checked) span {
+      border-color: var(--cy-speed);
+      background: var(--cy-speed-dark);
+    }
+    &.intellect:has(input:checked) span {
+      border-color: var(--cy-intellect);
+      background: var(--cy-intellect-dark);
+    }
+    &.minor:has(input:checked) span {
+      border-color: var(--cy-wound-minor);
+      background: var(--cy-wound-minor);
+      color: var(--cy-panel-deep);
+    }
+    &.moderate:has(input:checked) span {
+      border-color: var(--cy-wound-moderate);
+      background: var(--cy-wound-moderate);
+      color: var(--cy-panel-deep);
+    }
+    &.major:has(input:checked) span {
+      border-color: var(--cy-wound-major);
+      background: var(--cy-wound-major);
+    }
+    &.square span {
+      width: 2.5rem;
+      padding: 0;
+    }
+    /* Locked by a roll request: the choice shows, the others fade. */
+    &:has(input:disabled) {
+      cursor: default;
+    }
+    &:has(input:disabled:not(:checked)) span {
+      border-color: var(--cy-line);
+      opacity: 0.45;
+    }
+  }
+
+  /*
+   * List row: striped, highlighted on hover; controls appear on hover or
+   * keyboard focus inside the row.
+   * <li class="cy-row">... <span class="cy-row-controls">buttons</span></li>
+   */
+  .cypher .cy-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.4rem;
+    border-left: 2px solid transparent;
+    border-radius: 4px;
+    background: var(--cy-row);
+    &:nth-child(odd) {
+      background: var(--cy-row-alt);
+    }
+    &:hover,
+    &:focus-within {
+      background: color-mix(in srgb, var(--cy-red) 14%, var(--cy-row));
+      border-left-color: var(--cy-red);
+    }
+    .cy-row-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      opacity: 0;
+    }
+    &:hover .cy-row-controls,
+    &:focus-within .cy-row-controls {
+      opacity: 1;
+    }
+  }
+
+  /*
+   * Pool cost: text in the Pool colour.
+   * <span class="cy-cost might">2</span>
+   */
+  .cypher .cy-cost {
+    font-weight: 700;
+    &.might {
+      color: var(--cy-might);
+    }
+    &.speed {
+      color: var(--cy-speed);
+    }
+    &.intellect {
+      color: var(--cy-intellect);
+    }
+  }
+
+  /*
+   * Play / Edit toggle pill in a sheet header (character and NPC sheets).
+   * <button type="button" class="mode-toggle [editing]" aria-pressed="true">...</button>
+   */
+  .cypher .mode-toggle {
+    flex: none;
+    height: 1.6rem;
+    min-height: 0;
+    padding: 0 0.65rem;
+    border: 1px solid rgb(255 255 255 / 19%);
+    border-radius: 0.8rem;
+    background: var(--cy-rail);
+    font-size: var(--font-size-11);
+    white-space: nowrap;
+    &.editing {
+      border-color: var(--cy-gold);
+      color: var(--cy-gold-light);
+    }
+  }
+}

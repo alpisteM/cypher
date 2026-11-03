@@ -1,0 +1,36 @@
+<div class="cypher cypher-card cypher-intrusion">
+  <div class="cypher-card-title"><i class="fa-solid fa-bolt-lightning" inert></i>
+    {{localize "CYPHER.Intrusion.GMTitle"}}</div>
+  {{#if free}}
+    <p>{{localize "CYPHER.Intrusion.Free" name=actorName}}</p>
+  {{else}}
+    <p>{{localize "CYPHER.Intrusion.Award" name=actorName xp=award}}</p>
+    {{#if (eq share "pending")}}
+      <p>{{localize "CYPHER.Intrusion.SharePrompt"}}</p>
+      <div class="cypher-card-buttons">
+        {{#each recipients as |recipient|}}
+          <button
+            type="button"
+            class="cy-button"
+            data-card-action="shareXP"
+            data-recipient="{{recipient.uuid}}"
+            data-visible="owner"
+          >
+            <i class="fa-solid fa-gift" inert></i>
+            {{recipient.name}}
+          </button>
+        {{/each}}
+      </div>
+    {{else if (eq share "done")}}
+      <p>{{localize "CYPHER.Intrusion.Shared" name=actorName recipient=recipientName}}</p>
+    {{else}}
+      <p>{{localize "CYPHER.Intrusion.NoRecipient" name=actorName}}</p>
+    {{/if}}
+  {{/if}}
+  <div class="cypher-card-buttons">
+    <button type="button" class="cy-button" data-card-action="reactIntrusion" data-visible="owner">
+      <i class="fa-solid fa-hand-sparkles" inert></i>
+      {{localize "CYPHER.Intrusion.React"}}
+    </button>
+  </div>
+</div>

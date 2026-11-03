@@ -1,0 +1,5 @@
+{{#if locked}}
+  <h1 class="name">{{item.name}}</h1>
+{{else}}
+  <input class="name" type="text" name="name" value="{{item.name}}" placeholder="{{localize 'Name'}}" data-tooltip="{{item.name}}" />
+{{/if}}

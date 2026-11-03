@@ -1,0 +1,398 @@
+/*
+ * NPC and object sheet: a creature card, not a smaller character sheet. A band carries the name
+ * and "level (target number)", as the book's stat blocks do; below it, labelled lines in book order.
+ */
+
+@layer cypher.components {
+  .application.cypher.npc {
+    min-width: 440px;
+    min-height: 360px;
+
+    .window-content {
+      gap: 0;
+      padding: 0;
+    }
+  }
+
+  .cypher.npc .sheet-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  /* Band: a dark panel with a red rule; the bottom-left corner is cut at 45 degrees. */
+  .cypher.npc .npc-band {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 2px solid var(--cy-red);
+    background: var(--cy-panel);
+    color: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+
+    .profile {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 0;
+      background: var(--cy-red-dark);
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+    input.name {
+      flex: 1;
+      min-width: 0;
+      height: auto;
+      padding: 0 0.2rem;
+      border-color: transparent;
+      background: none;
+      font-family: var(--cy-font);
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-stretch: condensed;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      color: #fff;
+      &:disabled {
+        color: #fff;
+        opacity: 1;
+      }
+      &:hover:not(:disabled),
+      &:focus {
+        border-color: rgb(255 255 255 / 45%);
+        background: rgb(0 0 0 / 25%);
+      }
+    }
+    .mode-toggle:hover:not(:disabled),
+    .mode-toggle:focus-visible {
+      background: var(--cy-red-dark);
+      border-color: #fff;
+    }
+  }
+
+  .cypher.npc .npc-level {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: 0.3rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    small {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    input {
+      width: 2.6rem;
+      height: 1.8rem;
+      padding: 0;
+      border-color: rgb(255 255 255 / 45%);
+      background: rgb(0 0 0 / 25%);
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+    }
+  }
+
+  /* Gold field label, as the bold labels of a stat block. */
+  .cypher.npc .npc-label {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+    font-weight: 700;
+    color: var(--cy-gold);
+  }
+
+  /* Health and quick damage stay pinned under the band while the body scrolls. */
+  .cypher.npc .npc-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    min-height: 2.6rem;
+    padding: 0.4rem 0.9rem;
+    border-bottom: 1px solid var(--cy-line);
+
+    .hint {
+      color: var(--cy-muted);
+    }
+    .health-bar {
+      flex: 1;
+      min-width: 4rem;
+      height: 0.65rem;
+      overflow: hidden;
+      background: var(--cy-button);
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+      i {
+        display: block;
+        width: var(--cy-pct);
+        height: 100%;
+        background: var(--cy-might);
+        transition: width 300ms ease;
+      }
+    }
+    .health-numbers {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 0.15rem;
+      color: var(--cy-muted);
+      input {
+        width: 2.4rem;
+        height: 1.6rem;
+        padding: 0;
+        border-color: transparent;
+        background: none;
+        font-weight: 700;
+        text-align: center;
+        &:disabled {
+          color: var(--cy-muted);
+          opacity: 1;
+        }
+        &:hover:not(:disabled),
+        &:focus {
+          border-color: var(--cy-line);
+          background: var(--cy-rail);
+        }
+      }
+      .health-current {
+        color: var(--cy-text);
+      }
+    }
+    .object-state {
+      font-weight: 700;
+      &.broken {
+        color: var(--cy-wound-moderate);
+      }
+      &.destroyed {
+        color: var(--cy-wound-major-text);
+      }
+    }
+  }
+
+  .cypher.npc .npc-damage {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.2rem;
+    margin-left: auto;
+    input {
+      width: 4.4rem;
+      height: 1.6rem;
+      padding: 0 0.3rem;
+      text-align: center;
+    }
+    button {
+      width: 1.6rem;
+      height: 1.6rem;
+      min-height: 0;
+      padding: 0;
+      font-size: var(--font-size-12);
+      i {
+        margin: 0;
+      }
+    }
+  }
+
+  .cypher.npc .npc-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.6rem 0.9rem 0.9rem;
+    overflow-y: auto;
+  }
+
+  .cypher.npc .npc-description {
+    color: var(--cy-muted);
+  }
+  .cypher.npc .npc-prose > :first-child {
+    margin-top: 0;
+  }
+  .cypher.npc .npc-prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Combat reads as one paragraph that starts with its label. */
+  .cypher.npc .npc-combat {
+    .npc-prose,
+    .npc-prose > p:first-child {
+      display: inline;
+    }
+  }
+
+  .cypher.npc .npc-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin: 0;
+    &.editing label {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    input {
+      width: 3rem;
+      text-align: center;
+    }
+    select {
+      width: auto;
+    }
+  }
+
+  .cypher.npc .npc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  /* Text not being edited takes only the room it needs; empty, it stays a small click target. */
+  .cypher.npc .npc-body prose-mirror.inactive {
+    min-height: 2rem;
+  }
+
+  .cypher.npc .npc-attacks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    h4.npc-label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .cy-add {
+      width: 1.5rem;
+      height: 1.5rem;
+      min-height: 0;
+      padding: 0;
+      font-size: var(--font-size-11);
+      i {
+        margin: 0;
+      }
+    }
+    .hint {
+      margin: 0;
+      color: var(--cy-muted);
+    }
+  }
+
+  /* The whole row is the attack button; its left edge carries the wound colour. */
+  .application.cypher.npc button.attack-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.2rem 0.6rem;
+    width: 100%;
+    height: auto;
+    min-height: 2rem;
+    padding: 0.25rem 0.6rem;
+    border: none;
+    border-left: 3px solid var(--cy-line);
+    border-radius: 0;
+    background: var(--cy-panel);
+    font-size: inherit;
+    text-align: left;
+    i {
+      margin: 0;
+      color: var(--cy-muted);
+    }
+    &:hover:not(:disabled),
+    &:focus-visible {
+      border-left-color: currentColor;
+      background: var(--cy-button);
+      color: var(--cy-gold-light);
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+    .attack-name {
+      flex: 1;
+      min-width: 8rem;
+      font-weight: 700;
+    }
+    .attack-detail {
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+    }
+    &.wound-minor {
+      border-left-color: var(--cy-wound-minor);
+      .attack-wound {
+        color: var(--cy-wound-minor);
+      }
+    }
+    &.wound-moderate {
+      border-left-color: var(--cy-wound-moderate);
+      .attack-wound {
+        color: var(--cy-wound-moderate);
+      }
+    }
+    &.wound-major {
+      border-left-color: var(--cy-wound-major);
+      .attack-wound {
+        color: var(--cy-wound-major-text);
+      }
+    }
+  }
+
+  .cypher.npc .attack-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding: 0.35rem 0.5rem;
+    background: var(--cy-panel);
+    input[type="text"] {
+      flex: 1;
+      min-width: 8rem;
+    }
+    input[type="number"] {
+      width: 3rem;
+      text-align: center;
+    }
+    select {
+      flex: 1;
+      width: auto;
+      min-width: 6rem;
+    }
+    .checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+  }
+
+  .cypher.npc .npc-fold {
+    border-top: 1px solid var(--cy-line);
+    summary {
+      padding: 0.35rem 0;
+      color: var(--cy-muted);
+      cursor: pointer;
+      &:hover {
+        color: var(--cy-text);
+      }
+    }
+  }
+
+  /* No spinner arrows on any NPC number input. */
+  .cypher.npc input[type="number"] {
+    appearance: textfield;
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+}

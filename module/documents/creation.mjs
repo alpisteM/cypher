@@ -1,0 +1,85 @@
+/**
+ * Applying a finished creation wizard to a new character in one go.
+ */
+import { raiseSkillLevel, replaceExtraPoints } from "../rules/creation.mjs";
+import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } from "./sentence.mjs";
+
+/**
+ * @typedef {object} CreationResult
+ * @property {string} name
+ * @property {Record<string, number>} extra             The 6 extra Pool points, by stat.
+ * @property {Array<{item: Item, choices: import("./sentence.mjs").SentenceChoices}>} sentence
+ *                                                      Sentence items in order (species, descriptors,
+ *                                                      type, focus) with their choices.
+ * @property {string[]} coreSkills                      The 2 core skills (the first is the background skill).
+ * @property {string} thirdSkill
+ * @property {string} inability
+ * @property {Array<{uuid: string, quantity: number}>} equipment
+ * @property {string} background
+ */
+
+/**
+ * Build a new character from the wizard's choices.
+ * @param {Actor} actor
+ * @param {CreationResult} result
+ * @returns {Promise<Actor>}
+ */
+export async function applyCreation(actor, result) {
+  // The wizard replaces whatever sentence the character had.
+  for (const item of actor.items.filter(i => SENTENCE_TYPES.includes(i.type))) {
+    if (actor.items.has(item.id)) await removeSentenceItem(actor, item);
+  }
+
+  const source = actor._source.system;
+  const update = { "system.creation.extraPoints": result.extra };
+  if (result.name?.trim()) update.name = result.name.trim();
+  // Running the wizard again replaces the extra points of the last run.
+  for (const stat of Object.keys(source.pools)) {
+    const pool = replaceExtraPoints(
+      source.pools[stat],
+      source.creation.extraPoints[stat],
+      result.extra[stat]
+    );
+    update[`system.pools.${stat}.max`] = pool.max;
+    update[`system.pools.${stat}.value`] = pool.value;
+  }
+  if (result.background?.trim()) {
+    const label = game.i18n.localize("CYPHER.Creator.Background");
+    const text = foundry.utils.escapeHTML(result.background.trim());
+    update["system.biography"] = `<p><strong>${label}:</strong> ${text}</p>${source.biography ?? ""}`;
+  }
+  await actor.update(update);
+
+  for (const { item, choices } of result.sentence) await applySentenceItem(actor, item, choices);
+
+  const skills = [
+    ...result.coreSkills.map(name => ({ name, level: "trained" })),
+    { name: result.thirdSkill, level: "trained" },
+    { name: result.inability, level: "inability" }
+  ].filter(skill => skill.name?.trim());
+  const created = [];
+  for (const { name, level } of skills) {
+    // INT-13: a core skill the sentence already trains is raised (the wizard warns about it).
+    const existing = actor.itemTypes.skill.find(
+      s => s.name.trim().toLowerCase() === name.trim().toLowerCase()
+    );
+    if (existing && level !== "inability") {
+      const raised = raiseSkillLevel(existing.system.level);
+      if (raised !== existing.system.level) await existing.update({ "system.level": raised });
+    } else if (!existing) created.push({ name: name.trim(), type: "skill", system: { level } });
+  }
+
+  const equipment = [];
+  for (const { uuid, quantity = 1 } of result.equipment) {
+    const [item] = await resolveItems([uuid]);
+    if (!item) continue;
+    const data = item.toObject();
+    delete data._id;
+    foundry.utils.setProperty(data, "_stats.compendiumSource", item.uuid);
+    if (quantity > 1 && "quantity" in data.system) data.system.quantity = quantity;
+    equipment.push(data);
+  }
+  if (created.length || equipment.length)
+    await actor.createEmbeddedDocuments("Item", [...created, ...equipment]);
+  return actor;
+}

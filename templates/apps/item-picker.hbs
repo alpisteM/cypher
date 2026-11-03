@@ -1,0 +1,23 @@
+<div class="picker-list">
+  <input type="search" name="filter" class="picker-filter" aria-label="{{localize 'CYPHER.Picker.Filter'}}" value="{{filter}}" placeholder="{{localize 'CYPHER.Picker.Filter'}}" />
+  <ol class="plain">
+    {{#each entries as |entry|}}
+      <li class="{{#if entry.active}}active{{/if}}" data-uuid="{{entry.uuid}}" data-name="{{entry.name}}">
+        <button type="button" class="cy-link" data-action="select">
+          <img src="{{entry.img}}" alt="" />
+          <span class="name">{{entry.name}}</span>
+          {{#if entry.hint}}<span class="hint">{{entry.hint}}</span>{{/if}}
+        </button>
+      </li>
+    {{else}}
+      <li class="hint">{{#if hidden}}{{localize "CYPHER.Picker.NothingInGenre"}}{{else}}{{localize "CYPHER.Picker.Empty"}}{{/if}}</li>
+    {{/each}}
+  </ol>
+  {{#if isGM}}
+    <label class="checkbox picker-show-all">
+      <input type="checkbox" name="showAll" {{checked showAll}} />
+      {{localize "CYPHER.Picker.ShowAll"}}{{#if hidden}} ({{hidden}}){{/if}}
+    </label>
+  {{/if}}
+  <p class="hint">{{localize "CYPHER.Picker.DropHint"}}</p>
+</div>

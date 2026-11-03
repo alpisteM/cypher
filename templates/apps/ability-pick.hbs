@@ -1,0 +1,16 @@
+<div class="ability-pick{{#if locked}} locked{{/if}}">
+  <input type="checkbox" {{#if inputName}}name="{{inputName}}"{{else}}data-bind="focusPicks" data-pick="{{uuid}}"{{/if}}
+    aria-label="{{name}}" {{checked picked}} {{disabled locked}} />
+  <details data-ability="{{uuid}}" {{#if open}}open{{/if}}>
+    <summary>
+      <span class="ability-name">{{name}}</span>
+      <span class="ability-meta">
+        {{#if tier}}<span>{{tier}}</span>{{/if}}
+        {{#if cost}}<span>{{cost}}</span>{{/if}}
+        <span>{{activation}}</span>
+      </span>
+      <i class="fa-solid fa-chevron-right" inert></i>
+    </summary>
+    <div class="ability-description">{{{description}}}</div>
+  </details>
+</div>

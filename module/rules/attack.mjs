@@ -1,0 +1,147 @@
+import { CYPHER } from "../config.mjs";
+
+/**
+ * @typedef {{key: string, ease: number, hinder: number, assets: number, checked: boolean,
+ *   stats: string[]|null, reason: string, data?: object}} TaskRule
+ * `stats` null = applies to any stat; `reason` is an i18n key; `data` is format data for it.
+ * `xp`, on a row that has it, is what the roll costs when the row is checked.
+ * `source` names where the steps come from in a breakdown: an i18n key or an item's name.
+ */
+
+const has = (collection, value) => (collection ? new Set(collection).has(value) : false);
+
+/** Light weapons are always freely used; heavier ones need the weight or a family from the type. */
+export function freelyUsesWeapon({ weight, families = [] }, { weapons = [], typeFamilies = [] } = {}) {
+  if (weight === "light" || has(weapons, weight)) return true;
+  const known = new Set(typeFamilies ?? []);
+  return (families ?? []).some(family => known.has(family));
+}
+
+export function freelyUsesArmor(weight, armorWeights = []) {
+  return has(armorWeights, weight);
+}
+
+const row = (key, fields) => {
+  const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+  return {
+    key,
+    ease: 0,
+    hinder: 0,
+    assets: 0,
+    checked: false,
+    stats: null,
+    reason: `CYPHER.Rule.${name}`,
+    source: `CYPHER.RuleSource.${name}`,
+    ...fields
+  };
+};
+
+/** Task rows for an attack with a weapon; the dialog shows them as checkboxes. */
+export function weaponRules(weapon, proficiency) {
+  const rules = [];
+  const free = freelyUsesWeapon(weapon, proficiency);
+  if (weapon.weight === "light") rules.push(row("light", { ease: 1, checked: true }));
+  else if (weapon.weight === "heavy") rules.push(row("heavy", { checked: true }));
+  if (!free) rules.push(row("notFreelyUsed", { hinder: 1, checked: true }));
+  rules.push(
+    row("area"),
+    row("ignoreArmor"),
+    row("allyHelps", { assets: 1 }),
+    row("luckyShot", { hinder: CYPHER.luckyShotHinder, xp: CYPHER.xp.luckyShot })
+  );
+  return rules;
+}
+
+/**
+ * Armor worn but not freely used hinders every Speed task by its steps (INT-18: dodge already carries
+ * the armor hindrance, so it is never doubled).
+ */
+export function armorSpeedRule(armor, armorWeights, { defense } = {}) {
+  if (!armor || defense === "dodge") return null;
+  if (freelyUsesArmor(armor.weight, armorWeights)) return null;
+  return row("armorNotFreelyUsed", { hinder: armor.steps, stats: ["speed"], checked: true });
+}
+
+/**
+ * Task rows for a block or a dodge. Armor eases block rolls and hinders dodge rolls by its steps; dodging
+ * an area attack is hindered by one more step. The rows are tied to the defense's stat (INT-18): on
+ * another stat the roll is no longer that defense.
+ * @param {"block"|"dodge"} defense
+ * @param {object} [options]
+ * @param {{steps: number}} [options.armor]  The worn armor's data.
+ * @param {string} [options.armorName]
+ * @param {boolean} [options.area=false]     Whether the attack is an area attack.
+ * @returns {TaskRule[]}
+ */
+export function defenseRules(defense, { armor, armorName, area = false } = {}) {
+  const stats = [CYPHER.defenses[defense].stat];
+  const isBlock = defense === "block";
+  const rules = [];
+  if (armor) {
+    rules.push(
+      row(isBlock ? "armorBlock" : "armorDodge", {
+        [isBlock ? "ease" : "hinder"]: armor.steps,
+        stats,
+        checked: true,
+        source: armorName,
+        data: { name: armorName, steps: armor.steps }
+      })
+    );
+  }
+  if (area && !isBlock) rules.push(row("areaDodge", { hinder: 1, stats, checked: true }));
+  return rules;
+}
+
+/**
+ * Task rows any defense can use, left to the player: guarding eases every defense (p. 309), and drawing
+ * an attack from a foe that takes an Intellect action hinders the defense by 2 (p. 308).
+ * @param {string} stat  The defense's stat.
+ * @returns {TaskRule[]}
+ */
+export function cooperativeDefenseRules(stat) {
+  const stats = [stat];
+  return [row("guarding", { ease: 1, stats }), row("drawnAttack", { hinder: 2, stats })];
+}
+
+/**
+ * What worn armor does to rolls, for the sheet: the steps on block and dodge, and those on every Speed
+ * task when the armor is not freely used.
+ * @returns {{steps: number, speed: number}|null}  Null with no armor.
+ */
+export function armorEffects(armor, armorWeights) {
+  if (!armor) return null;
+  return { steps: armor.steps, speed: armorSpeedRule(armor, armorWeights)?.hinder ?? 0 };
+}
+
+/**
+ * Which way a row moves the difficulty, for its colour in the dialog.
+ * @param {TaskRule} rule
+ * @returns {"eases"|"hinders"|null}  Null for a row with no steps.
+ */
+export function ruleEffect({ ease = 0, hinder = 0, assets = 0 }) {
+  if (ease > 0 || assets > 0) return "eases";
+  return hinder > 0 ? "hinders" : null;
+}
+
+/** The checked rows that apply to `stat`. */
+export function activeRules(rules, stat) {
+  return rules.filter(rule => rule.checked && (!rule.stats || rule.stats.includes(stat)));
+}
+
+/** Sums the checked rows that apply to `stat`. */
+export function applyRules(rules, stat) {
+  const total = { ease: 0, hinder: 0, assets: 0, xp: 0, area: false, ignoreArmor: false };
+  for (const rule of activeRules(rules, stat)) {
+    total.ease += rule.ease;
+    total.hinder += rule.hinder;
+    total.assets += rule.assets;
+    total.xp += rule.xp ?? 0;
+    if (rule.key === "area") total.area = true;
+    if (rule.key === "ignoreArmor") total.ignoreArmor = true;
+  }
+  return total;
+}
+
+export function effortDamagePerLevel(area) {
+  return area ? CYPHER.effortDamageArea : CYPHER.effortDamage;
+}

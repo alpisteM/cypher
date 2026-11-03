@@ -1,0 +1,101 @@
+/*
+ * Cypher — design tokens.
+ * Declares the layer order once; every other stylesheet joins these layers.
+ *
+ * Contrast (WCAG 2.x ratio) on --cy-bg #141118 / --cy-column #17131b:
+ *   text            #ece6e2  15.12 / 14.83  normal text  AA
+ *   muted           #a39794   6.60 /  6.47  normal text  AA
+ *   might           #e0483f   4.60 /  4.51  labels       AA (borderline)
+ *   might-light     #ff9a5c   8.93 /  8.76               AA
+ *   speed           #3fbf6a   7.90 /  7.75               AA
+ *   speed-light     #a6f5a0  14.42 / 14.13               AA
+ *   intellect       #3d9be0   6.20 /  6.08               AA
+ *   intellect-light #7fe0ff  12.47 / 12.23               AA
+ *   gold            #c9a24a   7.79 /  7.64               AA
+ *   gold-light      #ffe08a  14.50 / 14.21               AA
+ *   wound-minor     #d9b21e   9.20 /  9.02               AA
+ *   wound-moderate  #e07b2a   6.26 /  6.14               AA
+ *   wound-major     #c0352f   3.38 /  3.31  boxes/borders only (UI >= 3:1)
+ *   wound-major-text #ea5f57  5.59 /  5.48  text in the major-wound colour  AA
+ *   red             #c4232c   3.23 /  3.16  fills/borders only (UI >= 3:1); white on red 5.79
+ *   line            #33293a   1.35 / 1.33   decorative separators only
+ *
+ * Item family accents (see items.css): white on the fill / accent text on --cy-panel #221c25:
+ *   descriptor      #006fa0   5.55    #5db8e6  7.51
+ *   type, species   #8c6810   5.12    #d9ac3a  7.86
+ *   focus           #582980  10.27    #b58be0  6.13
+ *   ability         #ae1e22   6.98    #f2a3a3  8.36
+ *   skill           #00823f   4.92    #57cf8f  8.51
+ *   cypher          #d91f1f   5.04    #ff8080  6.86
+ *   equipment       #a30772   7.42    #ee6fc0  6.08
+ */
+@layer cypher.tokens, cypher.base, cypher.components;
+
+@layer cypher.tokens {
+  .cypher {
+    /* Surfaces and lines. */
+    --cy-bg: #141118;
+    --cy-column: #17131b;
+    --cy-rail: #0e0c11;
+    --cy-panel: #221c25;
+    --cy-panel-deep: #17131a;
+    --cy-button: #2b2330;
+    --cy-ember: #ff8a5c;
+    --cy-ember-dark: #5c0f16;
+    --cy-success: #6fdc8f;
+    --cy-failure: #ff8a80;
+    --cy-line: #33293a;
+    --cy-row: #19151c;
+    --cy-row-alt: #1e1a21;
+    /* A fine weave for page backgrounds only: background: var(--cy-texture), var(--cy-bg). Rows, buttons
+       and boxes on top stay opaque. Light and dark cells balance out, so the ratios above hold. */
+    --cy-texture: repeating-conic-gradient(rgb(255 255 255 / 2.5%) 0 25%, rgb(0 0 0 / 22%) 0 50%) 0 0 / 4px
+      4px;
+
+    /* Text. */
+    --cy-text: #ece6e2;
+    --cy-muted: #a39794;
+
+    /* Brand and cypher gold. */
+    --cy-red: #c4232c;
+    --cy-red-dark: #7d1219;
+    --cy-gold: #c9a24a;
+    --cy-gold-light: #ffe08a;
+
+    /* Skill levels, from inability to expert. */
+    --cy-skill-inability: var(--cy-wound-major-text);
+    --cy-skill-practiced: var(--cy-muted);
+    --cy-skill-trained: var(--cy-success);
+    --cy-skill-specialized: #5db8e6;
+    --cy-skill-expert: var(--cy-gold-light);
+
+    /* Accent of an item family; items.css sets it per family. */
+    --cy-accent: var(--cy-red);
+    --cy-accent-text: #f0d9d2;
+
+    /* Pools. */
+    --cy-might: #e0483f;
+    --cy-might-light: #ff9a5c;
+    --cy-might-dark: #6e1410;
+    --cy-speed: #3fbf6a;
+    --cy-speed-light: #a6f5a0;
+    --cy-speed-dark: #124a26;
+    --cy-intellect: #3d9be0;
+    --cy-intellect-light: #7fe0ff;
+    --cy-intellect-dark: #123c63;
+
+    /* Wounds. */
+    --cy-wound-minor: #d9b21e;
+    --cy-wound-moderate: #e07b2a;
+    --cy-wound-major: #c0352f;
+    /* Lighter variant for text: #c0352f is below 4.5:1 on the dark surfaces. */
+    --cy-wound-major-text: #ea5f57;
+
+    /* Type and shape. */
+    --cy-font: Bahnschrift, Signika, sans-serif;
+    --cy-gap: 0.5rem;
+    --cy-radius: 6px;
+    --cy-cut: 8px;
+    --cy-bend: 10px;
+  }
+}

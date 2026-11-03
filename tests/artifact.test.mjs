@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { parseDepletion, isDepleted, rerollDepletion } from "../module/rules/artifact.mjs";
+
+describe("rerollDepletion", () => {
+  const depletion = { min: 1, max: 2, die: "1d10" };
+
+  it("is saved by any roll outside the range", () => {
+    expect(rerollDepletion([1, 7], depletion)).toEqual({ die: 7, depleted: false });
+    expect(rerollDepletion([1, 2, 9], depletion)).toEqual({ die: 9, depleted: false });
+  });
+
+  it("stays depleted while every roll is in the range", () => {
+    expect(rerollDepletion([1, 2], depletion)).toEqual({ die: 1, depleted: true });
+  });
+});
+
+describe("parseDepletion", () => {
+  it("parses a single number on a die", () => {
+    expect(parseDepletion("1 in 1d6")).toEqual({ min: 1, max: 1, die: "1d6" });
+  });
+
+  it("parses a range with an en dash or a hyphen", () => {
+    expect(parseDepletion("1–2 in 1d10")).toEqual({ min: 1, max: 2, die: "1d10" });
+    expect(parseDepletion("1-2 in 1d10")).toEqual({ min: 1, max: 2, die: "1d10" });
+  });
+
+  it("keeps a lower bound above 1", () => {
+    expect(parseDepletion("2–3 in 1d10")).toEqual({ min: 2, max: 3, die: "1d10" });
+    expect(parseDepletion("6 in 1d6")).toEqual({ min: 6, max: 6, die: "1d6" });
+  });
+
+  it("tolerates extra spaces, case and a bare die", () => {
+    expect(parseDepletion("  1 - 3   IN  1D20 ")).toEqual({ min: 1, max: 3, die: "1d20" });
+    expect(parseDepletion("1 in d6")).toEqual({ min: 1, max: 1, die: "1d6" });
+  });
+
+  it("treats empty and dashes as never depleting", () => {
+    for (const text of ["", "   ", "—", "–", "-", undefined, null]) {
+      expect(parseDepletion(text)).toEqual({ never: true, unknown: false });
+    }
+  });
+
+  it("flags unknown text as never depleting, without throwing", () => {
+    expect(parseDepletion("sometimes")).toEqual({ never: true, unknown: true });
+    expect(parseDepletion("3-1 in 1d6")).toEqual({ never: true, unknown: true });
+    expect(parseDepletion("1 in 1d0")).toEqual({ never: true, unknown: true });
+  });
+});
+
+describe("isDepleted", () => {
+  it("is depleted when the roll is within the range", () => {
+    expect(isDepleted(1, { min: 1, max: 1, die: "1d6" })).toBe(true);
+    expect(isDepleted(2, { min: 1, max: 1, die: "1d6" })).toBe(false);
+  });
+
+  it("is not depleted below the lower bound", () => {
+    const depletion = { min: 2, max: 3, die: "1d10" };
+    expect(isDepleted(1, depletion)).toBe(false);
+    expect(isDepleted(2, depletion)).toBe(true);
+    expect(isDepleted(3, depletion)).toBe(true);
+    expect(isDepleted(4, depletion)).toBe(false);
+  });
+
+  it("never depletes when there is no depletion", () => {
+    expect(isDepleted(1, { never: true, unknown: false })).toBe(false);
+  });
+});

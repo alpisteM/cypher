@@ -1,0 +1,22 @@
+import CypherActorSheet from "./actor-sheet.mjs";
+import CharacterSheet from "./character-sheet.mjs";
+import CypherItemSheet from "./item-sheet.mjs";
+import NPCSheet from "./npc-sheet.mjs";
+import PartySheet from "./party-sheet.mjs";
+
+export { CharacterSheet, CypherActorSheet, CypherItemSheet, NPCSheet, PartySheet };
+
+/**
+ * Register this system's sheets as the defaults for its Actor and Item types.
+ */
+export function registerSheets() {
+  const { DocumentSheetConfig } = foundry.applications.apps;
+  const options = { makeDefault: true, label: "CYPHER.Sheet.Label" };
+  DocumentSheetConfig.registerSheet(Actor, "cypher", CharacterSheet, {
+    ...options,
+    types: ["character"]
+  });
+  DocumentSheetConfig.registerSheet(Actor, "cypher", NPCSheet, { ...options, types: ["npc"] });
+  DocumentSheetConfig.registerSheet(Actor, "cypher", PartySheet, { ...options, types: ["party"] });
+  DocumentSheetConfig.registerSheet(Item, "cypher", CypherItemSheet, options);
+}

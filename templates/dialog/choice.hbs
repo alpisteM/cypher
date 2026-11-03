@@ -1,0 +1,4 @@
+<label class="cy-choice {{class}}" {{#if tip}}data-tooltip="{{tip}}"{{/if}}>
+  <input type="{{#if toggle}}checkbox{{else}}radio{{/if}}" name="{{name}}" value="{{value}}" {{checked on}} {{disabled locked}} {{#if tip}}aria-label="{{tip}}"{{/if}} {{#if whoBox}}data-who{{/if}} />
+  <span>{{#if icon}}<i class="{{icon}}" inert></i>{{/if}}{{text}}</span>
+</label>

@@ -1,0 +1,118 @@
+<div class="roll-request-body">
+  <div class="rr-field">
+    <span class="rr-name" id="rr-who">{{localize "CYPHER.RollRequest.Who"}}</span>
+    <div class="cy-choices" role="group" aria-labelledby="rr-who">
+      {{#each who as |actor|}}
+        {{> "systems/cypher/templates/dialog/choice.hbs"toggle=true whoBox=true value=actor.uuid on=actor.checked text=actor.name}}
+      {{/each}}
+      <p class="hint rr-anyone">{{localize "CYPHER.RollRequest.Anyone"}}</p>
+    </div>
+  </div>
+  <div class="rr-field">
+    <label class="rr-name" for="roll-request-label">{{localize "CYPHER.RollRequest.Label"}}</label>
+    <input id="roll-request-label" type="text" name="label" />
+  </div>
+  <div class="rr-field pool-row">
+    <span class="rr-name" id="rr-stat">{{localize "CYPHER.Task.Stat"}}</span>
+    <div class="cy-choices even" role="radiogroup" aria-labelledby="rr-stat">
+      {{#each stats as |stat|}}
+        {{> "systems/cypher/templates/dialog/choice.hbs"name="stat" value=stat.key on=stat.checked text=stat.label class=stat.key}}
+      {{/each}}
+    </div>
+  </div>
+  <div class="rr-field defense-row" hidden>
+    <span class="rr-name" id="rr-defense">{{localize "CYPHER.RollRequest.Defense"}}</span>
+    <div class="cy-choices rr-defense" role="radiogroup" aria-labelledby="rr-defense">
+      {{#each defenses as |defense|}}
+        {{> "systems/cypher/templates/dialog/choice.hbs"name="defense" value=defense.key on=defense.checked text=defense.label class=defense.key}}
+      {{/each}}
+    </div>
+  </div>
+  <div class="rr-field">
+    <span class="rr-name" id="rr-difficulty">
+      {{localize "CYPHER.Task.Difficulty"}}
+      <small data-current="difficulty"></small>
+    </span>
+    <div class="cy-choices numbers" role="radiogroup" aria-labelledby="rr-difficulty">
+      {{#each difficulties as |difficulty|}}
+        {{> "systems/cypher/templates/dialog/choice.hbs"name="difficulty" value=difficulty.level on=difficulty.checked text=difficulty.level tip=difficulty.label}}
+      {{/each}}
+    </div>
+  </div>
+  <div class="rr-field">
+    <span class="rr-name" id="rr-visibility">
+      {{localize "CYPHER.RollRequest.Show"}}
+      <small data-current="visibility"></small>
+    </span>
+    <div class="cy-choices" role="radiogroup" aria-labelledby="rr-visibility">
+      {{#each visibilities as |visibility|}}
+        {{> "systems/cypher/templates/dialog/choice.hbs"name="visibility" value=visibility.key on=visibility.checked icon=visibility.icon tip=visibility.label class="square"}}
+      {{/each}}
+    </div>
+  </div>
+  {{#if target}}
+    <p class="hint">{{localize "CYPHER.Task.Targets" names=target.name}}</p>
+  {{/if}}
+  <div class="rr-field hint-row">
+    <label class="rr-name" for="roll-request-hint">{{localize "CYPHER.RollRequest.Hint"}}</label>
+    <div class="rr-hint">
+      <input id="roll-request-hint" type="text" name="hint" />
+      <div class="cy-choices">
+        {{#each hints as |hint|}}
+          <button type="button" class="cy-button" data-action="hintPick" data-hint="{{hint}}">{{hint}}</button>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+  <section class="rr-hazard">
+    <label class="rr-switch">
+      <span class="rr-switch-text">
+        <strong>{{localize "CYPHER.RollRequest.Hazard"}}</strong>
+        <small>{{localize "CYPHER.RollRequest.HazardHint"}}</small>
+      </span>
+      <input type="checkbox" name="hazard" role="switch" />
+      <span class="rr-switch-track" inert></span>
+    </label>
+    <div class="rr-fold" hidden>
+      <div class="rr-field">
+        <span class="rr-name" id="rr-wound">{{localize "CYPHER.RollRequest.Wound"}}</span>
+        <div class="cy-choices even" role="radiogroup" aria-labelledby="rr-wound">
+          {{#each wounds as |wound|}}
+            {{> "systems/cypher/templates/dialog/choice.hbs"name="wound" value=wound.key on=wound.checked text=wound.label class=wound.key}}
+          {{/each}}
+        </div>
+      </div>
+      <div class="rr-field">
+        <span class="rr-name" id="rr-pool">{{localize "CYPHER.RollRequest.PoolDamage"}}</span>
+        <div class="rr-pool">
+          <div class="rr-stepper">
+            <button type="button" class="cy-button" data-action="step" data-step="-1" aria-label="{{localize 'CYPHER.Sheet.Decrease' label=poolDamageLabel}}"><i class="fa-solid fa-minus" inert></i></button>
+            <input type="number" name="poolAmount" min="0" step="1" value="0" aria-labelledby="rr-pool" />
+            <button type="button" class="cy-button" data-action="step" data-step="1" aria-label="{{localize 'CYPHER.Sheet.Increase' label=poolDamageLabel}}"><i class="fa-solid fa-plus" inert></i></button>
+          </div>
+          <div class="cy-choices even" role="radiogroup" aria-labelledby="rr-pool">
+            {{#each poolStats as |stat|}}
+              {{> "systems/cypher/templates/dialog/choice.hbs"name="poolStat" value=stat.key on=stat.checked text=stat.label class=stat.key}}
+            {{/each}}
+          </div>
+        </div>
+      </div>
+      <div class="rr-field">
+        <span class="rr-name">{{areaLabel}}</span>
+        <div class="rr-area">
+          <div class="cy-choices">
+            {{> "systems/cypher/templates/dialog/choice.hbs"toggle=true name="area" value="true" icon="fa-solid fa-burst" text=areaLabel}}
+          </div>
+          <small class="hint">{{localize "CYPHER.RollRequest.AreaHint"}}</small>
+        </div>
+      </div>
+      <p class="rr-summary" role="status"></p>
+    </div>
+  </section>
+  <footer class="form-footer">
+    <button type="submit" class="cy-button" disabled>
+      <i class="fa-solid fa-paper-plane" inert></i>
+      {{localize "CYPHER.RollRequest.Request"}}
+    </button>
+  </footer>
+</div>

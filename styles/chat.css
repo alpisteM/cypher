@@ -1,0 +1,264 @@
+/* Chat cards: tasks, intrusions, defense results. */
+@layer cypher.components {
+  /*
+   * Shared frame for every system chat card. The card sits directly on Foundry's parchment, like a
+   * core roll: no background or border of its own, and the dark theme tokens are swapped for inks.
+   *
+   * Contrast (WCAG 2.x ratio) on a dark / light parchment tone, #d4cbb8 / #e8e0cf:
+   *   text      #2a2622  9.32 / 11.43    might, brand  #8f1d16  5.53 / 6.79
+   *   muted     #4f483f  5.59 /  6.86    speed         #175a30  5.13 / 6.29
+   *   gold      #6b4f12  4.74 /  5.81    intellect     #15507e  5.25 / 6.45
+   *   failure   #9c1f1f  4.96 /  6.08    success = speed
+   *
+   * Contract: root has .cypher plus .cypher-card or .cypher-task; optional
+   * .card-might|speed|intellect picks --card-color (brand red otherwise); the header is
+   * .cypher-card-title or .cypher-card-head; buttons sit in .cypher-card-buttons as .cy-button.
+   */
+  .cypher:is(.cypher-card, .cypher-task) {
+    --cy-text: #2a2622;
+    --cy-muted: #4f483f;
+    --cy-line: rgb(0 0 0 / 25%);
+    --cy-gold: #6b4f12;
+    --card-color: #8f1d16;
+    --card-success: #175a30;
+    --card-failure: #9c1f1f;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    color: var(--cy-text);
+    p,
+    blockquote {
+      margin: 0;
+    }
+    blockquote {
+      padding-left: 0.5rem;
+      border-left: 2px solid var(--cy-line);
+      color: var(--cy-muted);
+    }
+    .hint {
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+    }
+    &.card-speed {
+      --card-color: #175a30;
+    }
+    &.card-intellect {
+      --card-color: #15507e;
+    }
+  }
+
+  /* Header: a rule in the card colour beside the title. */
+  .cypher .cypher-card-head,
+  .cypher.cypher-card .cypher-card-title,
+  .cypher.cypher-card .cypher-progress-changes {
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--card-color);
+  }
+
+  .cypher .cypher-card-title,
+  .cypher .cypher-task-label {
+    font-weight: 700;
+    font-size: var(--font-size-14, 0.875rem);
+    color: var(--cy-text);
+  }
+
+  .cypher-task {
+    .cypher-task-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.1rem var(--cy-gap);
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+    }
+    .cypher-task-stat {
+      font-weight: 700;
+      color: var(--card-color);
+    }
+    .cypher-task-choices {
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+      summary {
+        cursor: pointer;
+      }
+      summary:focus-visible {
+        outline: 2px solid var(--cy-text);
+        outline-offset: 1px;
+      }
+      ul {
+        margin: 0.2rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      strong {
+        color: var(--cy-text);
+      }
+    }
+    .cypher-task-outcome {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-size: var(--font-size-16);
+      font-weight: 700;
+      &.success {
+        color: var(--card-success);
+      }
+      &.failure {
+        color: var(--card-failure);
+      }
+    }
+    .cypher-task-special,
+    .cypher-task-damage {
+      text-align: center;
+      font-size: var(--font-size-12);
+      color: var(--cy-gold);
+    }
+    .cypher-task-damage {
+      font-size: var(--font-size-13, 0.8125rem);
+      color: var(--cy-text);
+    }
+  }
+
+  /* Foundry's dice block keeps its core look. Core's expandRoll action toggles .expanded on the
+     clicked element, which here is the dice block and not the whole card. */
+  .cypher-task .dice-result {
+    &[data-action="expandRoll"] {
+      cursor: pointer;
+    }
+    &.expanded .dice-tooltip {
+      grid-template-rows: 1fr;
+    }
+  }
+
+  /* Core puts .dice-result at order 2 in a dice-roll card; keep the outcome below the die. */
+  .cypher-task.dice-roll > :not(.cypher-card-head, .cypher-task-choices, .dice-result) {
+    order: 3;
+  }
+  .cypher-task.dice-roll > :is(.cypher-card-head, .cypher-task-choices) {
+    order: 1;
+  }
+
+  .cypher-task .cypher-task-special.intrusion {
+    font-weight: bold;
+    color: var(--card-failure);
+  }
+
+  /* Buttons: core's look on parchment, two per row where they fit. */
+  .cypher .cypher-card-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.25rem;
+    button {
+      font-size: var(--font-size-12);
+      line-height: 1.5;
+      width: auto;
+    }
+  }
+
+  .cypher:is(.cypher-card, .cypher-task) .cy-button {
+    padding: 0 0.5rem;
+    border: 1px solid var(--cy-muted);
+    border-radius: 3px;
+    color: var(--cy-text);
+    background: rgb(0 0 0 / 8%);
+    clip-path: none;
+    &:hover:not(:disabled),
+    &:focus-visible {
+      color: var(--cy-text);
+      background: rgb(0 0 0 / 18%);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cy-text);
+      outline-offset: 1px;
+      box-shadow: none;
+    }
+  }
+
+  .cypher-card {
+    .cypher-card-title {
+      display: flex;
+      align-items: center;
+      gap: var(--cy-gap);
+      img {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 3px;
+      }
+    }
+    .cypher-card-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--cy-gap);
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+    }
+    .cypher-card-description {
+      font-size: var(--font-size-12);
+    }
+    /* A hand edit has no title: the icon sits beside what changed. */
+    .cypher-progress-changes {
+      display: flex;
+      align-items: baseline;
+      gap: var(--cy-gap);
+    }
+    .cypher-progress-xp {
+      font-weight: 700;
+      color: var(--cy-gold);
+    }
+    .refused {
+      color: var(--card-failure);
+    }
+    .cypher-defense-results {
+      list-style: none;
+      margin: 0.25rem 0 0;
+      padding: 0;
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--cy-gap);
+        padding: 0.15rem 0;
+        border-top: 1px solid var(--cy-line);
+        span {
+          flex: 1 1 0;
+        }
+      }
+      /* Take the attack has its own line under the text and the reset button. */
+      button[data-card-action="takeAttack"] {
+        order: 1;
+        flex: 1 1 100%;
+      }
+      button.icon {
+        flex: none;
+        width: auto;
+        min-height: 1.5rem;
+        padding: 0 0.5rem;
+        line-height: 1.5;
+        font-size: var(--font-size-12);
+      }
+    }
+  }
+
+  .cypher-request-rows li {
+    flex-wrap: wrap;
+    .cypher-card-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin: 0 0 0 auto;
+    }
+  }
+
+  .cypher-task-dialog [hidden] {
+    display: none !important;
+  }
+
+  .cypher-task-dialog .cypher-task-preview {
+    font-weight: bold;
+    &.invalid {
+      color: var(--color-level-error);
+    }
+  }
+}

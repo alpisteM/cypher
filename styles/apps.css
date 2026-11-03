@@ -1,0 +1,1303 @@
+/*
+ * Applications: item picker, creation wizard, XP manager, content sources,
+ * task dialog, advancement dialogs. Built on the tokens and .cy-* classes of
+ * tokens.css and base.css.
+ */
+@layer cypher.components {
+  /* Shared across the app windows. */
+  .application.cypher {
+    .hint {
+      color: var(--cy-muted);
+    }
+    .warn,
+    .warnings,
+    .warning-count,
+    .points-left.warning {
+      color: var(--cy-wound-minor);
+    }
+    fieldset {
+      margin: 0 0 0.5rem;
+      padding: 0.4rem 0.6rem 0.5rem;
+      border: 1px solid var(--cy-line);
+      border-radius: var(--cy-radius);
+      background: var(--cy-column);
+    }
+    legend {
+      padding: 0 0.4rem;
+      font-size: var(--font-size-12);
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #f0d9d2;
+    }
+    .form-group > label {
+      color: var(--cy-muted);
+      /* Foundry uses the input height here, which spreads labels that wrap to two lines. */
+      line-height: 1.2;
+    }
+    input[type="checkbox"],
+    input[type="radio"] {
+      accent-color: var(--cy-red);
+    }
+    label.checkbox,
+    label.radio {
+      min-height: 1.5rem;
+      align-items: center;
+    }
+    /* Clipped buttons: the focus ring stays inside the cut corners. */
+    .cy-button:focus-visible {
+      outline-offset: -4px;
+    }
+    /* Icon-only buttons: hit area of at least 24px. */
+    button.icon {
+      min-width: 1.5rem;
+      min-height: 1.5rem;
+      color: var(--cy-text);
+      background: var(--cy-panel);
+      border: 1px solid var(--cy-line);
+      border-radius: 4px;
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: var(--cy-red);
+        border-color: var(--cy-red);
+        color: #fff;
+      }
+    }
+  }
+
+  /* ---- Item picker ---- */
+  .application.cypher.item-picker {
+    min-width: 560px;
+    min-height: 360px;
+    .window-content {
+      display: grid;
+      grid-template-columns: minmax(12rem, 280px) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+    .picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-height: 0;
+      padding: 0.5rem;
+      background: var(--cy-column);
+      .picker-filter {
+        flex: none;
+        height: 1.75rem;
+        padding: 0 0.25rem;
+        border: none;
+        border-bottom: 2px solid var(--cy-red);
+        border-radius: 0;
+        background: transparent;
+        &:hover:not(:disabled) {
+          border-bottom-color: var(--cy-red);
+        }
+      }
+      ol {
+        flex: 1;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+      }
+      li .cy-link {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 1.75rem;
+        padding: 0.125rem 0.4rem;
+        border-left: 3px solid transparent;
+        color: var(--cy-text);
+        &:hover {
+          background: rgb(196 35 44 / 12%);
+        }
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+      }
+      li.active .cy-link {
+        border-left-color: var(--cy-gold);
+        background: var(--cy-red-dark);
+        color: #fff;
+        .hint {
+          color: #e8c9c4;
+        }
+      }
+      img {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border: none;
+      }
+      .name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hint {
+        flex: none;
+        font-size: var(--font-size-11);
+      }
+    }
+    /* The item as its sheet reads in Play mode (items.css), with Choose pinned under it. */
+    .picker-detail {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      > .hint {
+        margin: 0;
+        padding: 0.75rem 1rem;
+      }
+    }
+    .picker-preview {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden auto;
+      &.family-cypher {
+        margin: 0.6rem 0.6rem 0;
+        border: 1.5px solid var(--cy-accent);
+        border-radius: 0 0 12px;
+      }
+    }
+    .picker-actions {
+      display: flex;
+      flex: none;
+      justify-content: flex-end;
+      padding: 0.5rem 1rem;
+    }
+    .picker-show-all {
+      flex: none;
+      font-size: var(--font-size-12);
+    }
+  }
+
+  .application.cypher.advancement-dialog .radio {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0.25rem 0;
+  }
+
+  /* ---- Party sheet ---- */
+  .application.cypher.party-sheet {
+    min-width: 760px;
+    max-height: 90vh;
+    .window-content {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    section.tab {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .party-bar {
+      flex: none;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px solid var(--cy-red);
+      nav.tabs {
+        display: flex;
+        gap: 0.25rem;
+        border: none;
+        button {
+          flex: none;
+          min-height: 1.75rem;
+          padding: 0 0.75rem;
+          border: none;
+          border-radius: 0;
+          background: none;
+          color: var(--cy-muted);
+          &.active {
+            background: var(--cy-red);
+            color: #fff;
+            clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, 0 100%);
+          }
+        }
+      }
+    }
+    /* The header stays in view while the rows scroll: the table must not clip it, and sticky cells lose a
+       collapsed border, so the line is a shadow. */
+    .party-panel table,
+    .advancement-panel table,
+    .awards-panel table {
+      overflow: visible;
+    }
+    .party-panel thead th,
+    .advancement-panel thead th,
+    .awards-panel thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 0.1rem 0.4rem;
+      border: none;
+      background: var(--cy-bg);
+      box-shadow: inset 0 -1px 0 var(--cy-red);
+      font-size: var(--font-size-10);
+      line-height: 1.25rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--cy-muted);
+    }
+    /* The award stays below the rows, so only they scroll. */
+    .party-panel {
+      &.active {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .party-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+      }
+      table {
+        margin: 0;
+        table-layout: fixed;
+      }
+      .select {
+        width: 2.25rem;
+        text-align: center;
+      }
+      .select-all {
+        width: 1.25rem;
+        height: 1.25rem;
+        min-height: 0;
+        padding: 0;
+        font-size: var(--font-size-12);
+      }
+      .select input {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin: 0;
+      }
+      /* Sizes follow the UI scale and the window doesn't: the character takes what the others leave. */
+      /* As wide as the longest track listed: 10 px boxes, 3 px apart, in the cell's padding. */
+      .wounds {
+        width: max(4.5rem, calc(var(--wound-boxes) * 13px + 0.8rem));
+      }
+      .recoveries {
+        width: 5.25rem;
+      }
+      .cyphers {
+        width: 4rem;
+      }
+      .xp {
+        width: 3rem;
+      }
+      .row-action {
+        width: 2rem;
+        padding-inline: 0;
+        text-align: center;
+        button {
+          width: 1.5rem;
+          min-height: 1.5rem;
+          height: 1.5rem;
+          padding: 0;
+        }
+      }
+      .party-not-members {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.5rem 0 0;
+        button {
+          flex: none;
+          min-height: 1.5rem;
+        }
+      }
+      tbody tr {
+        background: var(--cy-row);
+        &:nth-child(odd) {
+          background: var(--cy-row-alt);
+        }
+      }
+      td {
+        padding: 0.25rem 0.4rem;
+        vertical-align: middle;
+      }
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        img {
+          flex: none;
+          width: 32px;
+          height: 32px;
+          border: none;
+        }
+      }
+      .names {
+        flex: 1;
+        min-width: 0;
+        .hint {
+          display: block;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          font-size: var(--font-size-11);
+          color: var(--cy-muted);
+        }
+      }
+      .name-line {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        .cy-link {
+          flex: 0 1 auto;
+          min-width: 0;
+          min-height: 1.5rem;
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+      }
+      .party-name {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .reduced-line {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .party-sentence {
+        flex: 1;
+        min-width: 0;
+        font-style: italic;
+        color: var(--cy-muted);
+      }
+      .party-condition {
+        flex: none;
+        font-weight: 700;
+        color: var(--cy-gold-light);
+      }
+      .party-tag {
+        flex: none;
+        padding: 0 0.3rem;
+        background: var(--cy-red-dark);
+        font-size: var(--font-size-10);
+        color: #fff;
+      }
+      .pool {
+        --pool-color: var(--cy-might);
+        width: 2.9rem;
+        padding-inline: 0;
+        text-align: center;
+        &.speed {
+          --pool-color: var(--cy-speed);
+        }
+        &.intellect {
+          --pool-color: var(--cy-intellect);
+        }
+      }
+      th.pool {
+        color: var(--pool-color);
+      }
+      .pool-ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        margin-inline: auto;
+        font-size: var(--font-size-12);
+        font-weight: 700;
+        /* The band only: the row shows through the middle. --cy-pct is registered as not inheriting. */
+        &::before {
+          --cy-pct: inherit;
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          background: conic-gradient(var(--pool-color) var(--cy-pct), var(--cy-rail) 0);
+          mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+        }
+        span {
+          position: relative;
+        }
+      }
+      .wound-line {
+        --wound-color: var(--cy-wound-minor);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-bottom: 3px;
+        &.moderate {
+          --wound-color: var(--cy-wound-moderate);
+        }
+        &.major {
+          --wound-color: var(--cy-wound-major);
+        }
+        span {
+          width: 10px;
+          height: 10px;
+          border: 1.5px solid var(--wound-color);
+          border-radius: 3px;
+          background: var(--cy-rail);
+          &.filled {
+            background: var(--wound-color);
+            box-shadow: 0 0 5px var(--wound-color);
+          }
+        }
+      }
+      .recovery-chips {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        gap: 2px;
+        span {
+          min-width: 1.6rem;
+          padding: 0 2px;
+          border: 1px solid var(--cy-gold);
+          border-radius: 3px;
+          font-size: var(--font-size-10);
+          font-weight: 700;
+          line-height: 1.25;
+          text-align: center;
+          color: var(--cy-gold-light);
+          &.used {
+            border-color: var(--cy-muted);
+            color: var(--cy-muted);
+            text-decoration: line-through;
+          }
+        }
+      }
+      .cypher-count {
+        font-weight: 700;
+        color: var(--cy-gold-light);
+        &.over {
+          color: var(--cy-failure);
+        }
+      }
+      .xp-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+      .xp-value {
+        min-width: 1.1rem;
+        font-weight: 700;
+      }
+      .award {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-top: 0.5rem;
+        button {
+          flex: 0 0 3rem;
+        }
+        input {
+          flex: 1;
+        }
+        .roll-request {
+          flex: none;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  /* ---- Party sheet: Advancement tab ---- */
+  .application.cypher.party-sheet .advancement-panel {
+    table {
+      margin: 0;
+    }
+    tbody tr {
+      background: var(--cy-row);
+      &:nth-child(odd) {
+        background: var(--cy-row-alt);
+      }
+      &:hover {
+        background: color-mix(in srgb, var(--cy-red) 14%, var(--cy-row));
+      }
+    }
+    td {
+      vertical-align: top;
+      padding: 0.25rem 0.4rem;
+    }
+    .who .cy-link {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-height: 1.5rem;
+    }
+    .who img {
+      width: 24px;
+      height: 24px;
+      border: none;
+    }
+    .number {
+      text-align: center;
+      font-weight: 700;
+    }
+    .advancement {
+      width: 2.25rem;
+      padding-inline: 0.15rem;
+      text-align: center;
+      i {
+        color: var(--cy-gold);
+      }
+    }
+    .arc {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      button {
+        flex: 0 0 auto;
+        min-height: 1.5rem;
+        line-height: 1.25rem;
+      }
+    }
+  }
+
+  /* ---- Party sheet: Claims tab ---- */
+  .application.cypher.party-sheet .claims-panel {
+    &.active {
+      min-height: 13rem;
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .claims-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.75rem;
+      padding-bottom: 0.5rem;
+      font-size: var(--font-size-12);
+      color: var(--cy-muted);
+      .done {
+        color: var(--cy-gold-light);
+      }
+    }
+    .claims-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.25rem 0.75rem;
+      padding: 0.25rem 0.4rem;
+      background: var(--cy-row);
+      &:nth-child(odd) {
+        background: var(--cy-row-alt);
+      }
+      > details {
+        flex: 1 1 14rem;
+        min-width: 0;
+      }
+    }
+    summary {
+      cursor: pointer;
+      img {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        border: none;
+        vertical-align: middle;
+      }
+    }
+    .description {
+      padding: 0.25rem 0;
+      color: var(--cy-muted);
+    }
+    .claims-settle {
+      flex: 0 1 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      > button {
+        flex: none;
+        width: auto;
+        min-height: 1.75rem;
+      }
+    }
+    .withdraw {
+      width: 1.75rem;
+      padding: 0;
+    }
+    .candidate.winner,
+    .want[aria-pressed="true"] {
+      border-color: var(--cy-gold);
+      color: var(--cy-gold-light);
+    }
+    .warn {
+      color: var(--cy-failure);
+    }
+    .claims-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      button {
+        flex: none;
+        width: auto;
+      }
+    }
+  }
+
+  /* ---- Party sheet: menus of real buttons, so the keyboard reaches them ---- */
+  .application.cypher.party-sheet .party-menu {
+    position: relative;
+    display: inline-block;
+    > summary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      min-width: 1.75rem;
+      min-height: 1.75rem;
+      padding-inline: 0.25rem;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--cy-gold);
+        outline-offset: 1px;
+      }
+    }
+    .party-menu-items {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 12rem;
+      padding: 0.25rem;
+      border: 1px solid var(--cy-red);
+      background: var(--cy-bg);
+      text-align: left;
+      button {
+        justify-content: flex-start;
+        min-height: 1.75rem;
+        white-space: nowrap;
+      }
+    }
+    &.end .party-menu-items {
+      right: 0;
+    }
+  }
+
+  /* ---- Party sheet: Item Awards tab ---- */
+  .application.cypher.party-sheet .awards-panel {
+    /* An open menu fits even with few rows. */
+    &.active {
+      min-height: 13rem;
+    }
+    .awards-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      > button {
+        flex: 0 0 auto;
+        width: auto;
+      }
+    }
+    table {
+      margin: 0;
+    }
+    thead th {
+      padding: 0.25rem 0.4rem;
+      border-bottom: 1px solid var(--cy-red);
+      font-size: var(--font-size-11);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--cy-muted);
+    }
+    tbody tr {
+      background: var(--cy-row);
+    }
+    tbody tr:nth-child(odd) {
+      background: var(--cy-row-alt);
+    }
+    td {
+      vertical-align: top;
+      padding: 0.25rem 0.4rem;
+    }
+    .what {
+      width: 40%;
+    }
+    summary {
+      cursor: pointer;
+      img {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        border: none;
+        vertical-align: middle;
+      }
+    }
+    .description {
+      padding: 0.25rem 0;
+      color: var(--cy-muted);
+    }
+    .number {
+      text-align: center;
+      font-weight: 700;
+    }
+    .select {
+      width: 2.25rem;
+      text-align: center;
+      input {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin: 0;
+      }
+    }
+    .controls {
+      width: 2.25rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+  }
+
+  /* ---- Party's shared items ---- */
+  .application.cypher.party-give-dialog .party-give-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-height: 50vh;
+    overflow-y: auto;
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .name {
+      flex: 1;
+    }
+    .count {
+      font-weight: 700;
+    }
+    .warn {
+      color: var(--cy-wound-major-text);
+    }
+  }
+
+  /* ---- Content sources ---- */
+  .application.cypher.content-sources {
+    .content-sources-list legend {
+      display: block;
+    }
+  }
+
+  /* ---- Task dialog ---- */
+  .application.cypher .cypher-task-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    .form-group {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cypher-task-name {
+      color: var(--cy-muted);
+      small {
+        display: block;
+        color: var(--cy-text);
+      }
+    }
+    .cypher-stepper {
+      gap: 0.25rem;
+      button {
+        flex: none;
+        width: var(--input-height);
+        height: var(--input-height);
+        padding: 0;
+        &:disabled {
+          opacity: 0.4;
+        }
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        text-align: center;
+        appearance: textfield;
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+          appearance: none;
+          margin: 0;
+        }
+      }
+    }
+    .cypher-task-rules label.eases {
+      color: var(--cy-speed-light);
+    }
+    .cypher-task-rules label.hinders {
+      color: var(--cy-might-light);
+    }
+    .cypher-task-sources {
+      margin: 0;
+      padding: 0 0.6rem 0.35rem;
+      list-style: none;
+      background: var(--cy-column);
+      font-size: var(--font-size-12);
+      &:empty {
+        display: none;
+      }
+    }
+    .cypher-task-preview {
+      margin: 0.5rem 0 0;
+      padding: 0.35rem 0.6rem;
+      border-top: 2px solid var(--cy-red);
+      background: var(--cy-column);
+      color: var(--cy-gold-light);
+      &.invalid {
+        color: var(--cy-wound-major-text);
+      }
+    }
+  }
+
+  /* ---- Focus abilities to choose (creator and sentence choices) ---- */
+  .application.cypher .ability-pick {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    border-top: 1px solid var(--cy-line);
+    input {
+      margin: 0.1rem 0 0;
+    }
+    &.locked .ability-name {
+      color: var(--cy-muted);
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 1.25rem;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      i {
+        flex: none;
+        width: 1rem;
+        color: var(--cy-muted);
+        font-size: var(--font-size-11);
+        text-align: center;
+        transition: rotate 120ms ease;
+      }
+    }
+    details[open] summary i {
+      rotate: 90deg;
+    }
+    .ability-name {
+      flex: 1;
+      font-weight: 700;
+    }
+    .ability-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0 0.5rem;
+      color: var(--cy-muted);
+      font-size: var(--font-size-12);
+    }
+    .ability-description {
+      padding: 0.25rem 1.5rem 0.25rem 0;
+      > :first-child {
+        margin-top: 0;
+      }
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+  .application.cypher .focus-count {
+    margin-bottom: 0.25rem;
+  }
+  .application.cypher.sentence-choices .focus-picks {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  /* ---- Character creator ---- */
+  .application.cypher.character-creator {
+    min-width: 640px;
+    min-height: 520px;
+    .window-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    nav.tabs {
+      flex: none;
+      gap: 2px;
+      border-bottom: 1px solid var(--cy-line);
+      .item,
+      a {
+        min-height: 1.75rem;
+        padding: 0 0.75rem;
+        border-bottom: 2px solid transparent;
+        color: var(--cy-muted);
+        font-weight: 700;
+        &:hover {
+          color: var(--cy-text);
+        }
+        &.active {
+          border-bottom-color: var(--cy-red);
+          color: var(--cy-text);
+        }
+      }
+    }
+    .creator-step {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0.25rem 0.25rem 0.5rem;
+      &.active {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      /* Taller than the window, the step scrolls: its pieces must not be squeezed. */
+      > * {
+        flex: none;
+      }
+      p {
+        margin: 0;
+      }
+      fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0.5rem 0.75rem 0.75rem;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        margin: 0;
+        > label {
+          flex: none;
+          line-height: 1.4;
+        }
+      }
+      .form-group > .form-fields,
+      .form-group > select,
+      .form-group > textarea {
+        flex: none;
+        width: 100%;
+      }
+      textarea {
+        resize: vertical;
+      }
+    }
+    .sentence-preview {
+      padding: 0.5rem;
+      border-left: 3px solid var(--cy-red);
+      background: var(--cy-column);
+      font-size: var(--font-size-16);
+      font-style: italic;
+      text-align: center;
+    }
+    .slot-choice {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      img {
+        width: 32px;
+        height: 32px;
+        border: none;
+      }
+      .name {
+        flex: 1;
+      }
+      button {
+        flex: 0 0 auto;
+      }
+    }
+    .pool-table {
+      width: 100%;
+      td,
+      th {
+        padding: 0.25rem;
+        text-align: center;
+      }
+      thead th {
+        border-bottom: 1px solid var(--cy-red);
+        font-size: var(--font-size-11);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--cy-muted);
+      }
+      tbody th {
+        text-align: left;
+      }
+      .extra {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+    }
+    .stat-might {
+      color: var(--cy-might-light);
+    }
+    .stat-speed {
+      color: var(--cy-speed-light);
+    }
+    .stat-intellect {
+      color: var(--cy-intellect-light);
+    }
+    .tag {
+      display: inline-block;
+      margin: 0 0.25rem 0.25rem 0;
+      padding: 0 0.5rem;
+      border: 1px solid var(--cy-line);
+      border-radius: 3px;
+      background: var(--cy-column);
+    }
+    .equipment-list {
+      min-height: 4rem;
+      margin: 0;
+      padding: 0.25rem;
+      border: 1px dashed var(--cy-line);
+      border-radius: var(--cy-radius);
+      list-style: none;
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 1.5rem;
+        .name {
+          flex: 1;
+        }
+      }
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      p {
+        margin: 0.25rem 0;
+      }
+    }
+    .creator-footer {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--cy-line);
+      .warning-count {
+        flex: 1;
+        cursor: help;
+      }
+      button {
+        flex: 0 0 8rem;
+      }
+    }
+  }
+
+  .roll-request {
+    .roll-request-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .rr-field {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .rr-name {
+      color: var(--cy-muted);
+      small {
+        display: block;
+        color: var(--cy-text);
+      }
+    }
+    .rr-hint,
+    .rr-pool {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .rr-stepper {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+      gap: 0.25rem;
+      button {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        &:disabled {
+          opacity: 0.4;
+        }
+      }
+      input {
+        height: 2rem;
+        text-align: center;
+        appearance: textfield;
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+          appearance: none;
+          margin: 0;
+        }
+      }
+    }
+    .rr-defense {
+      display: grid;
+      grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    }
+    .rr-pool {
+      flex-direction: row;
+      align-items: center;
+      .rr-stepper {
+        flex: 0 0 6.5rem;
+      }
+      .cy-choices {
+        flex: 1;
+        min-width: 0;
+        &.off {
+          opacity: 0.45;
+          /* Off with no amount, even the checked stat: nothing is dealt to it yet. */
+          .cy-choice span {
+            border-color: var(--cy-line);
+            background: var(--cy-button);
+            color: var(--cy-text);
+            font-weight: normal;
+            opacity: 1;
+          }
+        }
+      }
+    }
+    .rr-area {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      small {
+        color: var(--cy-muted);
+      }
+      &.off {
+        opacity: 0.45;
+      }
+    }
+    .rr-hazard {
+      --rr-inset: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding: var(--rr-inset);
+      border: 1px solid var(--cy-line);
+      border-radius: 3px;
+      &:has(input[name="hazard"]:checked) {
+        border-color: var(--cy-red);
+      }
+      .rr-field {
+        /* Keeps the controls in line with the fields outside this box. */
+        grid-template-columns: calc(6.5rem - var(--rr-inset) - 1px) minmax(0, 1fr);
+      }
+    }
+    .rr-switch {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 2rem;
+      cursor: pointer;
+      input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        opacity: 0;
+        appearance: none;
+      }
+      small {
+        display: block;
+        color: var(--cy-muted);
+      }
+    }
+    .rr-switch-track {
+      position: relative;
+      flex: none;
+      width: 2.5rem;
+      height: 1.35rem;
+      border: 1px solid var(--cy-line);
+      border-radius: 1rem;
+      background: var(--cy-button);
+      transition: background-color 150ms;
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0.2rem;
+        width: 0.9rem;
+        height: 0.9rem;
+        border-radius: 50%;
+        background: var(--cy-muted);
+        transform: translateY(-50%);
+        transition: left 150ms;
+      }
+    }
+    .rr-switch input:checked + .rr-switch-track {
+      border-color: var(--cy-red);
+      background: var(--cy-red-dark);
+      &::after {
+        left: calc(100% - 1.1rem);
+        background: #fff;
+      }
+    }
+    .rr-switch input:focus-visible + .rr-switch-track {
+      outline: 2px solid var(--cy-gold-light);
+      outline-offset: 1px;
+    }
+    .rr-fold {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .rr-summary {
+      margin: 0;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--cy-line);
+      font-weight: bold;
+      &.missing {
+        color: var(--cy-muted);
+        font-weight: normal;
+      }
+    }
+    .form-footer {
+      display: flex;
+      flex: none;
+      button {
+        flex: 1;
+        min-height: 2.25rem;
+      }
+    }
+  }
+}

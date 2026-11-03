@@ -1,0 +1,33 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <ul class="item-list">
+    {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
+      label="CYPHER.Sheet.Skills"
+      type="skill"
+      columns=columns.skill
+    }}
+    {{#each skills as |item|}}
+      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+        {{> "systems/cypher/templates/actor/character/item-icon.hbs"
+          item=item
+          action="rollItem"
+          icon="fa-dice-d20"
+          label="CYPHER.Sheet.RollSkill"
+        }}
+        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
+        <span class="item-detail" {{#if item.system.assets}}data-tooltip="CYPHER.Sheet.SkillAssetsHint"{{/if}}>
+          {{#if item.system.assets}}{{localize "CYPHER.Sheet.SkillAssets" count=item.system.assets}}{{/if}}
+        </span>
+        <span class="item-detail skill-{{item.system.level}}">
+          {{localize (lookup (lookup @root.config.skillLevels item.system.level) "label")}}
+        </span>
+        <span class="item-detail">
+          {{#if item.system.stat}}{{localize (lookup @root.config.stats item.system.stat)}}{{/if}}
+        </span>
+        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
+      </li>
+    {{else}}
+      <li class="item-empty">{{localize "CYPHER.Sheet.NoSkills"}}</li>
+    {{/each}}
+  </ul>
+</section>
