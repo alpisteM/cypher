@@ -215,3 +215,13 @@ describe("weapon exception", () => {
     expect(rules.some(rule => rule.ease > 0)).toBe(false);
   });
 });
+
+describe("weapon exception on a medium weapon", () => {
+  it("drops the not-freely-used row only when cancelled", () => {
+    const medium = { weight: "medium", families: [] };
+    expect(weaponRules(medium, {}).some(rule => rule.key === "notFreelyUsed")).toBe(true);
+    expect(
+      weaponRules({ ...medium, inabilityCancelled: true }, {}).some(rule => rule.key === "notFreelyUsed")
+    ).toBe(false);
+  });
+});

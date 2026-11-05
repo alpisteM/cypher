@@ -40,8 +40,11 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     super(options);
     this.actor = actor;
     this.#plan.name = actor.name;
-    // A Real World genre starts in Real World mode; the checkbox switches it by hand (p. 37, p. 40).
-    this.#plan.realWorld = !!this.#genre.realWorld;
+    // A new character starts in the genre's mode, a rerun in the character's own; the checkbox switches
+    // it by hand (p. 37, p. 40).
+    this.#plan.realWorld = actor.system.needsCreation
+      ? !!this.#genre.realWorld
+      : !!actor.system.sentence.realWorld;
     this.#plan.profession = actor.system.profession ?? "";
   }
 
@@ -466,6 +469,12 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     } else if (path === "backgroundChoice") {
       // The list only fills the text below, where the whole background can be read and edited.
       this.#plan.background = input.value;
+    } else if (path === "realWorld") {
+      // The bundle changes source with the mode, so choices made for the other bundle don't carry over.
+      this.#plan.realWorld = input.checked;
+      for (const slot of ["type", "focus"]) {
+        this.#plan.bundleChoices = withoutSlotChoices(this.#plan.bundleChoices, slot);
+      }
     } else {
       foundry.utils.setProperty(this.#plan, path, input.type === "checkbox" ? input.checked : input.value);
     }

@@ -116,3 +116,9 @@ describe("freeAbilitiesAt for Real World characters", () => {
     ]);
   });
 });
+
+describe("freeAbilitiesAt for a Real World character given a focus", () => {
+  it("keeps the focus pick and the tier 6 genre skill", () => {
+    expect(freeAbilitiesAt(6, { realWorld: true, hasFocus: true })).toEqual({ focus: 1, genre: 1 });
+  });
+});
