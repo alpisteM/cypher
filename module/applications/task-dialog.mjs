@@ -200,7 +200,7 @@ export default class TaskDialog {
       skill,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder + actor.system.hindrance
+      hinder: config.hinder + applied.hinder
     });
     // Rows tied to another stat drop out of the list (and the sum) when the stat changes.
     for (const row of form.querySelectorAll(".cypher-task-rules [data-stats]")) {
@@ -245,8 +245,8 @@ export default class TaskDialog {
         effortEase: config.effort.ease,
         ease: config.ease,
         hinder: config.hinder,
-        wounds: actor.system.hindrance,
-        rules: activeRules(config.rules, config.stat)
+        wounds: activeRules(config.rules, config.stat).find(rule => rule.key === "wounds")?.hinder ?? 0,
+        rules: activeRules(config.rules, config.stat).filter(rule => rule.key !== "wounds")
       },
       {
         t: (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key)),

@@ -1,6 +1,8 @@
+import AutomationConfig from "./applications/automation-config.mjs";
 import ContentSourcesConfig from "./applications/content-sources.mjs";
 import { CYPHER } from "./config.mjs";
 import { labelChoices } from "./data/fields.mjs";
+import { AUTOMATION_KEYS } from "./rules/automation.mjs";
 import { migrateGenre } from "./rules/content.mjs";
 
 /** Namespace for this system's settings. */
@@ -42,6 +44,26 @@ export function registerSettings() {
     hint: "CYPHER.Setting.ContentSources.Hint",
     icon: "fa-solid fa-book",
     type: ContentSourcesConfig,
+    restricted: true
+  });
+
+  // Automation: each group brings back one kind of side effect. Off by default, so a new world is manual.
+  for (const key of AUTOMATION_KEYS) {
+    game.settings.register(SYSTEM_ID, `automation.${key}`, {
+      name: CYPHER.automation[key].label,
+      hint: CYPHER.automation[key].hint,
+      scope: "world",
+      config: false,
+      type: new foundry.data.fields.BooleanField({ initial: false })
+    });
+  }
+
+  game.settings.registerMenu(SYSTEM_ID, "automation", {
+    name: "CYPHER.Setting.Automation.Name",
+    label: "CYPHER.Setting.Automation.Label",
+    hint: "CYPHER.Setting.Automation.Hint",
+    icon: "fa-solid fa-gears",
+    type: AutomationConfig,
     restricted: true
   });
 
@@ -102,4 +124,15 @@ export async function migrateGenreSetting() {
  */
 export function getSetting(key) {
   return game.settings.get(SYSTEM_ID, key);
+}
+
+/**
+ * Whether the GM turned an automation group on. Read when the action happens; a card stores what it was
+ * posted with.
+ * @param {string} key  One of `AUTOMATION_KEYS`.
+ * @returns {boolean}
+ */
+export function automation(key) {
+  if (!AUTOMATION_KEYS.includes(key)) throw new Error(`Unknown automation group: ${key}`);
+  return game.settings.get(SYSTEM_ID, `automation.${key}`) === true;
 }

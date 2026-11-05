@@ -799,6 +799,25 @@
     }
   }
 
+  .application.cypher.automation-config {
+    .automation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .automation-all {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .form-group {
+      display: block;
+      margin: 0;
+    }
+    .form-group .hint {
+      margin: 0.1rem 0 0 1.6rem;
+    }
+  }
+
   /* ---- Task dialog ---- */
   .application.cypher .cypher-task-dialog {
     display: flex;

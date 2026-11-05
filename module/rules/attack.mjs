@@ -129,6 +129,38 @@ export function ruleEffect({ ease = 0, hinder = 0, assets = 0 }) {
   return hinder > 0 ? "hinders" : null;
 }
 
+/**
+ * The wound hindrance as a task row (one step per wound step), so the player sees it and can leave it
+ * out like any other detected rule.
+ * @param {number} hindrance  Steps from the character's wounds.
+ * @returns {TaskRule|null}   Null with no wound hindrance.
+ */
+export function woundRule(hindrance) {
+  if (!(hindrance > 0)) return null;
+  return row("wounds", { hinder: hindrance, checked: true, data: { steps: hindrance } });
+}
+
+/**
+ * The rows as the dialog first shows them. With the Pre-check rule rows automation off, every row
+ * arrives unchecked; on, as detected. Either way, `suggested` marks the rows the system detected, so
+ * the card can list the ones left out.
+ * @param {TaskRule[]} rules
+ * @param {boolean} checked  Whether detected rows arrive checked.
+ * @returns {TaskRule[]}  Copies: the input is not changed.
+ */
+export function presetRules(rules, checked) {
+  return rules.map(rule => ({
+    ...rule,
+    suggested: rule.suggested ?? rule.checked,
+    checked: checked ? rule.checked : false
+  }));
+}
+
+/** The detected rows left unchecked that fit `stat`, for the card's hints. */
+export function skippedRules(rules, stat) {
+  return rules.filter(rule => rule.suggested && !rule.checked && (!rule.stats || rule.stats.includes(stat)));
+}
+
 /** The checked rows that apply to `stat`. */
 export function activeRules(rules, stat) {
   return rules.filter(rule => rule.checked && (!rule.stats || rule.stats.includes(stat)));

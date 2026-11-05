@@ -33,7 +33,10 @@ import {
   cooperativeDefenseRules,
   defenseRules,
   effortDamagePerLevel,
-  weaponRules
+  presetRules,
+  skippedRules,
+  weaponRules,
+  woundRule
 } from "../rules/attack.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, undoHit } from "../rules/defense-card.mjs";
@@ -43,7 +46,7 @@ import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
 import { applyCreation } from "./creation.mjs";
 import * as progress from "./progress.mjs";
 import { applySentenceItem, removeSentenceItem } from "./sentence.mjs";
-import { SYSTEM_ID, getSetting } from "../settings.mjs";
+import { SYSTEM_ID, automation, getSetting } from "../settings.mjs";
 
 /**
  * Actor document for Cypher. Data lives in the type data models; this class holds the
@@ -81,7 +84,7 @@ export default class CypherActor extends Actor {
    * @property {number} [assets=0]
    * @property {{ease?: number, damage?: number, free?: number}} [effort]
    * @property {number} [ease=0]              Easing that isn't an asset.
-   * @property {number} [hinder=0]            Hindrance besides wounds, which are added automatically.
+   * @property {number} [hinder=0]            Hindrance besides the rule rows (wounds are a row).
    * @property {number} [abilityCost=0]       Pool cost of the ability used.
    * @property {boolean} [attack=false]       Whether Effort can go to damage.
    * @property {number|null} [damage=null]    Base damage on a hit.
@@ -152,7 +155,7 @@ export default class CypherActor extends Actor {
       skill: skill?.system.steps ?? 0,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder + this.system.hindrance
+      hinder: config.hinder + applied.hinder
     });
     const damage =
       config.damage === null
@@ -171,10 +174,21 @@ export default class CypherActor extends Actor {
         assets: config.assets,
         ease: config.ease,
         hinder: config.hinder,
-        woundHindrance: this.system.hindrance,
-        rules: activeRules(config.rules, config.stat).map(
-          ({ reason, data, source, ease, hinder, assets }) => ({ reason, data, source, ease, hinder, assets })
-        )
+        // The wound row keeps its own line on the card, as before it was a row.
+        woundHindrance:
+          activeRules(config.rules, config.stat).find(rule => rule.key === "wounds")?.hinder ?? 0,
+        rules: activeRules(config.rules, config.stat)
+          .filter(rule => rule.key !== "wounds")
+          .map(({ reason, data, source, ease, hinder, assets }) => ({
+            reason,
+            data,
+            source,
+            ease,
+            hinder,
+            assets
+          })),
+        // Detected rows left out, listed on the card so nothing is lost with the rows unchecked.
+        skipped: skippedRules(config.rules, config.stat).map(({ reason, data }) => ({ reason, data }))
       },
       cost,
       refunded: false,
@@ -209,8 +223,9 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * Rules the system suggests for a task, pre-checked in the dialog. Includes the weapon's rows when
-   * `weapon` is given and the armor penalty for Speed tasks (INT-18). The rows say which stat they
+   * Rules the system suggests for a task, pre-checked in the dialog when the Pre-check rule rows
+   * automation is on. Includes the weapon's rows when `weapon` is given, the armor penalty for Speed
+   * tasks (INT-18) and the wound hindrance. The rows say which stat they
    * apply to, so the dialog re-evaluates them if the player changes the stat.
    * @param {object} [options]
    * @param {Item} [options.weapon]
@@ -242,7 +257,10 @@ export default class CypherActor extends Actor {
     if (defenseStat) rules.push(...cooperativeDefenseRules(defenseStat));
     const armorRule = armor && armorSpeedRule(armor.system, proficiencies.armor, { defense });
     if (armorRule) rules.push(armorRule);
-    return rules;
+    const wounds = woundRule(this.system.hindrance);
+    if (wounds) rules.push(wounds);
+    // With the Pre-check rule rows automation off, the player checks what applies.
+    return presetRules(rules, automation("ruleRows"));
   }
 
   /**
@@ -372,7 +390,7 @@ export default class CypherActor extends Actor {
       skill: this.items.get(config.skill)?.system.steps ?? 0,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder + this.system.hindrance
+      hinder: config.hinder + applied.hinder
     });
     return initiativeFormula(steps);
   }
