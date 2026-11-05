@@ -1,7 +1,7 @@
 /**
  * Applying a finished creation wizard to a new character in one go.
  */
-import { raiseSkillLevel, replaceExtraPoints } from "../rules/creation.mjs";
+import { raiseSkillLevel, replaceExtraPoints, woundBonusDelta } from "../rules/creation.mjs";
 import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } from "./sentence.mjs";
 
 /**
@@ -16,6 +16,9 @@ import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } f
  * @property {string} inability
  * @property {Array<{uuid: string, quantity: number}>} equipment
  * @property {string} background
+ * @property {string} [profession]                      Real World profession (blank otherwise).
+ * @property {string} [professionSkill]                 The skill the profession trains.
+ * @property {Record<string, number>} [woundBonus]      Action Wound boxes the genre adds (p. 35).
  */
 
 /**
@@ -31,7 +34,16 @@ export async function applyCreation(actor, result) {
   }
 
   const source = actor._source.system;
-  const update = { "system.creation.extraPoints": result.extra };
+  const update = {
+    "system.creation.extraPoints": result.extra,
+    "system.profession": result.profession?.trim() ?? ""
+  };
+  // Action Wounds: the last run's bonus is replaced, never added twice. Only the maximum changes.
+  const woundChange = woundBonusDelta(source.creation.woundBonus, result.woundBonus);
+  for (const [key, change] of Object.entries(woundChange)) {
+    if (change) update[`system.wounds.${key}.max`] = Math.max(source.wounds[key].max + change, 0);
+  }
+  update["system.creation.woundBonus"] = { minor: 0, moderate: 0, major: 0, ...result.woundBonus };
   if (result.name?.trim()) update.name = result.name.trim();
   // Running the wizard again replaces the extra points of the last run.
   for (const stat of Object.keys(source.pools)) {
@@ -55,6 +67,7 @@ export async function applyCreation(actor, result) {
   const skills = [
     ...result.coreSkills.map(name => ({ name, level: "trained" })),
     { name: result.thirdSkill, level: "trained" },
+    { name: result.professionSkill, level: "trained" },
     { name: result.inability, level: "inability" }
   ].filter(skill => skill.name?.trim());
   const created = [];

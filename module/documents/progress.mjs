@@ -294,7 +294,7 @@ async function skillAdvancement(actor, { variant, name, itemId }) {
  * @param {object} update
  * @returns {Promise<string|null>}
  */
-async function otherAdvancement(actor, { option, uuid }, update) {
+async function otherAdvancement(actor, { option, uuid, name }, update) {
   const { CYPHER } = CONFIG;
   switch (option) {
     case "recovery":
@@ -309,6 +309,10 @@ async function otherAdvancement(actor, { option, uuid }, update) {
     }
     case "focus":
     case "genre": {
+      // A Real World character's genre advancement is a skill (p. 40).
+      if (option === "genre" && actor.system.sentence.realWorld) {
+        return skillAdvancement(actor, { variant: "train", name });
+      }
       const ability = await addAbility(actor, option, uuid);
       return ability ? t("CYPHER.Progress.AbilityGained", { ability: ability.name }) : null;
     }
@@ -351,7 +355,8 @@ async function addAbility(actor, kind, uuid) {
  */
 export async function advanceTier(actor) {
   const tier = actor.system.tier + 1;
-  const free = freeAbilitiesAt(tier);
+  const { sentence } = actor.system;
+  const free = freeAbilitiesAt(tier, { realWorld: sentence.realWorld, hasFocus: !!sentence.focus });
   const pending = pendingAbilities(actor);
   const reset = Object.fromEntries(Object.keys(CONFIG.CYPHER.advancements).map(key => [key, false]));
   await actor.update({
@@ -364,7 +369,8 @@ export async function advanceTier(actor) {
   });
   const lines = [];
   if (free.focus) lines.push(t("CYPHER.Progress.PendingFocus"));
-  if (free.genre) lines.push(t("CYPHER.Progress.PendingGenre"));
+  if (free.genre)
+    lines.push(t(sentence.realWorld ? "CYPHER.Progress.PendingSkill" : "CYPHER.Progress.PendingGenre"));
   return postProgress({
     actor,
     icon: "fa-stairs",
@@ -400,6 +406,27 @@ export async function pickFreeAbility(actor, kind, uuid) {
     actor,
     icon: "fa-bolt",
     title: t("CYPHER.Progress.FreeAbility", { name: actor.name, ability: ability.name })
+  });
+}
+
+/**
+ * Take the free genre pick of a Real World character: a skill, trained or, if already trained,
+ * specialized (p. 40).
+ * @param {Actor} actor
+ * @param {string} name  The skill.
+ * @returns {Promise<ChatMessage|null>}
+ */
+export async function pickGenreSkill(actor, name) {
+  const pending = pendingAbilities(actor);
+  if (!(pending.genre > 0)) return warn("CYPHER.Warning.noPendingAbility");
+  const line = await skillAdvancement(actor, { variant: "train", name });
+  if (!line) return null;
+  await actor.setFlag(SYSTEM_ID, "pendingAbilities", { ...pending, genre: pending.genre - 1 });
+  return postProgress({
+    actor,
+    icon: "fa-graduation-cap",
+    title: t("CYPHER.Progress.GenreSkill", { name: actor.name }),
+    lines: [line]
   });
 }
 

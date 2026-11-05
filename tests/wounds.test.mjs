@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   damagePool,
+  desperateAction,
   healWounds,
   isDead,
   takeWounds,
@@ -89,5 +90,15 @@ describe("isDead", () => {
     expect(isDead(track(3, 3, 2))).toBe(false);
     expect(isDead(track(3, 3, 3))).toBe(true);
     expect(isDead(track(3, 3, 3, 4))).toBe(false);
+  });
+});
+
+describe("desperateAction", () => {
+  it("needs two moderate wounds or one major wound", () => {
+    expect(desperateAction(track(0, 1, 0))).toBe(false);
+    expect(desperateAction(track(0, 2, 0))).toBe(true);
+    expect(desperateAction(track(0, 0, 1))).toBe(true);
+    expect(desperateAction(track(3, 0, 0))).toBe(false);
+    expect(desperateAction(track(0, -1, -1))).toBe(false);
   });
 });

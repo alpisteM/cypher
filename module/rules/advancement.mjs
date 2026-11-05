@@ -65,14 +65,16 @@ export function resourcePointsFor(tier) {
 }
 
 /**
- * Free abilities on reaching a tier: one focus ability at every new tier, and one genre ability at
- * tiers 3, 6, 9…
+ * Free abilities on reaching a tier: one focus ability at every new tier (none without a focus), and one
+ * genre ability at tiers 3, 6, 9… A Real World character gets a genre skill at tiers 3 and 6 only (p. 40).
  * @param {number} tier  The tier just reached.
+ * @param {{realWorld?: boolean, hasFocus?: boolean}} [options]
  * @returns {{focus: number, genre: number}}
  */
-export function freeAbilitiesAt(tier) {
+export function freeAbilitiesAt(tier, { realWorld = false, hasFocus = true } = {}) {
+  const genre = realWorld ? CYPHER.realWorldGenreTiers.includes(tier) : tier % CYPHER.genreAbilityEvery === 0;
   return {
-    focus: tier > CYPHER.tiers.min ? 1 : 0,
-    genre: tier % CYPHER.genreAbilityEvery === 0 ? 1 : 0
+    focus: hasFocus && tier > CYPHER.tiers.min ? 1 : 0,
+    genre: genre ? 1 : 0
   };
 }

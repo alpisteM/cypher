@@ -113,6 +113,11 @@
         color: var(--color-text-subtle);
       }
     }
+    .sentence-profession {
+      width: 10em;
+      display: inline-block;
+      font-weight: bold;
+    }
   }
 
   /* The scrollbar's room is always reserved, so an open description can't push the columns aside. */

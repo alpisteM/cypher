@@ -23,7 +23,9 @@ export default class WeaponData extends PhysicalItemData {
       damage: new NumberField({ required: true, nullable: true, integer: true, min: 0, initial: null }),
       range: new StringField({ required: true, choices: CYPHER.ranges, initial: "immediate" }),
       families: new SetField(new StringField({ choices: CYPHER.weaponFamilies })),
-      equipped: new BooleanField()
+      equipped: new BooleanField(),
+      // Real World (p. 39): the character may use this weapon without its inability hindering them.
+      inabilityCancelled: new BooleanField()
     };
   }
 

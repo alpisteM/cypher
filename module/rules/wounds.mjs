@@ -80,6 +80,16 @@ export function woundHindrance(track) {
 }
 
 /**
+ * Whether a character's actions are desperate (optional Action rules, p. 35): at least two moderate
+ * wounds or at least one major wound.
+ * @param {object} track
+ * @returns {boolean}
+ */
+export function desperateAction(track) {
+  return track.moderate.value >= 2 || track.major.value >= 1;
+}
+
+/**
  * Whether the character has taken their last major wound.
  * @param {object} track
  * @returns {boolean}

@@ -1,5 +1,29 @@
 <section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="sentence">
   <p class="sentence-preview">{{#if sentence}}{{sentence}}{{else}}<span class="hint">{{localize "CYPHER.Creator.SentenceHint"}}</span>{{/if}}</p>
+  <div class="form-group">
+    <label>{{localize "CYPHER.Creator.RealWorld"}}</label>
+    <div class="form-fields">
+      <input type="checkbox" data-bind="realWorld" {{checked plan.realWorld}} />
+    </div>
+    <p class="hint">{{localize "CYPHER.Creator.RealWorldHint"}}</p>
+  </div>
+  {{#if plan.realWorld}}
+    <fieldset class="profession">
+      <legend>{{localize "CYPHER.Actor.Character.FIELDS.profession.label"}}</legend>
+      <div class="form-group">
+        <label>{{localize "CYPHER.Creator.ProfessionName"}}</label>
+        <div class="form-fields">
+          <input type="text" data-bind="profession" value="{{plan.profession}}" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{localize "CYPHER.Creator.ProfessionSkill"}}</label>
+        <div class="form-fields">
+          <input type="text" list="cypher-creator-skills" data-bind="professionSkill" value="{{plan.professionSkill}}" />
+        </div>
+      </div>
+    </fieldset>
+  {{/if}}
   {{#each slots as |slot|}}
     <fieldset class="slot" data-slot="{{slot.slot}}">
       <legend>{{slot.label}}{{#if slot.optional}} <span class="hint">({{localize "CYPHER.Creator.Optional"}})</span>{{/if}}</legend>

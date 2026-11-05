@@ -6,7 +6,8 @@ import {
   poolTotals,
   withoutSlotChoices
 } from "../rules/creation.mjs";
-import ItemPicker, { itemCandidates } from "./item-picker.mjs";
+import { getSetting } from "../settings.mjs";
+import ItemPicker, { itemCandidates, realWorldData } from "./item-picker.mjs";
 import { ABILITY_PICK_TEMPLATE, abilityPickContext, focusOptions } from "./sentence-choices.mjs";
 import { choiceLabel } from "./sheets/item-sheet.mjs";
 
@@ -39,7 +40,21 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     super(options);
     this.actor = actor;
     this.#plan.name = actor.name;
+    // A new character starts in the genre's mode, a rerun in the character's own; the checkbox switches
+    // it by hand (p. 37, p. 40).
+    this.#plan.realWorld = actor.system.needsCreation
+      ? !!this.#genre.realWorld
+      : !!actor.system.sentence.realWorld;
+    this.#plan.profession = actor.system.profession ?? "";
   }
+
+  /** The world's genre, from CONFIG.CYPHER.genres. */
+  get #genre() {
+    return CONFIG.CYPHER.genres[getSetting("genre")] ?? {};
+  }
+
+  /** The Real-World Character data document (bundle and backgrounds), once loaded; null without it. */
+  #realWorldData = null;
 
   /** The character being created. */
   actor;
@@ -67,7 +82,11 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     equipment: [],
     // Items picked for bundle choices ("one weapon of your choice"), by "<slot>:<index>".
     bundleChoices: {},
-    background: ""
+    background: "",
+    // Real World: descriptor + profession, with no type or focus.
+    realWorld: false,
+    profession: "",
+    professionSkill: ""
   };
 
   /** @override */
@@ -149,7 +168,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
   /** Slots in use, in the order they are applied. */
   get #activeSlots() {
     const order = ["species", "descriptor", "descriptor2", "type", "focus"];
-    return order.filter(slot => slot !== "descriptor2" || this.#secondDescriptor);
+    const skipped = new Set(this.#plan.realWorld ? ["type", "focus"] : []);
+    return order.filter(slot => (slot !== "descriptor2" || this.#secondDescriptor) && !skipped.has(slot));
   }
 
   /**
@@ -199,9 +219,11 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
   get #equipment() {
     if (this.#plan.equipmentRoute === "manual")
       return this.#plan.equipment.map(uuid => ({ uuid, quantity: 1 }));
+    const bundle = this.#plan.realWorld ? this.#realWorldData : this.#item("type");
+    const focus = this.#plan.realWorld ? null : this.#item("focus");
     const grants = [
-      ...(this.#item("type")?.system.bundle ?? []).map((entry, index) => ({ entry, key: `type:${index}` })),
-      ...(this.#item("focus")?.system.equipment ?? []).map((entry, index) => ({
+      ...(bundle?.system.bundle ?? []).map((entry, index) => ({ entry, key: `type:${index}` })),
+      ...(focus?.system.equipment ?? []).map((entry, index) => ({
         entry,
         key: `focus:${index}`
       }))
@@ -223,8 +245,11 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     return {
       descriptors: descriptors.filter(Boolean).map(item => item.name),
       secondDescriptor: this.#secondDescriptor,
-      type: this.#item("type")?.name ?? null,
-      focus: this.#item("focus")?.name ?? null,
+      type: this.#plan.realWorld ? null : (this.#item("type")?.name ?? null),
+      focus: this.#plan.realWorld ? null : (this.#item("focus")?.name ?? null),
+      realWorld: this.#plan.realWorld,
+      profession: this.#plan.profession,
+      professionSkill: this.#plan.professionSkill,
       extra: this.#plan.extra,
       coreSkills: this.#plan.coreSkills,
       thirdSkill: this.#plan.thirdSkill,
@@ -267,6 +292,9 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const { CYPHER } = CONFIG;
+    this.#realWorldData ??= await realWorldData();
+    const bundleSource = this.#plan.realWorld ? this.#realWorldData : this.#item("type");
+    const actionWounds = this.#genre.actionWounds ?? {};
     const statOptions = Object.fromEntries(Object.entries(CYPHER.stats).map(([k, v]) => [k, t(v)]));
     const bonuses = this.#bonuses;
     const totals = poolTotals({ bonuses: bonuses.pools, extra: this.#plan.extra });
@@ -346,17 +374,20 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       skillNames: (await itemCandidates("skill")).map(entry => entry.name),
       equipment,
       manual: this.#plan.equipmentRoute === "manual",
-      bundleNotes: this.#item("type")?.system.bundleNotes ?? "",
+      bundleNotes: bundleSource?.system.bundleNotes ?? "",
       equipmentLimits: Object.entries(CYPHER.creation.equipment).map(([price, most]) => ({
         label: t(CYPHER.prices[price]),
         most
       })),
-      backgrounds: this.#item("type")?.system.backgrounds ?? [],
+      backgrounds: bundleSource?.system.backgrounds ?? [],
       sentence: this.#sentenceText(),
       wounds: Object.entries(CYPHER.wounds).map(([key, { label, base }]) => ({
         label,
+        // Action Wounds follow the genre, whatever the wizard's mode (p. 35).
         max:
-          base + this.#activeSlots.reduce((sum, slot) => sum + (this.#item(slot)?.system.wounds[key] ?? 0), 0)
+          base +
+          (actionWounds[key] ?? 0) +
+          this.#activeSlots.reduce((sum, slot) => sum + (this.#item(slot)?.system.wounds[key] ?? 0), 0)
       })),
       focusCount: t("CYPHER.Choice.Picked", { count: this.#plan.focusPicks.length, needed }),
       warnings: warningTexts,
@@ -389,14 +420,15 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const descriptors = [name("descriptor"), this.#secondDescriptor ? name("descriptor2") : null].filter(
       Boolean
     );
+    const { realWorld } = this.#plan;
     const words = [
       game.i18n.getListFormatter({ type: "conjunction" }).format(descriptors),
       name("species"),
-      name("type")
+      realWorld ? this.#plan.profession.trim() : name("type")
     ].filter(Boolean);
     if (!words.length) return "";
     const intro = /^[aeiou]/i.test(words[0]) ? "CYPHER.Sheet.SentenceAn" : "CYPHER.Sheet.SentenceA";
-    const focus = name("focus");
+    const focus = realWorld ? null : name("focus");
     return [t(intro), ...words, ...(focus ? [t("CYPHER.Sheet.Who"), focus] : [])].join(" ");
   }
 
@@ -437,6 +469,12 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     } else if (path === "backgroundChoice") {
       // The list only fills the text below, where the whole background can be read and edited.
       this.#plan.background = input.value;
+    } else if (path === "realWorld") {
+      // The bundle changes source with the mode, so choices made for the other bundle don't carry over.
+      this.#plan.realWorld = input.checked;
+      for (const slot of ["type", "focus"]) {
+        this.#plan.bundleChoices = withoutSlotChoices(this.#plan.bundleChoices, slot);
+      }
     } else {
       foundry.utils.setProperty(this.#plan, path, input.type === "checkbox" ? input.checked : input.value);
     }
@@ -558,8 +596,12 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const sentence = this.#activeSlots
       .map(slot => ({ item: this.#item(slot), choices: this.#choicesFor(slot) }))
       .filter(entry => entry.item);
+    const { realWorld } = this.#plan;
     await this.actor.applyCreation({
       name: this.#plan.name,
+      profession: realWorld ? this.#plan.profession : "",
+      professionSkill: realWorld ? this.#plan.professionSkill : "",
+      woundBonus: this.#genre.actionWounds ?? {},
       extra: this.#plan.extra,
       sentence,
       coreSkills: this.#plan.coreSkills,

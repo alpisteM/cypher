@@ -23,8 +23,12 @@ const INDEX_FIELDS = [
   "system.genreList",
   "system.genres",
   "system.weight",
-  "system.families"
+  "system.families",
+  "flags.cypher.realWorldData"
 ];
+
+/** Whether an index entry or Item is the Real-World Character data document, not a real type. */
+const isRealWorldData = entry => !!foundry.utils.getProperty(entry, "flags.cypher.realWorldData");
 
 /**
  * Item compendia that feed the pickers: visible ones the GM has not switched off in the content
@@ -46,7 +50,7 @@ export function contentPacks() {
 export async function itemCandidates(type, filter = () => true) {
   const genre = getSetting("genre");
   const entries = game.items
-    .filter(item => item.type === type && filter(item))
+    .filter(item => item.type === type && !isRealWorldData(item) && filter(item))
     .map(item => ({
       uuid: item.uuid,
       name: item.name,
@@ -57,7 +61,7 @@ export async function itemCandidates(type, filter = () => true) {
   for (const pack of contentPacks()) {
     const index = await pack.getIndex({ fields: ["type", ...INDEX_FIELDS] });
     for (const entry of index) {
-      if (entry.type !== type || !filter(entry)) continue;
+      if (entry.type !== type || isRealWorldData(entry) || !filter(entry)) continue;
       entries.push({
         uuid: entry.uuid,
         name: entry.name,
@@ -68,6 +72,20 @@ export async function itemCandidates(type, filter = () => true) {
     }
   }
   return entries.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The Real-World Character data document (equipment bundle and backgrounds), from the enabled
+ * compendia; null when no compendium holds it.
+ * @returns {Promise<Item|null>}
+ */
+export async function realWorldData() {
+  for (const pack of contentPacks()) {
+    const index = await pack.getIndex({ fields: ["type", ...INDEX_FIELDS] });
+    const entry = index.find(isRealWorldData);
+    if (entry) return pack.getDocument(entry._id);
+  }
+  return null;
 }
 
 /**

@@ -37,7 +37,7 @@ import {
 } from "../rules/attack.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, undoHit } from "../rules/defense-card.mjs";
-import { damagePool, healWounds, takeWounds } from "../rules/wounds.mjs";
+import { damagePool, desperateAction, healWounds, takeWounds } from "../rules/wounds.mjs";
 import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
 import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
 import { applyCreation } from "./creation.mjs";
@@ -185,7 +185,10 @@ export default class CypherActor extends Actor {
       targets:
         config.attack || damage !== null ? [...game.user.targets].map(token => token.document.uuid) : [],
       actor: this.uuid,
-      request: config.request ?? null
+      request: config.request ?? null,
+      // Desperate Actions (p. 35): a hint on the card, decided at roll time. Defenses don't use an action
+      // (p. 291), so they never qualify. Read from the options, not from what the dialog returns.
+      desperate: getSetting("desperateActions") && !options.isDefense && desperateAction(this.system.wounds)
     };
     const speaker = ChatMessage.implementation.getSpeaker({ actor: this });
     if (resolved.routine) return this.#routineTask({ ...task, routine: true }, speaker);
@@ -225,7 +228,11 @@ export default class CypherActor extends Actor {
       const typeFamilies = this.itemTypes.type[0]?.system.weaponFamilies ?? [];
       rules.push(
         ...weaponRules(
-          { weight: weapon.system.weight, families: weapon.system.families },
+          {
+            weight: weapon.system.weight,
+            families: weapon.system.families,
+            inabilityCancelled: weapon.system.inabilityCancelled
+          },
           { weapons: proficiencies.weapons, typeFamilies }
         )
       );
@@ -411,7 +418,8 @@ export default class CypherActor extends Actor {
       skill: defenseSkill(this.itemTypes.skill, isStat ? stat : defense)?.id ?? null,
       defense: isStat ? null : defense,
       rules: this.rulesFor({ defense: isStat ? null : defense, area, defenseStat }),
-      ...task
+      ...task,
+      isDefense: true
     });
     if (!roll) return null;
     if (defer) return { roll, deferred: true };
@@ -885,6 +893,16 @@ export default class CypherActor extends Actor {
   async pickFreeAbility(kind, uuid) {
     if (!this.#requireCharacter()) return null;
     return progress.pickFreeAbility(this, kind, uuid);
+  }
+
+  /**
+   * Take the free genre pick of a Real World character, which is a skill.
+   * @param {string} name  The skill.
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async pickGenreSkill(name) {
+    if (!this.#requireCharacter()) return null;
+    return progress.pickGenreSkill(this, name);
   }
 
   /**

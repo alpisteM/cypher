@@ -103,3 +103,22 @@ describe("canBuyAdvancement", () => {
     expect(canBuyAdvancement(character({ tier: 3 }), "other", { option: "genre" }).warnings).toEqual([]);
   });
 });
+
+describe("freeAbilitiesAt for Real World characters", () => {
+  it("gives no focus pick without a focus", () => {
+    expect(freeAbilitiesAt(3, { hasFocus: false }).focus).toBe(0);
+    expect(freeAbilitiesAt(3, { hasFocus: true }).focus).toBe(1);
+  });
+
+  it("gives a genre pick only at tiers 3 and 6", () => {
+    expect([2, 3, 4, 6, 9, 12].map(t => freeAbilitiesAt(t, { realWorld: true }).genre)).toEqual([
+      0, 1, 0, 1, 0, 0
+    ]);
+  });
+});
+
+describe("freeAbilitiesAt for a Real World character given a focus", () => {
+  it("keeps the focus pick and the tier 6 genre skill", () => {
+    expect(freeAbilitiesAt(6, { realWorld: true, hasFocus: true })).toEqual({ focus: 1, genre: 1 });
+  });
+});

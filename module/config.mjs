@@ -173,6 +173,9 @@ CYPHER.resourcePoints = [
 /** A free genre ability every this many tiers (3, 6, 9…). */
 CYPHER.genreAbilityEvery = 3;
 
+/** Tiers at which a Real World character gains a genre skill (p. 40). */
+CYPHER.realWorldGenreTiers = [3, 6];
+
 /** Genre ability lists in the book. */
 CYPHER.genreLists = {
   fantasy: "CYPHER.GenreList.Fantasy",
@@ -323,10 +326,17 @@ CYPHER.durations = {
  */
 CYPHER.genres = {
   standard: { label: "CYPHER.Genre.Standard", treatment: ["oneMinute", "tenMinutes", "oneHour"], tags: null },
-  realWorld: { label: "CYPHER.Genre.RealWorld", treatment: ["tenMinutes", "oneHour", "oneWeek"] },
+  realWorld: {
+    label: "CYPHER.Genre.RealWorld",
+    treatment: ["tenMinutes", "oneHour", "oneWeek"],
+    realWorld: true
+  },
   realWorldAction: {
     label: "CYPHER.Genre.RealWorldAction",
     treatment: ["lastAction", "oneMinute", "tenMinutes"],
+    realWorld: true,
+    // Action Wounds: extra wound boxes per severity (p. 35).
+    actionWounds: { minor: 2, moderate: 1, major: 0 },
     tags: ["realWorld"]
   },
   dungeonFantasy: {

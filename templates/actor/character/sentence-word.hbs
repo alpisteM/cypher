@@ -1,5 +1,17 @@
 {{#if word.and}}{{localize "CYPHER.Sheet.And"}} {{/if}}
-{{#if word.item}}
+{{#if word.profession}}
+  {{#if (and @root.editable (not @root.locked))}}
+    <input
+      type="text"
+      class="sentence-profession"
+      name="system.profession"
+      value="{{word.label}}"
+      aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.profession.label'}}"
+    />
+  {{else}}
+    <span class="sentence-word profession">{{word.label}}</span>
+  {{/if}}
+{{else if word.item}}
   <a
     class="sentence-word draggable {{word.type}}"
     data-action="editItem"

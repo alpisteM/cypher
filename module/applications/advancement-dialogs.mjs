@@ -152,6 +152,10 @@ async function otherChoice(actor, input) {
   if (!result?.option) return null;
   const { option } = result;
   if (option !== "focus" && option !== "genre") return { option };
+  if (option === "genre" && actor.system.sentence.realWorld) {
+    const name = await chooseGenreSkill();
+    return name ? { option, name } : null;
+  }
   const uuid = await chooseAbility(actor, option);
   return uuid ? { option, uuid } : null;
 }
@@ -184,6 +188,24 @@ export async function chooseAbility(actor, kind) {
     entries = (await genreAbilityCandidates()).filter(entry => !owned.has(entry.name));
   }
   return ItemPicker.pick({ title: t(`CYPHER.Dialog.Choose.${kind}`), entries, type: "ability" });
+}
+
+/**
+ * Ask for the skill a Real World character gains in place of a genre ability.
+ * @returns {Promise<string|null>}
+ */
+export async function chooseGenreSkill() {
+  const result = await DialogV2.input({
+    window: { title: "CYPHER.Sheet.PendingSkillTitle", icon: "fa-solid fa-graduation-cap" },
+    classes: ["cypher", "themed", "theme-dark"],
+    content: field(
+      t("Name"),
+      `<input type="text" name="name" required autofocus />`,
+      t("CYPHER.Sheet.PendingSkillHint")
+    ),
+    ok: { label: "CYPHER.Sheet.PendingSkillTitle", icon: "fa-solid fa-graduation-cap" }
+  });
+  return result?.name?.trim() || null;
 }
 
 /**

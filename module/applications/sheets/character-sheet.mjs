@@ -12,7 +12,12 @@ import {
   sentenceParts
 } from "../../helpers/display.mjs";
 import { getSetting } from "../../settings.mjs";
-import { buyAdvancementFlow, chooseAbility, newArcDialog } from "../advancement-dialogs.mjs";
+import {
+  buyAdvancementFlow,
+  chooseAbility,
+  chooseGenreSkill,
+  newArcDialog
+} from "../advancement-dialogs.mjs";
 import CharacterCreator from "../character-creator.mjs";
 import { markTextOptional, proposePlayerIntrusion } from "../player-intrusion.mjs";
 import { sentenceChoices } from "../sentence-choices.mjs";
@@ -360,7 +365,11 @@ export default class CharacterSheet extends CypherActorSheet {
             key === "other" && bought ? CYPHER.advancementOthers[system.advancements.otherChoice] : null
         };
       }),
-      pending: { ...pending, any: this.actor.isOwner && pending.focus + pending.genre > 0 },
+      pending: {
+        ...pending,
+        any: this.actor.isOwner && pending.focus + pending.genre > 0,
+        skill: system.sentence.realWorld
+      },
       arcs: system.arcs.map(arc => ({
         ...arc,
         statusLabel: CYPHER.arcStatuses[arc.status],
@@ -706,6 +715,11 @@ export default class CharacterSheet extends CypherActorSheet {
    */
   static async #onPickFreeAbility(_event, target) {
     const { kind } = target.dataset;
+    if (kind === "genre" && this.actor.system.sentence.realWorld) {
+      const name = await chooseGenreSkill();
+      if (name) await this.actor.pickGenreSkill(name);
+      return;
+    }
     const uuid = await chooseAbility(this.actor, kind);
     if (uuid) await this.actor.pickFreeAbility(kind, uuid);
   }

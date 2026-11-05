@@ -248,7 +248,7 @@ export function equipmentLayout(type) {
   return {
     weapon: {
       blocks: ["damage", "weight", "range"],
-      rest: ["price", "quantity", "families", "equipped"]
+      rest: ["price", "quantity", "families", "equipped", "inabilityCancelled"]
     },
     armor: { blocks: ["weight"], rest: ["price", "quantity", "equipped"] },
     equipment: { blocks: ["price", "quantity"], rest: ["shield", "equipped"] }
@@ -379,9 +379,12 @@ export function cypherSlots(count, limit) {
 
 /**
  * "I am a [descriptor] [species] [type] who [focus]". The species is optional and left out when absent.
- * @param {{descriptors: object[], species: object|null, type: object|null, focus: object|null}} sentence
+ * A Real World character says "[descriptor] [profession]" with no focus (p. 40); a type or focus given
+ * later still shows, after the profession.
+ * @param {{descriptors: object[], species: object|null, type: object|null, focus: object|null,
+ *   profession?: string, realWorld?: boolean}} sentence
  * @param {(type: string) => string} blank    What to call a word not chosen yet.
- * @returns {{intro: string, words: object[], focus: object}}
+ * @returns {{intro: string, words: object[], focus: object|null}}
  */
 export function sentenceParts(sentence, blank) {
   const word = type => ({ type, item: sentence[type], label: sentence[type]?.name ?? blank(type) });
@@ -393,10 +396,16 @@ export function sentenceParts(sentence, blank) {
         and: index > 0
       }))
     : [word("descriptor")];
-  const words = [...descriptors, ...(sentence.species ? [word("species")] : []), word("type")];
+  const profession = sentence.profession?.trim();
+  const words = [
+    ...descriptors,
+    ...(sentence.species ? [word("species")] : []),
+    ...(profession ? [{ type: "profession", profession: true, item: null, label: profession }] : []),
+    ...(sentence.type || !profession ? [word("type")] : [])
+  ];
   return {
     intro: /^[aeiou]/i.test(words[0].label) ? "CYPHER.Sheet.SentenceAn" : "CYPHER.Sheet.SentenceA",
     words,
-    focus: word("focus")
+    focus: sentence.realWorld && !sentence.focus ? null : word("focus")
   };
 }

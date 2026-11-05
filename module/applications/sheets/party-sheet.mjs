@@ -307,7 +307,8 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     const t = key => game.i18n.localize(key);
     const { intro, words, focus } = sentenceParts(sentence, type => t(`TYPES.Item.${type}`));
     const middle = words.map(word => (word.and ? `${t("CYPHER.Sheet.And")} ${word.label}` : word.label));
-    return [t(intro), ...middle, t("CYPHER.Sheet.Who"), focus.label].join(" ");
+    const end = focus ? [t("CYPHER.Sheet.Who"), focus.label] : [];
+    return [t(intro), ...middle, ...end].join(" ");
   }
 
   /**

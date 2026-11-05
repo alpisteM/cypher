@@ -29,6 +29,9 @@
       },
       "Character": {
         "FIELDS": {
+          "profession": {
+            "label": "Profession"
+          },
           "currency": {
             "label": "Currency"
           },
@@ -347,6 +350,10 @@
       },
       "Weapon": {
         "FIELDS": {
+          "inabilityCancelled": {
+            "label": "Inability cancelled",
+            "hint": "This weapon is used without the not-freely-used hindrance. No easing from training."
+          },
           "weight": {
             "label": "Weight"
           },
@@ -671,6 +678,10 @@
         "Name": "Genre",
         "Hint": "Sets the suggested time to treat wounds and which compendium content is offered when creating and advancing characters."
       },
+      "DesperateActions": {
+        "Name": "Desperate Actions",
+        "Hint": "Optional Action rule: a character with two moderate wounds or a major wound gets one reroll per round without spending XP. The card shows a reminder; the GM gives the XP back by hand."
+      },
       "MajorRally": {
         "Name": "Rally Major Wounds",
         "Hint": "Allow characters to rally a major wound by spending 10 Might, as in superheroic games."
@@ -756,6 +767,7 @@
       "Treatment": "Treat a {wound} wound ({time})",
       "RestMajor": "Rest: remove a major wound",
       "Routine": "Routine: automatic success",
+      "Desperate": "Desperate action: one reroll this round costs no XP (GM gives it back).",
       "Rerolled": "Rerolled for 1 XP by {name}: {die}",
       "Initiative": "Initiative",
       "InitiativeFormula": "Initiative {formula}"
@@ -940,6 +952,9 @@
       "BuyCost": "{xp} XP",
       "PendingFocus": "Choose a focus ability ({count})",
       "PendingGenre": "Choose a genre ability ({count})",
+      "PendingSkill": "Choose a genre skill ({count})",
+      "PendingSkillTitle": "Genre Skill",
+      "PendingSkillHint": "Trained, or specialized if already trained. Some skills may need a higher tier: check with the GM.",
       "NewArc": "New Arc",
       "NewArcHint": "Your first arc is free; each later one costs 1 XP.",
       "ArcSteps": "Steps: {steps}",
@@ -1116,6 +1131,8 @@
       "NewTier": "{name} reaches tier {tier}",
       "PendingFocus": "Choose a new focus ability.",
       "PendingGenre": "Choose a genre ability.",
+      "PendingSkill": "Choose a genre skill.",
+      "GenreSkill": "{name} gains a genre skill",
       "FreeAbility": "{name} gains {ability}",
       "ArcStarted": "{name} starts the arc {arc}",
       "FirstArcFree": "First arc: free",
@@ -1274,6 +1291,11 @@
     },
     "Creator": {
       "Title": "Create Character: {name}",
+      "RealWorld": "Real World character",
+      "RealWorldHint": "A descriptor and a profession, with no type or focus.",
+      "ProfessionName": "Profession",
+      "ProfessionSkill": "Profession skill",
+      "WeaponExceptionHint": "To use one kind of weapon without its hindrance, leave one starting skill blank and turn on Inability cancelled on those weapons' sheets.",
       "Step": {
         "sentence": "1. Sentence",
         "pools": "2. Pools",
@@ -1332,6 +1354,8 @@
         "missingSecondDescriptor": "The species gives a second descriptor, but only one is chosen.",
         "missingType": "No type chosen.",
         "missingFocus": "No focus chosen.",
+        "missingProfession": "No profession entered.",
+        "missingProfessionSkill": "No profession skill entered.",
         "extraPoints": "The 6 extra Pool points are not all spent (or too many are).",
         "duplicateSkill": "Starting skills must all be different.",
         "overlappingSkill": "A starting skill is already trained by your sentence; at tier 1 a skill can't be specialized this way.",

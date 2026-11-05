@@ -40,7 +40,11 @@
         {{/if}}
         {{#if pending.genre}}
           <button type="button" class="cy-button cy-button--primary" data-action="pickFreeAbility" data-kind="genre">
-            <i class="fa-solid fa-star" inert></i> {{localize "CYPHER.Sheet.PendingGenre" count=pending.genre}}
+            {{#if pending.skill}}
+              <i class="fa-solid fa-graduation-cap" inert></i> {{localize "CYPHER.Sheet.PendingSkill" count=pending.genre}}
+            {{else}}
+              <i class="fa-solid fa-star" inert></i> {{localize "CYPHER.Sheet.PendingGenre" count=pending.genre}}
+            {{/if}}
           </button>
         {{/if}}
       </div>
