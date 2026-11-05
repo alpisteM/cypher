@@ -100,6 +100,7 @@ export default class TaskRoll extends Roll {
       targetNames: (task.targets ?? []).map(uuid => fromUuidSync(uuid)?.name ?? "?").join(", "),
       rerolls: task.rerolls ?? [],
       canReroll: !task.routine && rerollOpen(task.request),
+      desperate: !!task.desperate && !task.routine && rerollOpen(task.request),
       concealed: isConcealed(task.request),
       poolChange: poolChanged(task.request, task.stat)
         ? game.i18n.format("CYPHER.RollRequest.PoolChanged", {

@@ -678,6 +678,10 @@
         "Name": "Genre",
         "Hint": "Sets the suggested time to treat wounds and which compendium content is offered when creating and advancing characters."
       },
+      "DesperateActions": {
+        "Name": "Desperate Actions",
+        "Hint": "Optional Action rule: a character with two moderate wounds or a major wound gets one reroll per round without spending XP. The card shows a reminder; the GM gives the XP back by hand."
+      },
       "MajorRally": {
         "Name": "Rally Major Wounds",
         "Hint": "Allow characters to rally a major wound by spending 10 Might, as in superheroic games."
@@ -763,6 +767,7 @@
       "Treatment": "Treat a {wound} wound ({time})",
       "RestMajor": "Rest: remove a major wound",
       "Routine": "Routine: automatic success",
+      "Desperate": "Desperate action: one reroll this round costs no XP (GM gives it back).",
       "Rerolled": "Rerolled for 1 XP by {name}: {die}",
       "Initiative": "Initiative",
       "InitiativeFormula": "Initiative {formula}"

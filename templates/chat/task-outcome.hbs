@@ -22,6 +22,9 @@
 {{#each rerolls as |reroll|}}
   <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=reroll.die name=reroll.by}}</div>
 {{/each}}
+{{#if desperate}}
+  <div class="cypher-task-special hint">{{localize "CYPHER.Task.Desperate"}}</div>
+{{/if}}
 {{#if outcome.intrusion}}<div class="cypher-task-special intrusion">{{localize
       "CYPHER.Task.Intrusion"
     }}</div>{{/if}}

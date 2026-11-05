@@ -51,6 +51,15 @@ export function registerSettings() {
     type: new foundry.data.fields.ArrayField(new foundry.data.fields.ObjectField())
   });
 
+  // Optional Action rule (p. 35), apart from the genre: the GM may use it in any game or one encounter.
+  game.settings.register(SYSTEM_ID, "desperateActions", {
+    name: "CYPHER.Setting.DesperateActions.Name",
+    hint: "CYPHER.Setting.DesperateActions.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: false })
+  });
+
   game.settings.register(SYSTEM_ID, "majorRally", {
     name: "CYPHER.Setting.MajorRally.Name",
     hint: "CYPHER.Setting.MajorRally.Hint",
