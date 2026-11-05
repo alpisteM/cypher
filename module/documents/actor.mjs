@@ -1,5 +1,5 @@
 import TaskDialog from "../applications/task-dialog.mjs";
-import { renderAttackCard, renderIntrusionCard, renderRoutineCard } from "../chat.mjs";
+import { renderAttackCard, renderCostCard, renderIntrusionCard, renderRoutineCard } from "../chat.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import {
   canShieldBlock,
@@ -141,7 +141,13 @@ export default class CypherActor extends Actor {
     const effort = validateEffort(config.effort, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
-    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
+    // With Spend costs off nothing is subtracted: the card offers to spend it, and the GM may allow a
+    // roll the Pool can't pay for (a warning only).
+    const spend = automation("spendCosts");
+    if (cost > pool.value) {
+      this.#warn("CYPHER.Warning.notEnoughPoints");
+      if (spend) return null;
+    }
 
     const skill = this.items.get(config.skill);
     // Suggested rules the player left checked (and that fit the final stat) add to the manual modifiers.
@@ -192,6 +198,8 @@ export default class CypherActor extends Actor {
       },
       cost,
       refunded: false,
+      // Absent on cards posted with Spend costs on (or before it existed): the cost was spent.
+      ...(spend ? {} : { costPending: cost > 0 }),
       damage,
       ignoreArmor: applied.ignoreArmor,
       area: applied.area,
@@ -210,10 +218,10 @@ export default class CypherActor extends Actor {
     const roll = new TaskRoll("1d20", {}, { task });
     await roll.evaluate();
 
-    // A 20 makes the action free, so the points are never spent.
-    const refunded = roll.outcome.free && cost > 0;
+    // A 20 makes the action free, so the points are never spent. A pending cost is never spent either.
+    const refunded = spend && roll.outcome.free && cost > 0;
     roll.options.task.refunded = refunded;
-    if (cost > 0 && !refunded)
+    if (spend && cost > 0 && !refunded)
       await this.update({ [`system.pools.${config.stat}.value`]: pool.value - cost });
 
     // The card already names the Pool, so only a label goes in the flavor.
@@ -274,20 +282,37 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * A routine task: spend the points and post the automatic success.
+   * A routine task: spend the points (unless the cost is left pending) and post the automatic success.
    * @param {object} task
    * @param {object} speaker
    * @returns {Promise<RoutineTask>}
    */
   async #routineTask(task, speaker) {
     const pool = this.system.pools[task.stat];
-    if (task.cost > 0) await this.update({ [`system.pools.${task.stat}.value`]: pool.value - task.cost });
+    if (task.cost > 0 && !task.costPending)
+      await this.update({ [`system.pools.${task.stat}.value`]: pool.value - task.cost });
     const message = await ChatMessage.implementation.create({
       speaker,
       content: await renderRoutineCard(task),
       flags: { [SYSTEM_ID]: { task } }
     });
     return { routine: true, task, outcome: { success: true }, messageId: message.id };
+  }
+
+  /**
+   * Post a cost left to spend by hand (initiative Effort with Spend costs off).
+   * @param {string} stat
+   * @param {number} amount
+   * @param {string} label
+   * @returns {Promise<ChatMessage>}
+   */
+  async #postCost(stat, amount, label) {
+    const cost = { actor: this.uuid, stat, amount, label, pending: true };
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: await renderCostCard(cost),
+      flags: { [SYSTEM_ID]: { cost } }
+    });
   }
 
   /* -------------------------------------------- */
@@ -382,8 +407,14 @@ export default class CypherActor extends Actor {
     const effort = validateEffort({ ...config.effort, damage: 0 }, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
-    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
-    if (cost > 0) await this.update({ "system.pools.speed.value": pool.value - cost });
+    const spend = automation("spendCosts");
+    if (cost > pool.value) {
+      this.#warn("CYPHER.Warning.notEnoughPoints");
+      if (spend) return null;
+    }
+    if (cost > 0 && spend) await this.update({ "system.pools.speed.value": pool.value - cost });
+    // With Spend costs off, a card shows the Effort's cost with a button to spend it.
+    else if (cost > 0) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
     const applied = applyRules(config.rules, "speed");
     const steps = initiativeSteps({
       ...config,

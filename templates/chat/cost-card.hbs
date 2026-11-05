@@ -1,0 +1,16 @@
+<div class="cypher cypher-task card-{{statKey}}">
+  <header class="cypher-card-head">
+    <div class="cypher-task-label">{{label}}</div>
+  </header>
+  <div class="cypher-task-special">{{localize "CYPHER.Card.Apply.CostOf" amount=amount pool=(localize stat)}}</div>
+  {{#if pending}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="spendCost" data-visible="owner">
+        <i class="fa-solid fa-coins" inert></i>
+        {{localize "CYPHER.Card.Apply.Spend" amount=amount pool=(localize stat)}}
+      </button>
+    </div>
+  {{else}}
+    <div class="cypher-task-special">{{localize "CYPHER.Card.Apply.Spent"}}</div>
+  {{/if}}
+</div>

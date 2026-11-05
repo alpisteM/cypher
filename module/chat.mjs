@@ -7,6 +7,7 @@
  */
 import { proposePlayerIntrusion } from "./applications/player-intrusion.mjs";
 import TaskRoll from "./rolls/task-roll.mjs";
+import { pendingCost } from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
   canTakeAttack,
@@ -35,6 +36,7 @@ export const CHAT_TEMPLATES = {
   recovery: "systems/cypher/templates/chat/recovery.hbs",
   progress: "systems/cypher/templates/chat/progress.hbs",
   npcAttack: "systems/cypher/templates/chat/npc-attack.hbs",
+  cost: "systems/cypher/templates/chat/cost-card.hbs",
   partials: [
     "systems/cypher/templates/chat/task-summary.hbs",
     "systems/cypher/templates/chat/task-choices.hbs",
@@ -96,6 +98,35 @@ export function renderRoutineCard(task) {
  */
 export function renderIntrusionCard(intrusion) {
   return renderTemplate(CHAT_TEMPLATES[intrusion.kind], intrusion);
+}
+
+/**
+ * Content of a cost card: a cost left to spend by hand (initiative Effort with Spend costs off).
+ * @param {{stat: string, amount: number, label: string, pending: boolean}} cost  The `cost` flag.
+ * @returns {Promise<string>}
+ */
+export function renderCostCard(cost) {
+  return renderTemplate(CHAT_TEMPLATES.cost, {
+    ...cost,
+    statKey: cost.stat,
+    stat: CONFIG.CYPHER.stats[cost.stat]
+  });
+}
+
+/**
+ * The cost a card's Spend button spends now: a task's pending cost (none once spent, or on a 20, even
+ * after a reroll) or a cost card's.
+ * @param {ChatMessage} message
+ * @returns {{stat: string, amount: number}|null}
+ */
+export function messageCost(message) {
+  const card = message.getFlag(SYSTEM_ID, "cost");
+  if (card) return card.pending && card.amount > 0 ? { stat: card.stat, amount: card.amount } : null;
+  const found = messageTask(message);
+  if (!found) return null;
+  const { task, outcome } = found;
+  const amount = pendingCost({ cost: task.cost, pending: !!task.costPending, free: !!outcome?.free });
+  return amount > 0 ? { stat: task.stat, amount } : null;
 }
 
 /** Icons of the defense buttons on an NPC attack card. */
@@ -256,7 +287,10 @@ export function attackDefender(card) {
  * @returns {Actor|null}
  */
 export function cardActor(message) {
-  const uuid = messageTask(message)?.task.actor ?? message.getFlag(SYSTEM_ID, "intrusion")?.actor;
+  const uuid =
+    messageTask(message)?.task.actor ??
+    message.getFlag(SYSTEM_ID, "intrusion")?.actor ??
+    message.getFlag(SYSTEM_ID, "cost")?.actor;
   return (uuid && fromUuidSync(uuid)) || message.speakerActor || null;
 }
 
@@ -793,7 +827,8 @@ const ACTIONS = {
       const best = rerollTask({
         dice: results.map(r => r.result),
         target: task.target,
-        cost: task.cost,
+        // A cost left pending was never spent: a 20 only hides its Spend button.
+        cost: task.costPending ? 0 : task.cost,
         refunded: task.refunded
       });
       data.terms[0].results = results.map((r, index) => ({
@@ -824,6 +859,30 @@ const ACTIONS = {
     notify({ die, kept }) {
       ui.notifications.info(game.i18n.format("CYPHER.Notify.Rerolled", { die, kept }));
     }
+  },
+
+  /**
+   * Spend a cost left pending on a card (Spend costs off). Recomputed from the card's current outcome,
+   * so a reroll to a 20 leaves nothing to spend. Edge was already counted in the cost.
+   */
+  spendCost: {
+    once: true,
+    collect: () => ({}),
+    allowed: (message, user) => !!messageCost(message) && (user.isGM || owns(cardActor(message), user)),
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const cost = messageCost(message);
+        if (!cost) throw new Error("CYPHER.Warning.notAllowed");
+        const actor = cardActor(message);
+        const pool = actor.system.pools[cost.stat];
+        if (cost.amount > pool.value) throw new Error("CYPHER.Warning.notEnoughPoints");
+        await actor.update({ [`system.pools.${cost.stat}.value`]: pool.value - cost.amount });
+        const card = message.getFlag(SYSTEM_ID, "cost");
+        if (!card) return patchTask(message, { costPending: false });
+        const spent = { ...card, pending: false };
+        await message.update({ content: await renderCostCard(spent), [`flags.${SYSTEM_ID}.cost`]: spent });
+      })
   },
 
   /**
@@ -1051,22 +1110,32 @@ export function registerCardActions(actions) {
 }
 
 /**
- * Mark a task card as intruded on, so the GM can't award the same intrusion twice.
+ * Change fields of the task on a card, rolled or routine, and re-render it.
  * @param {ChatMessage} message
+ * @param {object} changes
  * @returns {Promise<ChatMessage>}
  */
-async function markIntruded(message) {
+export async function patchTask(message, changes) {
   const { roll, task } = messageTask(message);
   if (roll) {
     const data = roll.toJSON();
-    data.options.task = { ...task, intruded: true };
+    data.options.task = { ...task, ...changes };
     return message.update({ rolls: [TaskRoll.fromData(data)] });
   }
-  const updated = { ...task, intruded: true };
+  const updated = { ...task, ...changes };
   return message.update({
     content: await renderRoutineCard(updated),
     [`flags.${SYSTEM_ID}.task`]: updated
   });
+}
+
+/**
+ * Mark a task card as intruded on, so the GM can't award the same intrusion twice.
+ * @param {ChatMessage} message
+ * @returns {Promise<ChatMessage>}
+ */
+function markIntruded(message) {
+  return patchTask(message, { intruded: true });
 }
 
 /**
@@ -1075,18 +1144,8 @@ async function markIntruded(message) {
  * @param {object} request  The new `task.request`.
  * @returns {Promise<ChatMessage>}
  */
-export async function updateTaskRequest(message, request) {
-  const { roll, task } = messageTask(message);
-  if (roll) {
-    const data = roll.toJSON();
-    data.options.task = { ...task, request };
-    return message.update({ rolls: [TaskRoll.fromData(data)] });
-  }
-  const updated = { ...task, request };
-  return message.update({
-    content: await renderRoutineCard(updated),
-    [`flags.${SYSTEM_ID}.task`]: updated
-  });
+export function updateTaskRequest(message, request) {
+  return patchTask(message, { request });
 }
 
 /**

@@ -14,6 +14,7 @@ import { hitDamage, rollOutcome } from "../rules/task.mjs";
  * @property {{ease: number, damage: number, free: number}} effort
  * @property {number} cost              Pool points spent, after Edge.
  * @property {boolean} refunded         Whether a 20 gave the points back.
+ * @property {boolean} [costPending]    Spend costs off: the cost waits for the card's Spend button.
  * @property {number|null} damage       Damage on a hit (before choosing an effect over the bonus).
  * @property {string} [actor]           UUID of the character who attempted the task.
  * @property {boolean} [routine]        Whether the task was routine, so no die was rolled.
@@ -92,6 +93,9 @@ export default class TaskRoll extends Roll {
         stats: CONFIG.CYPHER.stats,
         skillLevels: CONFIG.CYPHER.skillLevels
       }),
+      // Spend costs off: the cost waits for its button, which a 20 (even after a reroll) takes away.
+      spendCost: task.costPending && !outcome.free && task.cost > 0 ? task.cost : 0,
+      costFree: !!task.costPending && !!outcome.free && task.cost > 0,
       // Detected rows the player left unchecked: a reminder, nothing was applied.
       skipped: (task.choices?.skipped ?? []).map(rule =>
         rule.data ? game.i18n.format(rule.reason, rule.data) : game.i18n.localize(rule.reason)

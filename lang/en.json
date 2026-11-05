@@ -1016,6 +1016,12 @@
       "Apply": "Apply"
     },
     "Card": {
+      "Apply": {
+        "Spend": "Spend {amount} {pool}",
+        "CostOf": "Cost: {amount} {pool}",
+        "Spent": "Spent.",
+        "CostFree": "A 20: the action is free, so its cost ({cost}) is not spent."
+      },
       "ApplyDamage": "Apply {damage} damage",
       "ApplyDamageShort": "Apply",
       "DamagePool": "Damage to {name}",

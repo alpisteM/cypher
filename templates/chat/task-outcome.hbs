@@ -45,6 +45,7 @@
       "CYPHER.Task.Refunded"
       cost=task.cost
     }}</div>{{/if}}
+{{#if costFree}}<div class="cypher-task-special">{{localize "CYPHER.Card.Apply.CostFree" cost=task.cost}}</div>{{/if}}
 {{#if (ne damage null)}}<div class="cypher-task-damage">{{localize
       "CYPHER.Task.Damage"
       damage=damage
@@ -68,6 +69,12 @@
     <button type="button" class="cy-button" data-card-action="taskVerdict" data-visible="gm">
       <i class="fa-solid fa-gavel" inert></i>
       {{localize "CYPHER.Card.ChangeVerdict"}}
+    </button>
+  {{/if}}
+  {{#if spendCost}}
+    <button type="button" class="cy-button" data-card-action="spendCost" data-visible="owner">
+      <i class="fa-solid fa-coins" inert></i>
+      {{localize "CYPHER.Card.Apply.Spend" amount=spendCost pool=(localize stat)}}
     </button>
   {{/if}}
   {{#if (ne damage null)}}
