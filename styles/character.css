@@ -654,6 +654,18 @@
       }
     }
 
+    /* Sentence items added without their benefits (Apply character options off). */
+    .sentence-unapplied {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      padding: 0 0.2rem;
+      .cy-button {
+        width: auto;
+        font-size: var(--font-size-12);
+      }
+    }
+
     /* Tier, Effort and XP value blocks. */
     .values {
       display: flex;

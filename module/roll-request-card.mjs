@@ -7,12 +7,17 @@ import {
   DEFENSE_ICONS,
   attackDefender,
   attackPoolDamage,
+  currentResult,
   defenseLabel,
   messageTask,
   owns,
   patchCardResult,
+  pendingApply,
+  pendingResultText,
   registerCardActions,
+  registerResultCard,
   removeCardResult,
+  resultApplyButtons,
   resultText,
   rollAttackDefense,
   runAction,
@@ -23,7 +28,8 @@ import {
 } from "./chat.mjs";
 import { defenseChoices, getResult } from "./rules/defense-card.mjs";
 import { announcesDifficulty, requestRows, revealableActors, settlesOnRoll } from "./rules/roll-request.mjs";
-import { SYSTEM_ID } from "./settings.mjs";
+import { defenseApplication } from "./rules/automation.mjs";
+import { SYSTEM_ID, automation } from "./settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -40,6 +46,7 @@ const CARD = { flag: FLAG, render: renderRequestCard, takenKey: "CYPHER.Warning.
  */
 export function registerRollRequestCard() {
   registerCardActions(ACTIONS);
+  registerResultCard(CARD);
   Hooks.on("renderChatMessageHTML", onRenderMessage);
 }
 
@@ -130,9 +137,11 @@ export function renderRequestCard(card) {
     const name = actor?.name ?? "?";
     const result = getResult(card.results, uuid);
     if (result) {
+      const apply = resultApplyButtons(result);
       return {
         uuid,
-        text: answerText(card, result, name),
+        text: pendingResultText(answerText(card, currentResult(result), name), apply),
+        apply,
         reveal: deferred && !result.pending && !result.revealed,
         reset: true
       };
@@ -288,7 +297,13 @@ async function rollAnswer(actor, card, message, defense, shield) {
     shieldId: shield?.id ?? null
   };
   if (!visible) return answer;
-  return { ...answer, outcome: result.outcome, wound: result.wound || null, shield: !!result.shield };
+  return {
+    ...answer,
+    outcome: result.outcome,
+    wound: result.wound || null,
+    shield: !!result.shield,
+    apply: result.apply ?? null
+  };
 }
 
 /* -------------------------------------------- */
@@ -339,6 +354,19 @@ async function revealActor(message, uuid) {
     const success = !!found?.outcome.success;
     if (!hazard) return await patchCardResult(message, CARD, uuid, { success });
 
+    // Apply defense results off: the row offers what gets through as buttons.
+    if (!automation("defenseResults")) {
+      const apply = pendingApply(result.defense, hazard, { ...result, success });
+      const now = defenseApplication({ ...apply, success });
+      return await patchCardResult(message, CARD, uuid, {
+        outcome: now.outcome,
+        wound: now.wound,
+        shield: false,
+        success,
+        hit: null,
+        apply
+      });
+    }
     const actor = await fromUuid(uuid);
     const settled = await actor.settleDefense({
       defense: result.defense,
@@ -394,8 +422,12 @@ const ACTIONS = {
       );
     },
     local: message => message.isOwner,
-    run: (message, { actor, ...answer }, user) =>
-      writeCardResult(message, CARD, actor, { ...answer, user: user.id })
+    run(message, { actor, apply, ...answer }, user) {
+      // Apply defense results off: what the row's buttons apply, from the card's own hazard.
+      const { hazard } = message.getFlag(SYSTEM_ID, FLAG);
+      const pending = apply && hazard ? { apply: pendingApply(answer.defense, hazard, apply) } : {};
+      return writeCardResult(message, CARD, actor, { ...answer, ...pending, user: user.id });
+    }
   },
 
   /** Free a claimed row whose roll was cancelled. */

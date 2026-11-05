@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addHits,
   canTakeAttack,
   defenseChoices,
   getResult,
@@ -162,5 +163,17 @@ describe("defenseChoices", () => {
 
   it("offers a single stat defense for a stat attack", () => {
     expect(defenseChoices({ ...attack, stat: "might" }, { shield: true })).toEqual(["stat", "none"]);
+  });
+});
+
+describe("addHits", () => {
+  const hit = (minor, moderate, major, pool) => ({ wounds: { minor, moderate, major }, pool });
+
+  it("adds two parts of a hit applied by separate buttons", () => {
+    expect(addHits(hit(1, 0, 0, 0), hit(0, 0, 0, 3))).toEqual(hit(1, 0, 0, 3));
+  });
+
+  it("starts from nothing when no hit was recorded yet", () => {
+    expect(addHits(null, hit(0, 1, 0, 2))).toEqual(hit(0, 1, 0, 2));
   });
 });

@@ -19,6 +19,19 @@
       {{#each results as |result|}}
         <li>
           <span>{{result.text}}</span>
+          {{#each result.apply as |button|}}
+            <button
+              type="button"
+              class="cy-button"
+              data-card-action="applyDefense"
+              data-choice="{{button.choice}}"
+              data-actor="{{result.actor}}"
+              data-visible="defender"
+            >
+              <i class="{{button.icon}}" inert></i>
+              {{button.label}}
+            </button>
+          {{/each}}
           {{#if result.takeable}}
             <button
               type="button"

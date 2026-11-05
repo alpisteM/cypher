@@ -13,7 +13,7 @@ import {
 } from "../rules/advancement.mjs";
 import { raiseSkillLevel } from "../rules/creation.mjs";
 import { arcReward, newArcCost, spendXP } from "../rules/xp.mjs";
-import { SYSTEM_ID } from "../settings.mjs";
+import { SYSTEM_ID, automation } from "../settings.mjs";
 import { grantedAbility, resolveItems } from "./sentence.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -34,10 +34,12 @@ export async function postProgress({ actor, ...card }) {
   const speaker = actor
     ? ChatMessage.implementation.getSpeaker({ actor })
     : ChatMessage.implementation.getSpeaker({ alias: game.user.name });
+  // Advance tier off: the card keeps what it shows, so its Advance button can render it again.
+  const advance = card.advanceTo ? { advanceTier: { actor: actor.uuid, tier: card.advanceTo, card } } : {};
   return ChatMessage.implementation.create({
     speaker,
     content: await renderTemplate(CHAT_TEMPLATES.progress, card),
-    flags: { [SYSTEM_ID]: { progress: true } }
+    flags: { [SYSTEM_ID]: { progress: true, ...advance } }
   });
 }
 
@@ -241,14 +243,18 @@ export async function buyAdvancement(actor, key, choice = {}) {
   for (const warning of check.warnings) lines.push(t(`CYPHER.Progress.Warning.${warning}`));
 
   const name = t(CYPHER.advancements[key]) + (option ? ` (${t(CYPHER.advancementOthers[option])})` : "");
+  // The fourth advancement completes the tier. With Advance tier off, the card offers the step.
+  const complete = tierComplete(actor.system.advancements);
+  const advance = complete && automation("advanceTier");
   const message = await postProgress({
     actor,
     icon: "fa-arrow-trend-up",
     title: t("CYPHER.Progress.Bought", { name: actor.name, advancement: name }),
     lines,
-    xp: xpLine(-CYPHER.advancementCost, xp)
+    xp: xpLine(-CYPHER.advancementCost, xp),
+    advanceTo: complete && !advance ? actor.system.tier + 1 : null
   });
-  if (tierComplete(actor.system.advancements)) await advanceTier(actor);
+  if (advance) await advanceTier(actor);
   return message;
 }
 

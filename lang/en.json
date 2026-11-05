@@ -699,6 +699,41 @@
         "Label": "Choose Compendia",
         "Hint": "Item compendia offered when creating and advancing characters. Unticked compendia stay available in the Compendium tab.",
         "None": "There are no Item compendia."
+      },
+      "Automation": {
+        "Name": "Automation",
+        "Label": "Configure Automation",
+        "Hint": "What the system writes to sheets on its own. Every group starts off: the system still shows every sum, cost and rule, and a button on the card or sheet applies it.",
+        "AllOn": "Turn all on",
+        "AllOff": "Turn all off",
+        "SpendCosts": {
+          "Name": "Spend costs on rolls",
+          "Hint": "Subtract a roll's cost (ability plus Effort, minus Edge) from the Pool, and give it back on a 20. Off: the card shows the cost with a Spend button."
+        },
+        "DefenseResults": {
+          "Name": "Apply defense results",
+          "Hint": "Apply the wound, the shield and the Pool damage that get through a defense. Off: the card shows them with buttons to take them."
+        },
+        "RecoveryResults": {
+          "Name": "Apply recovery results",
+          "Hint": "Put recovered points in the Pools and remove the wounds a rest heals. Off: the recovery is marked as used and the card shows an Apply recovery button."
+        },
+        "CharacterOptions": {
+          "Name": "Apply character options",
+          "Hint": "Dropping a descriptor, type, focus or species applies its Pools, Edge, wounds, skills and abilities. Off: the item is only added, with an Apply benefits button on the sheet."
+        },
+        "AdvanceTier": {
+          "Name": "Advance tier",
+          "Hint": "The fourth advancement of a tier raises the tier. Off: the card and the sheet show an Advance to tier button."
+        },
+        "RuleRows": {
+          "Name": "Pre-check rule rows",
+          "Hint": "The roll dialog's rule rows (weapon weight, armor, wounds and others) arrive checked. Off: they arrive unchecked with their reason, and the player checks what applies."
+        },
+        "CypherUpkeep": {
+          "Name": "Cypher and artifact upkeep",
+          "Hint": "Using a cypher removes it, and using an artifact rolls its depletion. Off: the card shows a Remove cypher or Roll depletion button."
+        }
       }
     },
     "Rule": {
@@ -714,7 +749,8 @@
       "AreaDodge": "Area attack: Dodge hindered by 1.",
       "LuckyShot": "Lucky shot at an unseen foe (1 XP): hindered by 4.",
       "Guarding": "Guarding: eased by 1.",
-      "DrawnAttack": "Drew this attack with an Intellect action: hindered by 2."
+      "DrawnAttack": "Drew this attack with an Intellect action: hindered by 2.",
+      "Wounds": "Wounds: hindered by {steps}."
     },
     "RuleSource": {
       "Light": "Light weapon",
@@ -724,7 +760,8 @@
       "AreaDodge": "Area attack",
       "LuckyShot": "Lucky shot (1 XP)",
       "Guarding": "Guarding",
-      "DrawnAttack": "Drew the attack"
+      "DrawnAttack": "Drew the attack",
+      "Wounds": "Wounds"
     },
     "Task": {
       "Rules": "Rules",
@@ -750,6 +787,7 @@
       "SourceEffort": "Effort",
       "SourceWounds": "Wounds",
       "SourceOther": "Other",
+      "NotApplied": "Not applied: {rule}",
       "Rule": "Rule",
       "Details": "Details",
       "CostLabel": "Cost",
@@ -777,6 +815,10 @@
       "notRollable": "This item can't be rolled.",
       "maxEffort": "Effort is already at its maximum of 6.",
       "effortScore": "That's more Effort than the character's Effort score.",
+      "tierNotComplete": "The tier isn't complete: buy its four advancements first.",
+      "benefitsApplied": "Those benefits were already applied.",
+      "cypherGone": "That cypher was already removed.",
+      "itemGone": "That item no longer exists.",
       "notEnoughPoints": "Not enough points in that Pool.",
       "cannotRally": "This wound can't be rallied.",
       "noWound": "No wound of that severity.",
@@ -837,6 +879,8 @@
       "Rerolled": "Rerolled a {die}; keeping {kept}."
     },
     "Sheet": {
+      "ApplyBenefits": "Apply benefits: {name}",
+      "ApplyBenefitsHint": "Added without its benefits. Choose its options and add its Pools, Edge, wounds, skills and abilities.",
       "Label": "Cypher Sheet",
       "Details": "Details",
       "Tab": {
@@ -941,6 +985,7 @@
       "DepletedArtifactHint": "Depleted: this artifact can't be used any more.",
       "ShieldBroken": "Broken",
       "UseCypherConfirm": "Use {name}? It is used up and removed.",
+      "UseCypherConfirmKeep": "Use {name}? The card offers to remove it once used up.",
       "And": "and",
       "ReplaceSentence": "Replace",
       "ReplaceSentenceHint": "This replaces the following, and takes back what they gave the character:",
@@ -978,6 +1023,23 @@
       "Apply": "Apply"
     },
     "Card": {
+      "DepletionDie": "Depletion: {die}, not rolled yet",
+      "Apply": {
+        "RemoveCypher": "Remove cypher",
+        "RollDepletion": "Roll depletion",
+        "AdvanceTier": "Advance to tier {tier}",
+        "Recovery": "Apply recovery",
+        "RecoveryPoints": "Not applied yet: {points} points to place.",
+        "RecoveryWounds": "Not applied yet: {points} points to place, and the rest removes {wounds}.",
+        "NotApplied": "{text} · not applied yet",
+        "TakeWound": "Take {wound} wound",
+        "ShieldTakes": "{shield} takes it",
+        "TakePool": "Take {amount} {pool} damage",
+        "Spend": "Spend {amount} {pool}",
+        "CostOf": "Cost: {amount} {pool}",
+        "Spent": "Spent.",
+        "CostFree": "A 20: the action is free, so its cost ({cost}) is not spent."
+      },
       "ApplyDamage": "Apply {damage} damage",
       "ApplyDamageShort": "Apply",
       "DamagePool": "Damage to {name}",

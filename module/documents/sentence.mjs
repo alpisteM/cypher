@@ -34,11 +34,55 @@ export const SENTENCE_TYPES = ["descriptor", "species", "type", "focus"];
  * @returns {Promise<Item|null>}   The embedded sentence item.
  */
 export async function applySentenceItem(actor, source, choices = {}) {
+  const item = await addSentenceItem(actor, source);
+  return item && applySentenceBenefits(actor, item, choices);
+}
+
+/**
+ * Add a sentence item to a character without its benefits (Apply character options off). It shows
+ * Apply benefits on the sheet until they are applied.
+ * @param {Actor} actor
+ * @param {Item} source  The item to copy.
+ * @returns {Promise<Item|null>}  The embedded sentence item.
+ */
+export async function addSentenceItem(actor, source) {
   const data = source.toObject();
   delete data._id;
   foundry.utils.setProperty(data, "_stats.compendiumSource", source.uuid);
+  if (data.flags?.[SYSTEM_ID]) delete data.flags[SYSTEM_ID].applied;
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
-  if (!item) return null;
+  return item ?? null;
+}
+
+/** Sentence items whose benefits are being applied right now, by UUID. */
+const APPLYING = new Set();
+
+/**
+ * Apply an embedded sentence item's benefits, once: refused while the item records what it applied.
+ * @param {Actor} actor
+ * @param {Item} item  An embedded sentence item.
+ * @param {SentenceChoices} [choices]
+ * @returns {Promise<Item|null>}  The item, or null if refused.
+ */
+export async function applySentenceBenefits(actor, item, choices = {}) {
+  item = actor.items.get(item.id);
+  if (!item || !SENTENCE_TYPES.includes(item.type)) return null;
+  if (item.getFlag(SYSTEM_ID, "applied") || APPLYING.has(item.uuid)) return null;
+  APPLYING.add(item.uuid);
+  try {
+    return await applyOnce(actor, item, choices);
+  } finally {
+    APPLYING.delete(item.uuid);
+  }
+}
+
+/**
+ * @param {Actor} actor
+ * @param {Item} item
+ * @param {SentenceChoices} choices
+ * @returns {Promise<Item>}
+ */
+async function applyOnce(actor, item, choices) {
   const { system } = item;
   const stats = Object.keys(CONFIG.CYPHER.stats);
 

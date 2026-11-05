@@ -1,5 +1,12 @@
 import TaskDialog from "../applications/task-dialog.mjs";
-import { renderAttackCard, renderIntrusionCard, renderRoutineCard } from "../chat.mjs";
+import {
+  patchTask,
+  renderAttackCard,
+  renderCostCard,
+  renderIntrusionCard,
+  renderRoutineCard
+} from "../chat.mjs";
+import { defenseApplication } from "../rules/automation.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import {
   canShieldBlock,
@@ -33,17 +40,29 @@ import {
   cooperativeDefenseRules,
   defenseRules,
   effortDamagePerLevel,
-  weaponRules
+  presetRules,
+  skippedRules,
+  weaponRules,
+  woundRule
 } from "../rules/attack.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, undoHit } from "../rules/defense-card.mjs";
 import { damagePool, desperateAction, healWounds, takeWounds } from "../rules/wounds.mjs";
 import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
+import { tierComplete } from "../rules/advancement.mjs";
 import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
 import { applyCreation } from "./creation.mjs";
 import * as progress from "./progress.mjs";
-import { applySentenceItem, removeSentenceItem } from "./sentence.mjs";
-import { SYSTEM_ID, getSetting } from "../settings.mjs";
+import {
+  addSentenceItem,
+  applySentenceBenefits,
+  applySentenceItem,
+  removeSentenceItem
+} from "./sentence.mjs";
+import { SYSTEM_ID, automation, getSetting } from "../settings.mjs";
+
+/** Characters advancing a tier right now, so two clicks can't advance twice. */
+const ADVANCING = new Set();
 
 /**
  * Actor document for Cypher. Data lives in the type data models; this class holds the
@@ -81,7 +100,7 @@ export default class CypherActor extends Actor {
    * @property {number} [assets=0]
    * @property {{ease?: number, damage?: number, free?: number}} [effort]
    * @property {number} [ease=0]              Easing that isn't an asset.
-   * @property {number} [hinder=0]            Hindrance besides wounds, which are added automatically.
+   * @property {number} [hinder=0]            Hindrance besides the rule rows (wounds are a row).
    * @property {number} [abilityCost=0]       Pool cost of the ability used.
    * @property {boolean} [attack=false]       Whether Effort can go to damage.
    * @property {number|null} [damage=null]    Base damage on a hit.
@@ -138,7 +157,13 @@ export default class CypherActor extends Actor {
     const effort = validateEffort(config.effort, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
-    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
+    // With Spend costs off nothing is subtracted: the card offers to spend it, and the GM may allow a
+    // roll the Pool can't pay for (a warning only).
+    const spend = automation("spendCosts");
+    if (cost > pool.value) {
+      this.#warn("CYPHER.Warning.notEnoughPoints");
+      if (spend) return null;
+    }
 
     const skill = this.items.get(config.skill);
     // Suggested rules the player left checked (and that fit the final stat) add to the manual modifiers.
@@ -152,7 +177,7 @@ export default class CypherActor extends Actor {
       skill: skill?.system.steps ?? 0,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder + this.system.hindrance
+      hinder: config.hinder + applied.hinder
     });
     const damage =
       config.damage === null
@@ -171,13 +196,26 @@ export default class CypherActor extends Actor {
         assets: config.assets,
         ease: config.ease,
         hinder: config.hinder,
-        woundHindrance: this.system.hindrance,
-        rules: activeRules(config.rules, config.stat).map(
-          ({ reason, data, source, ease, hinder, assets }) => ({ reason, data, source, ease, hinder, assets })
-        )
+        // The wound row keeps its own line on the card, as before it was a row.
+        woundHindrance:
+          activeRules(config.rules, config.stat).find(rule => rule.key === "wounds")?.hinder ?? 0,
+        rules: activeRules(config.rules, config.stat)
+          .filter(rule => rule.key !== "wounds")
+          .map(({ reason, data, source, ease, hinder, assets }) => ({
+            reason,
+            data,
+            source,
+            ease,
+            hinder,
+            assets
+          })),
+        // Detected rows left out, listed on the card so nothing is lost with the rows unchecked.
+        skipped: skippedRules(config.rules, config.stat).map(({ reason, data }) => ({ reason, data }))
       },
       cost,
       refunded: false,
+      // Absent on cards posted with Spend costs on (or before it existed): the cost was spent.
+      ...(spend ? {} : { costPending: cost > 0 }),
       damage,
       ignoreArmor: applied.ignoreArmor,
       area: applied.area,
@@ -196,10 +234,10 @@ export default class CypherActor extends Actor {
     const roll = new TaskRoll("1d20", {}, { task });
     await roll.evaluate();
 
-    // A 20 makes the action free, so the points are never spent.
-    const refunded = roll.outcome.free && cost > 0;
+    // A 20 makes the action free, so the points are never spent. A pending cost is never spent either.
+    const refunded = spend && roll.outcome.free && cost > 0;
     roll.options.task.refunded = refunded;
-    if (cost > 0 && !refunded)
+    if (spend && cost > 0 && !refunded)
       await this.update({ [`system.pools.${config.stat}.value`]: pool.value - cost });
 
     // The card already names the Pool, so only a label goes in the flavor.
@@ -209,8 +247,9 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * Rules the system suggests for a task, pre-checked in the dialog. Includes the weapon's rows when
-   * `weapon` is given and the armor penalty for Speed tasks (INT-18). The rows say which stat they
+   * Rules the system suggests for a task, pre-checked in the dialog when the Pre-check rule rows
+   * automation is on. Includes the weapon's rows when `weapon` is given, the armor penalty for Speed
+   * tasks (INT-18) and the wound hindrance. The rows say which stat they
    * apply to, so the dialog re-evaluates them if the player changes the stat.
    * @param {object} [options]
    * @param {Item} [options.weapon]
@@ -242,7 +281,10 @@ export default class CypherActor extends Actor {
     if (defenseStat) rules.push(...cooperativeDefenseRules(defenseStat));
     const armorRule = armor && armorSpeedRule(armor.system, proficiencies.armor, { defense });
     if (armorRule) rules.push(armorRule);
-    return rules;
+    const wounds = woundRule(this.system.hindrance);
+    if (wounds) rules.push(wounds);
+    // With the Pre-check rule rows automation off, the player checks what applies.
+    return presetRules(rules, automation("ruleRows"));
   }
 
   /**
@@ -256,20 +298,37 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * A routine task: spend the points and post the automatic success.
+   * A routine task: spend the points (unless the cost is left pending) and post the automatic success.
    * @param {object} task
    * @param {object} speaker
    * @returns {Promise<RoutineTask>}
    */
   async #routineTask(task, speaker) {
     const pool = this.system.pools[task.stat];
-    if (task.cost > 0) await this.update({ [`system.pools.${task.stat}.value`]: pool.value - task.cost });
+    if (task.cost > 0 && !task.costPending)
+      await this.update({ [`system.pools.${task.stat}.value`]: pool.value - task.cost });
     const message = await ChatMessage.implementation.create({
       speaker,
       content: await renderRoutineCard(task),
       flags: { [SYSTEM_ID]: { task } }
     });
     return { routine: true, task, outcome: { success: true }, messageId: message.id };
+  }
+
+  /**
+   * Post a cost left to spend by hand (initiative Effort with Spend costs off).
+   * @param {string} stat
+   * @param {number} amount
+   * @param {string} label
+   * @returns {Promise<ChatMessage>}
+   */
+  async #postCost(stat, amount, label) {
+    const cost = { actor: this.uuid, stat, amount, label, pending: true };
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: await renderCostCard(cost),
+      flags: { [SYSTEM_ID]: { cost } }
+    });
   }
 
   /* -------------------------------------------- */
@@ -364,15 +423,21 @@ export default class CypherActor extends Actor {
     const effort = validateEffort({ ...config.effort, damage: 0 }, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
-    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
-    if (cost > 0) await this.update({ "system.pools.speed.value": pool.value - cost });
+    const spend = automation("spendCosts");
+    if (cost > pool.value) {
+      this.#warn("CYPHER.Warning.notEnoughPoints");
+      if (spend) return null;
+    }
+    if (cost > 0 && spend) await this.update({ "system.pools.speed.value": pool.value - cost });
+    // With Spend costs off, a card shows the Effort's cost with a button to spend it.
+    else if (cost > 0) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
     const applied = applyRules(config.rules, "speed");
     const steps = initiativeSteps({
       ...config,
       skill: this.items.get(config.skill)?.system.steps ?? 0,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder + this.system.hindrance
+      hinder: config.hinder + applied.hinder
     });
     return initiativeFormula(steps);
   }
@@ -397,12 +462,26 @@ export default class CypherActor extends Actor {
    * @param {TaskOptions} [options.task]      Extra task options.
    * @param {boolean} [options.defer=false]   Only roll: apply nothing and ask nothing about shields,
    *                                          so `settleDefense` can do it when the GM reveals the result.
+   * @param {boolean} [options.pendingCard=true]  With Apply defense results off, put the apply buttons on
+   *                                          the roll's card. An NPC attack card shows its own instead.
+   * With Apply defense results off, nothing is applied: the result has `pending` (the inputs the apply
+   * buttons recompute from) and no `hit`.
    * @returns {Promise<{roll: TaskRoll, outcome: "avoided"|"reduced"|"taken"|null, wound: string|null, shield: boolean}|{roll: TaskRoll, deferred: true}|null>}
    *   `outcome` is null when neither an incoming wound nor Pool damage was given.
    */
   async rollDefense(
     defense,
-    { difficulty = null, wound, area = false, stat, shieldId, poolDamage, task = {}, defer = false } = {}
+    {
+      difficulty = null,
+      wound,
+      area = false,
+      stat,
+      shieldId,
+      poolDamage,
+      task = {},
+      defer = false,
+      pendingCard = true
+    } = {}
   ) {
     if (!this.#requireCharacter()) return null;
     const isStat = defense === "stat";
@@ -424,6 +503,20 @@ export default class CypherActor extends Actor {
     if (!roll) return null;
     if (defer) return { roll, deferred: true };
     const success = roll.outcome.success;
+
+    // Apply defense results off: the card offers the wound, the shield and the Pool damage as buttons.
+    if ((wound || poolDamage) && !automation("defenseResults")) {
+      const pending = {
+        defense,
+        wound: wound || null,
+        poolDamage: poolDamage ?? null,
+        shieldId: shieldId ?? null,
+        done: { wound: false, pool: false }
+      };
+      const shown = defenseApplication({ ...pending, success, shieldUsable: this.shieldUsable(shieldId) });
+      if (pendingCard) await patchTask(game.messages.get(roll.messageId), { defensePending: pending });
+      return { roll, outcome: shown.outcome, wound: shown.wound, shield: false, hit: null, pending };
+    }
 
     let result = null;
     if (wound) result = isStat ? (success ? null : wound) : woundAfterDefense(wound, defense, success);
@@ -508,6 +601,37 @@ export default class CypherActor extends Actor {
       await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
     }
     return { wound: result.wound, outcome: result.outcome, shield: result.shield };
+  }
+
+  /**
+   * Whether an item of this character is a shield that could take a wound now: equipped and unbroken.
+   * @param {string|null} [shieldId]
+   * @returns {boolean}
+   */
+  shieldUsable(shieldId) {
+    const item = shieldId ? this.items.get(shieldId) : null;
+    return !!item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds);
+  }
+
+  /**
+   * Apply one choice of a defense left pending (Apply defense results off), recomputed now from its
+   * inputs and the defense roll's current success: the wound that gets through, the shield taking the
+   * incoming wound instead, or the Pool damage.
+   * @param {{defense: string, wound: string|null, poolDamage: object|null, shieldId: string|null}} pending
+   * @param {boolean} success
+   * @param {"wound"|"shield"|"pool"} choice
+   * @returns {Promise<{wounds: Record<string, number>, pool: number}>}  What it changed (none for the shield).
+   */
+  async applyDefenseChoice(pending, success, choice) {
+    const shieldUsable = this.shieldUsable(pending.shieldId);
+    const result = defenseApplication({ ...pending, success, shieldUsable });
+    if (choice === "shield" && result.shield) {
+      await this.#shieldAbsorb(this.items.get(pending.shieldId), pending.wound);
+      return this.applyHit({});
+    }
+    if (choice === "wound" && result.wound) return this.applyHit({ wound: result.wound });
+    if (choice === "pool" && result.poolDamage) return this.applyHit({ poolDamage: result.poolDamage });
+    throw new Error("CYPHER.Warning.notAllowed");
   }
 
   /**
@@ -763,6 +887,9 @@ export default class CypherActor extends Actor {
     const roll = await new Roll("1d6 + @tier + @bonus", { tier, bonus }).evaluate();
     const die = roll.dice[0].total;
     const points = recoveryPoints(die, tier, bonus);
+    // Apply recovery results off: the recovery is used now, the points and wounds wait for the card's
+    // Apply recovery button, which works them out against the character then.
+    const apply = automation("recoveryResults");
     const placed = placeRecovery(pools, points, allocation);
 
     // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
@@ -780,6 +907,36 @@ export default class CypherActor extends Actor {
     const removed = Object.fromEntries(
       Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
     );
+
+    if (!apply) {
+      await this.update({ [`system.recoveries.${key}`]: true });
+      const none = values => Object.fromEntries(Object.keys(values).map(k => [k, 0]));
+      const card = {
+        key,
+        tier,
+        bonus,
+        dice: [die],
+        points,
+        pending: 0,
+        lost: 0,
+        restored: none(placed.restored),
+        removed: none(removed),
+        rerolls: [],
+        applyPending: true,
+        // What the button removes is worked out again on the click; this is what it would remove now.
+        preview: removed,
+        majorSuccess,
+        choice: choice ?? null,
+        allocation: allocation ?? null
+      };
+      await ChatMessage.implementation.create({
+        speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+        content: await renderRecoveryCard(card),
+        sound: CONFIG.sounds.dice,
+        flags: { [SYSTEM_ID]: { recovery: card } }
+      });
+      return { key, points, applyPending: true };
+    }
 
     await this.update({
       [`system.recoveries.${key}`]: true,
@@ -808,6 +965,31 @@ export default class CypherActor extends Actor {
     });
     if (placed.pending) await distributeFromCard(message);
     return { key, points, ...placed, wounds };
+  }
+
+  /**
+   * Apply a recovery card left pending (Apply recovery results off): place its points and remove the
+   * wounds of its rest, worked out against the character now, since the Pools may have changed since
+   * the roll. The card's points count a reroll made in the meantime.
+   * @param {object} card  The `recovery` flag.
+   * @returns {Promise<{pending: number, lost: number, restored: Record<string, number>, removed: Record<string, number>}>}
+   */
+  async applyRecoveryCard(card) {
+    const placed = placeRecovery(this.system.pools, card.points, card.allocation ?? undefined);
+    const wounds = restWounds(card.key, this.system.wounds, {
+      choice: card.choice ?? undefined,
+      majorSuccess: !!card.majorSuccess
+    });
+    const removed = Object.fromEntries(
+      Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
+    );
+    await this.update({
+      ...Object.fromEntries(
+        Object.entries(placed.pools).map(([s, p]) => [`system.pools.${s}.value`, p.value])
+      ),
+      ...this.#woundUpdate(wounds)
+    });
+    return { pending: placed.pending, lost: placed.lost, restored: placed.restored, removed };
   }
 
   /**
@@ -885,6 +1067,24 @@ export default class CypherActor extends Actor {
   }
 
   /**
+   * Advance to the next tier once all four advancements of this one are bought (Advance tier off: the
+   * progress card or the sheet's button).
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async advanceTier() {
+    if (!this.#requireCharacter()) return null;
+    if (!tierComplete(this.system.advancements) || ADVANCING.has(this.uuid)) {
+      return this.#warn("CYPHER.Warning.tierNotComplete");
+    }
+    ADVANCING.add(this.uuid);
+    try {
+      return await progress.advanceTier(this);
+    } finally {
+      ADVANCING.delete(this.uuid);
+    }
+  }
+
+  /**
    * Take a free focus or genre ability of a new tier.
    * @param {"focus"|"genre"} kind
    * @param {string} uuid  The ability to copy.
@@ -941,6 +1141,29 @@ export default class CypherActor extends Actor {
   async applySentenceItem(source, choices = {}) {
     if (!this.#requireCharacter()) return null;
     return applySentenceItem(this, source, choices);
+  }
+
+  /**
+   * Add a descriptor, species, type or focus without its benefits (Apply character options off).
+   * @param {Item} source
+   * @returns {Promise<Item|null>}
+   */
+  async addSentenceItem(source) {
+    if (!this.#requireCharacter()) return null;
+    return addSentenceItem(this, source);
+  }
+
+  /**
+   * Apply the benefits of a sentence item added without them. Refused once applied.
+   * @param {Item} item  An embedded descriptor, species, type or focus.
+   * @param {import("./sentence.mjs").SentenceChoices} [choices]
+   * @returns {Promise<Item|null>}
+   */
+  async applySentenceBenefits(item, choices = {}) {
+    if (!this.#requireCharacter()) return null;
+    const applied = await applySentenceBenefits(this, item, choices);
+    if (!applied) this.#warn("CYPHER.Warning.benefitsApplied");
+    return applied;
   }
 
   /**

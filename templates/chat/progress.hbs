@@ -10,4 +10,12 @@
   {{/if}}
   {{#if reason}}<blockquote>{{reason}}</blockquote>{{/if}}
   {{#if xp}}<p class="cypher-progress-xp">{{xp}}</p>{{/if}}
+  {{#if advanceTo}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="advanceTier" data-visible="owner">
+        <i class="fa-solid fa-stairs" inert></i>
+        {{localize "CYPHER.Card.Apply.AdvanceTier" tier=advanceTo}}
+      </button>
+    </div>
+  {{/if}}
 </div>

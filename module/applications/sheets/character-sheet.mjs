@@ -1,4 +1,4 @@
-import { canBuyAdvancement } from "../../rules/advancement.mjs";
+import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
 import { armorEffects } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
 import { rallyCost, recoveryFormula, restChoice, unusedRecoveries } from "../../rules/recovery.mjs";
@@ -11,7 +11,7 @@ import {
   ringPercent,
   sentenceParts
 } from "../../helpers/display.mjs";
-import { getSetting } from "../../settings.mjs";
+import { automation, getSetting } from "../../settings.mjs";
 import {
   buyAdvancementFlow,
   chooseAbility,
@@ -53,7 +53,9 @@ export default class CharacterSheet extends CypherActorSheet {
       pickFreeAbility: CharacterSheet.#onPickFreeAbility,
       newArc: CharacterSheet.#onNewArc,
       arcEvent: CharacterSheet.#onArcEvent,
-      openCreator: CharacterSheet.#onOpenCreator
+      openCreator: CharacterSheet.#onOpenCreator,
+      applyBenefits: CharacterSheet.#onApplyBenefits,
+      advanceTier: CharacterSheet.#onAdvanceTier
     }
   };
 
@@ -160,6 +162,12 @@ export default class CharacterSheet extends CypherActorSheet {
       locked: this.#mode === "play",
       columns: this.constructor.COLUMNS,
       sentence: this.#prepareSentence(),
+      // Added with Apply character options off: the benefits wait for their button.
+      unapplied: this.actor.isOwner
+        ? SENTENCE_TYPES.flatMap(type => this.actor.itemTypes[type]).filter(
+            item => !item.getFlag("cypher", "applied")
+          )
+        : [],
       cypherCount: cypherSpace(carried, system.cypherLimit),
       cypherSlots: cypherSlots(carried, system.cypherLimit),
       recoveryFormula: recoveryFormula(system.tier, system.recoveries.bonus),
@@ -365,6 +373,8 @@ export default class CharacterSheet extends CypherActorSheet {
             key === "other" && bought ? CYPHER.advancementOthers[system.advancements.otherChoice] : null
         };
       }),
+      // Advance tier off: the step waits for this button once the tier is complete.
+      advanceTo: this.actor.isOwner && tierComplete(system.advancements) ? system.tier + 1 : null,
       pending: {
         ...pending,
         any: this.actor.isOwner && pending.focus + pending.genre > 0,
@@ -399,6 +409,11 @@ export default class CharacterSheet extends CypherActorSheet {
     if (!this.actor.isOwner) return null;
     const replaced = this.#replacedBy(item);
     if (replaced.length && !(await this.#confirmReplace(replaced))) return null;
+    // Apply character options off: only the item is added; Apply benefits on the sheet does the rest.
+    if (!automation("characterOptions")) {
+      for (const old of replaced) await this.actor.removeSentenceItem(old);
+      return this.actor.addSentenceItem(item);
+    }
     const choices = await sentenceChoices(this.actor, item);
     if (!choices) return null;
     for (const old of replaced) await this.actor.removeSentenceItem(old);
@@ -617,9 +632,25 @@ export default class CharacterSheet extends CypherActorSheet {
     const confirmed = await DialogV2.confirm({
       window: { title: "CYPHER.Sheet.UseCypher", icon: "fa-solid fa-wand-sparkles" },
       classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.format("CYPHER.Sheet.UseCypherConfirm", { name: item.name })}</p>`
+      content: `<p>${game.i18n.format(
+        automation("cypherUpkeep") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
+        { name: item.name }
+      )}</p>`
     });
     if (confirmed) await item.use();
+  }
+
+  /**
+   * Use an artifact; its depletion die is rolled and shown on the card.
+   * @this {CharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onApplyBenefits(_event, target) {
+    const item = this._getItem(target);
+    if (!item) return;
+    const choices = await sentenceChoices(this.actor, item);
+    if (choices) await this.actor.applySentenceBenefits(item, choices);
   }
 
   /**
@@ -706,6 +737,13 @@ export default class CharacterSheet extends CypherActorSheet {
    */
   static async #onBuyAdvancement(_event, target) {
     await buyAdvancementFlow(this.actor, target.dataset.key);
+  }
+
+  /**
+   * @this {CharacterSheet}
+   */
+  static async #onAdvanceTier() {
+    await this.actor.advanceTier();
   }
 
   /**

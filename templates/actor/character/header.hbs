@@ -27,6 +27,22 @@
             {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=sentence.focus}}
           {{/if}}
         </p>
+        {{#if unapplied.length}}
+          <div class="sentence-unapplied">
+            {{#each unapplied as |item|}}
+              <button
+                type="button"
+                class="cy-button"
+                data-action="applyBenefits"
+                data-item-id="{{item.id}}"
+                data-tooltip="CYPHER.Sheet.ApplyBenefitsHint"
+              >
+                <i class="fa-solid fa-circle-plus" inert></i>
+                {{localize "CYPHER.Sheet.ApplyBenefits" name=item.name}}
+              </button>
+            {{/each}}
+          </div>
+        {{/if}}
       {{/if}}
       <div class="values">
         <label class="cy-value tier">

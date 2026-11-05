@@ -10,7 +10,10 @@ import {
   effortDamagePerLevel,
   freelyUsesArmor,
   freelyUsesWeapon,
-  weaponRules
+  presetRules,
+  skippedRules,
+  weaponRules,
+  woundRule
 } from "../module/rules/attack.mjs";
 
 const none = { weapons: [], typeFamilies: [] };
@@ -223,5 +226,52 @@ describe("weapon exception on a medium weapon", () => {
     expect(
       weaponRules({ ...medium, inabilityCancelled: true }, {}).some(rule => rule.key === "notFreelyUsed")
     ).toBe(false);
+  });
+});
+
+describe("woundRule", () => {
+  it("is no row without wounds", () => {
+    expect(woundRule(0)).toBeNull();
+  });
+
+  it("hinders by the wound steps, checked, on any stat", () => {
+    expect(woundRule(2)).toMatchObject({ key: "wounds", hinder: 2, checked: true, stats: null });
+    expect(woundRule(2).data).toEqual({ steps: 2 });
+  });
+});
+
+describe("presetRules", () => {
+  const light = () => weaponRules({ weight: "light" }, none)[0];
+
+  it("unchecks every row when the group is off, without changing the input", () => {
+    const rules = [light()];
+    const preset = presetRules(rules, false);
+    expect(preset[0].checked).toBe(false);
+    expect(rules[0].checked).toBe(true);
+  });
+
+  it("keeps the rows as detected when the group is on", () => {
+    expect(presetRules([light()], true)[0].checked).toBe(true);
+  });
+
+  it("marks the rows the system detected", () => {
+    const preset = presetRules([light(), row(weaponRules({ weight: "light" }, none), "area")], false);
+    expect(preset.map(rule => rule.suggested)).toEqual([true, false]);
+  });
+});
+
+describe("skippedRules", () => {
+  it("lists detected rows left unchecked that fit the stat", () => {
+    const rules = presetRules(
+      [weaponRules({ weight: "light" }, none)[0], woundRule(1), ...defenseRules("dodge", { area: true })],
+      false
+    );
+    expect(skippedRules(rules, "might").map(rule => rule.key)).toEqual(["light", "wounds"]);
+    expect(skippedRules(rules, "speed").map(rule => rule.key)).toEqual(["light", "wounds", "areaDodge"]);
+  });
+
+  it("leaves out checked rows and rows the player never had checked", () => {
+    const rules = presetRules([woundRule(1), row(weaponRules({ weight: "light" }, none), "area")], true);
+    expect(skippedRules(rules, "might")).toEqual([]);
   });
 });

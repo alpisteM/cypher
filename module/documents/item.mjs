@@ -2,7 +2,7 @@ import { CHAT_TEMPLATES } from "../chat.mjs";
 import { abilityCostParts } from "../helpers/display.mjs";
 import { renderArtifactCard } from "../reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
-import { SYSTEM_ID } from "../settings.mjs";
+import { SYSTEM_ID, automation } from "../settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -61,12 +61,23 @@ export default class CypherItem extends Item {
       ui.notifications.warn(game.i18n.localize("CYPHER.Warning.notUsable"));
       return null;
     }
+    // Cypher and artifact upkeep off: the cypher stays until the card's Remove cypher button.
+    const upkeep = automation("cypherUpkeep");
     const message = await ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
-      content: await this.cypherCard("CYPHER.Card.UsedCypher")
+      content: await this.cypherCard("CYPHER.Card.UsedCypher", { remove: !upkeep }),
+      flags: upkeep ? {} : { [SYSTEM_ID]: { used: { item: this.uuid, removed: false } } }
     });
-    await this.delete();
+    if (upkeep) await this.removeUsed();
     return message;
+  }
+
+  /**
+   * Remove a cypher once used: cyphers are used up.
+   * @returns {Promise<Item>}
+   */
+  removeUsed() {
+    return this.delete();
   }
 
   /**
@@ -74,7 +85,7 @@ export default class CypherItem extends Item {
    * @param {string} action   Localization key of the card's title, with a `name` placeholder.
    * @returns {Promise<string>}
    */
-  async cypherCard(action) {
+  async cypherCard(action, { remove = false } = {}) {
     const { system } = this;
     const details = [game.i18n.localize(system.kindLabel)];
     details.push(game.i18n.format("CYPHER.Card.Level", { level: system.level }));
@@ -84,6 +95,7 @@ export default class CypherItem extends Item {
       item: this,
       action,
       details,
+      remove,
       description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(system.description, {
         relativeTo: this,
         secrets: false
@@ -104,27 +116,40 @@ export default class CypherItem extends Item {
       return null;
     }
     const depletion = parseDepletion(system.depletion);
-    const roll = depletion.never ? null : await new Roll(depletion.die).evaluate();
-    const depleted = roll ? isDepleted(roll.total, depletion) : false;
-    const card = roll
-      ? {
+    const pending = depletion.never
+      ? null
+      : {
           item: this.uuid,
           die: depletion.die,
           min: depletion.min,
           max: depletion.max,
-          dice: [roll.total],
-          depleted,
-          rerolls: []
-        }
-      : null;
-    const message = await ChatMessage.implementation.create({
+          dice: [],
+          depleted: false,
+          rerolls: [],
+          pending: true
+        };
+    // Cypher and artifact upkeep off: the card offers the depletion roll as a button.
+    const card = pending && automation("cypherUpkeep") ? await this.rollDepletion(pending) : pending;
+    const rolled = !!card && !card.pending;
+    return ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
       content: await renderArtifactCard(this, card),
-      sound: roll ? CONFIG.sounds.dice : undefined,
+      sound: rolled ? CONFIG.sounds.dice : undefined,
       flags: card ? { [SYSTEM_ID]: { depletion: card } } : {}
     });
+  }
+
+  /**
+   * Roll an artifact's depletion die for a card. A depleted result still works but is the last use,
+   * so the artifact is marked `depleted` (never deleted).
+   * @param {object} card  The `depletion` flag, waiting for its roll.
+   * @returns {Promise<object>}  The card with the roll.
+   */
+  async rollDepletion(card) {
+    const roll = await new Roll(card.die).evaluate();
+    const depleted = isDepleted(roll.total, card);
     if (depleted) await this.update({ "system.depleted": true });
-    return message;
+    return { ...card, dice: [roll.total], depleted, pending: false };
   }
 
   /**
