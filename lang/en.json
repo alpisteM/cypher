@@ -815,6 +815,7 @@
       "notRollable": "This item can't be rolled.",
       "maxEffort": "Effort is already at its maximum of 6.",
       "effortScore": "That's more Effort than the character's Effort score.",
+      "benefitsApplied": "Those benefits were already applied.",
       "notEnoughPoints": "Not enough points in that Pool.",
       "cannotRally": "This wound can't be rallied.",
       "noWound": "No wound of that severity.",
@@ -875,6 +876,8 @@
       "Rerolled": "Rerolled a {die}; keeping {kept}."
     },
     "Sheet": {
+      "ApplyBenefits": "Apply benefits: {name}",
+      "ApplyBenefitsHint": "Added without its benefits. Choose its options and add its Pools, Edge, wounds, skills and abilities.",
       "Label": "Cypher Sheet",
       "Details": "Details",
       "Tab": {

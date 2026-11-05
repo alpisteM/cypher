@@ -52,7 +52,12 @@ import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
 import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
 import { applyCreation } from "./creation.mjs";
 import * as progress from "./progress.mjs";
-import { applySentenceItem, removeSentenceItem } from "./sentence.mjs";
+import {
+  addSentenceItem,
+  applySentenceBenefits,
+  applySentenceItem,
+  removeSentenceItem
+} from "./sentence.mjs";
 import { SYSTEM_ID, automation, getSetting } from "../settings.mjs";
 
 /**
@@ -1114,6 +1119,29 @@ export default class CypherActor extends Actor {
   async applySentenceItem(source, choices = {}) {
     if (!this.#requireCharacter()) return null;
     return applySentenceItem(this, source, choices);
+  }
+
+  /**
+   * Add a descriptor, species, type or focus without its benefits (Apply character options off).
+   * @param {Item} source
+   * @returns {Promise<Item|null>}
+   */
+  async addSentenceItem(source) {
+    if (!this.#requireCharacter()) return null;
+    return addSentenceItem(this, source);
+  }
+
+  /**
+   * Apply the benefits of a sentence item added without them. Refused once applied.
+   * @param {Item} item  An embedded descriptor, species, type or focus.
+   * @param {import("./sentence.mjs").SentenceChoices} [choices]
+   * @returns {Promise<Item|null>}
+   */
+  async applySentenceBenefits(item, choices = {}) {
+    if (!this.#requireCharacter()) return null;
+    const applied = await applySentenceBenefits(this, item, choices);
+    if (!applied) this.#warn("CYPHER.Warning.benefitsApplied");
+    return applied;
   }
 
   /**
