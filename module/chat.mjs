@@ -433,6 +433,10 @@ function onRenderMessage(message, html) {
       if (!taker || taker.uuid === button.dataset.actor) button.remove();
     }
   }
+  // A used cypher's Remove button goes once it is removed (the card's content keeps the button).
+  if (message.getFlag(SYSTEM_ID, "used")?.removed) {
+    for (const button of html.querySelectorAll('[data-card-action="removeCypher"]')) button.remove();
+  }
   const buttons = html.querySelectorAll("[data-card-action]");
   const actor = buttons.length ? cardActor(message) : null;
   for (const button of buttons) {

@@ -11,6 +11,22 @@
   {{/each}}
   {{#if lastUse}}<p class="cypher-card-last-use"><strong>{{localize "CYPHER.Card.LastUse"}}</strong></p>{{/if}}
   {{#if description}}<div class="cypher-card-description">{{{description}}}</div>{{/if}}
+  {{#if remove}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="removeCypher" data-visible="owner">
+        <i class="fa-solid fa-trash" inert></i>
+        {{localize "CYPHER.Card.Apply.RemoveCypher"}}
+      </button>
+    </div>
+  {{/if}}
+  {{#if rollDepletion}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="rollDepletion" data-visible="owner">
+        <i class="fa-solid fa-dice" inert></i>
+        {{localize "CYPHER.Card.Apply.RollDepletion"}}
+      </button>
+    </div>
+  {{/if}}
   {{#if lastUse}}
     {{#if canReroll}}
       <div class="cypher-card-buttons">

@@ -817,6 +817,8 @@
       "effortScore": "That's more Effort than the character's Effort score.",
       "tierNotComplete": "The tier isn't complete: buy its four advancements first.",
       "benefitsApplied": "Those benefits were already applied.",
+      "cypherGone": "That cypher was already removed.",
+      "itemGone": "That item no longer exists.",
       "notEnoughPoints": "Not enough points in that Pool.",
       "cannotRally": "This wound can't be rallied.",
       "noWound": "No wound of that severity.",
@@ -983,6 +985,7 @@
       "DepletedArtifactHint": "Depleted: this artifact can't be used any more.",
       "ShieldBroken": "Broken",
       "UseCypherConfirm": "Use {name}? It is used up and removed.",
+      "UseCypherConfirmKeep": "Use {name}? The card offers to remove it once used up.",
       "And": "and",
       "ReplaceSentence": "Replace",
       "ReplaceSentenceHint": "This replaces the following, and takes back what they gave the character:",
@@ -1020,7 +1023,10 @@
       "Apply": "Apply"
     },
     "Card": {
+      "DepletionDie": "Depletion: {die}, not rolled yet",
       "Apply": {
+        "RemoveCypher": "Remove cypher",
+        "RollDepletion": "Roll depletion",
         "AdvanceTier": "Advance to tier {tier}",
         "Recovery": "Apply recovery",
         "RecoveryPoints": "Not applied yet: {points} points to place.",

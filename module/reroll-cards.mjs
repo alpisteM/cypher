@@ -48,6 +48,7 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @property {number[]} dice    Every roll so far.
  * @property {boolean} depleted
  * @property {{die: number, by: string}[]} rerolls
+ * @property {boolean} [pending]  Cypher and artifact upkeep off: not rolled yet, waiting for its button.
  */
 
 /**
@@ -108,7 +109,8 @@ export function renderRecoveryCard(card) {
 export async function renderArtifactCard(item, card) {
   const details = [];
   if (item.system.level) details.push(game.i18n.format("CYPHER.Card.Level", { level: item.system.level }));
-  if (card) {
+  if (card?.pending) details.push(game.i18n.format("CYPHER.Card.DepletionDie", { die: card.die }));
+  else if (card) {
     const { die } = rerollDepletion(card.dice, card);
     details.push(game.i18n.format("CYPHER.Card.DepletionRoll", { die: card.die, total: die }));
   }
@@ -117,6 +119,7 @@ export async function renderArtifactCard(item, card) {
     action: "CYPHER.Card.UsedArtifact",
     details,
     rerolls: card?.rerolls ?? [],
+    rollDepletion: !!card?.pending,
     lastUse: !!card?.depleted,
     canReroll: !!card?.depleted,
     description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description, {
@@ -293,6 +296,54 @@ const ACTIONS = {
       ui.notifications.info(game.i18n.format("CYPHER.Notify.Rerolled", { die, kept }));
       const message = game.messages.get(messageId);
       if (ask && cardActor(message)?.isOwner) distributeFromCard(message);
+    }
+  },
+
+  /** Roll a depletion left to its button (Cypher and artifact upkeep off). */
+  rollDepletion: {
+    once: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      const card = message.getFlag(SYSTEM_ID, "depletion");
+      return !!card?.pending && (user.isGM || owns(cardActor(message), user));
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message) {
+      return queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "depletion");
+        if (!card?.pending) throw new Error("CYPHER.Warning.notAllowed");
+        const item = await fromUuid(card.item);
+        if (!item) throw new Error("CYPHER.Warning.itemGone");
+        const next = await item.rollDepletion(card);
+        await message.update({
+          content: await renderArtifactCard(item, next),
+          [`flags.${SYSTEM_ID}.depletion`]: next
+        });
+      });
+    }
+  },
+
+  /** Remove a used cypher (Cypher and artifact upkeep off). One already gone only marks the card. */
+  removeCypher: {
+    once: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      const used = message.getFlag(SYSTEM_ID, "used");
+      return !!used && !used.removed && (user.isGM || owns(cardActor(message), user));
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message) {
+      return queueCardWrite(message, async () => {
+        const used = message.getFlag(SYSTEM_ID, "used");
+        if (!used || used.removed) throw new Error("CYPHER.Warning.notAllowed");
+        const item = await fromUuid(used.item);
+        if (item) await item.removeUsed();
+        await message.update({ [`flags.${SYSTEM_ID}.used.removed`]: true });
+        return { gone: !item };
+      });
+    },
+    notify({ gone }) {
+      if (gone) ui.notifications.warn("CYPHER.Warning.cypherGone", { localize: true });
     }
   },
 
