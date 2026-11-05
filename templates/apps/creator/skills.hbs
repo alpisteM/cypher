@@ -3,6 +3,7 @@
     {{#each skillNames as |name|}}<option value="{{name}}"></option>{{/each}}
   </datalist>
   <p>{{localize "CYPHER.Creator.SkillsHint"}}</p>
+  {{#if plan.realWorld}}<p class="hint">{{localize "CYPHER.Creator.WeaponExceptionHint"}}</p>{{/if}}
   <div class="form-group">
     <label>{{localize "CYPHER.Creator.BackgroundSkill"}}</label>
     <div class="form-fields">

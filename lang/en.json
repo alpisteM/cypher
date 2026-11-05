@@ -1281,6 +1281,11 @@
     },
     "Creator": {
       "Title": "Create Character: {name}",
+      "RealWorld": "Real World character",
+      "RealWorldHint": "A descriptor and a profession, with no type or focus.",
+      "ProfessionName": "Profession",
+      "ProfessionSkill": "Profession skill",
+      "WeaponExceptionHint": "To use one kind of weapon without its hindrance, leave one starting skill blank and turn on Inability cancelled on those weapons' sheets.",
       "Step": {
         "sentence": "1. Sentence",
         "pools": "2. Pools",
@@ -1339,6 +1344,8 @@
         "missingSecondDescriptor": "The species gives a second descriptor, but only one is chosen.",
         "missingType": "No type chosen.",
         "missingFocus": "No focus chosen.",
+        "missingProfession": "No profession entered.",
+        "missingProfessionSkill": "No profession skill entered.",
         "extraPoints": "The 6 extra Pool points are not all spent (or too many are).",
         "duplicateSkill": "Starting skills must all be different.",
         "overlappingSkill": "A starting skill is already trained by your sentence; at tier 1 a skill can't be specialized this way.",
