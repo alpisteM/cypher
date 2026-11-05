@@ -1,4 +1,4 @@
-import { canBuyAdvancement } from "../../rules/advancement.mjs";
+import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
 import { armorEffects } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
 import { rallyCost, recoveryFormula, restChoice, unusedRecoveries } from "../../rules/recovery.mjs";
@@ -54,7 +54,8 @@ export default class CharacterSheet extends CypherActorSheet {
       newArc: CharacterSheet.#onNewArc,
       arcEvent: CharacterSheet.#onArcEvent,
       openCreator: CharacterSheet.#onOpenCreator,
-      applyBenefits: CharacterSheet.#onApplyBenefits
+      applyBenefits: CharacterSheet.#onApplyBenefits,
+      advanceTier: CharacterSheet.#onAdvanceTier
     }
   };
 
@@ -372,6 +373,8 @@ export default class CharacterSheet extends CypherActorSheet {
             key === "other" && bought ? CYPHER.advancementOthers[system.advancements.otherChoice] : null
         };
       }),
+      // Advance tier off: the step waits for this button once the tier is complete.
+      advanceTo: this.actor.isOwner && tierComplete(system.advancements) ? system.tier + 1 : null,
       pending: {
         ...pending,
         any: this.actor.isOwner && pending.focus + pending.genre > 0,
@@ -731,6 +734,13 @@ export default class CharacterSheet extends CypherActorSheet {
    */
   static async #onBuyAdvancement(_event, target) {
     await buyAdvancementFlow(this.actor, target.dataset.key);
+  }
+
+  /**
+   * @this {CharacterSheet}
+   */
+  static async #onAdvanceTier() {
+    await this.actor.advanceTier();
   }
 
   /**

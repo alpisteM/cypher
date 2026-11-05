@@ -31,6 +31,13 @@
       </ul>
       {{formGroup systemFields.advancements.fields.otherChoice value=systemSource.advancements.otherChoice localize=true}}
     {{/if}}
+    {{#if advanceTo}}
+      <div class="pending">
+        <button type="button" class="cy-button cy-button--primary" data-action="advanceTier">
+          <i class="fa-solid fa-stairs" inert></i> {{localize "CYPHER.Card.Apply.AdvanceTier" tier=advanceTo}}
+        </button>
+      </div>
+    {{/if}}
     {{#if pending.any}}
       <div class="pending">
         {{#if pending.focus}}

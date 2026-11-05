@@ -1048,6 +1048,35 @@ const ACTIONS = {
   },
 
   /**
+   * Advance a tier from the progress card of its fourth advancement (Advance tier off). Refused once
+   * the character is past that tier, by this button or the sheet's.
+   */
+  advanceTier: {
+    once: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      const advance = message.getFlag(SYSTEM_ID, "advanceTier");
+      return !!advance && !advance.done && (user.isGM || owns(cardActor(message), user));
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const advance = message.getFlag(SYSTEM_ID, "advanceTier");
+        const actor = cardActor(message);
+        if (!advance || advance.done || actor?.system.tier + 1 !== advance.tier) {
+          throw new Error("CYPHER.Warning.tierNotComplete");
+        }
+        const advanced = await actor.advanceTier();
+        if (!advanced) return;
+        const done = { ...advance, done: true };
+        await message.update({
+          content: await renderTemplate(CHAT_TEMPLATES.progress, { ...advance.card, advanceTo: null }),
+          [`flags.${SYSTEM_ID}.advanceTier`]: done
+        });
+      })
+  },
+
+  /**
    * Spend a cost left pending on a card (Spend costs off). Recomputed from the card's current outcome,
    * so a reroll to a 20 leaves nothing to spend. Edge was already counted in the cost.
    */

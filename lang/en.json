@@ -815,6 +815,7 @@
       "notRollable": "This item can't be rolled.",
       "maxEffort": "Effort is already at its maximum of 6.",
       "effortScore": "That's more Effort than the character's Effort score.",
+      "tierNotComplete": "The tier isn't complete: buy its four advancements first.",
       "benefitsApplied": "Those benefits were already applied.",
       "notEnoughPoints": "Not enough points in that Pool.",
       "cannotRally": "This wound can't be rallied.",
@@ -1020,6 +1021,7 @@
     },
     "Card": {
       "Apply": {
+        "AdvanceTier": "Advance to tier {tier}",
         "Recovery": "Apply recovery",
         "RecoveryPoints": "Not applied yet: {points} points to place.",
         "RecoveryWounds": "Not applied yet: {points} points to place, and the rest removes {wounds}.",

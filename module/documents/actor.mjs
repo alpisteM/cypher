@@ -49,6 +49,7 @@ import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, undoHit } from "../rules/defense-card.mjs";
 import { damagePool, desperateAction, healWounds, takeWounds } from "../rules/wounds.mjs";
 import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
+import { tierComplete } from "../rules/advancement.mjs";
 import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
 import { applyCreation } from "./creation.mjs";
 import * as progress from "./progress.mjs";
@@ -59,6 +60,9 @@ import {
   removeSentenceItem
 } from "./sentence.mjs";
 import { SYSTEM_ID, automation, getSetting } from "../settings.mjs";
+
+/** Characters advancing a tier right now, so two clicks can't advance twice. */
+const ADVANCING = new Set();
 
 /**
  * Actor document for Cypher. Data lives in the type data models; this class holds the
@@ -1060,6 +1064,24 @@ export default class CypherActor extends Actor {
    */
   get pendingAbilities() {
     return progress.pendingAbilities(this);
+  }
+
+  /**
+   * Advance to the next tier once all four advancements of this one are bought (Advance tier off: the
+   * progress card or the sheet's button).
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async advanceTier() {
+    if (!this.#requireCharacter()) return null;
+    if (!tierComplete(this.system.advancements) || ADVANCING.has(this.uuid)) {
+      return this.#warn("CYPHER.Warning.tierNotComplete");
+    }
+    ADVANCING.add(this.uuid);
+    try {
+      return await progress.advanceTier(this);
+    } finally {
+      ADVANCING.delete(this.uuid);
+    }
   }
 
   /**
