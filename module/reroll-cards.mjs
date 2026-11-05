@@ -32,6 +32,11 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @property {Record<string, number>} restored  Points placed, by Pool.
  * @property {Record<string, number>} removed   Wounds the rest removed, by severity.
  * @property {{die: number, by: string}[]} rerolls
+ * @property {boolean} [applyPending]          Apply recovery results off: nothing placed or removed yet.
+ * @property {Record<string, number>} [preview] Wounds the rest would remove, when rolled.
+ * @property {boolean} [majorSuccess]          A ten-hour rest's Might task succeeded.
+ * @property {string|null} [choice]            Which wounds a one- or ten-hour rest removes.
+ * @property {Record<string, number>|null} [allocation]  Points per Pool chosen before the roll.
  */
 
 /**
@@ -65,9 +70,12 @@ export function renderRecoveryCard(card) {
   const restored = list(Object.entries(card.restored))
     .map(([stat, amount]) => `${game.i18n.localize(CONFIG.CYPHER.stats[stat])} +${amount}`)
     .join(", ");
-  const removed = list(Object.entries(card.removed))
-    .map(([severity, amount]) => `${amount} ${woundLabel(severity)}`)
-    .join(", ");
+  const wounds = values =>
+    list(Object.entries(values))
+      .map(([severity, amount]) => `${amount} ${woundLabel(severity)}`)
+      .join(", ");
+  const removed = wounds(card.removed);
+  const preview = card.applyPending ? wounds(card.preview ?? {}) : "";
   return renderTemplate(CHAT_TEMPLATES.recovery, {
     title: game.i18n.format("CYPHER.RecoveryCard.Title", { recovery: recoveryName(card.key) }),
     roll: game.i18n.format("CYPHER.RecoveryCard.Roll", {
@@ -78,6 +86,13 @@ export function renderRecoveryCard(card) {
     rerolls: card.rerolls,
     restored,
     removed: removed && game.i18n.format("CYPHER.RecoveryCard.Removed", { wounds: removed }),
+    applyPending: !!card.applyPending,
+    applyText:
+      card.applyPending &&
+      game.i18n.format(preview ? "CYPHER.Card.Apply.RecoveryWounds" : "CYPHER.Card.Apply.RecoveryPoints", {
+        points: card.points,
+        wounds: preview
+      }),
     pending: card.pending,
     lost: card.lost,
     canReroll: canRerollRecovery(card.dice)
@@ -198,6 +213,36 @@ const ACTIONS = {
     }
   },
 
+  /**
+   * Apply a recovery left pending (Apply recovery results off): its points and wounds, against the
+   * character now. Points no Pool can take right away wait for Distribute, as after a roll.
+   */
+  applyRecovery: {
+    once: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      return !!message.getFlag(SYSTEM_ID, "recovery")?.applyPending && owns(cardActor(message), user);
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message) {
+      return queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "recovery");
+        if (!card?.applyPending) throw new Error("CYPHER.Warning.notAllowed");
+        const applied = await cardActor(message).applyRecoveryCard(card);
+        const next = { ...card, ...applied, applyPending: false };
+        await message.update({
+          content: await renderRecoveryCard(next),
+          [`flags.${SYSTEM_ID}.recovery`]: next
+        });
+        return { messageId: message.id, ask: next.pending > 0 };
+      });
+    },
+    notify({ messageId, ask }) {
+      const message = game.messages.get(messageId);
+      if (ask && cardActor(message)?.isOwner) distributeFromCard(message);
+    }
+  },
+
   /** Reroll a recovery for 1 XP. A better die adds the difference to the points still to place. */
   rerollRecovery: {
     collect: (_button, message) => rerollPayer(message),
@@ -214,6 +259,16 @@ const ACTIONS = {
         const roll = await new Roll("1d6").evaluate();
         const dice = [...card.dice, roll.total];
         const best = rerollRecovery({ dice, tier: card.tier, bonus: card.bonus, points: card.points });
+        const rerolls = [...card.rerolls, { die: roll.total, by: payer.name }];
+        // Nothing placed yet: the better points wait for Apply recovery.
+        if (card.applyPending) {
+          const next = { ...card, dice, points: best.points, rerolls };
+          await message.update({
+            content: await renderRecoveryCard(next),
+            [`flags.${SYSTEM_ID}.recovery`]: next
+          });
+          return { die: roll.total, kept: best.die, messageId: message.id, ask: false };
+        }
         const actor = cardActor(message);
         const next = await writeRecovery(
           message,
@@ -222,7 +277,7 @@ const ACTIONS = {
             ...card,
             dice,
             points: best.points,
-            rerolls: [...card.rerolls, { die: roll.total, by: payer.name }]
+            rerolls
           },
           placeRecovery(actor.system.pools, card.pending + best.extra)
         );

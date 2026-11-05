@@ -878,6 +878,9 @@ export default class CypherActor extends Actor {
     const roll = await new Roll("1d6 + @tier + @bonus", { tier, bonus }).evaluate();
     const die = roll.dice[0].total;
     const points = recoveryPoints(die, tier, bonus);
+    // Apply recovery results off: the recovery is used now, the points and wounds wait for the card's
+    // Apply recovery button, which works them out against the character then.
+    const apply = automation("recoveryResults");
     const placed = placeRecovery(pools, points, allocation);
 
     // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
@@ -895,6 +898,36 @@ export default class CypherActor extends Actor {
     const removed = Object.fromEntries(
       Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
     );
+
+    if (!apply) {
+      await this.update({ [`system.recoveries.${key}`]: true });
+      const none = values => Object.fromEntries(Object.keys(values).map(k => [k, 0]));
+      const card = {
+        key,
+        tier,
+        bonus,
+        dice: [die],
+        points,
+        pending: 0,
+        lost: 0,
+        restored: none(placed.restored),
+        removed: none(removed),
+        rerolls: [],
+        applyPending: true,
+        // What the button removes is worked out again on the click; this is what it would remove now.
+        preview: removed,
+        majorSuccess,
+        choice: choice ?? null,
+        allocation: allocation ?? null
+      };
+      await ChatMessage.implementation.create({
+        speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+        content: await renderRecoveryCard(card),
+        sound: CONFIG.sounds.dice,
+        flags: { [SYSTEM_ID]: { recovery: card } }
+      });
+      return { key, points, applyPending: true };
+    }
 
     await this.update({
       [`system.recoveries.${key}`]: true,
@@ -923,6 +956,31 @@ export default class CypherActor extends Actor {
     });
     if (placed.pending) await distributeFromCard(message);
     return { key, points, ...placed, wounds };
+  }
+
+  /**
+   * Apply a recovery card left pending (Apply recovery results off): place its points and remove the
+   * wounds of its rest, worked out against the character now, since the Pools may have changed since
+   * the roll. The card's points count a reroll made in the meantime.
+   * @param {object} card  The `recovery` flag.
+   * @returns {Promise<{pending: number, lost: number, restored: Record<string, number>, removed: Record<string, number>}>}
+   */
+  async applyRecoveryCard(card) {
+    const placed = placeRecovery(this.system.pools, card.points, card.allocation ?? undefined);
+    const wounds = restWounds(card.key, this.system.wounds, {
+      choice: card.choice ?? undefined,
+      majorSuccess: !!card.majorSuccess
+    });
+    const removed = Object.fromEntries(
+      Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
+    );
+    await this.update({
+      ...Object.fromEntries(
+        Object.entries(placed.pools).map(([s, p]) => [`system.pools.${s}.value`, p.value])
+      ),
+      ...this.#woundUpdate(wounds)
+    });
+    return { pending: placed.pending, lost: placed.lost, restored: placed.restored, removed };
   }
 
   /**
