@@ -892,6 +892,16 @@ export default class CypherActor extends Actor {
   }
 
   /**
+   * Take the free genre pick of a Real World character, which is a skill.
+   * @param {string} name  The skill.
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async pickGenreSkill(name) {
+    if (!this.#requireCharacter()) return null;
+    return progress.pickGenreSkill(this, name);
+  }
+
+  /**
    * Start a character arc (the first one is free, later ones cost 1 XP).
    * @param {{name: string, description?: string}} arc
    * @returns {Promise<ChatMessage|null>}
