@@ -1017,6 +1017,7 @@
     },
     "Card": {
       "Apply": {
+        "NotApplied": "{text} · not applied yet",
         "TakeWound": "Take {wound} wound",
         "ShieldTakes": "{shield} takes it",
         "TakePool": "Take {amount} {pool} damage",

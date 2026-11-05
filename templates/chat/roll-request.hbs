@@ -38,6 +38,19 @@
               {{defense.label}}
             </button>
           {{/each}}
+          {{#each row.apply as |button|}}
+            <button
+              type="button"
+              class="cy-button"
+              data-card-action="applyDefense"
+              data-choice="{{button.choice}}"
+              data-actor="{{row.uuid}}"
+              data-visible="defender"
+            >
+              <i class="{{button.icon}}" inert></i>
+              {{button.label}}
+            </button>
+          {{/each}}
           {{#if row.reveal}}
             <button type="button" class="cy-button" data-card-action="requestReveal" data-actor="{{row.uuid}}" data-visible="gm">
               <i class="fa-solid fa-eye" inert></i>

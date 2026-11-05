@@ -123,3 +123,19 @@ export function defenseChoices(attack, { shield = false } = {}) {
   if (attack?.stat) return ["stat", "none"];
   return ["block", "dodge", ...(shield ? ["shield"] : []), "none"];
 }
+
+/**
+ * Two parts of a hit together, as `hitTaken` measures them: a pending defense applies its wound and its
+ * Pool damage with separate buttons, and Take the attack gives back the sum.
+ * @param {{wounds: Record<string, number>, pool: number}|null} a  Null when nothing was applied yet.
+ * @param {{wounds: Record<string, number>, pool: number}} b
+ * @returns {{wounds: Record<string, number>, pool: number}}
+ */
+export function addHits(a, b) {
+  return {
+    wounds: Object.fromEntries(
+      SEVERITIES.map(severity => [severity, (a?.wounds[severity] ?? 0) + (b?.wounds[severity] ?? 0)])
+    ),
+    pool: (a?.pool ?? 0) + (b?.pool ?? 0)
+  };
+}

@@ -10,6 +10,7 @@ import TaskRoll from "./rolls/task-roll.mjs";
 import { defenseApplication, defenseDone, openDefenseChoices, pendingCost } from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
+  addHits,
   canTakeAttack,
   defenseChoices,
   getResult,
@@ -20,7 +21,7 @@ import {
 import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
 import { hitDamage } from "./rules/task.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
-import { SYSTEM_ID } from "./settings.mjs";
+import { SYSTEM_ID, automation } from "./settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -172,6 +173,69 @@ const DEFENSE_CHOICE_ICONS = {
   pool: "fa-solid fa-droplet"
 };
 
+/**
+ * The current success of a defense left pending on a result card: the defense roll's card decides, so
+ * a reroll there counts. Not defending (no card) is a failure.
+ * @param {{messageId?: string|null, success?: boolean}} apply
+ * @returns {boolean}
+ */
+export function applySuccess(apply) {
+  const message = apply.messageId ? game.messages.get(apply.messageId) : null;
+  const success = message ? messageTask(message)?.outcome?.success : undefined;
+  return typeof success === "boolean" ? success : !!apply.success;
+}
+
+/**
+ * A result row as it stands now: a defense left pending shows the wound its roll lets through now.
+ * @param {import("./rules/defense-card.mjs").DefenseResult|null} result
+ * @returns {object|null}
+ */
+export function currentResult(result) {
+  if (!result?.apply || result.shield) return result;
+  const now = defenseApplication({ ...result.apply, success: applySuccess(result.apply) });
+  return { ...result, outcome: now.outcome, wound: now.wound };
+}
+
+/**
+ * The apply buttons of a result row (Apply defense results off), until someone takes the attack.
+ * @param {object|null} result
+ * @returns {{choice: string, icon: string, label: string}[]}
+ */
+export function resultApplyButtons(result) {
+  if (!result?.apply || result.pending || result.takenBy) return [];
+  return defenseButtons(result.apply, applySuccess(result.apply), fromUuidSync(result.actor));
+}
+
+/**
+ * A row's text, marked while part of it is still to apply.
+ * @param {string} text
+ * @param {object[]} buttons  From `resultApplyButtons`.
+ * @returns {string}
+ */
+export function pendingResultText(text, buttons) {
+  return buttons.length ? game.i18n.format("CYPHER.Card.Apply.NotApplied", { text }) : text;
+}
+
+/**
+ * The fields of a pending defense on a result card, built on the GM's side from the card's attack: only
+ * the shield, the defense roll's card and its success come from the defender.
+ * @param {string} defense
+ * @param {object} attack
+ * @param {{shieldId?: string|null, messageId?: string|null, success?: boolean}} [from]
+ * @returns {object}
+ */
+export function pendingApply(defense, attack, { shieldId = null, messageId = null, success = false } = {}) {
+  return {
+    defense,
+    wound: attack.wound || null,
+    poolDamage: attackPoolDamage(attack) ?? null,
+    shieldId: typeof shieldId === "string" ? shieldId : null,
+    messageId: typeof messageId === "string" ? messageId : null,
+    success: !!success,
+    done: { wound: false, pool: false }
+  };
+}
+
 /** Icons of the defense buttons on an NPC attack card. */
 export const DEFENSE_ICONS = {
   block: "fa-solid fa-hand",
@@ -296,11 +360,16 @@ export function renderAttackCard(card) {
         icon: DEFENSE_ICONS[key],
         label: defenseLabel(key, attack)
       }));
-  const results = Object.values(card.results ?? {}).map(result => ({
-    actor: result.actor,
-    text: resultText(result, attack),
-    takeable: canTakeAttack(result)
-  }));
+  const results = Object.values(card.results ?? {}).map(stored => {
+    const result = currentResult(stored);
+    const apply = resultApplyButtons(stored);
+    return {
+      actor: result.actor,
+      text: pendingResultText(resultText(result, attack), apply),
+      takeable: canTakeAttack(result),
+      apply
+    };
+  });
   return renderTemplate(CHAT_TEMPLATES.npcAttack, {
     title,
     details,
@@ -346,6 +415,7 @@ export function cardActor(message) {
  * - `data-visible="gm"`: only the GM.
  * - `data-visible="owner"`: owners of the card's actor and the GM.
  * - `data-visible="player"`: anyone (the action checks what they can do).
+ * - `data-visible="defender"`: owners of the actor in `data-actor` and the GM.
  * @param {ChatMessage} message
  * @param {HTMLElement} html
  */
@@ -368,7 +438,11 @@ function onRenderMessage(message, html) {
   for (const button of buttons) {
     const visible = button.dataset.visible;
     const allowed =
-      game.user.isGM || visible === "player" || (visible === "owner" && actor?.isOwner) || false;
+      game.user.isGM ||
+      visible === "player" ||
+      (visible === "owner" && actor?.isOwner) ||
+      (visible === "defender" && fromUuidSync(button.dataset.actor)?.isOwner) ||
+      false;
     if (!allowed) {
       button.remove();
       continue;
@@ -460,7 +534,8 @@ async function onDefend(event, message) {
       outcome: result.outcome,
       wound: result.wound || null,
       shield: !!result.shield,
-      hit: result.hit ?? null
+      hit: result.hit ?? null,
+      apply: result.apply ?? null
     });
   } catch (error) {
     // A failure after the claim stays claimed (a wound may already be taken); the GM can reset it.
@@ -501,10 +576,15 @@ export async function rollAttackDefense(defender, defense, card, shield, { task,
   const wound = attack.wound || null;
   if (defense === "none") {
     if (defer) return { deferred: true };
+    // Apply defense results off: the card's row offers the hit as buttons.
+    if (!automation("defenseResults") && (wound || poolDamage)) {
+      return { outcome: "taken", wound, shield: false, hit: null, apply: pendingApply("none", attack) };
+    }
     const hit = await defender.applyHit({ wound, poolDamage });
     return { outcome: "taken", wound, shield: false, hit };
   }
-  const options = { difficulty, wound, area: attack.area, poolDamage, task, defer };
+  // The apply buttons, if any, go on this card's row, not on the defense roll's card.
+  const options = { difficulty, wound, area: attack.area, poolDamage, task, defer, pendingCard: false };
   let result;
   if (defense === "stat") result = await defender.rollDefense("stat", { ...options, stat: attack.stat });
   else if (defense === "shield")
@@ -513,6 +593,13 @@ export async function rollAttackDefense(defender, defense, card, shield, { task,
   // An attack with neither a wound nor Pool damage still records whether the defense held.
   if (result && !defer && !result.outcome) {
     result.outcome = defenseOutcome(null, null, result.roll.outcome.success);
+  }
+  if (result?.pending) {
+    result.apply = pendingApply(defense, attack, {
+      shieldId: result.pending.shieldId,
+      messageId: result.roll.messageId,
+      success: result.roll.outcome.success
+    });
   }
   return result;
 }
@@ -628,6 +715,62 @@ const ATTACK_CARD = {
   render: renderAttackCard,
   takenKey: "CYPHER.Warning.alreadyDefended"
 };
+
+/** Other cards with one result per character that can hold a pending defense (`apply`). */
+const RESULT_CARDS = [];
+
+/**
+ * Let a card module's result rows use the apply buttons of a pending defense.
+ * @param {ResultCard} card
+ */
+export function registerResultCard(card) {
+  RESULT_CARDS.push(card);
+}
+
+/**
+ * The result card a message holds, if any.
+ * @param {ChatMessage} message
+ * @returns {ResultCard|null}
+ */
+function resultCardOf(message) {
+  return [ATTACK_CARD, ...RESULT_CARDS].find(card => message.getFlag(SYSTEM_ID, card.flag)) ?? null;
+}
+
+/**
+ * Apply one choice of a defense left pending on a result card's row. The row keeps the hit, so Take
+ * the attack can give it back, and the choices done.
+ * @param {ChatMessage} message
+ * @param {{actor: string, choice: string}} data
+ * @returns {Promise<true>}
+ */
+function applyResultDefense(message, { actor, choice }) {
+  return queueCardWrite(message, async () => {
+    const target = resultCardOf(message);
+    const card = message.getFlag(SYSTEM_ID, target.flag);
+    const result = getResult(card.results, actor);
+    if (!resultApplyButtons(result).some(button => button.choice === choice)) {
+      throw new Error("CYPHER.Warning.notAllowed");
+    }
+    const success = applySuccess(result.apply);
+    const hit = await fromUuidSync(actor).applyDefenseChoice(result.apply, success, choice);
+    const now = defenseApplication({ ...result.apply, success });
+    const shield = choice === "shield";
+    const changed = {
+      ...result,
+      outcome: shield ? "avoided" : now.outcome,
+      wound: shield ? null : now.wound,
+      shield: shield || !!result.shield,
+      hit: addHits(result.hit, hit),
+      apply: { ...result.apply, done: defenseDone(result.apply.done, choice) }
+    };
+    const key = resultKey(actor);
+    await message.update({
+      content: await target.render({ ...card, results: { ...card.results, [key]: changed } }),
+      [`flags.${SYSTEM_ID}.${target.flag}.results.${key}`]: changed
+    });
+    return true;
+  });
+}
 
 /** Results being written on this client (the GM's, for queries), keyed by message and actor. */
 const writing = new Set();
@@ -934,25 +1077,35 @@ const ACTIONS = {
    */
   applyDefense: {
     once: true,
-    collect: button => ({ choice: button.dataset.choice }),
-    allowed(message, user, { choice }) {
-      return (
-        DEFENSE_CHOICES.includes(choice) &&
-        !!messageTask(message)?.task.defensePending &&
-        (user.isGM || owns(cardActor(message), user))
-      );
+    collect: button => ({ choice: button.dataset.choice, actor: button.dataset.actor }),
+    allowed(message, user, { choice, actor }) {
+      if (!DEFENSE_CHOICES.includes(choice)) return false;
+      // A row of a result card (NPC attack, roll request): the defender's owners.
+      if (actor !== undefined) {
+        const target = typeof actor === "string" ? resultCardOf(message) : null;
+        const result = target && getResult(message.getFlag(SYSTEM_ID, target.flag).results, actor);
+        return !!result?.apply && !result.takenBy && (user.isGM || owns(fromUuidSync(actor), user));
+      }
+      return !!messageTask(message)?.task.defensePending && (user.isGM || owns(cardActor(message), user));
     },
-    local: (message, user) => message.isOwner && owns(cardActor(message), user),
-    run: (message, { choice }) =>
-      queueCardWrite(message, async () => {
-        const { task, outcome } = messageTask(message);
-        const pending = task.defensePending;
-        const actor = cardActor(message);
-        const open = defenseButtons(pending, outcome.success, actor).some(button => button.choice === choice);
-        if (!open) throw new Error("CYPHER.Warning.notAllowed");
-        await actor.applyDefenseChoice(pending, outcome.success, choice);
-        await patchTask(message, { defensePending: { ...pending, done: defenseDone(pending.done, choice) } });
-      })
+    local: (message, user, { actor }) =>
+      message.isOwner && owns(actor === undefined ? cardActor(message) : fromUuidSync(actor), user),
+    run: (message, { choice, actor }) =>
+      actor !== undefined
+        ? applyResultDefense(message, { actor, choice })
+        : queueCardWrite(message, async () => {
+            const { task, outcome } = messageTask(message);
+            const pending = task.defensePending;
+            const actor = cardActor(message);
+            const open = defenseButtons(pending, outcome.success, actor).some(
+              button => button.choice === choice
+            );
+            if (!open) throw new Error("CYPHER.Warning.notAllowed");
+            await actor.applyDefenseChoice(pending, outcome.success, choice);
+            await patchTask(message, {
+              defensePending: { ...pending, done: defenseDone(pending.done, choice) }
+            });
+          })
   },
 
   /**
@@ -1040,14 +1193,18 @@ const ACTIONS = {
       );
     },
     local: message => message.isOwner,
-    run: (message, { actor, defense, outcome, wound, shield, hit }, user) =>
+    run: (message, { actor, defense, outcome, wound, shield, hit, apply }, user) =>
       writeCardResult(message, ATTACK_CARD, actor, {
         user: user.id,
         defense,
         outcome,
         wound,
         shield: !!shield,
-        hit: hit ?? null
+        hit: hit ?? null,
+        // Apply defense results off: what the row's buttons apply, from the card's own attack.
+        ...(apply
+          ? { apply: pendingApply(defense, message.getFlag(SYSTEM_ID, "npcAttack").attack, apply) }
+          : {})
       })
   },
 
@@ -1070,17 +1227,20 @@ const ACTIONS = {
       return (
         character?.type === "character" &&
         owns(character, user) &&
-        canTakeAttack(getResult(card?.results, actor), taker)
+        canTakeAttack(currentResult(getResult(card?.results, actor)), taker)
       );
     },
     run: (message, { actor, taker }) =>
       queueCardWrite(message, async () => {
         const card = message.getFlag(SYSTEM_ID, "npcAttack");
         const result = getResult(card.results, actor);
-        if (!canTakeAttack(result, taker)) throw new Error("CYPHER.Warning.notAllowed");
+        if (!canTakeAttack(currentResult(result), taker)) throw new Error("CYPHER.Warning.notAllowed");
         const { attack } = card;
         const hitActor = fromUuidSync(actor);
-        const clean = hitActor ? await hitActor.restoreHit(result.hit, attack.poolDamage?.stat) : false;
+        // A hit left pending and never applied has nothing to give back; taking it hides its buttons.
+        const unapplied = !!result.apply && !result.hit;
+        const clean =
+          unapplied || (hitActor ? await hitActor.restoreHit(result.hit, attack.poolDamage?.stat) : false);
         const stepper = fromUuidSync(taker);
         await stepper.applyHit({ wound: attack.wound || null, poolDamage: attackPoolDamage(attack) });
         await stepper.takeWound("minor");
