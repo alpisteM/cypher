@@ -103,3 +103,15 @@ export function defenseDone(done = {}, choice) {
     pool: !!done.pool || choice === "pool" || choice === "shield"
   };
 }
+
+/**
+ * The success a result row's apply buttons use: the defense card's current one, so a reroll counts.
+ * Null while that card awaits the GM's verdict, so no button offers a wound yet. With no card (not
+ * defending, or a deleted card), the success stored on the row.
+ * @param {{found: boolean, success?: boolean|null, stored?: boolean}} options
+ * @returns {boolean|null}
+ */
+export function rowSuccess({ found, success, stored }) {
+  if (!found) return !!stored;
+  return typeof success === "boolean" ? success : null;
+}

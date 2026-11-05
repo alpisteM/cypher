@@ -7,7 +7,8 @@ import {
   defenseApplication,
   defenseDone,
   openDefenseChoices,
-  pendingCost
+  pendingCost,
+  rowSuccess
 } from "../module/rules/automation.mjs";
 
 describe("automation keys", () => {
@@ -214,5 +215,20 @@ describe("defenseDone", () => {
 
   it("keeps what was done before", () => {
     expect(defenseDone({ wound: true }, "pool")).toEqual({ wound: true, pool: true });
+  });
+});
+
+describe("rowSuccess", () => {
+  it("takes the defense card's current success", () => {
+    expect(rowSuccess({ found: true, success: true, stored: false })).toBe(true);
+  });
+
+  it("is null while the defense card awaits the GM's verdict", () => {
+    expect(rowSuccess({ found: true, success: null, stored: true })).toBeNull();
+  });
+
+  it("falls back to the stored success with no card (not defending, or a deleted card)", () => {
+    expect(rowSuccess({ found: false, success: undefined, stored: true })).toBe(true);
+    expect(rowSuccess({ found: false, stored: undefined })).toBe(false);
   });
 });

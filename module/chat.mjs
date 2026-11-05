@@ -7,7 +7,13 @@
  */
 import { proposePlayerIntrusion } from "./applications/player-intrusion.mjs";
 import TaskRoll from "./rolls/task-roll.mjs";
-import { defenseApplication, defenseDone, openDefenseChoices, pendingCost } from "./rules/automation.mjs";
+import {
+  defenseApplication,
+  defenseDone,
+  openDefenseChoices,
+  pendingCost,
+  rowSuccess
+} from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
   addHits,
@@ -175,14 +181,14 @@ const DEFENSE_CHOICE_ICONS = {
 
 /**
  * The current success of a defense left pending on a result card: the defense roll's card decides, so
- * a reroll there counts. Not defending (no card) is a failure.
+ * a reroll there counts. Not defending (no card) is a failure; null while the card awaits a verdict.
  * @param {{messageId?: string|null, success?: boolean}} apply
- * @returns {boolean}
+ * @returns {boolean|null}
  */
 export function applySuccess(apply) {
   const message = apply.messageId ? game.messages.get(apply.messageId) : null;
-  const success = message ? messageTask(message)?.outcome?.success : undefined;
-  return typeof success === "boolean" ? success : !!apply.success;
+  const found = message ? messageTask(message) : null;
+  return rowSuccess({ found: !!found, success: found?.outcome?.success, stored: apply.success });
 }
 
 /**
@@ -192,7 +198,10 @@ export function applySuccess(apply) {
  */
 export function currentResult(result) {
   if (!result?.apply || result.shield) return result;
-  const now = defenseApplication({ ...result.apply, success: applySuccess(result.apply) });
+  const success = applySuccess(result.apply);
+  // Awaiting the GM's verdict: nothing to show (or take) yet.
+  if (success === null) return { ...result, outcome: null, awaiting: true };
+  const now = defenseApplication({ ...result.apply, success });
   return { ...result, outcome: now.outcome, wound: now.wound };
 }
 
@@ -290,7 +299,9 @@ export function defenseLabel(defense, attack) {
  * @returns {string}
  */
 export function resultText(result, attack) {
-  if (result.pending) return game.i18n.format("CYPHER.NPCAttack.Result.Pending", { name: result.name });
+  if (result.pending || result.awaiting) {
+    return game.i18n.format("CYPHER.NPCAttack.Result.Pending", { name: result.name });
+  }
   if (result.takenBy) {
     return game.i18n.format("CYPHER.NPCAttack.Result.TakenBy", { name: result.name, taker: result.takenBy });
   }
@@ -1057,6 +1068,8 @@ const ACTIONS = {
    */
   advanceTier: {
     once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
     collect: () => ({}),
     allowed(message, user) {
       const advance = message.getFlag(SYSTEM_ID, "advanceTier");
@@ -1086,6 +1099,8 @@ const ACTIONS = {
    */
   spendCost: {
     once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
     collect: () => ({}),
     allowed: (message, user) => !!messageCost(message) && (user.isGM || owns(cardActor(message), user)),
     local: (message, user) => message.isOwner && owns(cardActor(message), user),
@@ -1110,6 +1125,8 @@ const ACTIONS = {
    */
   applyDefense: {
     once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
     collect: button => ({ choice: button.dataset.choice, actor: button.dataset.actor }),
     allowed(message, user, { choice, actor }) {
       if (!DEFENSE_CHOICES.includes(choice)) return false;

@@ -222,6 +222,8 @@ const ACTIONS = {
    */
   applyRecovery: {
     once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
     collect: () => ({}),
     allowed(message, user) {
       return !!message.getFlag(SYSTEM_ID, "recovery")?.applyPending && owns(cardActor(message), user);
@@ -302,6 +304,8 @@ const ACTIONS = {
   /** Roll a depletion left to its button (Cypher and artifact upkeep off). */
   rollDepletion: {
     once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
     collect: () => ({}),
     allowed(message, user) {
       const card = message.getFlag(SYSTEM_ID, "depletion");
@@ -326,6 +330,8 @@ const ACTIONS = {
   /** Remove a used cypher (Cypher and artifact upkeep off). One already gone only marks the card. */
   removeCypher: {
     once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
     collect: () => ({}),
     allowed(message, user) {
       const used = message.getFlag(SYSTEM_ID, "used");
