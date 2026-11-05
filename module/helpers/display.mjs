@@ -248,7 +248,7 @@ export function equipmentLayout(type) {
   return {
     weapon: {
       blocks: ["damage", "weight", "range"],
-      rest: ["price", "quantity", "families", "equipped"]
+      rest: ["price", "quantity", "families", "equipped", "inabilityCancelled"]
     },
     armor: { blocks: ["weight"], rest: ["price", "quantity", "equipped"] },
     equipment: { blocks: ["price", "quantity"], rest: ["shield", "equipped"] }

@@ -88,7 +88,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     cypher: ["kind", "powerLevel", "powerBoost", "nonstandard"],
     artifact: ["level", "depletion", "depleted", "quantity", "price"],
     equipment: ["shield", "equipped", "quantity", "price"],
-    weapon: ["weight", "families", "damage", "range", "equipped", "quantity", "price"],
+    weapon: ["weight", "families", "damage", "range", "equipped", "inabilityCancelled", "quantity", "price"],
     armor: ["weight", "equipped", "quantity", "price"]
   };
 

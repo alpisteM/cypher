@@ -225,7 +225,11 @@ export default class CypherActor extends Actor {
       const typeFamilies = this.itemTypes.type[0]?.system.weaponFamilies ?? [];
       rules.push(
         ...weaponRules(
-          { weight: weapon.system.weight, families: weapon.system.families },
+          {
+            weight: weapon.system.weight,
+            families: weapon.system.families,
+            inabilityCancelled: weapon.system.inabilityCancelled
+          },
           { weapons: proficiencies.weapons, typeFamilies }
         )
       );

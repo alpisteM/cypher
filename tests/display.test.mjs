@@ -212,7 +212,10 @@ describe("equipmentLayout", () => {
   it("leads gear with price and quantity", () =>
     expect(equipmentLayout("equipment").blocks).toEqual(["price", "quantity"]));
   it.each([
-    ["weapon", ["weight", "families", "damage", "range", "equipped", "quantity", "price"]],
+    [
+      "weapon",
+      ["weight", "families", "damage", "range", "equipped", "quantity", "price", "inabilityCancelled"]
+    ],
     ["armor", ["weight", "equipped", "quantity", "price"]],
     ["equipment", ["shield", "equipped", "quantity", "price"]]
   ])("loses no %s field", (type, fields) => {

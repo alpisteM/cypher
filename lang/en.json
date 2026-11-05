@@ -350,6 +350,10 @@
       },
       "Weapon": {
         "FIELDS": {
+          "inabilityCancelled": {
+            "label": "Inability cancelled",
+            "hint": "This weapon is used without the not-freely-used hindrance. No easing from training."
+          },
           "weight": {
             "label": "Weight"
           },
