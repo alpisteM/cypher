@@ -5,6 +5,8 @@ import {
   allAutomation,
   automationFlags,
   defenseApplication,
+  defenseDone,
+  openDefenseChoices,
   pendingCost
 } from "../module/rules/automation.mjs";
 
@@ -174,5 +176,43 @@ describe("defenseApplication", () => {
         poolDamage: { stat: "might", amount: 0 }
       }).poolDamage
     ).toBeNull();
+  });
+});
+
+describe("openDefenseChoices", () => {
+  const blocked = { wound: "minor", shield: true, poolDamage: { stat: "might", amount: 2 } };
+
+  it("offers the wound and the shield, and holds the Pool damage while the shield could avoid it", () => {
+    expect(openDefenseChoices(blocked, {})).toEqual(["wound", "shield"]);
+  });
+
+  it("offers the Pool damage once the wound was taken", () => {
+    expect(openDefenseChoices(blocked, { wound: true })).toEqual(["pool"]);
+  });
+
+  it("offers wound and Pool damage together with no shield", () => {
+    expect(openDefenseChoices({ ...blocked, shield: false }, {})).toEqual(["wound", "pool"]);
+  });
+
+  it("offers nothing once everything is done", () => {
+    expect(openDefenseChoices(blocked, { wound: true, pool: true })).toEqual([]);
+  });
+
+  it("offers nothing for an avoided attack", () => {
+    expect(openDefenseChoices({ wound: null, shield: false, poolDamage: null }, {})).toEqual([]);
+  });
+});
+
+describe("defenseDone", () => {
+  it("spends the wound choice on Take wound", () => {
+    expect(defenseDone({}, "wound")).toEqual({ wound: true, pool: false });
+  });
+
+  it("spends both on the shield, which avoids the attack entirely", () => {
+    expect(defenseDone({}, "shield")).toEqual({ wound: true, pool: true });
+  });
+
+  it("keeps what was done before", () => {
+    expect(defenseDone({ wound: true }, "pool")).toEqual({ wound: true, pool: true });
   });
 });

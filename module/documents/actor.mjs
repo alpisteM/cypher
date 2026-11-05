@@ -1,5 +1,12 @@
 import TaskDialog from "../applications/task-dialog.mjs";
-import { renderAttackCard, renderCostCard, renderIntrusionCard, renderRoutineCard } from "../chat.mjs";
+import {
+  patchTask,
+  renderAttackCard,
+  renderCostCard,
+  renderIntrusionCard,
+  renderRoutineCard
+} from "../chat.mjs";
+import { defenseApplication } from "../rules/automation.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import {
   canShieldBlock,
@@ -446,12 +453,26 @@ export default class CypherActor extends Actor {
    * @param {TaskOptions} [options.task]      Extra task options.
    * @param {boolean} [options.defer=false]   Only roll: apply nothing and ask nothing about shields,
    *                                          so `settleDefense` can do it when the GM reveals the result.
+   * @param {boolean} [options.pendingCard=true]  With Apply defense results off, put the apply buttons on
+   *                                          the roll's card. An NPC attack card shows its own instead.
+   * With Apply defense results off, nothing is applied: the result has `pending` (the inputs the apply
+   * buttons recompute from) and no `hit`.
    * @returns {Promise<{roll: TaskRoll, outcome: "avoided"|"reduced"|"taken"|null, wound: string|null, shield: boolean}|{roll: TaskRoll, deferred: true}|null>}
    *   `outcome` is null when neither an incoming wound nor Pool damage was given.
    */
   async rollDefense(
     defense,
-    { difficulty = null, wound, area = false, stat, shieldId, poolDamage, task = {}, defer = false } = {}
+    {
+      difficulty = null,
+      wound,
+      area = false,
+      stat,
+      shieldId,
+      poolDamage,
+      task = {},
+      defer = false,
+      pendingCard = true
+    } = {}
   ) {
     if (!this.#requireCharacter()) return null;
     const isStat = defense === "stat";
@@ -473,6 +494,20 @@ export default class CypherActor extends Actor {
     if (!roll) return null;
     if (defer) return { roll, deferred: true };
     const success = roll.outcome.success;
+
+    // Apply defense results off: the card offers the wound, the shield and the Pool damage as buttons.
+    if ((wound || poolDamage) && !automation("defenseResults")) {
+      const pending = {
+        defense,
+        wound: wound || null,
+        poolDamage: poolDamage ?? null,
+        shieldId: shieldId ?? null,
+        done: { wound: false, pool: false }
+      };
+      const shown = defenseApplication({ ...pending, success, shieldUsable: this.shieldUsable(shieldId) });
+      if (pendingCard) await patchTask(game.messages.get(roll.messageId), { defensePending: pending });
+      return { roll, outcome: shown.outcome, wound: shown.wound, shield: false, hit: null, pending };
+    }
 
     let result = null;
     if (wound) result = isStat ? (success ? null : wound) : woundAfterDefense(wound, defense, success);
@@ -557,6 +592,37 @@ export default class CypherActor extends Actor {
       await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
     }
     return { wound: result.wound, outcome: result.outcome, shield: result.shield };
+  }
+
+  /**
+   * Whether an item of this character is a shield that could take a wound now: equipped and unbroken.
+   * @param {string|null} [shieldId]
+   * @returns {boolean}
+   */
+  shieldUsable(shieldId) {
+    const item = shieldId ? this.items.get(shieldId) : null;
+    return !!item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds);
+  }
+
+  /**
+   * Apply one choice of a defense left pending (Apply defense results off), recomputed now from its
+   * inputs and the defense roll's current success: the wound that gets through, the shield taking the
+   * incoming wound instead, or the Pool damage.
+   * @param {{defense: string, wound: string|null, poolDamage: object|null, shieldId: string|null}} pending
+   * @param {boolean} success
+   * @param {"wound"|"shield"|"pool"} choice
+   * @returns {Promise<{wounds: Record<string, number>, pool: number}>}  What it changed (none for the shield).
+   */
+  async applyDefenseChoice(pending, success, choice) {
+    const shieldUsable = this.shieldUsable(pending.shieldId);
+    const result = defenseApplication({ ...pending, success, shieldUsable });
+    if (choice === "shield" && result.shield) {
+      await this.#shieldAbsorb(this.items.get(pending.shieldId), pending.wound);
+      return this.applyHit({});
+    }
+    if (choice === "wound" && result.wound) return this.applyHit({ wound: result.wound });
+    if (choice === "pool" && result.poolDamage) return this.applyHit({ poolDamage: result.poolDamage });
+    throw new Error("CYPHER.Warning.notAllowed");
   }
 
   /**

@@ -1017,6 +1017,9 @@
     },
     "Card": {
       "Apply": {
+        "TakeWound": "Take {wound} wound",
+        "ShieldTakes": "{shield} takes it",
+        "TakePool": "Take {amount} {pool} damage",
         "Spend": "Spend {amount} {pool}",
         "CostOf": "Cost: {amount} {pool}",
         "Spent": "Spent.",

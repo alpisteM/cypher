@@ -71,6 +71,12 @@
       {{localize "CYPHER.Card.ChangeVerdict"}}
     </button>
   {{/if}}
+  {{#each defenseButtons as |button|}}
+    <button type="button" class="cy-button" data-card-action="applyDefense" data-choice="{{button.choice}}" data-visible="owner">
+      <i class="{{button.icon}}" inert></i>
+      {{button.label}}
+    </button>
+  {{/each}}
   {{#if spendCost}}
     <button type="button" class="cy-button" data-card-action="spendCost" data-visible="owner">
       <i class="fa-solid fa-coins" inert></i>

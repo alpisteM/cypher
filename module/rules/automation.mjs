@@ -74,3 +74,32 @@ export function defenseApplication({
   const pool = poolDamage?.amount > 0 && outcome !== "avoided" ? { ...poolDamage } : null;
   return { wound: taken, shield, poolDamage: pool, outcome };
 }
+
+/**
+ * The apply choices a pending defense still offers. Take wound and Shield takes it are alternatives
+ * (one click spends both); the Pool damage is separate, and waits while the shield could still avoid it.
+ * @param {{wound: string|null, shield: boolean, poolDamage: object|null}} result  From `defenseApplication`.
+ * @param {{wound?: boolean, pool?: boolean}} [done]
+ * @returns {Array<"wound"|"shield"|"pool">}
+ */
+export function openDefenseChoices(result, done = {}) {
+  const choices = [];
+  if (!done.wound && result.wound) choices.push("wound");
+  if (!done.wound && result.shield) choices.push("shield");
+  if (!done.pool && result.poolDamage && (!result.shield || done.wound)) choices.push("pool");
+  return choices;
+}
+
+/**
+ * What a pending defense's `done` becomes after a choice. The shield avoids the attack entirely, so its
+ * Pool damage goes too (INT-20).
+ * @param {{wound?: boolean, pool?: boolean}} [done]
+ * @param {"wound"|"shield"|"pool"} choice
+ * @returns {{wound: boolean, pool: boolean}}
+ */
+export function defenseDone(done = {}, choice) {
+  return {
+    wound: !!done.wound || choice === "wound" || choice === "shield",
+    pool: !!done.pool || choice === "pool" || choice === "shield"
+  };
+}

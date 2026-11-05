@@ -7,7 +7,7 @@
  */
 import { proposePlayerIntrusion } from "./applications/player-intrusion.mjs";
 import TaskRoll from "./rolls/task-roll.mjs";
-import { pendingCost } from "./rules/automation.mjs";
+import { defenseApplication, defenseDone, openDefenseChoices, pendingCost } from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
   canTakeAttack,
@@ -128,6 +128,49 @@ export function messageCost(message) {
   const amount = pendingCost({ cost: task.cost, pending: !!task.costPending, free: !!outcome?.free });
   return amount > 0 ? { stat: task.stat, amount } : null;
 }
+
+/** The choices of a pending defense's buttons. */
+export const DEFENSE_CHOICES = ["wound", "shield", "pool"];
+
+/**
+ * The apply buttons a pending defense shows now (see `openDefenseChoices`).
+ * @param {object|null} pending   `{defense, wound, poolDamage, shieldId, done: {wound, pool}}`.
+ * @param {boolean|null} success  The defense roll's current success; null while awaiting a verdict.
+ * @param {Actor|null} actor      The defender.
+ * @returns {{choice: string, icon: string, label: string}[]}
+ */
+export function defenseButtons(pending, success, actor) {
+  if (!pending || success === null || success === undefined || !actor) return [];
+  const result = defenseApplication({
+    ...pending,
+    success,
+    shieldUsable: actor.shieldUsable?.(pending.shieldId)
+  });
+  const labels = {
+    wound: () => game.i18n.format("CYPHER.Card.Apply.TakeWound", { wound: woundLabel(result.wound) }),
+    shield: () =>
+      game.i18n.format("CYPHER.Card.Apply.ShieldTakes", {
+        shield: actor.items.get(pending.shieldId)?.name ?? ""
+      }),
+    pool: () =>
+      game.i18n.format("CYPHER.Card.Apply.TakePool", {
+        amount: result.poolDamage.amount,
+        pool: game.i18n.localize(CONFIG.CYPHER.stats[result.poolDamage.stat] ?? "")
+      })
+  };
+  return openDefenseChoices(result, pending.done).map(choice => ({
+    choice,
+    icon: DEFENSE_CHOICE_ICONS[choice],
+    label: labels[choice]()
+  }));
+}
+
+/** Icons of a pending defense's apply buttons. */
+const DEFENSE_CHOICE_ICONS = {
+  wound: "fa-solid fa-heart-crack",
+  shield: "fa-solid fa-shield-halved",
+  pool: "fa-solid fa-droplet"
+};
 
 /** Icons of the defense buttons on an NPC attack card. */
 export const DEFENSE_ICONS = {
@@ -882,6 +925,33 @@ const ACTIONS = {
         if (!card) return patchTask(message, { costPending: false });
         const spent = { ...card, pending: false };
         await message.update({ content: await renderCostCard(spent), [`flags.${SYSTEM_ID}.cost`]: spent });
+      })
+  },
+
+  /**
+   * Apply one choice of a defense left pending on a defense roll's card (Apply defense results off).
+   * Recomputed from the card's current success, so a reroll shows and applies the new result.
+   */
+  applyDefense: {
+    once: true,
+    collect: button => ({ choice: button.dataset.choice }),
+    allowed(message, user, { choice }) {
+      return (
+        DEFENSE_CHOICES.includes(choice) &&
+        !!messageTask(message)?.task.defensePending &&
+        (user.isGM || owns(cardActor(message), user))
+      );
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: (message, { choice }) =>
+      queueCardWrite(message, async () => {
+        const { task, outcome } = messageTask(message);
+        const pending = task.defensePending;
+        const actor = cardActor(message);
+        const open = defenseButtons(pending, outcome.success, actor).some(button => button.choice === choice);
+        if (!open) throw new Error("CYPHER.Warning.notAllowed");
+        await actor.applyDefenseChoice(pending, outcome.success, choice);
+        await patchTask(message, { defensePending: { ...pending, done: defenseDone(pending.done, choice) } });
       })
   },
 
