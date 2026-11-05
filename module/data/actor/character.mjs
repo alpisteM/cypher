@@ -60,7 +60,11 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
         weapons: new SetField(new StringField({ choices: () => labelChoices(CYPHER.weaponWeights) })),
         armor: new SetField(new StringField({ choices: () => labelChoices(CYPHER.armorWeights) }))
       }),
+      // Real World characters have a profession instead of a type and focus (p. 40).
+      profession: new StringField({ required: true, blank: true }),
       creation: new SchemaField({
+        // Action Wound boxes the wizard added last time, so a rerun replaces them instead of adding more.
+        woundBonus: new SchemaField({ minor: integer(0), moderate: integer(0), major: integer(0) }),
         extraPoints: new SchemaField(
           Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, integer(0)]))
         )
@@ -112,7 +116,10 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     );
     /** Human characters (and some sci-fi types) have two descriptors. */
     this.sentence.descriptors = this.parent.items.filter(item => item.type === "descriptor");
+    this.sentence.profession = this.profession.trim();
+    /** A Real World character: a profession and no type (p. 40). */
+    this.sentence.realWorld = !!this.sentence.profession && !this.sentence.type;
     /** A character with no part of the sentence yet is offered the creation wizard. */
-    this.needsCreation = SENTENCE_TYPES.every(type => !this.sentence[type]);
+    this.needsCreation = !this.sentence.profession && SENTENCE_TYPES.every(type => !this.sentence[type]);
   }
 }

@@ -22,8 +22,10 @@
           {{#each sentence.words as |word|}}
             {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
           {{/each}}
-          {{localize "CYPHER.Sheet.Who"}}
-          {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=sentence.focus}}
+          {{#if sentence.focus}}
+            {{localize "CYPHER.Sheet.Who"}}
+            {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=sentence.focus}}
+          {{/if}}
         </p>
       {{/if}}
       <div class="values">

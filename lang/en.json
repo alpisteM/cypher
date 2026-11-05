@@ -29,6 +29,9 @@
       },
       "Character": {
         "FIELDS": {
+          "profession": {
+            "label": "Profession"
+          },
           "currency": {
             "label": "Currency"
           },

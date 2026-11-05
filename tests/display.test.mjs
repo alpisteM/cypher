@@ -361,6 +361,37 @@ describe("cypherSlots", () => {
 
 describe("sentenceParts", () => {
   const blank = type => type.toUpperCase();
+  it("puts the profession of a Real World character in place of the type, with no focus", () => {
+    const parts = sentenceParts(
+      {
+        descriptors: [{ name: "Clever" }],
+        species: null,
+        type: null,
+        focus: null,
+        profession: "lawyer",
+        realWorld: true
+      },
+      blank
+    );
+    expect(parts.words.map(word => word.label)).toEqual(["Clever", "lawyer"]);
+    expect(parts.words[1]).toMatchObject({ type: "profession", profession: true, item: null });
+    expect(parts.focus).toBeNull();
+  });
+  it("keeps a type and focus given later after the profession", () => {
+    const parts = sentenceParts(
+      {
+        descriptors: [{ name: "Clever" }],
+        species: null,
+        type: { name: "Warrior" },
+        focus: { name: "Fights Dirty" },
+        profession: "lawyer",
+        realWorld: false
+      },
+      blank
+    );
+    expect(parts.words.map(word => word.label)).toEqual(["Clever", "lawyer", "Warrior"]);
+    expect(parts.focus.label).toBe("Fights Dirty");
+  });
   it("lists the descriptors and type, with the focus apart", () => {
     const parts = sentenceParts(
       {
