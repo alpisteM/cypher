@@ -91,6 +91,9 @@ const skillKey = name =>
  * @property {string[]} focusPicks           Tier 1 focus abilities chosen.
  * @property {"bundle"|"manual"} equipmentRoute
  * @property {Array<{price: string}>} equipment  Items bought by hand.
+ * @property {boolean} [realWorld]           Descriptor + profession, with no type or focus (p. 40).
+ * @property {string} [profession]
+ * @property {string} [professionSkill]      The skill the profession trains.
  */
 
 /**
@@ -103,13 +106,19 @@ export function creationWarnings(plan) {
   const descriptors = (plan.descriptors ?? []).filter(Boolean);
   if (!descriptors.length) warnings.add("missingDescriptor");
   else if (plan.secondDescriptor && descriptors.length < 2) warnings.add("missingSecondDescriptor");
-  if (!plan.type) warnings.add("missingType");
-  if (!plan.focus) warnings.add("missingFocus");
+  if (plan.realWorld) {
+    if (!skillKey(plan.profession)) warnings.add("missingProfession");
+    if (!skillKey(plan.professionSkill)) warnings.add("missingProfessionSkill");
+  } else {
+    if (!plan.type) warnings.add("missingType");
+    if (!plan.focus) warnings.add("missingFocus");
+  }
 
   if (extraPointsLeft(plan.extra) !== 0) warnings.add("extraPoints");
 
   // Starting skills must all differ, and the core character can't be specialized at tier 1 (p. 20).
-  const chosen = [...(plan.coreSkills ?? []), plan.thirdSkill].map(skillKey).filter(Boolean);
+  const profession = plan.realWorld ? [plan.professionSkill] : [];
+  const chosen = [...(plan.coreSkills ?? []), plan.thirdSkill, ...profession].map(skillKey).filter(Boolean);
   if (new Set(chosen).size < chosen.length) warnings.add("duplicateSkill");
   // INT-13: a core skill the sentence already trains would make it specialized at tier 1.
   const granted = new Set((plan.grantedSkills ?? []).map(skillKey));
@@ -128,6 +137,19 @@ export function creationWarnings(plan) {
     if (over || other) warnings.add("bundleCount");
   }
   return [...warnings];
+}
+
+/**
+ * Change to each wound box maximum when the Action Wounds bonus goes from `previous` to `next`, so
+ * rerunning the wizard replaces the bonus instead of adding it again.
+ * @param {Record<string, number>} [previous]
+ * @param {Record<string, number>} [next]
+ * @returns {{minor: number, moderate: number, major: number}}
+ */
+export function woundBonusDelta(previous = {}, next = {}) {
+  return Object.fromEntries(
+    ["minor", "moderate", "major"].map(key => [key, (next[key] ?? 0) - (previous[key] ?? 0)])
+  );
 }
 
 /** Skill levels from worst to best. */

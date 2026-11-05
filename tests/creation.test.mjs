@@ -8,7 +8,8 @@ import {
   poolTotals,
   withoutSlotChoices,
   raiseSkillLevel,
-  replaceExtraPoints
+  replaceExtraPoints,
+  woundBonusDelta
 } from "../module/rules/creation.mjs";
 
 /** A complete, legal plan: Fast Warrior who Bears a Halo of Fire. */
@@ -159,5 +160,41 @@ describe("withoutSlotChoices", () => {
     const choices = { "type:0": "Item.a", "type:3": "Item.b", "focus:0": "Item.c" };
     expect(withoutSlotChoices(choices, "type")).toEqual({ "focus:0": "Item.c" });
     expect(choices).toEqual({ "type:0": "Item.a", "type:3": "Item.b", "focus:0": "Item.c" });
+  });
+});
+
+describe("creationWarnings for a Real World character", () => {
+  const lawyer = () => ({
+    ...legal(),
+    type: null,
+    focus: null,
+    realWorld: true,
+    profession: "Lawyer",
+    professionSkill: "Law"
+  });
+
+  it("asks for no type or focus", () => {
+    expect(creationWarnings(lawyer())).toEqual([]);
+  });
+
+  it("asks for the profession and its skill", () => {
+    expect(creationWarnings({ ...lawyer(), profession: "  " })).toContain("missingProfession");
+    expect(creationWarnings({ ...lawyer(), professionSkill: "" })).toContain("missingProfessionSkill");
+  });
+
+  it("counts the profession skill among the starting skills", () => {
+    expect(creationWarnings({ ...lawyer(), professionSkill: " athletics" })).toContain("duplicateSkill");
+    expect(creationWarnings({ ...lawyer(), grantedSkills: ["Law"] })).toContain("overlappingSkill");
+  });
+});
+
+describe("woundBonusDelta", () => {
+  const bonus = { minor: 2, moderate: 1, major: 0 };
+  it("adds nothing when rerun with the same bonus", () => {
+    expect(woundBonusDelta(bonus, bonus)).toEqual({ minor: 0, moderate: 0, major: 0 });
+  });
+  it("gives the change from the last bonus", () => {
+    expect(woundBonusDelta({}, bonus)).toEqual(bonus);
+    expect(woundBonusDelta(bonus, {})).toEqual({ minor: -2, moderate: -1, major: 0 });
   });
 });
