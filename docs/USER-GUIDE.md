@@ -1,6 +1,6 @@
 # User guide
 
-How to run a game with the Cypher system. It assumes you know the Cypher System rules; the system suggests, it never enforces: detected rules arrive pre-checked with a reason and can be unchecked, and everything can be fixed by hand.
+How to run a game with the Cypher system. It assumes you know the Cypher System rules. The system suggests and never enforces: it shows every sum, cost and rule, and by default it writes nothing to a sheet unless someone clicks to apply it (see [Automation](#automation)). Everything can be fixed by hand.
 
 ## World setup
 
@@ -13,6 +13,23 @@ Open **Game Settings → Configure Settings → Cypher**:
 | Content Sources (menu) | GM only. Picks which Item compendia feed character creation                                           |
 | Rally major wounds     | Allows rallying a major wound (a superhero genre rule), costing 10 Might                              |
 | Cypher table           | A RollTable used to draw random cyphers                                                               |
+| Automation (menu)      | GM only. Which side effects the system applies on its own (see below)                                 |
+
+### Automation
+
+A new world is **manual**: rolls, defenses and recoveries show their result, and a button on the card or the sheet applies it. Buttons whose only job is to change the sheet (wound boxes, Rally, Treat, Buy, Apply damage, Reroll, Take the attack…) always work. Each button applies once.
+
+**Game Settings → Configure Settings → Cypher → Automation** (GM only) has one checkbox per group, all off by default, plus **Turn all on** and **Turn all off**. Changes count from the next action; a card already posted keeps what it was posted with.
+
+| Group                      | On                                                                 | Off: what the card or sheet offers                                                |
+| -------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Spend costs on rolls       | The roll subtracts its cost from the Pool; a 20 gives it back      | **Spend N Pool** on the card (gone on a 20). A roll the Pool can't pay only warns |
+| Apply defense results      | The wound, the shield and the Pool damage that get through apply   | **Take wound**, **Shield takes it** and **Take N Pool damage** on the card        |
+| Apply recovery results     | The points go to the Pools and the rest removes its wounds         | The recovery is marked as used; **Apply recovery** on the card                    |
+| Apply character options    | Dropping a descriptor, type, focus or species applies its benefits | The item is only added; **Apply benefits** under the sentence on the sheet        |
+| Advance tier               | The fourth advancement of a tier raises the tier                   | **Advance to tier N** on the card and on the Advancement tab                      |
+| Pre-check rule rows        | The dialog's rule rows (weapon, armor, wounds) arrive checked      | They arrive unchecked with their reason; the card lists the ones left out         |
+| Cypher and artifact upkeep | Using a cypher removes it; using an artifact rolls its depletion   | **Remove cypher** or **Roll depletion** on the card                               |
 
 ## Your own content
 
@@ -44,9 +61,9 @@ The sentence is "I am a/an [descriptor] [species] [type] who [focus]". Dropping 
 
 ### Wounds and recoveries
 
-- Click an empty wound box to take that wound, a filled box to heal it. Wounds hinder tasks automatically and a character with all major wounds is dead.
+- Click an empty wound box to take that wound, a filled box to heal it. Wounds hinder tasks (a **Wounds** row in the task dialog) and a character with all major wounds is dead.
 - **Rally** and **Treat** are listed by severity; the tooltip shows the cost. Major rally only appears if the setting is on.
-- **Recoveries** (one action, ten minutes, one hour, ten hours) roll 1d6 + tier + bonus and remove wounds as the rest rules say. A card shows the roll and a window asks how to split the points across the Pools; if you close it, **Distribute** on the card opens it again. With room in a single Pool the points go there on their own, and points no Pool has room for are lost. **Reroll** (1 XP) on the card keeps the better die, and a better one adds the difference to split. Using the one-action recovery as your last action gives +2. **Reset** clears the used marks.
+- **Recoveries** (one action, ten minutes, one hour, ten hours) roll 1d6 + tier + bonus and remove wounds as the rest rules say (with Apply recovery results off, **Apply recovery** on the card does both, against the Pools at that moment). A card shows the roll and a window asks how to split the points across the Pools; if you close it, **Distribute** on the card opens it again. With room in a single Pool the points go there on their own, and points no Pool has room for are lost. **Reroll** (1 XP) on the card keeps the better die, and a better one adds the difference to split. Using the one-action recovery as your last action gives +2. **Reset** clears the used marks.
 - **Non-rest recovery:** the hourglass beside the Recoveries title spends a recovery against an ongoing effect, with no points and no wounds removed. Pick the recovery and, if you get a new defense, its stat. Cancelling that defense spends nothing.
 
 ### Abilities, skills and items
@@ -54,16 +71,16 @@ The sentence is "I am a/an [descriptor] [species] [type] who [focus]". Dropping 
 - Every item row works the same way: the **name** opens or closes the description in the row, the **icon** does the item's action and the **pencil** opens the item.
 - The icon shows its action on hover: a d20 rolls an ability, skill or weapon (abilities pay their cost from the indicated Pool), a wand uses a cypher and a bolt uses an artifact. Items with no action, such as armor or a perpetual ability with no cost, have a plain icon.
 - **Equipment tab:** equip and unequip weapons, armor and shields. Armor and shields eased or hindered defenses are applied from what is equipped.
-- **Cyphers tab:** the count against the cypher limit (a warning shows above it), the wand on a cypher's icon (posts it to chat and removes it) and, for the GM, **Draw random cyphers**. An artifact's icon uses it; the card rolls depletion where the artifact has a depletion line (for example "1 in 1d6").
+- **Cyphers tab:** the count against the cypher limit (a warning shows above it), the wand on a cypher's icon (posts it to chat and removes it, or offers **Remove cypher** on the card with upkeep off) and, for the GM, **Draw random cyphers**. An artifact's icon uses it; the card rolls depletion where the artifact has a depletion line (for example "1 in 1d6").
 
 ## Rolling tasks
 
-Any roll opens the **task dialog**: stat, difficulty, skill, assets, Effort (to ease, to add damage or to make the action free) and extra easing or hindrance. A live preview shows the final difficulty, the target number and the cost. A **Rules** section pre-checks weapon and armor rules it detected (light or heavy weapon, weapon or armor you are not trained in, area attacks, ignores Armor, an ally helping) with the reason; uncheck any you disagree with.
+Any roll opens the **task dialog**: stat, difficulty, skill, assets, Effort (to ease, to add damage or to make the action free) and extra easing or hindrance. A live preview shows the final difficulty, the target number and the cost. A **Rules** section lists the rules it detected (light or heavy weapon, weapon or armor you are not trained in, wounds, area attacks, ignores Armor, an ally helping) with the reason. With Pre-check rule rows on they arrive checked; off, they arrive unchecked and you check what applies. The card lists detected rows left out.
 
 - A roll made from the sheet starts with its difficulty **not announced** (the **?** choice), since the GM doesn't have to tell it. The card shows the die and the steps eased and waits: the GM clicks **Success** or **Failure**, and an attack's damage appears after a success. **Change verdict** clears the ruling, and a reroll asks for a new one. If the GM says the difficulty, pick its number and the card shows the outcome at once. Treatment and the rest roll for a major wound keep their set difficulty.
 - Final difficulty 0 is a routine task: no d20, the card says "Routine: automatic success", and the GM can still intrude.
 - Effort above your Effort score is refused. Edge is applied once to the total cost.
-- A natural 1 and 17–20 trigger the special roll results; a 20 makes the action free and refunds the cost.
+- A natural 1 and 17–20 trigger the special roll results; a 20 makes the action free and refunds the cost (or, with Spend costs off, removes the card's Spend button).
 
 ### The task card
 
