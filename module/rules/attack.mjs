@@ -10,9 +10,15 @@ import { CYPHER } from "../config.mjs";
 
 const has = (collection, value) => (collection ? new Set(collection).has(value) : false);
 
-/** Light weapons are always freely used; heavier ones need the weight or a family from the type. */
-export function freelyUsesWeapon({ weight, families = [] }, { weapons = [], typeFamilies = [] } = {}) {
-  if (weight === "light" || has(weapons, weight)) return true;
+/**
+ * Light weapons are always freely used; heavier ones need the weight or a family from the type. A weapon
+ * whose inability is cancelled (Real World, p. 39) is freely used too, with no easing from training.
+ */
+export function freelyUsesWeapon(
+  { weight, families = [], inabilityCancelled = false },
+  { weapons = [], typeFamilies = [] } = {}
+) {
+  if (inabilityCancelled || weight === "light" || has(weapons, weight)) return true;
   const known = new Set(typeFamilies ?? []);
   return (families ?? []).some(family => known.has(family));
 }

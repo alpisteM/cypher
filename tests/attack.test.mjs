@@ -205,3 +205,13 @@ describe("effortDamagePerLevel", () => {
     expect(effortDamagePerLevel(false)).toBe(3);
   });
 });
+
+describe("weapon exception", () => {
+  it("drops the not-freely-used row of a cancelled heavy weapon and gives no easing", () => {
+    const weapon = { weight: "heavy", families: [], inabilityCancelled: true };
+    expect(freelyUsesWeapon(weapon, {})).toBe(true);
+    const rules = weaponRules(weapon, {});
+    expect(rules.some(rule => rule.key === "notFreelyUsed")).toBe(false);
+    expect(rules.some(rule => rule.ease > 0)).toBe(false);
+  });
+});
