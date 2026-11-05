@@ -388,3 +388,22 @@ CYPHER.statDefenses = {
   speed: "CYPHER.Defense.Speed",
   intellect: "CYPHER.Defense.Intellect"
 };
+
+/** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */
+CYPHER.automation = Object.fromEntries(
+  [
+    "spendCosts",
+    "defenseResults",
+    "recoveryResults",
+    "characterOptions",
+    "advanceTier",
+    "ruleRows",
+    "cypherUpkeep"
+  ].map(key => {
+    const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+    return [
+      key,
+      { label: `CYPHER.Setting.Automation.${name}.Name`, hint: `CYPHER.Setting.Automation.${name}.Hint` }
+    ];
+  })
+);

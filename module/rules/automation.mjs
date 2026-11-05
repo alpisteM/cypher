@@ -1,0 +1,76 @@
+/**
+ * Pure helpers for the Automation settings: which side effects the GM turned on, and what a pending
+ * write amounts to when its card button is clicked. No Foundry globals: covered by unit tests.
+ */
+import { defenseOutcome, woundAfterDefense } from "./combat.mjs";
+
+/** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
+export const AUTOMATION_KEYS = Object.freeze([
+  "spendCosts",
+  "defenseResults",
+  "recoveryResults",
+  "characterOptions",
+  "advanceTier",
+  "ruleRows",
+  "cypherUpkeep"
+]);
+
+/**
+ * Every group's flag from stored values: on only for a stored `true` (a new world is manual).
+ * @param {Record<string, unknown>} stored
+ * @returns {Record<string, boolean>}
+ */
+export function automationFlags(stored = {}) {
+  return Object.fromEntries(AUTOMATION_KEYS.map(key => [key, stored?.[key] === true]));
+}
+
+/**
+ * The values of Turn all on / Turn all off.
+ * @param {boolean} on
+ * @returns {Record<string, boolean>}
+ */
+export function allAutomation(on) {
+  return Object.fromEntries(AUTOMATION_KEYS.map(key => [key, !!on]));
+}
+
+/**
+ * What a card's Spend button spends now. A roll of 20 makes the action free (even after a reroll), and
+ * a cost already spent is not spent again.
+ * @param {{cost: number, pending: boolean, free: boolean}} task
+ * @returns {number}
+ */
+export function pendingCost({ cost = 0, pending = false, free = false }) {
+  return pending && !free ? Math.max(cost, 0) : 0;
+}
+
+/**
+ * What a defense left to apply by hand: the wound that gets through, whether a shield may take it
+ * instead, and the Pool damage. The same answer `rollDefense` and `deferredDefense` give: a successful
+ * block reduces the wound one step (and an equipped, unbroken shield may take it), a dodge or a stat
+ * defense avoids it, no defense takes it all. Pool damage comes with any hit (INT-20).
+ * @param {object} options
+ * @param {"block"|"dodge"|"shield"|"stat"|"none"} options.defense
+ * @param {string|null} [options.wound]                     Severity of the incoming wound.
+ * @param {boolean} options.success                         Whether the defense roll succeeded.
+ * @param {{stat: string, amount: number}|null} [options.poolDamage]
+ * @param {boolean} [options.shieldUsable=false]            Whether a shield could take the wound now.
+ * @returns {{wound: string|null, shield: boolean, poolDamage: {stat: string, amount: number}|null,
+ *   outcome: "avoided"|"reduced"|"taken"}}
+ */
+export function defenseApplication({
+  defense,
+  wound = null,
+  success,
+  poolDamage = null,
+  shieldUsable = false
+}) {
+  const held = defense !== "none" && !!success;
+  const isBlock = defense === "block" || defense === "shield";
+  let taken = wound ?? null;
+  if (wound && held)
+    taken = defense === "stat" ? null : woundAfterDefense(wound, isBlock ? "block" : "dodge", true);
+  const outcome = defenseOutcome(wound ?? null, taken, held);
+  const shield = isBlock && held && !!taken && !!shieldUsable;
+  const pool = poolDamage?.amount > 0 && outcome !== "avoided" ? { ...poolDamage } : null;
+  return { wound: taken, shield, poolDamage: pool, outcome };
+}
