@@ -58,10 +58,9 @@ function xpLine(change, total) {
  * Story award: the GM gives XP to several characters at once, with one card.
  * @param {Actor[]} actors
  * @param {number} amount
- * @param {string} [reason]
  * @returns {Promise<ChatMessage|null>}
  */
-export async function awardStoryXP(actors, amount, reason = "") {
+export async function awardStoryXP(actors, amount) {
   if (!game.user.isGM) return warn("CYPHER.Warning.gmOnly");
   const characters = actors.filter(actor => actor?.type === "character");
   if (!characters.length || !(amount > 0)) return null;
@@ -69,8 +68,7 @@ export async function awardStoryXP(actors, amount, reason = "") {
   return postProgress({
     icon: "fa-trophy",
     title: t("CYPHER.Progress.StoryAward", { xp: amount }),
-    lines: [t("CYPHER.Progress.AwardedTo", { names: listFormat(characters.map(actor => actor.name)) })],
-    reason: reason.trim()
+    lines: [t("CYPHER.Progress.AwardedTo", { names: listFormat(characters.map(actor => actor.name)) })]
   });
 }
 

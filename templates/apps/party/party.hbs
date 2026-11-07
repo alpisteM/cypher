@@ -106,7 +106,6 @@
     {{#each awards as |amount|}}
       <button type="button" class="cy-button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
     {{/each}}
-    <input type="text" name="reason" value="{{reason}}" placeholder="{{localize 'CYPHER.XPManager.Reason'}}" />
     <button type="button" class="cy-button roll-request" data-action="rollRequest">
       <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}} <span data-marked-count>{{#if markedCount}}({{markedCount}}){{/if}}</span>
     </button>

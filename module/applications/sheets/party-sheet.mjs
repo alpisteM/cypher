@@ -26,7 +26,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     classes: ["cypher", "themed", "theme-dark", "party-sheet"],
     position: { width: 760, height: "auto" },
     window: { icon: "fa-solid fa-users", resizable: true },
-    // Nothing here submits: Enter in the reason must not write the form to the actor.
+    // Nothing here submits: the sheet's inputs keep their state on the sheet, not on the actor.
     form: { handler: () => {}, submitOnChange: false, closeOnSubmit: false },
     actions: {
       openSheet: PartySheet.#onOpenSheet,
@@ -94,9 +94,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
 
   /** Whether the Party tab shows the buttons that take a member out. */
   #managing = false;
-
-  /** The story award's reason as typed, so a refresh from another client doesn't lose it. */
-  #reason = "";
 
   /** The Advancement tab. */
   #advancement = new AdvancementTab();
@@ -207,7 +204,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
         abbr: `CYPHER.PartySheet.PoolAbbr.${key}`
       }));
       context.awards = [1, 2, 3];
-      context.reason = this.#reason;
       if (game.user.isGM) {
         const characters = game.actors.filter(actor => actor.type === "character");
         context.notMembers = nonMembers(characters, this.document.system.members);
@@ -350,9 +346,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     await super._onRender(context, options);
     if (!options.isFirstRender) return;
     this.element.addEventListener("change", event => this.#onChange(event));
-    this.element.addEventListener("input", event => {
-      if (event.target.matches("input[name=reason]")) this.#reason = event.target.value;
-    });
     // The toggle event doesn't bubble, so it is caught on the way down.
     this.element.addEventListener(
       "toggle",
@@ -441,15 +434,12 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   }
 
   /**
-   * A refresh replaces the award reason's input and the menus: keep where the GM is.
+   * A refresh replaces the menus: keep where the GM is.
    * @override
    */
   _preSyncPartState(partId, newElement, priorElement, state) {
     super._preSyncPartState(partId, newElement, priorElement, state);
     const input = document.activeElement;
-    if (input?.name === "reason" && priorElement.contains(input)) {
-      state.caret = [input.selectionStart, input.selectionEnd];
-    }
     // A player's claim mustn't close the menu the GM is using, or take the keyboard out of it.
     state.menus = [...priorElement.querySelectorAll("details.party-menu[open]")].map(
       menu => menu.dataset.menu
@@ -466,10 +456,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       menu.open = true;
       if (key === state.menuFocus) menu.querySelector("summary").focus();
     }
-    if (!state.caret) return;
-    const input = newElement.querySelector("input[name=reason]");
-    input.focus();
-    input.setSelectionRange(...state.caret);
   }
 
   /** @override */
@@ -527,11 +513,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   static async #onAward(_event, target) {
     const actors = this.marked;
     if (!actors.length) return ui.notifications.warn(game.i18n.localize("CYPHER.XPManager.NoneSelected"));
-    const reason = this.#reason;
-    this.#reason = "";
-    const input = this.element.querySelector("input[name=reason]");
-    if (input) input.value = "";
-    await CONFIG.Actor.documentClass.awardStoryXP(actors, Number(target.dataset.amount), reason);
+    await CONFIG.Actor.documentClass.awardStoryXP(actors, Number(target.dataset.amount));
   }
 
   /**

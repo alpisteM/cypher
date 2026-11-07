@@ -498,11 +498,9 @@
         button {
           flex: 0 0 3rem;
         }
-        input {
-          flex: 1;
-        }
         .roll-request {
           flex: none;
+          margin-left: auto;
           white-space: nowrap;
         }
       }

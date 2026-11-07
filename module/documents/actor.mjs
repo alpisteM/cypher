@@ -1028,11 +1028,10 @@ export default class CypherActor extends Actor {
    * The GM gives XP to several characters at once (a story award), posting one card.
    * @param {Actor[]} actors
    * @param {number} amount
-   * @param {string} [reason]
    * @returns {Promise<ChatMessage|null>}
    */
-  static awardStoryXP(actors, amount, reason) {
-    return progress.awardStoryXP(actors, amount, reason);
+  static awardStoryXP(actors, amount) {
+    return progress.awardStoryXP(actors, amount);
   }
 
   /**
