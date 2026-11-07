@@ -839,6 +839,7 @@
     },
     "Warning": {
       "characterOnly": "Only characters can do this.",
+      "realWorldGenre": "A Real World character takes a genre skill instead.",
       "notRollable": "This item can't be rolled.",
       "maxEffort": "Effort is already at its maximum of 6.",
       "effortScore": "That's more Effort than the character's Effort score.",
