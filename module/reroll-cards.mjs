@@ -13,6 +13,7 @@ import {
   runAction,
   woundLabel
 } from "./chat.mjs";
+import { diceLine } from "./helpers/display.mjs";
 import { rerollDepletion } from "./rules/artifact.mjs";
 import { canRerollRecovery, placeRecovery, recoveryFormula, rerollRecovery } from "./rules/recovery.mjs";
 import { spendXP } from "./rules/xp.mjs";
@@ -81,9 +82,10 @@ export function renderRecoveryCard(card) {
     title: game.i18n.format("CYPHER.RecoveryCard.Title", { recovery: recoveryName(card.key) }),
     roll: game.i18n.format("CYPHER.RecoveryCard.Roll", {
       formula: recoveryFormula(card.tier, card.bonus),
-      die: Math.max(...card.dice),
+      dice: diceLine(card.dice, die => game.i18n.format("CYPHER.RecoveryCard.Keeps", { die })),
       points: card.points
     }),
+    majorStays: !!card.majorTried && !card.majorSuccess,
     rerolls: card.rerolls,
     restored,
     removed: removed && game.i18n.format("CYPHER.RecoveryCard.Removed", { wounds: removed }),
@@ -120,6 +122,7 @@ export async function renderArtifactCard(item, card) {
     details,
     rerolls: card?.rerolls ?? [],
     rollDepletion: !!card?.pending,
+    notDepleted: !!card && !card.pending && !card.depleted,
     lastUse: !!card?.depleted,
     canReroll: !!card?.depleted,
     description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description, {

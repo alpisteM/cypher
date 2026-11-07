@@ -95,12 +95,14 @@ export function openDefenseChoices(result, done = {}) {
  * Pool damage goes too (INT-20).
  * @param {{wound?: boolean, pool?: boolean}} [done]
  * @param {"wound"|"shield"|"pool"} choice
- * @returns {{wound: boolean, pool: boolean}}
+ * @returns {{wound: boolean, pool: boolean, poolTaken: boolean}}
  */
 export function defenseDone(done = {}, choice) {
   return {
     wound: !!done.wound || choice === "wound" || choice === "shield",
-    pool: !!done.pool || choice === "pool" || choice === "shield"
+    pool: !!done.pool || choice === "pool" || choice === "shield",
+    // The Pool damage was taken (not avoided by the shield): the card says so afterwards.
+    poolTaken: !!done.poolTaken || choice === "pool"
   };
 }
 

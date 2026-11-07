@@ -233,6 +233,15 @@ export function initiativeFormula(steps = 0) {
 }
 
 /**
+ * The combatants a Roll All rolled without their wounds (Pre-check rule rows off).
+ * @param {{name: string, hindrance: number}[]} entries
+ * @returns {{name: string, steps: number}[]}
+ */
+export function woundedInitiative(entries) {
+  return entries.filter(e => e.hindrance > 0).map(e => ({ name: e.name, steps: e.hindrance }));
+}
+
+/**
  * NPC initiative: their target number.
  * @param {number} level
  * @returns {number}

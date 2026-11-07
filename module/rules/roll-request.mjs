@@ -143,6 +143,16 @@ export function revealableActors(results = {}, messageExists) {
 }
 
 /**
+ * Whether the card offers Reveal all: with a single row waiting, that row's own Reveal is enough.
+ * @param {boolean} deferred   The request settles at Reveal.
+ * @param {{ready: string[], missing: string[]}} revealable  From `revealableActors`.
+ * @returns {boolean}
+ */
+export function showRevealAll(deferred, { ready, missing }) {
+  return deferred && ready.length + missing.length > 1;
+}
+
+/**
  * How a defense rolled earlier turns out at Reveal. A shield counts as a block and takes the wound
  * the block would have let through, if it can.
  * @param {object} options

@@ -42,6 +42,7 @@ import {
   defenseRules,
   effortDamagePerLevel,
   presetRules,
+  untickedRules,
   weaponRules,
   woundRule
 } from "../rules/attack.mjs";
@@ -217,9 +218,12 @@ export default class CypherActor extends Actor {
             ease,
             hinder,
             assets
-          }))
+          })),
+        // Detected rows left unticked (Pre-check rule rows off), for the card's "Not ticked" line.
+        unticked: untickedRules(config.rules, config.stat)
       },
       cost,
+      xpSpent: applied.xp,
       refunded: false,
       // Absent on cards posted with Spend costs on (or before it existed): the cost was spent.
       ...(spend ? {} : { costPending: cost > 0 }),
@@ -290,7 +294,7 @@ export default class CypherActor extends Actor {
     if (armorRule) rules.push(armorRule);
     const wounds = woundRule(this.system.hindrance);
     if (wounds) rules.push(wounds);
-    // With the Pre-check rule rows automation off, the player checks what applies.
+    // With the Pre-check rule rows automation off the detected rows arrive unticked; the player ticks what applies.
     return presetRules(rules, automation("ruleRows"));
   }
 
@@ -498,9 +502,12 @@ export default class CypherActor extends Actor {
     const roll = await this.rollTask({
       stat: defenseStat,
       difficulty,
-      label: game.i18n.localize(
-        isStat ? CONFIG.CYPHER.statDefenses[stat] : CONFIG.CYPHER.defenses[defense].label
-      ),
+      label:
+        defense === "block" && this.shieldUsable(shieldId)
+          ? game.i18n.format("CYPHER.Defense.Shield.Title", { shield: this.items.get(shieldId).name })
+          : game.i18n.localize(
+              isStat ? CONFIG.CYPHER.statDefenses[stat] : CONFIG.CYPHER.defenses[defense].label
+            ),
       skill: defenseSkill(this.itemTypes.skill, isStat ? stat : defense)?.id ?? null,
       defense: isStat ? null : defense,
       rules: this.rulesFor({ defense: isStat ? null : defense, area, defenseStat }),
@@ -871,7 +878,18 @@ export default class CypherActor extends Actor {
       }),
       ...task
     });
-    if (roll?.outcome.success) await patient.healWound(severity);
+    if (!roll) return roll;
+    if (automation("recoveryResults")) {
+      if (roll.outcome.success) await patient.healWound(severity);
+    } else {
+      // Manual mode: the card gets a Heal button, also after a failure (a reroll can still succeed).
+      const message = game.messages.get(roll.messageId);
+      if (message) {
+        await patchTask(message, {
+          treatPending: { patient: patient.uuid, patientName: patient.name, severity }
+        });
+      }
+    }
     return roll;
   }
 
@@ -903,7 +921,8 @@ export default class CypherActor extends Actor {
 
     // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
     let majorSuccess = false;
-    if (key === "tenHours" && this.system.wounds.major.value > 0) {
+    const majorTried = key === "tenHours" && this.system.wounds.major.value > 0;
+    if (majorTried) {
       const task = await this.rollTask({
         stat: "might",
         difficulty: CONFIG.CYPHER.restMajorDifficulty,
@@ -935,6 +954,7 @@ export default class CypherActor extends Actor {
         // What the button removes is worked out again on the click; this is what it would remove now.
         preview: removed,
         majorSuccess,
+        majorTried,
         choice: choice ?? null,
         allocation: allocation ?? null
       };
@@ -964,6 +984,8 @@ export default class CypherActor extends Actor {
       lost: placed.lost,
       restored: placed.restored,
       removed,
+      majorSuccess,
+      majorTried,
       rerolls: []
     };
     const message = await ChatMessage.implementation.create({

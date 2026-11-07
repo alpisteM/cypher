@@ -206,15 +206,21 @@ describe("openDefenseChoices", () => {
 
 describe("defenseDone", () => {
   it("spends the wound choice on Take wound", () => {
-    expect(defenseDone({}, "wound")).toEqual({ wound: true, pool: false });
+    expect(defenseDone({}, "wound")).toMatchObject({ wound: true, pool: false });
   });
 
   it("spends both on the shield, which avoids the attack entirely", () => {
-    expect(defenseDone({}, "shield")).toEqual({ wound: true, pool: true });
+    expect(defenseDone({}, "shield")).toMatchObject({ wound: true, pool: true });
   });
 
   it("keeps what was done before", () => {
-    expect(defenseDone({ wound: true }, "pool")).toEqual({ wound: true, pool: true });
+    expect(defenseDone({ wound: true }, "pool")).toMatchObject({ wound: true, pool: true });
+  });
+
+  it("remembers that the Pool damage was taken, not avoided by the shield", () => {
+    expect(defenseDone({}, "pool").poolTaken).toBe(true);
+    expect(defenseDone({}, "shield").poolTaken).toBeFalsy();
+    expect(defenseDone({ poolTaken: true }, "wound").poolTaken).toBe(true);
   });
 });
 

@@ -27,7 +27,13 @@ import {
   writeCardResult
 } from "./chat.mjs";
 import { defenseChoices, getResult } from "./rules/defense-card.mjs";
-import { announcesDifficulty, requestRows, revealableActors, settlesOnRoll } from "./rules/roll-request.mjs";
+import {
+  announcesDifficulty,
+  requestRows,
+  revealableActors,
+  settlesOnRoll,
+  showRevealAll
+} from "./rules/roll-request.mjs";
 import { defenseApplication } from "./rules/automation.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
 
@@ -140,7 +146,7 @@ export function renderRequestCard(card) {
       const apply = resultApplyButtons(result);
       return {
         uuid,
-        text: pendingResultText(answerText(card, currentResult(result), name), apply),
+        text: pendingResultText(answerText(card, currentResult(result), name), apply, result.apply),
         apply,
         reveal: deferred && !result.pending && !result.revealed,
         reset: true
@@ -160,7 +166,7 @@ export function renderRequestCard(card) {
       roll: !hazard,
       defenses: hazard ? defenseButtons(hazard, { shield: true }) : []
     },
-    revealAll: deferred && ready.length + missing.length > 0
+    revealAll: showRevealAll(deferred, { ready, missing })
   });
 }
 

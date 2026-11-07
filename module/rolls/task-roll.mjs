@@ -1,5 +1,6 @@
-import { defenseButtons } from "../chat.mjs";
-import { taskChoices } from "../helpers/display.mjs";
+import { defenseButtons, poolTakenText, woundLabel } from "../chat.mjs";
+import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
+import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
 import { hitDamage, rollOutcome } from "../rules/task.mjs";
 
@@ -78,6 +79,9 @@ export default class TaskRoll extends Roll {
     const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
     const unannounced = task.target === null;
     const awaitingVerdict = outcome.success === null;
+    const spent = spentLine(task, outcome);
+    const heal = healChoice(task, outcome.success);
+    const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     return {
       task,
       outcome,
@@ -90,11 +94,8 @@ export default class TaskRoll extends Roll {
       skillName: task.skill === task.label ? null : task.skill,
       difficultyLabel: CONFIG.CYPHER.difficulties[task.difficulty],
       difficultyChanged: task.base !== task.difficulty,
-      choices: taskChoices(task, {
-        t: (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key)),
-        stats: CONFIG.CYPHER.stats,
-        skillLevels: CONFIG.CYPHER.skillLevels
-      }),
+      choices: taskChoices(task, { t, stats: CONFIG.CYPHER.stats, skillLevels: CONFIG.CYPHER.skillLevels }),
+      unticked: untickedLine(task, t),
       // Spend costs off: the cost waits for its button, which a 20 (even after a reroll) takes away.
       spendCost: task.costPending && !outcome.free && task.cost > 0 ? task.cost : 0,
       costFree: !!task.costPending && !!outcome.free && task.cost > 0,
@@ -104,6 +105,26 @@ export default class TaskRoll extends Roll {
         outcome.success,
         task.defensePending ? fromUuidSync(task.actor) : null
       ),
+      healButton: heal
+        ? game.i18n.format("CYPHER.Card.Apply.Heal", {
+            patient: heal.patientName,
+            wound: woundLabel(heal.severity)
+          })
+        : null,
+      spentLine: spent
+        ? game.i18n.format("CYPHER.Card.Apply.SpentCost", {
+            amount: spent.amount,
+            pool: game.i18n.localize(CONFIG.CYPHER.stats[spent.stat])
+          })
+        : null,
+      poolTakenLine: poolTakenText(task.defensePending) || null,
+      xpLine: task.xpSpent > 0 ? game.i18n.format("CYPHER.Card.XPSpent", { xp: task.xpSpent }) : null,
+      treatedLine: task.treated
+        ? game.i18n.format("CYPHER.Card.Apply.Healed", {
+            patient: task.treated.patientName,
+            wound: woundLabel(task.treated.severity)
+          })
+        : null,
       damage,
       effectDamage:
         damage !== null && outcome.effect

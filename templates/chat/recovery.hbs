@@ -8,6 +8,7 @@
   {{#if restored}}<p>{{restored}}</p>{{/if}}
   {{#if removed}}<p>{{removed}}</p>{{/if}}
   {{#if pending}}<p><strong>{{localize "CYPHER.RecoveryCard.Pending" points=pending}}</strong></p>{{/if}}
+  {{#if majorStays}}<p>{{localize "CYPHER.RecoveryCard.MajorStays"}}</p>{{/if}}
   {{#if lost}}<p>{{localize "CYPHER.RecoveryCard.Lost" points=lost}}</p>{{/if}}
   <div class="cypher-card-buttons">
     {{#if applyPending}}

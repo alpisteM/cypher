@@ -16,7 +16,8 @@ import {
   swapSkillAssets,
   targetNumber,
   taskCost,
-  validateEffort
+  validateEffort,
+  woundedInitiative
 } from "../module/rules/task.mjs";
 
 describe("targetNumber", () => {
@@ -255,5 +256,20 @@ describe("hitDamage", () => {
 
   it("has no bonus without a die (routine)", () => {
     expect(hitDamage({ damage: 4, success: true })).toBe(4);
+  });
+});
+
+describe("woundedInitiative", () => {
+  it("lists only the combatants hindered by wounds", () => {
+    expect(
+      woundedInitiative([
+        { name: "Kira", hindrance: 1 },
+        { name: "Bo", hindrance: 0 },
+        { name: "Ana", hindrance: 2 }
+      ])
+    ).toEqual([
+      { name: "Kira", steps: 1 },
+      { name: "Ana", steps: 2 }
+    ]);
   });
 });

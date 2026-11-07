@@ -23,6 +23,8 @@ import {
   resetResult,
   resultKey
 } from "./rules/defense-card.mjs";
+import { tierComplete } from "./rules/advancement.mjs";
+import { healChoice } from "./rules/recovery.mjs";
 import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
 import { hitDamage } from "./rules/task.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
@@ -218,10 +220,27 @@ export function resultApplyButtons(result) {
  * A row's text, marked while part of it is still to apply.
  * @param {string} text
  * @param {object[]} buttons  From `resultApplyButtons`.
+ * @param {object|null} [apply]  The row's pending defense, to say what was taken by hand.
  * @returns {string}
  */
-export function pendingResultText(text, buttons) {
-  return buttons.length ? game.i18n.format("CYPHER.Card.Apply.NotApplied", { text }) : text;
+export function pendingResultText(text, buttons, apply = null) {
+  if (buttons.length) return game.i18n.format("CYPHER.Card.Apply.NotApplied", { text });
+  const taken = poolTakenText(apply);
+  return taken ? `${text} · ${taken}` : text;
+}
+
+/**
+ * What a defense left pending says once its Pool damage was taken by hand ("" otherwise).
+ * @param {{done?: {poolTaken?: boolean}, poolDamage?: {amount: number, stat: string}}|null} apply
+ * @returns {string}
+ */
+export function poolTakenText(apply) {
+  const damage = apply?.poolDamage;
+  if (!apply?.done?.poolTaken || !(damage?.amount > 0)) return "";
+  return game.i18n.format("CYPHER.Card.Apply.PoolTaken", {
+    amount: damage.amount,
+    pool: game.i18n.localize(CONFIG.CYPHER.stats[damage.stat] ?? "")
+  });
 }
 
 /**
@@ -375,7 +394,7 @@ export function renderAttackCard(card) {
     const apply = resultApplyButtons(stored);
     return {
       actor: result.actor,
-      text: pendingResultText(resultText(result, attack), apply),
+      text: pendingResultText(resultText(result, attack), apply, stored.apply),
       takeable: canTakeAttack(result),
       apply
     };
@@ -445,7 +464,20 @@ function onRenderMessage(message, html) {
   }
   // A used cypher's Remove button goes once it is removed (the card's content keeps the button).
   if (message.getFlag(SYSTEM_ID, "used")?.removed) {
-    for (const button of html.querySelectorAll('[data-card-action="removeCypher"]')) button.remove();
+    for (const button of html.querySelectorAll('[data-card-action="removeCypher"]')) {
+      const line = document.createElement("p");
+      line.className = "hint";
+      line.textContent = game.i18n.format("CYPHER.Card.Removed", { actor: message.alias });
+      button.replaceWith(line);
+    }
+  }
+  // The progress card's Advance button goes once the tier was advanced some other way (the sheet).
+  const advanceButtons = html.querySelectorAll('[data-card-action="advanceTier"]');
+  if (advanceButtons.length) {
+    const progressActor = cardActor(message);
+    if (progressActor?.system.advancements && !tierComplete(progressActor.system.advancements)) {
+      for (const button of advanceButtons) button.remove();
+    }
   }
   const buttons = html.querySelectorAll("[data-card-action]");
   const actor = buttons.length ? cardActor(message) : null;
@@ -1115,6 +1147,35 @@ const ACTIONS = {
         if (!card) return patchTask(message, { costPending: false });
         const spent = { ...card, pending: false };
         await message.update({ content: await renderCostCard(spent), [`flags.${SYSTEM_ID}.cost`]: spent });
+      })
+  },
+
+  /**
+   * Heal the wound a successful treatment earned (Apply recovery results off). Recomputed from the
+   * card's current outcome, so a reroll shows or hides the button.
+   */
+  healTreatment: {
+    once: true,
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      const found = messageTask(message);
+      const open = found && healChoice(found.task, found.outcome.success);
+      return !!open && (user.isGM || owns(cardActor(message), user));
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const { task, outcome } = messageTask(message);
+        const pending = task.treatPending;
+        if (!pending || outcome.success !== true) throw new Error("CYPHER.Warning.notAllowed");
+        const patient = await fromUuid(pending.patient);
+        if (patient?.system.wounds?.[pending.severity]?.value) await patient.healWound(pending.severity);
+        else ui.notifications.warn(game.i18n.localize("CYPHER.Warning.noWound"));
+        await patchTask(message, {
+          treatPending: null,
+          treated: { patientName: pending.patientName, severity: pending.severity }
+        });
       })
   },
 

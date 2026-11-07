@@ -338,6 +338,23 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
   }
 
   /**
+   * A double click on an entry chooses it, like Choose. Bound on every render: a re-drawn list has
+   * new entries.
+   * @override
+   */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    for (const entry of this.element.querySelectorAll("li[data-uuid]")) {
+      if (entry.dataset.dblBound) continue;
+      entry.dataset.dblBound = "true";
+      entry.addEventListener("dblclick", () => {
+        this.#selected = entry.dataset.uuid;
+        ItemPicker.#onChoose.call(this);
+      });
+    }
+  }
+
+  /**
    * Choose a dropped Item.
    * @param {DragEvent} event
    */
