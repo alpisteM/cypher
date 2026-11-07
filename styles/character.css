@@ -1212,7 +1212,7 @@
       &.filled,
       &.filled:hover:not(:disabled) {
         background: var(--wound-color);
-        box-shadow: 0 0 8px var(--wound-color);
+        box-shadow: 0 0 4px color-mix(in srgb, var(--wound-color) 45%, transparent);
       }
       /* 24 px hit area around the 16 px box; with the 8 px gap the areas touch without overlapping. */
       &::before {

@@ -944,13 +944,13 @@
       &.on,
       &.on:hover {
         background: var(--cy-speed);
-        box-shadow: 0 0 8px var(--cy-speed);
+        box-shadow: 0 0 4px color-mix(in srgb, var(--cy-speed) 45%, transparent);
       }
       &.free,
       &.free:hover {
         border-color: var(--cy-gold);
         background: linear-gradient(135deg, var(--cy-gold-light), var(--cy-gold));
-        box-shadow: 0 0 8px rgb(201 162 74 / 53%);
+        box-shadow: 0 0 4px rgb(201 162 74 / 35%);
       }
       &[hidden] {
         display: none;
