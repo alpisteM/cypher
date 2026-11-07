@@ -874,7 +874,18 @@ export default class CypherActor extends Actor {
       }),
       ...task
     });
-    if (roll?.outcome.success) await patient.healWound(severity);
+    if (!roll) return roll;
+    if (automation("recoveryResults")) {
+      if (roll.outcome.success) await patient.healWound(severity);
+    } else {
+      // Manual mode: the card gets a Heal button, also after a failure (a reroll can still succeed).
+      const message = game.messages.get(roll.messageId);
+      if (message) {
+        await patchTask(message, {
+          treatPending: { patient: patient.uuid, patientName: patient.name, severity }
+        });
+      }
+    }
     return roll;
   }
 

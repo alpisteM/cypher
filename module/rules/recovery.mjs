@@ -7,6 +7,18 @@
 import { CYPHER } from "../config.mjs";
 import { healWounds, SEVERITIES } from "./wounds.mjs";
 
+/**
+ * The wound a treatment card can heal (Apply recovery results off): the pending treatment, once the
+ * task's current outcome is a success.
+ * @param {{treatPending?: {severity: string, patientName: string}|null}} task
+ * @param {boolean|null} success
+ * @returns {{severity: string, patientName: string}|null}
+ */
+export function healChoice(task, success) {
+  if (!task.treatPending || success !== true) return null;
+  return { severity: task.treatPending.severity, patientName: task.treatPending.patientName };
+}
+
 /** Recoveries in the order they are usually taken. */
 export const RECOVERIES = Object.freeze(Object.keys(CYPHER.recoveries));
 

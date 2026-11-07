@@ -734,7 +734,7 @@
         },
         "RecoveryResults": {
           "Name": "Apply recovery results",
-          "Hint": "Put recovered points in the Pools and remove the wounds a rest heals. Off: the recovery is marked as used and the card shows an Apply recovery button."
+          "Hint": "Put recovered points in the Pools and remove the wounds a rest or a successful treatment heals. Off: the card shows an Apply recovery or Heal button."
         },
         "CharacterOptions": {
           "Name": "Apply character options",
@@ -1056,6 +1056,8 @@
         "RollDepletion": "Roll depletion",
         "AdvanceTier": "Advance to tier {tier}",
         "Recovery": "Apply recovery",
+        "Heal": "Heal {patient}'s {wound} wound",
+        "Healed": "Healed {patient}'s {wound} wound.",
         "RecoveryPoints": "Not applied yet: {points} points to place.",
         "RecoveryWounds": "Not applied yet: {points} points to place, and the rest removes {wounds}.",
         "NotApplied": "{text} · not applied yet",

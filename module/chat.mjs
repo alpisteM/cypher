@@ -23,6 +23,7 @@ import {
   resetResult,
   resultKey
 } from "./rules/defense-card.mjs";
+import { healChoice } from "./rules/recovery.mjs";
 import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
 import { hitDamage } from "./rules/task.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
@@ -1115,6 +1116,35 @@ const ACTIONS = {
         if (!card) return patchTask(message, { costPending: false });
         const spent = { ...card, pending: false };
         await message.update({ content: await renderCostCard(spent), [`flags.${SYSTEM_ID}.cost`]: spent });
+      })
+  },
+
+  /**
+   * Heal the wound a successful treatment earned (Apply recovery results off). Recomputed from the
+   * card's current outcome, so a reroll shows or hides the button.
+   */
+  healTreatment: {
+    once: true,
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      const found = messageTask(message);
+      const open = found && healChoice(found.task, found.outcome.success);
+      return !!open && (user.isGM || owns(cardActor(message), user));
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const { task, outcome } = messageTask(message);
+        const pending = task.treatPending;
+        if (!pending || outcome.success !== true) throw new Error("CYPHER.Warning.notAllowed");
+        const patient = await fromUuid(pending.patient);
+        if (patient?.system.wounds?.[pending.severity]?.value) await patient.healWound(pending.severity);
+        else ui.notifications.warn(game.i18n.localize("CYPHER.Warning.noWound"));
+        await patchTask(message, {
+          treatPending: null,
+          treated: { patientName: pending.patientName, severity: pending.severity }
+        });
       })
   },
 
