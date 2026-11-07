@@ -9,24 +9,17 @@
 
 /** The icon of each Item type, used when nothing more specific applies. */
 export const TYPE_ICONS = {
-  type: "icons/environment/people/charge.webp",
-  descriptor: "icons/magic/symbols/mask-yellow-orange.webp",
-  focus: "icons/skills/targeting/target-glowing-yellow.webp",
-  species: "icons/environment/people/commoner.webp",
-  ability: "icons/magic/symbols/star-yellow.webp",
-  skill: "icons/skills/trades/academics-study-reading-book.webp",
-  cypher: "icons/consumables/potions/bottle-conical-corked-cyan.webp",
+  type: "icons/magic/symbols/chevron-elipse-circle-blue.webp",
+  descriptor: "icons/magic/symbols/arrowhead-green.webp",
+  focus: "icons/magic/symbols/circled-gem-pink.webp",
+  species: "icons/skills/trades/helix-green.webp",
+  ability: "icons/commodities/treasure/brooch-lightning-gold.webp",
+  skill: "icons/sundries/books/book-tooled-silver-blue.webp",
+  cypher: "icons/consumables/potions/bottle-bulb-corked-purple.webp",
   artifact: "icons/magic/perception/orb-crystal-ball-scrying-blue.webp",
   equipment: "icons/containers/bags/pack-simple-leather-tan.webp",
   weapon: "icons/weapons/swords/shortsword-guard.webp",
   armor: "icons/equipment/chest/breastplate-banded-steel.webp"
-};
-
-/** An ability paid from a single Pool gets that Pool's icon. */
-export const POOL_ICONS = {
-  might: "icons/magic/control/buff-strength-muscle-damage-red.webp",
-  speed: "icons/skills/movement/feet-winged-boots-blue.webp",
-  intellect: "icons/magic/perception/third-eye-blue-red.webp"
 };
 
 /** A weapon in a weapon family. */
@@ -44,7 +37,7 @@ export const ARMOR_ICONS = {
 };
 
 /** A nonphysical cypher; manifest cyphers keep the type icon. */
-export const NONPHYSICAL_CYPHER_ICON = "icons/magic/symbols/runes-star-blue.webp";
+export const NONPHYSICAL_CYPHER_ICON = "icons/magic/symbols/runes-triangle-orange-purple.webp";
 
 /** A weapon that is not melee and has no keyword or family. */
 export const RANGED_WEAPON_ICON = "icons/weapons/bows/bow-recurve-black.webp";
@@ -150,17 +143,46 @@ export const NAME_ICONS = [
   [["backpack", "sack", "bag"], "icons/containers/bags/pack-simple-leather-tan.webp"]
 ];
 
-/** Foundry's default Item image, the only one the migration replaces. */
+/** Foundry's default Item image. */
 export const DEFAULT_ITEM_ICON = "icons/svg/item-bag.svg";
 
+/** Icons this module gave out before and no longer does, so the migration still treats them as automatic. */
+export const RETIRED_ICONS = [
+  "icons/environment/people/charge.webp",
+  "icons/magic/symbols/mask-yellow-orange.webp",
+  "icons/skills/targeting/target-glowing-yellow.webp",
+  "icons/environment/people/commoner.webp",
+  "icons/magic/symbols/star-yellow.webp",
+  "icons/skills/trades/academics-study-reading-book.webp",
+  "icons/consumables/potions/bottle-conical-corked-cyan.webp",
+  "icons/magic/symbols/runes-star-blue.webp",
+  "icons/magic/control/buff-strength-muscle-damage-red.webp",
+  "icons/skills/movement/feet-winged-boots-blue.webp",
+  "icons/magic/perception/third-eye-blue-red.webp"
+];
+
+/** The Party actor's image, and the one it had before. */
+export const PARTY_ICON = "icons/sundries/flags/banner-blue.webp";
+export const RETIRED_PARTY_ICONS = ["icons/environment/people/group.webp"];
+
 /**
- * The icon an existing item should get instead of Foundry's default bag.
- * @param {{img?: string, type?: string, name?: string, system?: object}} source  Item source data.
- * @returns {string|null}  The new icon, or null to leave the item alone (a chosen image, or no better icon).
+ * Is this image one the system set by itself (Foundry's bag, or an icon of this module, current or retired)?
+ * Anything else was chosen by someone and is kept.
+ * @param {string} [img]
  */
-export function replacementIcon(source = {}) {
-  if (source.img && source.img !== DEFAULT_ITEM_ICON) return null;
-  const icon = itemIcon(source);
+export function isAutomaticIcon(img) {
+  return !img || img === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(img) || allItemIcons().includes(img);
+}
+
+/**
+ * The icon an existing item should get, when its image was set automatically.
+ * @param {{img?: string, type?: string, name?: string, system?: object}} source  Item source data.
+ * @param {string} [preferred]  A better icon, e.g. the one of the compendium entry the item came from.
+ * @returns {string|null}  The new icon, or null to leave the item alone (a chosen image, or nothing better).
+ */
+export function replacementIcon(source = {}, preferred) {
+  if (!isAutomaticIcon(source.img)) return null;
+  const icon = preferred || itemIcon(source);
   return icon && icon !== source.img ? icon : null;
 }
 
@@ -168,7 +190,6 @@ export function replacementIcon(source = {}) {
 export function allItemIcons() {
   return [
     ...Object.values(TYPE_ICONS),
-    ...Object.values(POOL_ICONS),
     ...Object.values(FAMILY_ICONS),
     ...Object.values(ARMOR_ICONS),
     NONPHYSICAL_CYPHER_ICON,
@@ -216,11 +237,6 @@ export function itemIcon(itemData = {}) {
     if (byName) return byName;
   }
   switch (type) {
-    case "ability": {
-      const pools = [...(system.cost?.pools ?? [])];
-      if (pools.length === 1 && POOL_ICONS[pools[0]]) return POOL_ICONS[pools[0]];
-      break;
-    }
     case "weapon": {
       const family = [...(system.families ?? [])].find(f => FAMILY_ICONS[f]);
       if (family) return FAMILY_ICONS[family];

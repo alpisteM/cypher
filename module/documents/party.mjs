@@ -1,6 +1,7 @@
 /**
  * Finding, creating and opening the Party actor. The world keeps one unless the GM makes more.
  */
+import { PARTY_ICON, RETIRED_PARTY_ICONS } from "../rules/item-icons.mjs";
 
 /**
  * @returns {Actor[]}  Every Party, in directory order.
@@ -21,10 +22,19 @@ export async function ensureParty() {
   return Actor.implementation.create({
     name: game.i18n.localize("CYPHER.PartySheet.Title"),
     type: "party",
-    img: "icons/environment/people/group.webp",
+    img: PARTY_ICON,
     ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER },
     system: { members: characters.map(actor => actor.id) }
   });
+}
+
+/** A Party still showing the old default image gets the current one; a chosen image is kept. */
+export async function migratePartyIcon() {
+  if (!game.user.isActiveGM) return;
+  const updates = parties()
+    .filter(party => RETIRED_PARTY_ICONS.includes(party._source.img))
+    .map(party => ({ _id: party.id, img: PARTY_ICON }));
+  if (updates.length) await Actor.implementation.updateDocuments(updates);
 }
 
 /**

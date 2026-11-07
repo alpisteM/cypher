@@ -22,16 +22,19 @@ export default class CypherItem extends Item {
   }
 
   /**
-   * Items saved with Foundry's default bag get their specific icon: world items and the items of
-   * world actors. Run by the active GM when the world is ready; a chosen image is never replaced,
-   * so it does nothing once every bag is gone.
+   * Items whose image the system set by itself (Foundry's bag, or one of its icons, current or retired)
+   * get the current icon: the one of the compendium entry they came from, else the system's own choice.
+   * World items and the items of world actors. Run by the active GM when the world is ready; a chosen
+   * image is never replaced, so it does nothing once every icon is current.
    * @returns {Promise<void>}
    */
   static async migrateDefaultIcons() {
     if (!game.user.isActiveGM) return;
     const updatesOf = items =>
       Array.from(items).flatMap(item => {
-        const img = replacementIcon(item._source);
+        const source = item._stats?.compendiumSource ?? item.flags?.core?.sourceId;
+        const preferred = source ? fromUuidSync(source)?.img : undefined;
+        const img = replacementIcon(item._source, preferred);
         return img ? [{ _id: item.id, img }] : [];
       });
     const world = updatesOf(game.items);

@@ -5,7 +5,7 @@ import {
   ARMOR_ICONS,
   FAMILY_ICONS,
   NONPHYSICAL_CYPHER_ICON,
-  POOL_ICONS,
+  RETIRED_ICONS,
   RANGED_WEAPON_ICON,
   TYPE_ICONS,
   DEFAULT_ITEM_ICON,
@@ -26,12 +26,9 @@ describe("itemIcon", () => {
     expect(itemIcon()).toBeNull();
   });
 
-  it("uses the single Pool that pays an ability", () => {
-    expect(itemIcon({ type: "ability", system: { cost: { pools: ["speed"] } } })).toBe(POOL_ICONS.speed);
-    expect(itemIcon({ type: "ability", system: { cost: { pools: new Set(["might"]) } } })).toBe(
-      POOL_ICONS.might
-    );
-    expect(itemIcon({ type: "ability", system: { cost: { pools: ["might", "speed"] } } })).toBe(
+  it("gives every ability the same icon, whatever Pool pays it", () => {
+    expect(itemIcon({ type: "ability", system: { cost: { pools: ["speed"] } } })).toBe(TYPE_ICONS.ability);
+    expect(itemIcon({ type: "ability", system: { cost: { pools: ["might", "intellect"] } } })).toBe(
       TYPE_ICONS.ability
     );
   });
@@ -94,6 +91,17 @@ describe("replacementIcon", () => {
 
   it("keeps a chosen image", () => {
     expect(replacementIcon({ img: "worlds/x/my-sword.png", type: "weapon", name: "Sword" })).toBeNull();
+  });
+
+  it("replaces an icon the system gave out before, current or retired", () => {
+    expect(replacementIcon({ img: RETIRED_ICONS[0], type: "type" })).toBe(TYPE_ICONS.type);
+    expect(replacementIcon({ img: TYPE_ICONS.skill, type: "skill" })).toBeNull();
+  });
+
+  it("prefers the icon of the compendium entry", () => {
+    const fromPack = "icons/skills/trades/mining-pickaxe-iron-blue.webp";
+    expect(replacementIcon({ img: TYPE_ICONS.skill, type: "skill" }, fromPack)).toBe(fromPack);
+    expect(replacementIcon({ img: "worlds/x/mine.png", type: "skill" }, fromPack)).toBeNull();
   });
 
   it("leaves unknown types alone", () => {

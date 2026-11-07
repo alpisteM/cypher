@@ -1,4 +1,5 @@
 import TaskDialog from "../applications/task-dialog.mjs";
+import { PARTY_ICON } from "../rules/item-icons.mjs";
 import {
   patchTask,
   renderAttackCard,
@@ -68,6 +69,15 @@ const ADVANCING = new Set();
  * actions players and the GM take with an actor. The rules themselves are in module/rules/.
  */
 export default class CypherActor extends Actor {
+  /**
+   * A Party made by hand gets the same banner as the one the system creates.
+   * @override
+   */
+  static getDefaultArtwork(actorData = {}) {
+    const artwork = super.getDefaultArtwork(actorData);
+    return actorData.type === "party" ? { ...artwork, img: PARTY_ICON } : artwork;
+  }
+
   /**
    * Save arcs migrated from the old single arc text, so that every client keeps the same list.
    * Run once by the GM when the world is ready.

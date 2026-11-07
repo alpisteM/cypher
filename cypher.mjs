@@ -9,7 +9,7 @@ import { registerChat } from "./module/chat.mjs";
 import { CYPHER } from "./module/config.mjs";
 import * as dataModels from "./module/data/_module.mjs";
 import * as documents from "./module/documents/_module.mjs";
-import { dropFromParties, ensureParty, openParty } from "./module/documents/party.mjs";
+import { dropFromParties, ensureParty, migratePartyIcon, openParty } from "./module/documents/party.mjs";
 import { migratePartyInventory, registerPartyAwards } from "./module/party-awards.mjs";
 import { registerRerollCards } from "./module/reroll-cards.mjs";
 import { registerRollRequestCard } from "./module/roll-request-card.mjs";
@@ -106,4 +106,5 @@ Hooks.once("ready", async () => {
   documents.CypherActor.persistMigratedArcs();
   migrateGenreSetting();
   documents.CypherItem.migrateDefaultIcons();
+  migratePartyIcon();
 });
