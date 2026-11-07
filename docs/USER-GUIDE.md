@@ -165,8 +165,8 @@ Cooperative actions are mostly in your hands, so the GM can rule on them as need
 
 ## Known limits
 
-The current open items are listed in [ESTADO.md](ESTADO.md), under "Known issues". The main ones for the table:
+The main limits to know at the table:
 
 - Two-user flows (a player defending from a card, a player applying damage) have been tested only as GM.
 - Real World characters in the wizard are not done. Inexplicably Unbroken is handled by hand: a player intrusion, then the GM clears Depleted on the artifact.
-- Where the book is ambiguous the system follows an interpretation recorded in `docs/rules/INTERPRETATIONS.md`; the book always wins.
+- Where the book is ambiguous the system follows an interpretation of its own; the book always wins.

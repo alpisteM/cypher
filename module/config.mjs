@@ -400,16 +400,18 @@ CYPHER.statDefenses = {
 };
 
 /** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */
+CYPHER.automationKeys = [
+  "spendCosts",
+  "defenseResults",
+  "recoveryResults",
+  "characterOptions",
+  "advanceTier",
+  "ruleRows",
+  "cypherUpkeep"
+];
+
 CYPHER.automation = Object.fromEntries(
-  [
-    "spendCosts",
-    "defenseResults",
-    "recoveryResults",
-    "characterOptions",
-    "advanceTier",
-    "ruleRows",
-    "cypherUpkeep"
-  ].map(key => {
+  CYPHER.automationKeys.map(key => {
     const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
     return [
       key,

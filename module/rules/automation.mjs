@@ -2,18 +2,11 @@
  * Pure helpers for the Automation settings: which side effects the GM turned on, and what a pending
  * write amounts to when its card button is clicked. No Foundry globals: covered by unit tests.
  */
+import { CYPHER } from "../config.mjs";
 import { defenseOutcome, woundAfterDefense } from "./combat.mjs";
 
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
-export const AUTOMATION_KEYS = Object.freeze([
-  "spendCosts",
-  "defenseResults",
-  "recoveryResults",
-  "characterOptions",
-  "advanceTier",
-  "ruleRows",
-  "cypherUpkeep"
-]);
+export const AUTOMATION_KEYS = Object.freeze([...CYPHER.automationKeys]);
 
 /**
  * Every group's flag from stored values: on only for a stored `true` (a new world is manual).

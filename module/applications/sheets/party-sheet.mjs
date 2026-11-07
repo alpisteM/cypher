@@ -409,6 +409,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     try {
       await write();
     } catch (error) {
+      console.error(error);
       ui.notifications.warn(error.message, { localize: true });
     }
   }
