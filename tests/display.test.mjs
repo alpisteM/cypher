@@ -19,6 +19,7 @@ import {
   readPoolChoices,
   resolveCostPools,
   ringPercent,
+  stepParts,
   stepSources,
   stepValue,
   taskChoices
@@ -158,6 +159,39 @@ describe("stepSources", () => {
     ]);
     expect(rows[0].value).not.toContain("Ally");
     expect(steps).toBe(3 - 2);
+  });
+});
+
+describe("stepParts", () => {
+  const options = {
+    t: key => key,
+    skillLevels: {
+      inability: { label: "Inability", steps: -1 },
+      trained: { label: "Trained", steps: 1 }
+    }
+  };
+
+  it("lists each source on its own, eased and hindered apart", () => {
+    expect(
+      stepParts(
+        { skillName: "Climbing", skillLevel: "trained", assets: 1, effortEase: 2, hinder: 1 },
+        options
+      )
+    ).toEqual({
+      eased: [
+        { label: "Climbing (Trained)", steps: 1 },
+        { label: "CYPHER.Task.SourceAssets", steps: 1 },
+        { label: "CYPHER.Task.SourceEffort", steps: 2 }
+      ],
+      hindered: [{ label: "CYPHER.Task.SourceOther", steps: 1 }]
+    });
+  });
+
+  it("puts an inability among the hindrances", () => {
+    expect(stepParts({ skillName: "Swimming", skillLevel: "inability" }, options)).toEqual({
+      eased: [],
+      hindered: [{ label: "Swimming (Inability)", steps: 1 }]
+    });
   });
 });
 

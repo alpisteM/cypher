@@ -25,7 +25,7 @@
           {{localize "CYPHER.Task.Difficulty"}}
           <small data-current="difficulty"></small>
         </span>
-        <div class="cy-choices numbers{{#if openDifficulty}} open{{/if}}" role="radiogroup" aria-labelledby="cypher-task-difficulty">
+        <div class="cy-choices numbers cypher-task-track{{#if openDifficulty}} open{{/if}}" role="radiogroup" aria-labelledby="cypher-task-difficulty">
           {{#each difficulties as |choice|}}
             {{> "systems/cypher/templates/dialog/choice.hbs"
               name="difficulty"
@@ -47,35 +47,30 @@
         blank=(localize "CYPHER.Task.NoSkill")
       }}</select>
   </div>
-  {{> "systems/cypher/templates/dialog/stepper.hbs"
+  {{> "systems/cypher/templates/dialog/pips.hbs"
     name="assets"
     value=assets
-    max=limits.maxAssetSteps
+    dots=dots.assets
     label=(localize "CYPHER.Task.Assets")
     hint="CYPHER.Task.AssetsHint"
   }}
-  {{> "systems/cypher/templates/dialog/stepper.hbs"
+  {{> "systems/cypher/templates/dialog/pips.hbs"
     name="effortEase"
     value=effort.ease
-    max=limits.maxEffort
+    dots=dots.effort
     label=(localize "CYPHER.Task.EffortEase")
+    withFree=true
   }}
   {{#if attack}}
-    {{> "systems/cypher/templates/dialog/stepper.hbs"
+    {{> "systems/cypher/templates/dialog/pips.hbs"
       name="effortDamage"
       value=effort.damage
-      max=limits.maxEffort
+      dots=dots.effort
       label=(localize "CYPHER.Task.EffortDamage")
     }}
   {{/if}}
-  {{> "systems/cypher/templates/dialog/stepper.hbs"
-    name="effortFree"
-    value=effort.free
-    max=limits.maxEffort
-    label=(localize "CYPHER.Task.FreeEffort")
-  }}
-  {{> "systems/cypher/templates/dialog/stepper.hbs" name="ease" value=ease label=(localize "CYPHER.Task.Ease") hint="CYPHER.Task.EaseHint"}}
-  {{> "systems/cypher/templates/dialog/stepper.hbs" name="hinder" value=hinder label=(localize "CYPHER.Task.Hinder") hint="CYPHER.Task.HinderHint"}}
+  {{> "systems/cypher/templates/dialog/stepper.hbs" name="ease" value=ease compact=true label=(localize "CYPHER.Task.Ease") hint="CYPHER.Task.EaseHint"}}
+  {{> "systems/cypher/templates/dialog/stepper.hbs" name="hinder" value=hinder compact=true label=(localize "CYPHER.Task.Hinder") hint="CYPHER.Task.HinderHint"}}
   {{#if rules.length}}
     <fieldset class="cypher-task-rules">
       <legend>{{localize "CYPHER.Task.Rules"}}</legend>
@@ -87,6 +82,17 @@
       {{/each}}
     </fieldset>
   {{/if}}
-  <p class="cypher-task-preview"></p>
-  <ul class="cypher-task-sources"></ul>
+  <div class="cypher-task-summary">
+    <div class="cypher-task-cards">
+      <div class="cypher-task-card steps"><span class="key"></span><strong class="value"></strong></div>
+      <div class="cypher-task-card target"><span class="key"></span><strong class="value"></strong><small></small></div>
+      <div class="cypher-task-card cost">
+        <span class="key"></span>
+        <strong class="value"></strong>
+        <span class="cypher-task-bar"><span class="left"></span><span class="spent"></span></span>
+        <small></small>
+      </div>
+    </div>
+    <ul class="cypher-task-chips"></ul>
+  </div>
 </div>

@@ -1,0 +1,44 @@
+<div class="form-group">
+  <label {{#if hint}}class="rule-hint" data-tooltip="{{hint}}"{{/if}}>{{label}}</label>
+  <div class="form-fields cypher-pips-row">
+    <div class="cypher-pips" role="group" aria-label="{{label}}">
+      <input type="hidden" name="{{name}}" value="{{value}}" />
+      {{#each dots}}
+        <button
+          type="button"
+          class="cypher-pip"
+          data-pip="{{this}}"
+          aria-label="{{localize 'CYPHER.Task.PipLabel' label=../label value=this}}"
+        ></button>
+      {{/each}}
+    </div>
+    {{#if withFree}}
+      <div class="cypher-stepper compact free" data-tooltip="CYPHER.Task.FreeEffortHint">
+        <i class="fa-solid fa-gift" inert></i>
+        <button
+          type="button"
+          class="icon"
+          data-step="-1"
+          tabindex="-1"
+          aria-label="{{localize 'CYPHER.Sheet.Decrease' label=(localize 'CYPHER.Task.FreeEffort')}}"
+        ><i class="fa-solid fa-minus" inert></i></button>
+        <input
+          type="number"
+          name="effortFree"
+          value="{{@root.free.value}}"
+          min="0"
+          max="{{@root.free.max}}"
+          step="1"
+          aria-label="{{localize 'CYPHER.Task.FreeEffort'}}"
+        />
+        <button
+          type="button"
+          class="icon"
+          data-step="1"
+          tabindex="-1"
+          aria-label="{{localize 'CYPHER.Sheet.Increase' label=(localize 'CYPHER.Task.FreeEffort')}}"
+        ><i class="fa-solid fa-plus" inert></i></button>
+      </div>
+    {{/if}}
+  </div>
+</div>

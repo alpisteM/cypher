@@ -1,4 +1,4 @@
-import { stepSources } from "../helpers/display.mjs";
+import { stepParts } from "../helpers/display.mjs";
 import { activeRules, applyRules, ruleEffect } from "../rules/attack.mjs";
 import {
   initiativeFormula,
@@ -26,6 +26,9 @@ export default class TaskDialog {
 
   /** @type {string} */
   static CHOICE_TEMPLATE = "systems/cypher/templates/dialog/choice.hbs";
+
+  /** @type {string} */
+  static PIPS_TEMPLATE = "systems/cypher/templates/dialog/pips.hbs";
 
   /**
    * Prompt the user for a task configuration.
@@ -64,7 +67,7 @@ export default class TaskDialog {
     }
     const skillAssets = id => actor.items.get(id)?.system.assets ?? 0;
     let currentAssets = skillAssets(defaults.skill);
-    await loadTemplates([this.STEPPER_TEMPLATE, this.CHOICE_TEMPLATE]);
+    await loadTemplates([this.STEPPER_TEMPLATE, this.CHOICE_TEMPLATE, this.PIPS_TEMPLATE]);
     const content = await renderTemplate(this.TEMPLATE, {
       attack: false,
       initiative: false,
@@ -84,6 +87,11 @@ export default class TaskDialog {
           : null,
       skills,
       limits: CYPHER.limits,
+      dots: {
+        assets: Array.from({ length: CYPHER.limits.maxAssetSteps }, (_, index) => index + 1),
+        effort: Array.from({ length: CYPHER.limits.maxEffort }, (_, index) => index + 1)
+      },
+      free: { value: defaults.effort?.free ?? 0, max: CYPHER.limits.maxEffort },
       rules: (defaults.rules ?? []).map(rule => ({
         key: rule.key,
         checked: rule.checked,
@@ -118,6 +126,7 @@ export default class TaskDialog {
         };
         form.addEventListener("input", update);
         form.addEventListener("click", this.onStep);
+        form.addEventListener("click", this.#onPip);
         // Typing replaces the current value instead of having to erase it first.
         form.addEventListener("focusin", event => {
           if (event.target.matches("input[type=number]")) event.target.select();
@@ -138,6 +147,19 @@ export default class TaskDialog {
     const input = button.parentElement.querySelector("input");
     if (Number(button.dataset.step) > 0) input.stepUp();
     else input.stepDown();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  /**
+   * A click on a dot sets its row to that many steps; a click on the last filled dot takes one off.
+   * @param {PointerEvent} event
+   */
+  static #onPip(event) {
+    const button = event.target.closest("[data-pip]");
+    if (!button) return;
+    const input = button.closest(".cypher-pips").querySelector("input");
+    const pip = Number(button.dataset.pip);
+    input.value = Number(input.value) === pip ? pip - 1 : pip;
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
@@ -209,35 +231,135 @@ export default class TaskDialog {
     }
     const rules = form.querySelector(".cypher-task-rules");
     if (rules) rules.hidden = !rules.querySelector("[data-stats]:not([hidden])");
-    // Tooltips need a hover: the picked difficulty also shows by name.
-    for (const element of form.querySelectorAll("[data-current]")) {
-      const picked = form.querySelector(`input[name=${element.dataset.current}]:checked`);
-      element.textContent = picked?.closest("label").dataset.tooltip ?? "";
-    }
     const effort = validateEffort(config.effort, actor.system.effort);
     const pool = actor.system.pools[config.stat];
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
-    const element = form.querySelector(".cypher-task-preview");
-    const parts = [
-      this.#previewTask(task, defaults),
-      game.i18n.format("CYPHER.Task.CostOf", { cost, pool: pool.value })
-    ];
-    if (!effort.valid) parts.push(game.i18n.localize(`CYPHER.Warning.${effort.reason}`));
-    else if (cost > pool.value) parts.push(game.i18n.localize("CYPHER.Warning.notEnoughPoints"));
-    element.textContent = parts.join(" · ");
-    element.classList.toggle("invalid", !effort.valid || cost > pool.value);
-    form.querySelector(".cypher-task-sources").replaceChildren(...this.#sources(actor, config));
+    this.#paintPips(form, config, actor.system.effort);
+    this.#paintTrack(form, task, defaults);
+    this.#paintCards(form, { task, defaults, config, effort, pool, cost });
+    form.querySelector(".cypher-task-chips").replaceChildren(...this.#chips(actor, config));
   }
 
   /**
-   * One list item per row of where the steps come from.
+   * Fill the dots of each row up to its value. Effort shows as many dots as the Effort score and the
+   * free levels allow, up to 6, and its first free levels (ease, then damage) look different.
+   * @param {HTMLFormElement} form
+   * @param {object} config  The parsed task configuration.
+   * @param {number} score   The character's Effort score.
+   */
+  static #paintPips(form, config, score) {
+    let free = config.effort.free;
+    for (const row of form.querySelectorAll(".cypher-pips")) {
+      const input = row.querySelector("input");
+      const value = Number(input.value) || 0;
+      const effort = input.name.startsWith("effort");
+      const shown = effort ? Math.min(CONFIG.CYPHER.limits.maxEffort, score + config.effort.free) : Infinity;
+      const freeHere = effort ? Math.min(free, value) : 0;
+      free -= freeHere;
+      for (const dot of row.querySelectorAll("[data-pip]")) {
+        const pip = Number(dot.dataset.pip);
+        dot.hidden = pip > Math.max(shown, value);
+        dot.classList.toggle("on", pip <= value);
+        dot.classList.toggle("free", pip <= freeHere);
+        dot.setAttribute("aria-pressed", String(pip <= value));
+      }
+    }
+  }
+
+  /**
+   * Show on the row of difficulties where the steps take it: the cells passed and the final one. With
+   * no announced difficulty only the pick shows, and the name under the label follows it.
+   * @param {HTMLFormElement} form
+   * @param {ReturnType<typeof resolveTask>} task
+   * @param {object} defaults
+   */
+  static #paintTrack(form, task, defaults) {
+    const track = form.querySelector(".cypher-task-track");
+    if (!track) return;
+    const known = task.base !== null && !defaults.initiative;
+    const low = Math.min(task.base, task.difficulty);
+    const high = Math.max(task.base, task.difficulty);
+    track.classList.toggle("moved", known && task.difficulty !== task.base);
+    track.classList.toggle("eased", task.steps > 0);
+    track.classList.toggle("hindered", task.steps < 0);
+    for (const choice of track.querySelectorAll(".cy-choice")) {
+      const value = choice.querySelector("input").value;
+      const level = value === "" ? null : Number(value);
+      const final = known && level === task.difficulty;
+      choice.classList.toggle("final", final);
+      choice.classList.toggle("path", known && !final && level > low && level < high);
+    }
+    const name = level => game.i18n.localize(CONFIG.CYPHER.difficulties[level]);
+    const current = form.querySelector("[data-current=difficulty]");
+    if (!known) current.textContent = game.i18n.localize("CYPHER.Task.NotAnnounced");
+    else if (task.difficulty === task.base) current.textContent = name(task.base);
+    else current.textContent = `${name(task.base)} → ${name(task.difficulty)}`;
+  }
+
+  /**
+   * Fill the summary cards: net steps, target number (initiative formula on an initiative roll; none
+   * when the difficulty isn't known) and the Pool cost with what the Pool keeps.
+   * @param {HTMLFormElement} form
+   * @param {object} state
+   */
+  static #paintCards(form, { task, defaults, config, effort, pool, cost }) {
+    const t = key => game.i18n.localize(key);
+    const card = name => form.querySelector(`.cypher-task-card.${name}`);
+    const fill = (element, { key, value, note = "" }) => {
+      element.querySelector(".key").textContent = key;
+      element.querySelector(".value").textContent = value;
+      const small = element.querySelector("small");
+      if (small) small.textContent = note;
+    };
+
+    const steps = card("steps");
+    const stepsKey = task.steps > 0 ? "StepsEased" : task.steps < 0 ? "StepsHindered" : "Steps";
+    fill(steps, { key: t(`CYPHER.Task.${stepsKey}`), value: Math.abs(task.steps) });
+    steps.classList.toggle("eased", task.steps > 0);
+    steps.classList.toggle("hindered", task.steps < 0);
+
+    const target = card("target");
+    const hidden = defaults.dialogLock?.difficulty === "hidden" || task.target === null;
+    target.hidden = hidden && !defaults.initiative;
+    if (defaults.initiative) {
+      fill(target, { key: t("CYPHER.Task.Initiative"), value: initiativeFormula(task.steps) });
+    } else if (!hidden) {
+      const label = t(CONFIG.CYPHER.difficulties[task.difficulty]);
+      fill(target, {
+        key: t("CYPHER.Task.TargetNumber"),
+        value: task.target,
+        note: `${task.difficulty} · ${label}`
+      });
+    }
+    target.classList.toggle("invalid", !hidden && task.impossible);
+
+    const costCard = card("cost");
+    const left = Math.max(pool.value - cost, 0);
+    const scale = Math.max(pool.max, pool.value, 1);
+    let note = game.i18n.format("CYPHER.Task.PoolLeft", { left });
+    if (!effort.valid) note = t(`CYPHER.Warning.${effort.reason}`);
+    else if (cost > pool.value) note = t("CYPHER.Warning.notEnoughPoints");
+    fill(costCard, {
+      key: game.i18n.format("CYPHER.Task.StatCost", { stat: t(CONFIG.CYPHER.stats[config.stat]) }),
+      value: cost,
+      note
+    });
+    costCard.querySelector(".left").style.width = `${(left / scale) * 100}%`;
+    costCard.querySelector(".spent").style.width = `${(Math.min(cost, pool.value) / scale) * 100}%`;
+    costCard.classList.toggle("invalid", !effort.valid || cost > pool.value);
+    costCard.dataset.stat = config.stat;
+  }
+
+  /**
+   * One chip per source of steps: green for what eases the task, red for what hinders it.
    * @param {Actor} actor
    * @param {object} config  The parsed task configuration.
    * @returns {HTMLLIElement[]}
    */
-  static #sources(actor, config) {
+  static #chips(actor, config) {
     const skill = actor.items.get(config.skill);
-    const rows = stepSources(
+    const rules = activeRules(config.rules, config.stat);
+    const { eased, hindered } = stepParts(
       {
         skillName: skill?.name,
         skillLevel: skill?.system.level,
@@ -245,39 +367,23 @@ export default class TaskDialog {
         effortEase: config.effort.ease,
         ease: config.ease,
         hinder: config.hinder,
-        wounds: activeRules(config.rules, config.stat).find(rule => rule.key === "wounds")?.hinder ?? 0,
-        rules: activeRules(config.rules, config.stat).filter(rule => rule.key !== "wounds")
+        wounds: rules.find(rule => rule.key === "wounds")?.hinder ?? 0,
+        rules: rules.filter(rule => rule.key !== "wounds")
       },
       {
         t: (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key)),
         skillLevels: CONFIG.CYPHER.skillLevels
       }
     );
-    return rows.map(({ label, value }) => {
+    const chip = (part, kind, sign) => {
       const item = document.createElement("li");
-      item.textContent = `${label}: ${value}`;
+      item.className = kind;
+      item.textContent = `${part.label} ${sign}${part.steps}`;
       return item;
-    });
-  }
-
-  /**
-   * The preview's first part. A hidden or unannounced difficulty shows only the steps eased: no final
-   * difficulty, routine or impossible warning.
-   * @param {ReturnType<typeof resolveTask>} task
-   * @param {object} defaults
-   * @returns {string}
-   */
-  static #previewTask(task, defaults) {
-    if (defaults.initiative) {
-      return game.i18n.format("CYPHER.Task.InitiativeFormula", { formula: initiativeFormula(task.steps) });
-    }
-    if (defaults.dialogLock?.difficulty === "hidden" || task.target === null) {
-      return game.i18n.format("CYPHER.RollRequest.Steps", { steps: task.steps });
-    }
-    return game.i18n.format("CYPHER.Task.DifficultyTarget", {
-      difficulty: task.difficulty,
-      label: game.i18n.localize(CONFIG.CYPHER.difficulties[task.difficulty]),
-      target: task.target
-    });
+    };
+    return [
+      ...eased.map(part => chip(part, "eased", "−")),
+      ...hindered.map(part => chip(part, "hindered", "+"))
+    ];
   }
 }

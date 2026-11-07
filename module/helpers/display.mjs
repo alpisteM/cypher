@@ -256,9 +256,9 @@ export function equipmentLayout(type) {
 }
 
 /**
- * Where a task's steps come from, as up to two rows: what eased it and what hindered it. The same rows
- * show in the task dialog and on the card. Sums to the net steps of `resolveTask`, so asset rows past
- * the asset limit are left out.
+ * Where a task's steps come from, one part per source: what eased it and what hindered it, each with
+ * its steps (always positive). Sources at zero are left out. Sums to the net steps of `resolveTask`, so
+ * asset rows past the asset limit are left out.
  * @param {object} sources
  * @param {string} [sources.skillName]
  * @param {string} [sources.skillLevel]    Key in `skillLevels`.
@@ -271,9 +271,9 @@ export function equipmentLayout(type) {
  * @param {object} options
  * @param {(key: string, data?: object) => string} options.t   Turns a label key into text.
  * @param {Record<string, {label: string, steps: number}>} options.skillLevels
- * @returns {{label: string, value: string}[]}
+ * @returns {{eased: {label: string, steps: number}[], hindered: {label: string, steps: number}[]}}
  */
-export function stepSources(
+export function stepParts(
   { skillName, skillLevel, assets = 0, effortEase = 0, ease = 0, hinder = 0, wounds = 0, rules = [] },
   { t, skillLevels }
 ) {
@@ -285,18 +285,9 @@ export function stepSources(
     assetRoom -= steps;
     return { label: t(rule.source), steps };
   });
-  const row = (key, parts) => {
-    const counted = parts.filter(part => part.steps > 0);
-    if (!counted.length) return [];
-    return [
-      {
-        label: t(key, { steps: counted.reduce((sum, part) => sum + part.steps, 0) }),
-        value: counted.map(part => `${part.label} ${part.steps}`).join(" · ")
-      }
-    ];
-  };
-  return [
-    ...row("CYPHER.Task.Eased", [
+  const counted = parts => parts.filter(part => part.steps > 0);
+  return {
+    eased: counted([
       skill,
       { label: t("CYPHER.Task.SourceAssets"), steps: assets },
       { label: t("CYPHER.Task.SourceEffort"), steps: effortEase },
@@ -304,13 +295,34 @@ export function stepSources(
       ...rules.map(rule => ({ label: t(rule.source), steps: rule.ease })),
       { label: t("CYPHER.Task.SourceOther"), steps: ease }
     ]),
-    ...row("CYPHER.Task.Hindered", [
+    hindered: counted([
       { label: skill.label, steps: -skill.steps },
       ...rules.map(rule => ({ label: t(rule.source), steps: rule.hinder })),
       { label: t("CYPHER.Task.SourceWounds"), steps: wounds },
       { label: t("CYPHER.Task.SourceOther"), steps: hinder }
     ])
-  ];
+  };
+}
+
+/**
+ * Where a task's steps come from, as up to two rows: what eased it and what hindered it. Shown on the
+ * card; the parts are those of `stepParts`.
+ * @param {Parameters<typeof stepParts>[0]} sources
+ * @param {Parameters<typeof stepParts>[1]} options
+ * @returns {{label: string, value: string}[]}
+ */
+export function stepSources(sources, options) {
+  const { eased, hindered } = stepParts(sources, options);
+  const row = (key, parts) =>
+    parts.length
+      ? [
+          {
+            label: options.t(key, { steps: parts.reduce((sum, part) => sum + part.steps, 0) }),
+            value: parts.map(part => `${part.label} ${part.steps}`).join(" · ")
+          }
+        ]
+      : [];
+  return [...row("CYPHER.Task.Eased", eased), ...row("CYPHER.Task.Hindered", hindered)];
 }
 
 /**
