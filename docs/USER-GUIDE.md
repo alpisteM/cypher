@@ -136,16 +136,15 @@ The party is an Actor of its own type, created by the system when the world has 
 | ------------------ | -------------------------------------------- | ------------------------------------------------------------- |
 | Party              | Full table, marks, story award, Roll Request | Full row for their own characters, a reduced row for the rest |
 | Advancement & Arcs | Yes                                          | No                                                            |
-| Item Awards        | Yes                                          | No                                                            |
-| Claims             | Yes, to settle                               | Yes, to claim                                                 |
+| Item Awards        | Everything, hidden rows greyed out           | Only the revealed rows, to claim                              |
 
 A reduced row shows the portrait, name, player, Tier, sentence and one word for the condition: Dead, Hindered, Wounded or Unhurt. This is a filter in the interface: a player's console can still read the documents.
 
 - **Party:** one row per character with Pools, wounds, recoveries (filled when still available), cyphers against the limit and XP, updated live. Click a name to open the sheet. The bar below the table gives a story award (+1, +2, +3) to the marked characters and opens the Roll Request with the marked characters checked.
 - **Advancement & Arcs:** each character's tier, advancements of the tier and arcs, where you mark arc progress.
-- **Item Awards:** what you hold for the group, out of the players' sight. **Add** draws from a table, chooses a cypher or adds an item; you can also drop an Item on the tab. The `⋯` button on a row has Give to…, Reroll (when it came from a table) and Discard. **Reveal selected** moves the marked rows to Claims and posts a card with a button that opens the tab. Nothing opens by itself.
-- **Claims:** players click **I want it** and, when finished, **I'm done choosing**. Sole askers win without a click. Two or more with no winner are a tie: click a candidate or **Roll** (a d20 each, highest wins, the tied reroll; this is a table tool, not a rule). **Roll all ties** does every tie on one card. A row nobody asked for offers **Assign**. A cypher that would go over the limit warns on the candidate, and on the card for the GM (p. 253), without blocking.
-- **Award N items** gives every settled row to its winner, whoever is still choosing, on one public card. Rows nobody asked for go back to Item Awards and ties stay. **Withdraw** takes one row back and **End claims** takes them all.
+- **Item Awards:** what you hold for the group. **Add** draws from a table, chooses a cypher or adds an item; you can also drop an Item on the tab. New rows are hidden: greyed out, under the revealed ones, and players don't see them. Mark them one by one or with the box in the header, then **Reveal selected** shows them to the players and posts a card with a button that opens the tab. Nothing opens by itself. The `⋯` button on a row has Give to… (see Claims) and, on a hidden row, Reroll (when it came from a table) and Discard, or Hide again on a revealed one.
+- **Claims:** on a revealed row, players click **I want it** and, when finished, **I'm done choosing**. Sole askers win without a click. Two or more with no winner are a tie: click a candidate or **Roll** (a d20 each, highest wins, the tied reroll; this is a table tool, not a rule). **Roll all ties** does every tie on one card. On a revealed row, **Give to…** in the `⋯` menu makes that character the winner instead, so it still goes out with the others; on a hidden row it gives the item at once, in private. A cypher that would go over the limit warns on the candidate, and on the card for the GM (p. 253), without blocking.
+- **Award N items** gives every settled row to its winner, whoever is still choosing, on one public card. Rows nobody asked for are hidden again and ties stay. **Hide again** takes one row back and **End claims** hides them all.
 
 The marks and the selection stay when you close the sheet, and are lost when the page reloads.
 

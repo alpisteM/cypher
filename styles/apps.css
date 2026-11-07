@@ -603,62 +603,25 @@
     }
   }
 
-  /* ---- Party sheet: Claims tab ---- */
-  .application.cypher.party-sheet .claims-panel {
-    &.active {
-      min-height: 13rem;
-    }
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
+  /* ---- Party sheet: Item Awards tab, the claims ---- */
+  .application.cypher.party-sheet .awards-panel {
     .claims-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 0.75rem;
-      padding-bottom: 0.5rem;
+      margin: 0;
+      padding: 0 0 0.5rem;
+      list-style: none;
       font-size: var(--font-size-12);
       color: var(--cy-muted);
       .done {
         color: var(--cy-gold-light);
       }
     }
-    .claims-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 0.25rem 0.75rem;
-      padding: 0.25rem 0.4rem;
-      background: var(--cy-row);
-      &:nth-child(odd) {
-        background: var(--cy-row-alt);
-      }
-      > details {
-        flex: 1 1 14rem;
-        min-width: 0;
-      }
-    }
-    summary {
-      cursor: pointer;
-      img {
-        display: inline-block;
-        width: 24px;
-        height: 24px;
-        border: none;
-        vertical-align: middle;
-      }
-    }
-    .description {
-      padding: 0.25rem 0;
-      color: var(--cy-muted);
-    }
     .claims-settle {
-      flex: 0 1 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
       gap: 0.25rem;
       > button {
         flex: none;
@@ -666,9 +629,11 @@
         min-height: 1.75rem;
       }
     }
-    .withdraw {
-      width: 1.75rem;
-      padding: 0;
+    /* Hidden rows: only the GM gets them, greyed out until revealed. */
+    tr.hidden-award {
+      td:not(.select, .controls) {
+        opacity: 0.55;
+      }
     }
     .candidate.winner,
     .want[aria-pressed="true"] {
@@ -773,7 +738,10 @@
       padding: 0.25rem 0.4rem;
     }
     .what {
-      width: 40%;
+      width: 34%;
+    }
+    .type {
+      white-space: nowrap;
     }
     summary {
       cursor: pointer;

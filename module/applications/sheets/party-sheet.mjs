@@ -44,10 +44,10 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       discard: PartySheet.#onAwardsAction,
       give: PartySheet.#onAwardsAction,
       reveal: PartySheet.#onAwardsAction,
+      selectAllAwards: PartySheet.#onSelectAllAwards,
       claim: PartySheet.#onClaimsAction,
       done: PartySheet.#onClaimsAction,
       pick: PartySheet.#onClaimsAction,
-      assign: PartySheet.#onClaimsAction,
       roll: PartySheet.#onClaimsAction,
       rollAll: PartySheet.#onClaimsAction,
       withdraw: PartySheet.#onClaimsAction,
@@ -65,8 +65,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       template: "systems/cypher/templates/apps/party/advancement.hbs",
       scrollable: [""]
     },
-    awards: { template: "systems/cypher/templates/apps/party/awards.hbs", scrollable: [""] },
-    claims: { template: "systems/cypher/templates/apps/party/claims.hbs", scrollable: [""] }
+    awards: { template: "systems/cypher/templates/apps/party/awards.hbs", scrollable: [""] }
   };
 
   /** @override */
@@ -75,8 +74,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       tabs: [
         { id: "party", icon: "fa-solid fa-users" },
         { id: "advancement", icon: "fa-solid fa-trophy" },
-        { id: "awards", icon: "fa-solid fa-box-open" },
-        { id: "claims", icon: "fa-solid fa-hand" }
+        { id: "awards", icon: "fa-solid fa-box-open" }
       ],
       initial: "party",
       labelPrefix: "CYPHER.PartySheet.Tab"
@@ -84,7 +82,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   };
 
   /** The tabs only a GM has. Their parts never render on a player's client. */
-  static GM_TABS = ["advancement", "awards"];
+  static GM_TABS = ["advancement"];
 
   /** Ids of the marked characters, shared by the tabs and the roll request. */
   #marked = new Set();
@@ -101,10 +99,10 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   /** Award rows with the description showing. */
   #openRows = new Set();
 
-  /** The Item Awards tab. */
+  /** The Item Awards tab's hidden rows, GM only. */
   #awards = new AwardsTab(this.#openRows);
 
-  /** The Claims tab. */
+  /** The Item Awards tab's revealed rows, for everyone. */
   #claims = new ClaimsTab(this.#openRows);
 
   /** Claims actions still running. They outlive a refresh, so a double click can't run one twice. */
@@ -175,7 +173,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   _prepareTabs(group) {
     const tabs = super._prepareTabs(group);
     if (!game.user.isGM) for (const id of this.constructor.GM_TABS) delete tabs[id];
-    tabs.claims.count = awardRows(this.document, "claims").length;
+    tabs.awards.count = awardRows(this.document, "claims").length;
     return tabs;
   }
 
@@ -210,9 +208,9 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       }
     }
     if (partId === "advancement") Object.assign(context, this.#advancement.prepareContext(this.members));
-    if (partId === "awards") Object.assign(context, await this.#awards.prepareContext(this.document));
-    if (partId === "claims") {
+    if (partId === "awards") {
       Object.assign(context, await this.#claims.prepareContext(this.document, this.members));
+      if (game.user.isGM) Object.assign(context, await this.#awards.prepareContext(this.document));
     }
     return context;
   }
@@ -426,11 +424,23 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       else this.#marked.delete(target.dataset.select);
       this.#syncSelection();
     } else if (target.matches("input[data-award-select]")) {
-      const count = this.#awards.select(target.dataset.awardSelect, target.checked);
-      const reveal = this.element.querySelector("[data-reveal]");
-      reveal.disabled = !count;
-      reveal.querySelector("span").textContent = game.i18n.format("CYPHER.Awards.RevealSelected", { count });
+      this.#syncAwardSelection(this.#awards.select(target.dataset.awardSelect, target.checked));
     }
+  }
+
+  /**
+   * Show the hidden rows' marks, the select-all box and the reveal button without a render.
+   * @param {number} count  How many are marked.
+   */
+  #syncAwardSelection(count) {
+    const panel = this.element.querySelector(".awards-panel");
+    for (const box of panel.querySelectorAll("input[data-award-select]")) {
+      box.checked = this.#awards.isSelected(box.dataset.awardSelect);
+    }
+    panel.querySelector("[data-award-all]").checked = this.#awards.allSelected;
+    const reveal = panel.querySelector("[data-reveal]");
+    reveal.disabled = !count;
+    reveal.querySelector("span").textContent = game.i18n.format("CYPHER.Awards.RevealSelected", { count });
   }
 
   /**
@@ -581,7 +591,15 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   }
 
   /**
-   * Run a Claims tab action, named by the button, once at a time.
+   * Mark every hidden award, or none if all are marked.
+   * @this {PartySheet}
+   */
+  static #onSelectAllAwards() {
+    this.#syncAwardSelection(this.#awards.selectAll());
+  }
+
+  /**
+   * Run a claims action, named by the button, once at a time.
    * @this {PartySheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target

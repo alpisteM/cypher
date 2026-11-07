@@ -1261,8 +1261,7 @@
       "Tab": {
         "party": "Party",
         "advancement": "Advancement & Arcs",
-        "awards": "Item Awards",
-        "claims": "Claims"
+        "awards": "Item Awards"
       },
       "Condition": {
         "dead": "Dead",
@@ -1307,11 +1306,10 @@
     "Awards": {
       "Chose": "chose",
       "Choosing": "choosing",
-      "BackToAwards": "Nobody asked: back to Item Awards",
-      "Assign": "Assign",
+      "BackToAwards": "Nobody asked: hidden again on award",
       "Roll": "Roll",
       "RollAll": "Roll all ties",
-      "WithdrawHint": "Withdraw: back to Item Awards",
+      "Withdraw": "Hide again",
       "Asked": "Asked: {names}",
       "Winner": "Goes to {name}",
       "Want": "I want it",
@@ -1320,7 +1318,7 @@
       "AwardMany": "Award {count} items",
       "AwardOne": "Award 1 item",
       "EndClaims": "End claims",
-      "EndClaimsHint": "Everything in Claims goes back to Item Awards, and the claims are cleared.",
+      "EndClaimsHint": "Everything revealed is hidden again, and the claims are cleared.",
       "Add": "Add",
       "Draw": "Draw from a table",
       "RevealSelected": "Reveal selected ({count})",
@@ -1331,7 +1329,11 @@
       "Empty": "Add items here, or drop one. Players see nothing until you reveal it.",
       "Revealed": "{count} items are up for claims",
       "RevealedOne": "1 item is up for claims",
-      "OpenClaims": "Open Claims",
+      "OpenClaims": "Open Item Awards",
+      "Claims": "Claims",
+      "Hidden": "Hidden",
+      "HiddenHint": "Only you see this until you reveal it.",
+      "SelectAllHidden": "Select every hidden item",
       "RollTitle": "Roll-off",
       "RollLine": "{item}: {rounds}. {winner} gets it.",
       "AwardTitle": "Items awarded",

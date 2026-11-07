@@ -1,6 +1,5 @@
 import { awardOutcome, awardState, awardWinner, claimsStrip, giveChoices } from "../../helpers/party.mjs";
 import {
-  assignWinner,
   awardItems,
   awardRows,
   chooseOwnMember,
@@ -14,11 +13,12 @@ import {
 } from "../../party-awards.mjs";
 
 /**
- * The Party sheet's Claims tab, for everyone: players ask for what's revealed, the GM settles ties and
- * awards. What only the GM needs, such as who would go over the cypher limit, isn't built for a player.
+ * The revealed side of the Party sheet's Item Awards tab, for everyone: players ask for what's revealed,
+ * the GM settles ties and awards. What only the GM needs, such as who would go over the cypher limit,
+ * isn't built for a player.
  */
 export default class ClaimsTab {
-  /** Rows with the description showing, shared with Item Awards. */
+  /** Rows with the description showing, shared with the hidden side. */
   #open;
 
   /**
@@ -53,6 +53,7 @@ export default class ClaimsTab {
           asked: award.interested.map(nameOf).join(", "),
           winnerName: winner ? nameOf(winner) : null,
           wanted: award.interested.some(id => own.includes(id)),
+          menuLabel: game.i18n.format("CYPHER.Awards.RowMenuFor", { name: item.name }),
           ...(game.user.isGM ? this.#gmRow(item, award, members) : {})
         };
       })
@@ -101,8 +102,7 @@ export default class ClaimsTab {
         .map(choice => ({
           ...choice,
           winner: choice.id === winner
-        })),
-      assignable: choices
+        }))
     };
   }
 
@@ -132,15 +132,6 @@ export default class ClaimsTab {
    */
   pick(party, itemId, { actorId }) {
     return pickWinner(party, itemId, actorId);
-  }
-
-  /**
-   * @param {Actor} party
-   * @param {string} itemId
-   * @param {{actorId: string}} data
-   */
-  assign(party, itemId, { actorId }) {
-    return assignWinner(party, itemId, actorId);
   }
 
   /**
@@ -179,7 +170,7 @@ export default class ClaimsTab {
   }
 
   /**
-   * Return everything to Item Awards, once the GM confirms.
+   * Hide everything revealed again, once the GM confirms.
    * @param {Actor} party
    */
   async endAll(party) {

@@ -1,6 +1,6 @@
 /**
  * Item awards: what the GM holds for the group, as Items embedded on the Party actor, with their state
- * in `flags.cypher.award`. The GM prepares them hidden, reveals them in Claims, settles who gets
+ * in `flags.cypher.award`. The GM prepares them hidden, reveals them for claims, settles who gets
  * each one and awards them. Hiding is a filter in the interface: a player's console can read the Items.
  *
  * Every write runs in one queue on the active GM's client, a second GM's clicks included, which is what
@@ -132,7 +132,7 @@ function enqueue(op, party, payload, user) {
   const write = lastWrite.then(async () => {
     authorize(op, party, payload, user);
     const result = await OPERATIONS[op](party, payload);
-    // Emptying Claims, wherever it happens, ends the round.
+    // No revealed item left, however it happens, ends the round.
     if (party.system.done.length && !awardRows(party, "claims").length) {
       await party.update({ "system.done": [] });
     }
@@ -443,7 +443,7 @@ function givenLines({ item, actor }) {
 /* -------------------------------------------- */
 
 /**
- * Add items to Item Awards.
+ * Add hidden items to Item Awards.
  * @param {Actor} party
  * @param {object[]} items          Item data.
  * @param {string|null} [table]     The table they came from.
@@ -474,7 +474,7 @@ export function replaceAward(party, itemId, data) {
 }
 
 /**
- * Move items to Claims, with one public card.
+ * Reveal items for claims, with one public card.
  * @param {Actor} party
  * @param {string[]} itemIds
  * @returns {Promise<*>}
@@ -484,7 +484,7 @@ export function revealAwards(party, itemIds) {
 }
 
 /**
- * Take one item back to Item Awards.
+ * Hide one revealed item again.
  * @param {Actor} party
  * @param {string} itemId
  * @returns {Promise<*>}
@@ -494,7 +494,7 @@ export function withdrawAward(party, itemId) {
 }
 
 /**
- * Take everything in Claims back to Item Awards.
+ * Hide everything revealed again.
  * @param {Actor} party
  * @returns {Promise<*>}
  */
@@ -617,14 +617,14 @@ export async function migratePartyInventory() {
 
 /** @type {Record<string, import("./chat.mjs").CardAction>} */
 const ACTIONS = {
-  /** Anyone opens the Claims tab from the reveal card. Nothing opens by itself. */
+  /** Anyone opens the Item Awards tab from the reveal card. Nothing opens by itself. */
   openClaims: {
     allowed: () => true,
     local: () => true,
     run(_message, { party: uuid }) {
       const party = fromUuidSync(uuid);
       if (!party) return ui.notifications.warn("CYPHER.Awards.PartyGone", { localize: true });
-      return openParty({ party, tab: "claims" });
+      return openParty({ party, tab: "awards" });
     }
   }
 };

@@ -95,7 +95,7 @@ export function toggleInterest(interested, actorId) {
 }
 
 /**
- * Who the GM is waiting on in Claims: nobody with nothing up, and never a character with no player, who
+ * Who the GM is waiting on while items are revealed: nobody with nothing up, and never a character with no player, who
  * can't say they're done.
  * @param {{name: string, id: string, hasPlayerOwner: boolean}[]} members
  * @param {string[]} done       Ids of those who finished choosing.
@@ -207,7 +207,7 @@ export function applyClaim(award, actorId) {
 }
 
 /**
- * What the Award button does to the rows in Claims. Rows with nobody asking count as actionable, so the
+ * What the Award button does to the revealed rows. Rows with nobody asking count as actionable, so the
  * button can clear them even when no item is delivered.
  * @param {{id: string, award: Award}[]} rows   Already through liveAward.
  * @returns {{award: {id: string, winner: string}[], back: string[], stay: string[], actionable: boolean}}

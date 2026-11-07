@@ -1,7 +1,7 @@
 const { ArrayField, StringField } = foundry.data.fields;
 
 /**
- * A party: the characters in it and who has finished choosing in Claims. Its embedded Items are the
+ * A party: the characters in it and who has finished claiming revealed items. Its embedded Items are the
  * awards, with their state in `flags.cypher.award`.
  */
 export default class PartyData extends foundry.abstract.TypeDataModel {

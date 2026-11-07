@@ -2,6 +2,7 @@ import { defaultCypherTable, drawCypherData } from "../../documents/cyphers.mjs"
 import { giveChoices } from "../../helpers/party.mjs";
 import {
   addAwards,
+  assignWinner,
   awardRows,
   discardAward,
   giveAward,
@@ -18,9 +19,10 @@ const { renderTemplate } = foundry.applications.handlebars;
 const PHYSICAL_TYPES = ["equipment", "weapon", "armor", "artifact"];
 
 /**
- * The Party sheet's Item Awards tab, GM only: draw random cyphers, choose cyphers or add physical items,
- * out of the players' sight, then give each one to a character (cyphers: p. 253) or reveal them in Claims.
- * The items stay on the Party; the table, the count, the selection and the open descriptions only here.
+ * The GM's side of the Party sheet's Item Awards tab: draw random cyphers, choose cyphers or add physical
+ * items, out of the players' sight, then give each one to a character (cyphers: p. 253) or reveal them
+ * for claims. The items stay on the Party; the table, the count, the selection and the open descriptions
+ * only here.
  */
 export default class AwardsTab {
   /** Most cyphers drawn at once. */
@@ -35,7 +37,7 @@ export default class AwardsTab {
   /** Rows marked to reveal. */
   #selected = new Set();
 
-  /** Rows with the description showing, shared with Claims. */
+  /** Rows with the description showing, shared with the revealed side. */
   #open;
 
   /**
@@ -52,9 +54,10 @@ export default class AwardsTab {
   async prepareContext(party) {
     const { TextEditor } = foundry.applications.ux;
     const hidden = awardRows(party, "hidden");
-    const ids = new Set(hidden.map(row => row.item.id));
+    this.#hiddenIds = hidden.map(row => row.item.id);
+    const ids = new Set(this.#hiddenIds);
     this.#selected = new Set([...this.#selected].filter(id => ids.has(id)));
-    const rows = await Promise.all(
+    const hiddenRows = await Promise.all(
       hidden.map(async ({ item, award }) => ({
         ...itemFacts(item),
         id: item.id,
@@ -69,7 +72,15 @@ export default class AwardsTab {
         })
       }))
     );
-    return { rows, selectedCount: this.#selected.size };
+    return { hiddenRows, selectedCount: this.#selected.size, allSelected: this.allSelected };
+  }
+
+  /** Ids of the hidden rows last shown. */
+  #hiddenIds = [];
+
+  /** Whether every hidden row is marked (and there is one). */
+  get allSelected() {
+    return this.#hiddenIds.length > 0 && this.#hiddenIds.every(id => this.#selected.has(id));
   }
 
   /**
@@ -81,6 +92,23 @@ export default class AwardsTab {
   select(itemId, selected) {
     if (selected) this.#selected.add(itemId);
     else this.#selected.delete(itemId);
+    return this.#selected.size;
+  }
+
+  /**
+   * @param {string} itemId
+   * @returns {boolean}  Whether the row is marked.
+   */
+  isSelected(itemId) {
+    return this.#selected.has(itemId);
+  }
+
+  /**
+   * Mark every hidden row, or none if all are marked.
+   * @returns {number}  How many are marked.
+   */
+  selectAll() {
+    this.#selected = this.allSelected ? new Set() : new Set(this.#hiddenIds);
     return this.#selected.size;
   }
 
@@ -220,7 +248,8 @@ export default class AwardsTab {
   }
 
   /**
-   * Ask who gets the item, then give it.
+   * Ask who gets the item. A hidden item goes to them at once, in private; a revealed one marks them as
+   * the winner, so it goes out with the others on Award's public card.
    * @param {Actor} party
    * @param {string} itemId
    * @param {Actor[]} members
@@ -252,11 +281,13 @@ export default class AwardsTab {
       ok: { label: "CYPHER.Inventory.Give", icon: "fa-solid fa-gift" },
       rejectClose: false
     });
-    if (result?.actor) await giveAward(party, itemId, result.actor);
+    if (!result?.actor) return;
+    const revealed = awardRows(party, "claims").some(row => row.item.id === itemId);
+    await (revealed ? assignWinner : giveAward)(party, itemId, result.actor);
   }
 
   /**
-   * Move the marked rows to Claims.
+   * Reveal the marked rows for claims.
    * @param {Actor} party
    */
   async reveal(party) {
