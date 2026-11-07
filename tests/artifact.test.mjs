@@ -15,6 +15,13 @@ describe("rerollDepletion", () => {
 });
 
 describe("parseDepletion", () => {
+  it("bounds the die", () => {
+    expect(parseDepletion("1 in 1d1000")).toEqual({ min: 1, max: 1, die: "1d1000" });
+    expect(parseDepletion("1 in 100d6")).toMatchObject({ die: "100d6" });
+    expect(parseDepletion("1 in 1d1001")).toEqual({ never: true, unknown: true });
+    expect(parseDepletion("1 in 101d6")).toEqual({ never: true, unknown: true });
+  });
+
   it("parses a single number on a die", () => {
     expect(parseDepletion("1 in 1d6")).toEqual({ min: 1, max: 1, die: "1d6" });
   });

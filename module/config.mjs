@@ -43,6 +43,9 @@ CYPHER.wounds = {
 };
 
 /** Wound capacity of a shield: it breaks when its last major box is filled. */
+/** Largest depletion die an artifact may name: the dice count and the faces. */
+CYPHER.depletionLimits = { faces: 1000, count: 100 };
+
 CYPHER.shieldWounds = { minor: 3, moderate: 2, major: 1 };
 
 /** Range categories. */
