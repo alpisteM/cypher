@@ -1,5 +1,5 @@
 import { CHAT_TEMPLATES } from "../chat.mjs";
-import { moduleCypherTable } from "../rules/content.mjs";
+import { pickCypherTable } from "../rules/content.mjs";
 import { getSetting } from "../settings.mjs";
 
 /**
@@ -7,11 +7,22 @@ import { getSetting } from "../settings.mjs";
  */
 
 /**
- * The table the GM draws from: the one chosen in the settings, or else the one a content module names.
+ * The table the GM draws from: the first that still exists of the one chosen in the settings and the
+ * ones the active content modules name.
  * @returns {string}  A RollTable UUID, or an empty string when there is none.
  */
 export function defaultCypherTable() {
-  return getSetting("cypherTable") || moduleCypherTable(game.modules) || "";
+  const fromModules = [...game.modules]
+    .filter(module => module.active)
+    .map(module => module.flags?.cypher?.cypherTable);
+  const exists = uuid => {
+    try {
+      return !!fromUuidSync(uuid);
+    } catch {
+      return false;
+    }
+  };
+  return pickCypherTable([getSetting("cypherTable"), ...fromModules], exists) ?? "";
 }
 
 /**
@@ -26,13 +37,19 @@ function requireGM() {
 
 /**
  * The cypher a table result gives: the linked cypher item, or a cypher named after a text result.
+ * A link to a document that no longer exists gives nothing and is added to `dead`.
  * @param {TableResult} result
  * @param {Document|null} [document]   The linked document, when already loaded.
+ * @param {string[]} [dead]            Names of results with a dead link, filled in.
  * @returns {Promise<object[]>}         Zero or one item data.
  */
-async function cypherFromResult(result, document) {
+async function cypherFromResult(result, document, dead = []) {
   document ??= result.documentUuid ? await fromUuid(result.documentUuid) : null;
   if (document instanceof Item && document.type === "cypher") return [document.toObject()];
+  if (!document && result.documentUuid) {
+    dead.push(result.name || result.documentUuid);
+    return [];
+  }
   if (!document && result.name) {
     return [{ type: "cypher", name: result.name, system: { description: result.description } }];
   }
@@ -45,25 +62,31 @@ async function cypherFromResult(result, document) {
  * @param {object} options
  * @param {string} options.table    The RollTable's UUID.
  * @param {number} [options.count=1]
- * @returns {Promise<object[]>}     Item data of the cyphers drawn.
+ * @returns {Promise<object[]|null>} Item data of the cyphers drawn; null when a warning already said
+ *                                    why nothing was drawn (not a GM, no table).
  */
 export async function drawCypherData({ table, count = 1 }) {
-  if (!requireGM()) return [];
+  if (!requireGM()) return null;
   const rollTable = table ? await fromUuid(table) : null;
   if (!(rollTable instanceof foundry.documents.RollTable)) {
     ui.notifications.warn(game.i18n.localize("CYPHER.Warning.noCypherTable"));
-    return [];
+    return null;
   }
   const { results } = await rollTable.drawMany(count, { displayChat: false });
   const data = [];
+  const dead = [];
   for (const result of results) {
     const document = result.documentUuid ? await fromUuid(result.documentUuid) : null;
     // A result that is another table (Random Manifest Cyphers → a power-level table) is rolled
     // once, one level deep.
     if (document instanceof foundry.documents.RollTable) {
       const inner = await document.draw({ displayChat: false });
-      for (const innerResult of inner.results) data.push(...(await cypherFromResult(innerResult)));
-    } else data.push(...(await cypherFromResult(result, document)));
+      for (const innerResult of inner.results)
+        data.push(...(await cypherFromResult(innerResult, undefined, dead)));
+    } else data.push(...(await cypherFromResult(result, document, dead)));
+  }
+  if (dead.length) {
+    ui.notifications.warn(game.i18n.format("CYPHER.Warning.deadTableResult", { name: dead.join(", ") }));
   }
   return data;
 }

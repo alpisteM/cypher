@@ -166,6 +166,7 @@ export default class AwardsTab {
     this.#table = result.table;
     this.#count = Math.clamp(Math.trunc(Number(result.count)) || 1, 1, this.constructor.MAX_DRAW);
     const drawn = await drawCypherData({ table: this.#table, count: this.#count });
+    if (!drawn) return;
     if (!drawn.length) return this.#warnNoResult();
     await addAwards(party, drawn, this.#table);
   }
@@ -230,7 +231,9 @@ export default class AwardsTab {
   async reroll(party, itemId) {
     const row = awardRows(party, "hidden").find(entry => entry.item.id === itemId);
     if (!row?.award.table) return;
-    const [data] = await drawCypherData({ table: row.award.table });
+    const drawn = await drawCypherData({ table: row.award.table });
+    const [data] = drawn ?? [];
+    if (!drawn) return;
     if (!data) return this.#warnNoResult();
     const newId = await replaceAward(party, itemId, data);
     if (this.#selected.delete(itemId) && newId) this.#selected.add(newId);

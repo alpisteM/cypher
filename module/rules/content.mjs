@@ -51,6 +51,17 @@ export function moduleCypherTable(modules) {
 }
 
 /**
+ * The table to draw cyphers from: the first candidate that still exists, in order (the setting, then
+ * a content module's), so a setting that points at a deleted table doesn't hide the module's.
+ * @param {Array<string|null|undefined>} candidates
+ * @param {(uuid: string) => boolean} exists
+ * @returns {string|null}
+ */
+export function pickCypherTable(candidates, exists) {
+  return candidates.find(uuid => uuid && exists(uuid)) ?? null;
+}
+
+/**
  * The genre setting value after Phase 6: "fantasy" became Dungeon Fantasy (Swords & Sorcery is now
  * its own genre); unknown values fall back to Standard.
  * @param {string} value

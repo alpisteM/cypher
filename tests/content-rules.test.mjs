@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fitsGenre, matchesChoice, migrateGenre, moduleCypherTable } from "../module/rules/content.mjs";
+import {
+  fitsGenre,
+  matchesChoice,
+  migrateGenre,
+  moduleCypherTable,
+  pickCypherTable
+} from "../module/rules/content.mjs";
 
 describe("moduleCypherTable", () => {
   const table = uuid => ({ active: true, flags: { cypher: { cypherTable: uuid } } });
@@ -11,6 +17,21 @@ describe("moduleCypherTable", () => {
   it("gives null when none does", () => {
     expect(moduleCypherTable([])).toBeNull();
     expect(moduleCypherTable([{ active: true, flags: {} }])).toBeNull();
+  });
+});
+
+describe("pickCypherTable", () => {
+  const exists = uuid => uuid !== "dead";
+  it("takes the first candidate that exists", () => {
+    expect(pickCypherTable(["A", "B"], exists)).toBe("A");
+  });
+  it("skips a deleted or empty candidate", () => {
+    expect(pickCypherTable(["dead", "B"], exists)).toBe("B");
+    expect(pickCypherTable(["", null, "B"], exists)).toBe("B");
+  });
+  it("gives null when none exists", () => {
+    expect(pickCypherTable(["dead", null], exists)).toBeNull();
+    expect(pickCypherTable([], exists)).toBeNull();
   });
 });
 

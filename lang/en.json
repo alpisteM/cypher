@@ -869,6 +869,7 @@
       "depletionEmpty": "No depletion set: this artifact never depletes.",
       "depletionUnknown": "Depletion not understood (use e.g. \"1 in 1d6\"): this artifact never depletes.",
       "artifactDepleted": "{name} is depleted.",
+      "deadTableResult": "A table result links to a missing item: {name}.",
       "noCypherTable": "There is no RollTable to draw cyphers from.",
       "notAnAbility": "Only abilities can go in this list.",
       "missingItem": "Could not find {uuid}; it was skipped.",
