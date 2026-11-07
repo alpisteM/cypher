@@ -767,7 +767,6 @@
       "AreaDodge": "Area attack: Dodge hindered by 1.",
       "LuckyShot": "Lucky shot at an unseen foe (1 XP): hindered by 4.",
       "Guarding": "Guarding: eased by 1.",
-      "DrawnAttack": "Drew this attack with an Intellect action: hindered by 2.",
       "Wounds": "Wounds: hindered by {steps}."
     },
     "RuleSource": {
@@ -778,7 +777,6 @@
       "AreaDodge": "Area attack",
       "LuckyShot": "Lucky shot (1 XP)",
       "Guarding": "Guarding",
-      "DrawnAttack": "Drew the attack",
       "Wounds": "Wounds"
     },
     "Task": {
@@ -813,7 +811,6 @@
       "SourceEffort": "Effort",
       "SourceWounds": "Wounds",
       "SourceOther": "Other",
-      "NotApplied": "Not applied: {rule}",
       "Rule": "Rule",
       "Details": "Details",
       "CostLabel": "Cost",

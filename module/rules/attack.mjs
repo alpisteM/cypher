@@ -99,14 +99,14 @@ export function defenseRules(defense, { armor, armorName, area = false } = {}) {
 }
 
 /**
- * Task rows any defense can use, left to the player: guarding eases every defense (p. 309), and drawing
- * an attack from a foe that takes an Intellect action hinders the defense by 2 (p. 308).
+ * Task rows any defense can use, left to the player: guarding eases every defense (p. 309). A drawn
+ * attack (hindered by 2, p. 308) is rare and goes in Other hindering steps by hand.
  * @param {string} stat  The defense's stat.
  * @returns {TaskRule[]}
  */
 export function cooperativeDefenseRules(stat) {
   const stats = [stat];
-  return [row("guarding", { ease: 1, stats }), row("drawnAttack", { hinder: 2, stats })];
+  return [row("guarding", { ease: 1, stats })];
 }
 
 /**
@@ -141,24 +141,16 @@ export function woundRule(hindrance) {
 }
 
 /**
- * The rows as the dialog first shows them. With the Pre-check rule rows automation off, every row
- * arrives unchecked; on, as detected. Either way, `suggested` marks the rows the system detected, so
- * the card can list the ones left out.
+ * The rows the dialog shows. The rows the system detects (weapon, armor, area, wounds) arrive checked.
+ * With the Pre-check rule rows automation off they are left out: the table puts those steps in Other
+ * easing or hindering steps by hand. Rows that are always the table's call (guarding, lucky shot, an
+ * ally's help) stay, unchecked.
  * @param {TaskRule[]} rules
- * @param {boolean} checked  Whether detected rows arrive checked.
- * @returns {TaskRule[]}  Copies: the input is not changed.
+ * @param {boolean} detected  Whether the detected rows are shown.
+ * @returns {TaskRule[]}
  */
-export function presetRules(rules, checked) {
-  return rules.map(rule => ({
-    ...rule,
-    suggested: rule.suggested ?? rule.checked,
-    checked: checked ? rule.checked : false
-  }));
-}
-
-/** The detected rows left unchecked that fit `stat`, for the card's hints. */
-export function skippedRules(rules, stat) {
-  return rules.filter(rule => rule.suggested && !rule.checked && (!rule.stats || rule.stats.includes(stat)));
+export function presetRules(rules, detected) {
+  return detected ? rules : rules.filter(rule => !rule.checked);
 }
 
 /** The checked rows that apply to `stat`. */

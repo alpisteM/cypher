@@ -11,7 +11,6 @@ import {
   freelyUsesArmor,
   freelyUsesWeapon,
   presetRules,
-  skippedRules,
   weaponRules,
   woundRule
 } from "../module/rules/attack.mjs";
@@ -137,13 +136,8 @@ describe("cooperativeDefenseRules", () => {
       stats: ["intellect"]
     });
   });
-  it("offers a drawn attack, hindered by 2, unchecked, on the defense's stat", () => {
-    expect(row(cooperativeDefenseRules("speed"), "drawnAttack")).toMatchObject({
-      ease: 0,
-      hinder: 2,
-      checked: false,
-      stats: ["speed"]
-    });
+  it("leaves a drawn attack to Other hindering steps", () => {
+    expect(row(cooperativeDefenseRules("speed"), "drawnAttack")).toBeUndefined();
   });
 });
 
@@ -242,36 +236,18 @@ describe("woundRule", () => {
 
 describe("presetRules", () => {
   const light = () => weaponRules({ weight: "light" }, none)[0];
+  const area = () => row(weaponRules({ weight: "light" }, none), "area");
 
-  it("unchecks every row when the group is off, without changing the input", () => {
-    const rules = [light()];
-    const preset = presetRules(rules, false);
-    expect(preset[0].checked).toBe(false);
-    expect(rules[0].checked).toBe(true);
+  it("keeps every row, the detected ones checked, when the group is on", () => {
+    const preset = presetRules([light(), area()], true);
+    expect(preset.map(rule => [rule.key, rule.checked])).toEqual([
+      ["light", true],
+      ["area", false]
+    ]);
   });
 
-  it("keeps the rows as detected when the group is on", () => {
-    expect(presetRules([light()], true)[0].checked).toBe(true);
-  });
-
-  it("marks the rows the system detected", () => {
-    const preset = presetRules([light(), row(weaponRules({ weight: "light" }, none), "area")], false);
-    expect(preset.map(rule => rule.suggested)).toEqual([true, false]);
-  });
-});
-
-describe("skippedRules", () => {
-  it("lists detected rows left unchecked that fit the stat", () => {
-    const rules = presetRules(
-      [weaponRules({ weight: "light" }, none)[0], woundRule(1), ...defenseRules("dodge", { area: true })],
-      false
-    );
-    expect(skippedRules(rules, "might").map(rule => rule.key)).toEqual(["light", "wounds"]);
-    expect(skippedRules(rules, "speed").map(rule => rule.key)).toEqual(["light", "wounds", "areaDodge"]);
-  });
-
-  it("leaves out checked rows and rows the player never had checked", () => {
-    const rules = presetRules([woundRule(1), row(weaponRules({ weight: "light" }, none), "area")], true);
-    expect(skippedRules(rules, "might")).toEqual([]);
+  it("leaves the detected rows out when the group is off, keeping the table's own rows", () => {
+    const rules = [light(), woundRule(1), ...defenseRules("dodge", { area: true }), area()];
+    expect(presetRules(rules, false).map(rule => rule.key)).toEqual(["area"]);
   });
 });

@@ -32,7 +32,7 @@ A new world is **manual**: rolls, defenses and recoveries show their result, and
 | Apply recovery results     | The points go to the Pools and the rest removes its wounds         | The recovery is marked as used; **Apply recovery** on the card                    |
 | Apply character options    | Dropping a descriptor, type, focus or species applies its benefits | The item is only added; **Apply benefits** under the sentence on the sheet        |
 | Advance tier               | The fourth advancement of a tier raises the tier                   | **Advance to tier N** on the card and on the Advancement tab                      |
-| Pre-check rule rows        | The dialog's rule rows (weapon, armor, wounds) arrive checked      | They arrive unchecked with their reason; the card lists the ones left out         |
+| Pre-check rule rows        | The dialog's rule rows (weapon, armor, wounds) arrive checked      | No such rows: put those steps in Other easing or hindering steps                  |
 | Cypher and artifact upkeep | Using a cypher removes it; using an artifact rolls its depletion   | **Remove cypher** or **Roll depletion** on the card                               |
 
 ## Your own content
@@ -162,7 +162,7 @@ The NPC sheet is a creature card: a band with the name and `level (target number
 
 Initiative: a PC rolls 1d20 modified by 3 per step of ease or hindrance (wounds hinder), an NPC uses its target number, ties go to PCs. When a single player rolls their own PC, the task dialog opens in initiative mode so skill, assets and Effort (paid from Speed) can ease it. "Roll all" applies wounds only.
 
-Cooperative actions are mostly in your hands, so the GM can rule on them as needed. Every defense has unchecked rows for **Guarding** and a **drawn attack**. To draw an attack, the GM attacks the character who drew it. Help and distraction use the Asset and Other easing fields of the task dialog, whose labels explain the rule on hover.
+Cooperative actions are mostly in your hands, so the GM can rule on them as needed. Every defense has an unchecked row for **Guarding**. To draw an attack, the GM attacks the character who drew it; when that took an Intellect action, put the 2 steps in Other hindering steps. Help and distraction use the Asset and Other easing fields of the task dialog, whose labels explain the rule on hover.
 
 ## Known limits
 

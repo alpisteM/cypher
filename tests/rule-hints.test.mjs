@@ -12,9 +12,7 @@ describe("rule tooltips", () => {
       "CYPHER.Task.EaseHint",
       "CYPHER.Task.HinderHint",
       "CYPHER.Rule.Guarding",
-      "CYPHER.Rule.DrawnAttack",
       "CYPHER.RuleSource.Guarding",
-      "CYPHER.RuleSource.DrawnAttack",
       "CYPHER.NPCAttack.TakeHint"
     ];
     for (const key of keys) expect(text(key), key).toEqual(expect.any(String));

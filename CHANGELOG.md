@@ -14,11 +14,11 @@
 ### Added
 
 - Splitting XP setting (optional rule): half and half, or by where the XP came from. The sheet shows a reminder; no spend is blocked.
-- Automation: a GM settings menu with seven groups (spend costs, defense results, recovery results, character options, advance tier, pre-check rule rows, cypher and artifact upkeep), all off by default, with Turn all on/off. With a group off, the card or the sheet shows the result with a one-shot button that applies it. Wound hindrance is now a rule row in the task dialog.
+- Automation: a GM settings menu with seven groups (spend costs, defense results, recovery results, character options, advance tier, pre-check rule rows, cypher and artifact upkeep), all off by default, with Turn all on/off. With a group off, the card or the sheet shows the result with a one-shot button that applies it; with Pre-check rule rows off, the detected rows (weapon, armor, area, wounds) are left out of the task dialog and the steps go in Other easing or hindering steps. Wound hindrance is now a rule row in the task dialog.
 - Item sheets edit the last three fields only pack data could set: genres on every item, Pool choices on sentence items, and equipment choices ("one light weapon") on a type's bundle and a focus's equipment.
 - Take the attack: a button on an NPC attack card, after a character takes the hit. Another character takes it instead, with one more minor wound, and the first gets the hit back.
 - Non-rest recovery: a shield beside the recoveries spends one with no points and no wounds removed, with an optional stat defense.
-- Task dialog: unchecked rows on every defense for guarding and for a drawn attack, and rule hints on the asset and other-steps fields for help and distraction, which stay by hand.
+- Task dialog: an unchecked row on every defense for guarding, and rule hints on the asset and other-steps fields for help and distraction, which stay by hand.
 - Recovery: a card with the roll, and a window to split the points across the Pools as the player likes. Recovery and depletion rolls can be rerolled for 1 XP from their cards.
 - Lucky shot: a row in the weapon attack dialog (1 XP, hindered by four steps).
 - Party: a `party` Actor, opened by the GM and players from the Actors directory, with a table of the group (Pools, wounds, recoveries, cyphers, XP and story awards to the marked characters), an Advancement & Arcs tab, a hidden Item Awards tab and a Claims tab. Players see full details only for their own characters. They claim revealed items, the GM settles ties by choosing or rolling, and one Award button delivers everything. The old inventory setting migrates once on the active GM's ready.

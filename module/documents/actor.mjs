@@ -41,7 +41,6 @@ import {
   defenseRules,
   effortDamagePerLevel,
   presetRules,
-  skippedRules,
   weaponRules,
   woundRule
 } from "../rules/attack.mjs";
@@ -208,9 +207,7 @@ export default class CypherActor extends Actor {
             ease,
             hinder,
             assets
-          })),
-        // Detected rows left out, listed on the card so nothing is lost with the rows unchecked.
-        skipped: skippedRules(config.rules, config.stat).map(({ reason, data }) => ({ reason, data }))
+          }))
       },
       cost,
       refunded: false,
@@ -247,8 +244,8 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * Rules the system suggests for a task, pre-checked in the dialog when the Pre-check rule rows
-   * automation is on. Includes the weapon's rows when `weapon` is given, the armor penalty for Speed
+   * Rules the system suggests for a task: the detected ones arrive checked when the Pre-check rule rows
+   * automation is on, and are left out when it is off. Includes the weapon's rows when `weapon` is given, the armor penalty for Speed
    * tasks (INT-18) and the wound hindrance. The rows say which stat they
    * apply to, so the dialog re-evaluates them if the player changes the stat.
    * @param {object} [options]

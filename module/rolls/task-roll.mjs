@@ -104,10 +104,6 @@ export default class TaskRoll extends Roll {
         outcome.success,
         task.defensePending ? fromUuidSync(task.actor) : null
       ),
-      // Detected rows the player left unchecked: a reminder, nothing was applied.
-      skipped: (task.choices?.skipped ?? []).map(rule =>
-        rule.data ? game.i18n.format(rule.reason, rule.data) : game.i18n.localize(rule.reason)
-      ),
       damage,
       effectDamage:
         damage !== null && outcome.effect
