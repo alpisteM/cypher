@@ -502,9 +502,12 @@ export default class CypherActor extends Actor {
     const roll = await this.rollTask({
       stat: defenseStat,
       difficulty,
-      label: game.i18n.localize(
-        isStat ? CONFIG.CYPHER.statDefenses[stat] : CONFIG.CYPHER.defenses[defense].label
-      ),
+      label:
+        defense === "block" && this.shieldUsable(shieldId)
+          ? game.i18n.format("CYPHER.Defense.Shield.Title", { shield: this.items.get(shieldId).name })
+          : game.i18n.localize(
+              isStat ? CONFIG.CYPHER.statDefenses[stat] : CONFIG.CYPHER.defenses[defense].label
+            ),
       skill: defenseSkill(this.itemTypes.skill, isStat ? stat : defense)?.id ?? null,
       defense: isStat ? null : defense,
       rules: this.rulesFor({ defense: isStat ? null : defense, area, defenseStat }),

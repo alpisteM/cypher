@@ -8,6 +8,7 @@ import {
   requestRows,
   rerollOpen,
   revealableActors,
+  showRevealAll,
   rollRequestWho,
   runsOnThisClient,
   settlesOnRoll,
@@ -224,5 +225,17 @@ describe("deferredDefense", () => {
       outcome: "avoided",
       poolDamage: false
     });
+  });
+});
+
+describe("showRevealAll", () => {
+  it("needs two rows waiting, ready or missing", () => {
+    expect(showRevealAll(true, { ready: ["A"], missing: [] })).toBe(false);
+    expect(showRevealAll(true, { ready: [], missing: ["A"] })).toBe(false);
+    expect(showRevealAll(true, { ready: ["A"], missing: ["B"] })).toBe(true);
+    expect(showRevealAll(true, { ready: ["A", "B"], missing: [] })).toBe(true);
+  });
+  it("is off when the request settles on the roll", () => {
+    expect(showRevealAll(false, { ready: ["A", "B"], missing: [] })).toBe(false);
   });
 });

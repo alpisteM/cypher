@@ -23,6 +23,7 @@ import {
   resetResult,
   resultKey
 } from "./rules/defense-card.mjs";
+import { tierComplete } from "./rules/advancement.mjs";
 import { healChoice } from "./rules/recovery.mjs";
 import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
 import { hitDamage } from "./rules/task.mjs";
@@ -467,6 +468,14 @@ function onRenderMessage(message, html) {
       line.className = "hint";
       line.textContent = game.i18n.format("CYPHER.Card.Removed", { actor: message.alias });
       button.replaceWith(line);
+    }
+  }
+  // The progress card's Advance button goes once the tier was advanced some other way (the sheet).
+  const advanceButtons = html.querySelectorAll('[data-card-action="advanceTier"]');
+  if (advanceButtons.length) {
+    const progressActor = cardActor(message);
+    if (progressActor?.system.advancements && !tierComplete(progressActor.system.advancements)) {
+      for (const button of advanceButtons) button.remove();
     }
   }
   const buttons = html.querySelectorAll("[data-card-action]");
