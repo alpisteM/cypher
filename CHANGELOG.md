@@ -11,8 +11,12 @@
 - The system ships with no compendia and works without any module: create your own content as world Items. A content module can name a default cypher table in its manifest (`flags.cypher.cypherTable`). The content generator and its tests left the repository.
 - The character sheet and the setup screen show the "Compatible with Cypher" logo, and the license carries the Cypher Open License's legal text.
 
+- Manual mode: with Pre-check rule rows off, the detected rows (weapon, armor, wounds) still show in the task dialog, unchecked; the card lists the ones left unticked ("Not ticked: �"). Roll All whispers the GMs who was wounded and left unhindered in initiative.
+- Manual mode: a successful Treat no longer heals by itself when Apply recovery results is off; the card shows **Heal** (one click, once), and a reroll shows or hides it.
+
 ### Added
 
+- Cards keep a written trace of what was applied by hand: Spent N, the lucky shot's XP, Pool damage taken, Removed (cypher), Not depleted, the ten-hour rest's "major wound stays", and every die of a recovery roll.
 - New items get a specific icon from Foundry's own library instead of the generic bag: by keyword in the name (weapons, armor, gear), weapon family or range, armor weight, cypher kind, and otherwise one icon per item type (one for every ability). A new Party gets a banner. When the world loads, items and Parties whose image the system set by itself get the current icon, the one of their compendium entry when they came from one; a chosen image is never replaced.
 - Splitting XP setting (optional rule): half and half, or by where the XP came from. The sheet shows a reminder; no spend is blocked.
 - Automation: a GM settings menu with seven groups (spend costs, defense results, recovery results, character options, advance tier, pre-check rule rows, cypher and artifact upkeep), all off by default, with Turn all on/off. With a group off, the card or the sheet shows the result with a one-shot button that applies it; with Pre-check rule rows off, the detected rows (weapon, armor, area, wounds) are left out of the task dialog and the steps go in Other easing or hindering steps. Wound hindrance is now a rule row in the task dialog.
@@ -26,6 +30,10 @@
 - Character sheet: a Spend button replaces the XP steppers in Play mode, with a choice of player intrusion, reroll, lucky shot (1 XP each) or Other with any amount. It also proposes player intrusions, which no longer have their own button or a description box.
 - New characters have linked tokens, so what happens to a token reaches the actor, its sheet and the Party Sheet.
 - Roll Request: the GM asks one or more characters for a task or a hazard roll from the token tools, with the difficulty visible, hinted or hidden, and reveals concealed results and their consequences from the card.
+
+### Fixed
+
+- A shield defense is titled "Block with {shield}". A roll request with one row waiting shows only that row's Reveal. In the item picker a double click chooses an entry. The progress card's Advance button goes once the tier was advanced from the sheet.
 
 ### Changed
 
