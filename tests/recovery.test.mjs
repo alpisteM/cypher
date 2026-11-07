@@ -235,6 +235,13 @@ describe("treatment", () => {
     expect(treatment("moderate", "superhero")).toEqual({ difficulty: 3, time: "oneMinute" });
     expect(treatment("moderate", "unknown").time).toBe("tenMinutes");
   });
+
+  it("uses the optional Action times whatever the genre (p. 35)", () => {
+    const action = { actionTreatment: true };
+    expect(treatment("minor", "realWorld", action)).toEqual({ difficulty: 0, time: "lastAction" });
+    expect(treatment("moderate", "standard", action).time).toBe("oneMinute");
+    expect(treatment("major", "epicFantasy", action)).toEqual({ difficulty: 6, time: "tenMinutes" });
+  });
 });
 
 describe("recoveryFormula", () => {

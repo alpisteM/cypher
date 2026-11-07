@@ -59,5 +59,7 @@ export function moduleCypherTable(modules) {
  */
 export function migrateGenre(value, genres = CYPHER.genres) {
   if (value === "fantasy") return "dungeonFantasy";
+  // The Action rules became world settings of their own; migrateGenreSetting turns them on.
+  if (value === "realWorldAction") return "realWorld";
   return value in genres ? value : "standard";
 }

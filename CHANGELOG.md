@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The optional Action rules are world settings of their own (Action Wounds, Action Wound Treatment, next to Desperate Actions), so the GM can use them in any game. The "Real world (action)" genre is gone: a world that used it becomes Real World with both settings on.
 - New worlds are manual: nothing is written to a sheet as a side effect until the GM turns on the matching Automation group. Existing worlds become manual too; Turn all on brings back the old behaviour.
 - The system is now called **Cypher** (id `cypher`, previously `cypher-2026`). Worlds created with the old id must be pointed at the new one; world settings and flags stored under the old id are not migrated.
 - Development files (plan, status, rules notes, the book, agent instructions) moved out of the system folder to `Cypher_dev`.
@@ -12,6 +13,7 @@
 
 ### Added
 
+- Splitting XP setting (optional rule): half and half, or by where the XP came from. The sheet shows a reminder; no spend is blocked.
 - Automation: a GM settings menu with seven groups (spend costs, defense results, recovery results, character options, advance tier, pre-check rule rows, cypher and artifact upkeep), all off by default, with Turn all on/off. With a group off, the card or the sheet shows the result with a one-shot button that applies it. Wound hindrance is now a rule row in the task dialog.
 - Item sheets edit the last three fields only pack data could set: genres on every item, Pool choices on sentence items, and equipment choices ("one light weapon") on a type's bundle and a focus's equipment.
 - Take the attack: a button on an NPC attack card, after a character takes the hit. Another character takes it instead, with one more minor wound, and the first gets the hit back.

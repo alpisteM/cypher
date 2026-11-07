@@ -55,7 +55,11 @@
         </label>
         <div class="cy-value cy-value--accent xp">
           <label>
-            <span class="cy-value-label">{{localize systemFields.xp.label}}</span>
+            {{#if xpSplitHint}}
+              <span class="cy-value-label rule-hint" data-tooltip="{{xpSplitHint}}">{{localize systemFields.xp.label}}</span>
+            {{else}}
+              <span class="cy-value-label">{{localize systemFields.xp.label}}</span>
+            {{/if}}
             {{formInput systemFields.xp value=systemSource.xp type="number" disabled=locked}}
           </label>
           {{#if (and editable locked)}}

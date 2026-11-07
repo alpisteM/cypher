@@ -850,7 +850,9 @@ export default class CypherActor extends Actor {
   async treat(severity, { patient = this, task = {} } = {}) {
     if (!this.#requireCharacter()) return null;
     if (!patient.system.wounds?.[severity]?.value) return this.#warn("CYPHER.Warning.noWound");
-    const { difficulty, time } = treatment(severity, getSetting("genre"));
+    const { difficulty, time } = treatment(severity, getSetting("genre"), {
+      actionTreatment: getSetting("actionTreatment")
+    });
     const healing = this.itemTypes.skill.find(s => /heal/i.test(s.name));
     const roll = await this.rollTask({
       stat: "intellect",

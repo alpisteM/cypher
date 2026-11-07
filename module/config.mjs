@@ -307,6 +307,21 @@ CYPHER.rally = { minor: 2, moderate: 5, major: 10 };
 /** Difficulty of the Intellect (healing) task to treat one wound. */
 CYPHER.treatment = { minor: 0, moderate: 3, major: 6 };
 
+/**
+ * Optional rules for real-world action games (p. 35), each a world setting apart from the genre: the GM
+ * may use them in action, rescue or any other game. Action Wounds adds wound boxes per severity; Wound
+ * Treatment replaces the genre's treatment times.
+ */
+CYPHER.actionWounds = { minor: 2, moderate: 1, major: 0 };
+CYPHER.actionTreatment = ["lastAction", "oneMinute", "tenMinutes"];
+
+/** Optional rule: Splitting XP (p. 314). A reminder on the sheet only; the system never blocks a spend. */
+CYPHER.xpSplit = {
+  off: { label: "CYPHER.XPSplit.Off" },
+  half: { label: "CYPHER.XPSplit.Half", hint: "CYPHER.XPSplit.HalfHint" },
+  source: { label: "CYPHER.XPSplit.Source", hint: "CYPHER.XPSplit.SourceHint" }
+};
+
 /** Difficulty of the Might task to remove a major wound with a ten-hour rest. */
 CYPHER.restMajorDifficulty = 6;
 
@@ -330,14 +345,6 @@ CYPHER.genres = {
     label: "CYPHER.Genre.RealWorld",
     treatment: ["tenMinutes", "oneHour", "oneWeek"],
     realWorld: true
-  },
-  realWorldAction: {
-    label: "CYPHER.Genre.RealWorldAction",
-    treatment: ["lastAction", "oneMinute", "tenMinutes"],
-    realWorld: true,
-    // Action Wounds: extra wound boxes per severity (p. 35).
-    actionWounds: { minor: 2, moderate: 1, major: 0 },
-    tags: ["realWorld"]
   },
   dungeonFantasy: {
     label: "CYPHER.Genre.DungeonFantasy",

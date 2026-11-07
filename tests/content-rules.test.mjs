@@ -23,8 +23,9 @@ describe("fitsGenre", () => {
     expect(fitsGenre(["spaceOpera"], "standard")).toBe(true);
   });
 
-  it("lets Real World (action) take Real World items", () => {
-    expect(fitsGenre(["realWorld"], "realWorldAction")).toBe(true);
+  it("keeps a space opera item out of Real World", () => {
+    expect(fitsGenre(["realWorld"], "realWorld")).toBe(true);
+    expect(fitsGenre(["spaceOpera"], "realWorld")).toBe(false);
   });
 
   it("keeps a space opera item out of dungeon fantasy", () => {
@@ -67,6 +68,10 @@ describe("matchesChoice", () => {
 describe("migrateGenre", () => {
   it("maps the old fantasy key to dungeon fantasy", () => {
     expect(migrateGenre("fantasy")).toBe("dungeonFantasy");
+  });
+
+  it("maps the old real-world action genre to real world", () => {
+    expect(migrateGenre("realWorldAction")).toBe("realWorld");
   });
 
   it("keeps a known key and resets an unknown one", () => {

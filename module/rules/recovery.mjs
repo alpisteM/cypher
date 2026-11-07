@@ -241,12 +241,17 @@ export function rally(might, track, severity, options = {}) {
  * Treatment of one wound: the difficulty of the Intellect (healing) task and the time it takes.
  * @param {string} severity
  * @param {string} [genre="standard"]
+ * @param {object} [options]
+ * @param {boolean} [options.actionTreatment=false]  The optional Wound Treatment rule (p. 35) replaces
+ *   the genre's times.
  * @returns {{difficulty: number, time: string}}
  */
-export function treatment(severity, genre = "standard") {
+export function treatment(severity, genre = "standard", { actionTreatment = false } = {}) {
   const index = SEVERITIES.indexOf(severity);
   if (index < 0) throw new Error(`Unknown wound severity: ${severity}`);
-  const times = (CYPHER.genres[genre] ?? CYPHER.genres.standard).treatment;
+  const times = actionTreatment
+    ? CYPHER.actionTreatment
+    : (CYPHER.genres[genre] ?? CYPHER.genres.standard).treatment;
   return { difficulty: CYPHER.treatment[severity], time: times[index] };
 }
 

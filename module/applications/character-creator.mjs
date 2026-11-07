@@ -53,6 +53,11 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     return CONFIG.CYPHER.genres[getSetting("genre")] ?? {};
   }
 
+  /** Extra wound boxes from the optional Action Wounds rule (p. 35); none when the GM does not use it. */
+  get #actionWounds() {
+    return getSetting("actionWounds") ? CONFIG.CYPHER.actionWounds : {};
+  }
+
   /** The Real-World Character data document (bundle and backgrounds), once loaded; null without it. */
   #realWorldData = null;
 
@@ -294,7 +299,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const { CYPHER } = CONFIG;
     this.#realWorldData ??= await realWorldData();
     const bundleSource = this.#plan.realWorld ? this.#realWorldData : this.#item("type");
-    const actionWounds = this.#genre.actionWounds ?? {};
+    const actionWounds = this.#actionWounds;
     const statOptions = Object.fromEntries(Object.entries(CYPHER.stats).map(([k, v]) => [k, t(v)]));
     const bonuses = this.#bonuses;
     const totals = poolTotals({ bonuses: bonuses.pools, extra: this.#plan.extra });
@@ -383,7 +388,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       sentence: this.#sentenceText(),
       wounds: Object.entries(CYPHER.wounds).map(([key, { label, base }]) => ({
         label,
-        // Action Wounds follow the genre, whatever the wizard's mode (p. 35).
+        // Action Wounds follow the world setting, whatever the wizard's mode (p. 35).
         max:
           base +
           (actionWounds[key] ?? 0) +
@@ -601,7 +606,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       name: this.#plan.name,
       profession: realWorld ? this.#plan.profession : "",
       professionSkill: realWorld ? this.#plan.professionSkill : "",
-      woundBonus: this.#genre.actionWounds ?? {},
+      woundBonus: this.#actionWounds,
       extra: this.#plan.extra,
       sentence,
       coreSkills: this.#plan.coreSkills,

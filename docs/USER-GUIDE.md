@@ -6,14 +6,18 @@ How to run a game with the Cypher system. It assumes you know the Cypher System 
 
 Open **Game Settings → Configure Settings → Cypher**:
 
-| Setting                | Effect                                                                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| Genre                  | Sets the suggested time to treat wounds and which compendium content is offered in pickers and wizard |
-| Show all genres        | Shows items from every genre instead of only the world's genre                                        |
-| Content Sources (menu) | GM only. Picks which Item compendia feed character creation                                           |
-| Rally major wounds     | Allows rallying a major wound (a superhero genre rule), costing 10 Might                              |
-| Cypher table           | A RollTable used to draw random cyphers                                                               |
-| Automation (menu)      | GM only. Which side effects the system applies on its own (see below)                                 |
+| Setting                | Effect                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Genre                  | Sets the suggested time to treat wounds and which compendium content is offered in pickers and wizard               |
+| Show all genres        | Shows items from every genre instead of only the world's genre                                                      |
+| Content Sources (menu) | GM only. Picks which Item compendia feed character creation                                                         |
+| Desperate Actions      | Optional Action rule: one reroll per round without XP for a badly wounded character (a reminder on the card)        |
+| Action Wounds          | Optional Action rule: two more minor wounds and one more moderate wound, added by the character creator             |
+| Action Wound Treatment | Optional Action rule: treatment takes a Last action, one minute or ten minutes, whatever the genre                  |
+| Splitting XP           | Optional rule: half and half, or by where the XP came from. Only a reminder on the XP label and the Advancement tab |
+| Rally major wounds     | Allows rallying a major wound (a superhero genre rule), costing 10 Might                                            |
+| Cypher table           | A RollTable used to draw random cyphers                                                                             |
+| Automation (menu)      | GM only. Which side effects the system applies on its own (see below)                                               |
 
 ### Automation
 

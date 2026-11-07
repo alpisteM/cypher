@@ -646,10 +646,16 @@
       "OneHour": "One hour",
       "OneWeek": "One week"
     },
+    "XPSplit": {
+      "Off": "Not used",
+      "Half": "Half and half",
+      "Source": "By where the XP came from",
+      "HalfHint": "Splitting XP: keep half of your XP for rerolls and player intrusions and half for advancement.",
+      "SourceHint": "Splitting XP: XP from GM intrusions goes to rerolls and player intrusions; XP from character arcs and story awards goes to advancement."
+    },
     "Genre": {
       "Standard": "Standard",
       "RealWorld": "Real world",
-      "RealWorldAction": "Real world (action)",
       "DungeonFantasy": "Dungeon fantasy",
       "SwordsSorcery": "Swords & sorcery",
       "EpicFantasy": "Epic fantasy",
@@ -681,6 +687,18 @@
       "DesperateActions": {
         "Name": "Desperate Actions",
         "Hint": "Optional Action rule: a character with two moderate wounds or a major wound gets one reroll per round without spending XP. The card shows a reminder; the GM gives the XP back by hand."
+      },
+      "ActionWounds": {
+        "Name": "Action Wounds",
+        "Hint": "Optional Action rule: characters can take two more minor wounds and one more moderate wound. The character creator adds the boxes; for a character made before the change, run the creator again or edit the wound boxes by hand."
+      },
+      "ActionTreatment": {
+        "Name": "Action Wound Treatment",
+        "Hint": "Optional Action rule: treating a wound takes a Last action (minor), one minute (moderate) or ten minutes (major), whatever the genre."
+      },
+      "XPSplit": {
+        "Name": "Splitting XP",
+        "Hint": "Optional rule: how XP is split between in-play use (rerolls, player intrusions) and advancement. The sheet shows a reminder; nothing is blocked."
       },
       "MajorRally": {
         "Name": "Rally Major Wounds",
