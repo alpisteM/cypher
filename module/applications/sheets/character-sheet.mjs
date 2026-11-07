@@ -645,7 +645,8 @@ export default class CharacterSheet extends CypherActorSheet {
   }
 
   /**
-   * Use an artifact; its depletion die is rolled and shown on the card.
+   * Apply the benefits of a sentence item (species, descriptor, type or focus) after the player picks
+   * its choices.
    * @this {CharacterSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target

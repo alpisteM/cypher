@@ -839,6 +839,7 @@
     },
     "Warning": {
       "characterOnly": "Only characters can do this.",
+      "realWorldGenre": "A Real World character takes a genre skill instead.",
       "notRollable": "This item can't be rolled.",
       "maxEffort": "Effort is already at its maximum of 6.",
       "effortScore": "That's more Effort than the character's Effort score.",
@@ -868,6 +869,7 @@
       "depletionEmpty": "No depletion set: this artifact never depletes.",
       "depletionUnknown": "Depletion not understood (use e.g. \"1 in 1d6\"): this artifact never depletes.",
       "artifactDepleted": "{name} is depleted.",
+      "deadTableResult": "A table result links to a missing item: {name}.",
       "noCypherTable": "There is no RollTable to draw cyphers from.",
       "notAnAbility": "Only abilities can go in this list.",
       "missingItem": "Could not find {uuid}; it was skipped.",
@@ -1129,6 +1131,7 @@
     "RollRequest": {
       "Steps": "Net steps eased: {steps}",
       "Awaiting": "Awaiting the GM",
+      "Deleted": "{name}: no longer in the world",
       "NotRevealed": "Not revealed to the player yet",
       "PoolChanged": "Requested {requested}, rolled {rolled}",
       "Who": "Who rolls",
@@ -1375,7 +1378,6 @@
       "NoResult": "That table gave no cypher."
     },
     "XPManager": {
-      "Title": "Experience",
       "Character": "Character",
       "SelectAll": "Select all",
       "ForceAdvancement": "10 or more XP: the GM may ask the player to spend some on an advancement.",

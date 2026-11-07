@@ -85,7 +85,7 @@ export function giveChoices(characters, { isCypher = false } = {}) {
 }
 
 /**
- * Add a character to those interested in an offer, or take them off if already there.
+ * Add a character to those interested in an award, or take them off if already there.
  * @param {string[]} interested
  * @param {string} actorId
  * @returns {string[]}

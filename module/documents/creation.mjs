@@ -1,7 +1,13 @@
 /**
  * Applying a finished creation wizard to a new character in one go.
  */
-import { raiseSkillLevel, replaceExtraPoints, woundBonusDelta } from "../rules/creation.mjs";
+import {
+  raiseSkillLevel,
+  replaceBackground,
+  replaceExtraPoints,
+  skillsToRestore,
+  woundBonusDelta
+} from "../rules/creation.mjs";
 import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } from "./sentence.mjs";
 
 /**
@@ -33,6 +39,12 @@ export async function applyCreation(actor, result) {
     if (actor.items.has(item.id)) await removeSentenceItem(actor, item);
   }
 
+  // Running it again replaces what the last run gave: its items, and the skills it raised.
+  const lastItems = actor.items.filter(i => i.getFlag("cypher", "creation")).map(i => i.id);
+  if (lastItems.length) await actor.deleteEmbeddedDocuments("Item", lastItems);
+  const restore = skillsToRestore(actor.getFlag("cypher", "creationRaised") ?? [], actor.itemTypes.skill);
+  for (const { id, level } of restore) await actor.items.get(id)?.update({ "system.level": level });
+
   const source = actor._source.system;
   const update = {
     "system.creation.extraPoints": result.extra,
@@ -55,11 +67,13 @@ export async function applyCreation(actor, result) {
     update[`system.pools.${stat}.max`] = pool.max;
     update[`system.pools.${stat}.value`] = pool.value;
   }
+  let paragraph = "";
+  const label = game.i18n.localize("CYPHER.Creator.Background");
   if (result.background?.trim()) {
-    const label = game.i18n.localize("CYPHER.Creator.Background");
     const text = foundry.utils.escapeHTML(result.background.trim());
-    update["system.biography"] = `<p><strong>${label}:</strong> ${text}</p>${source.biography ?? ""}`;
+    paragraph = `<strong>${label}:</strong> ${text}`;
   }
+  update["system.biography"] = replaceBackground(source.biography ?? "", paragraph, label);
   await actor.update(update);
 
   for (const { item, choices } of result.sentence) await applySentenceItem(actor, item, choices);
@@ -71,6 +85,7 @@ export async function applyCreation(actor, result) {
     { name: result.inability, level: "inability" }
   ].filter(skill => skill.name?.trim());
   const created = [];
+  const raisedNow = [];
   for (const { name, level } of skills) {
     // INT-13: a core skill the sentence already trains is raised (the wizard warns about it).
     const existing = actor.itemTypes.skill.find(
@@ -78,8 +93,18 @@ export async function applyCreation(actor, result) {
     );
     if (existing && level !== "inability") {
       const raised = raiseSkillLevel(existing.system.level);
-      if (raised !== existing.system.level) await existing.update({ "system.level": raised });
-    } else if (!existing) created.push({ name: name.trim(), type: "skill", system: { level } });
+      if (raised !== existing.system.level) {
+        raisedNow.push({ id: existing.id, from: existing.system.level, to: raised });
+        await existing.update({ "system.level": raised });
+      }
+    } else if (!existing) {
+      created.push({
+        name: name.trim(),
+        type: "skill",
+        system: { level },
+        flags: { cypher: { creation: true } }
+      });
+    }
   }
 
   const equipment = [];
@@ -88,10 +113,12 @@ export async function applyCreation(actor, result) {
     if (!item) continue;
     const data = item.toObject();
     delete data._id;
+    foundry.utils.setProperty(data, "flags.cypher.creation", true);
     foundry.utils.setProperty(data, "_stats.compendiumSource", item.uuid);
     if (quantity > 1 && "quantity" in data.system) data.system.quantity = quantity;
     equipment.push(data);
   }
+  await actor.setFlag("cypher", "creationRaised", raisedNow);
   if (created.length || equipment.length)
     await actor.createEmbeddedDocuments("Item", [...created, ...equipment]);
   return actor;

@@ -1,16 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { fitsGenre, matchesChoice, migrateGenre, moduleCypherTable } from "../module/rules/content.mjs";
+import {
+  fitsGenre,
+  matchesChoice,
+  migrateGenre,
+  moduleCypherTables,
+  pickCypherTable
+} from "../module/rules/content.mjs";
 
-describe("moduleCypherTable", () => {
+describe("moduleCypherTables", () => {
   const table = uuid => ({ active: true, flags: { cypher: { cypherTable: uuid } } });
-  it("takes the first active module that names a table", () => {
+  it("lists the active modules that name a table, in order", () => {
     expect(
-      moduleCypherTable([{ active: true }, { ...table("A"), active: false }, table("B"), table("C")])
-    ).toBe("B");
+      moduleCypherTables([{ active: true }, { ...table("A"), active: false }, table("B"), table("C")])
+    ).toEqual(["B", "C"]);
   });
-  it("gives null when none does", () => {
-    expect(moduleCypherTable([])).toBeNull();
-    expect(moduleCypherTable([{ active: true, flags: {} }])).toBeNull();
+  it("gives an empty list when none does", () => {
+    expect(moduleCypherTables([])).toEqual([]);
+    expect(moduleCypherTables([{ active: true, flags: {} }])).toEqual([]);
+  });
+});
+
+describe("pickCypherTable", () => {
+  const exists = uuid => uuid !== "dead";
+  it("takes the first candidate that exists", () => {
+    expect(pickCypherTable(["A", "B"], exists)).toBe("A");
+  });
+  it("skips a deleted or empty candidate", () => {
+    expect(pickCypherTable(["dead", "B"], exists)).toBe("B");
+    expect(pickCypherTable(["", null, "B"], exists)).toBe("B");
+  });
+  it("gives null when none exists", () => {
+    expect(pickCypherTable(["dead", null], exists)).toBeNull();
+    expect(pickCypherTable([], exists)).toBeNull();
   });
 });
 

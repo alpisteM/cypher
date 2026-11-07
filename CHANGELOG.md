@@ -2,12 +2,21 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Running the creation wizard again replaces the items and background it added last time and puts back the skills it raised, instead of adding them twice.
+- A character without a focus (or a Real World one) gets a warning, not an error, when taking a focus ability; a Real World character can't take a free genre ability.
+- Desperate Actions count a wound value above its maximum as the maximum.
+- Reveal skips a character deleted since it answered, and Reveal all goes on with the other rows.
+- A cypher table result that links to a deleted item warns instead of giving a blank cypher; a Party draw with no table warns once; a deleted `cypherTable` setting no longer hides a module's table.
+- An artifact's depletion die is limited to 100 dice of up to 1000 faces.
+
 ### Changed
 
 - The optional Action rules are world settings of their own (Action Wounds, Action Wound Treatment, next to Desperate Actions), so the GM can use them in any game. The "Real world (action)" genre is gone: a world that used it becomes Real World with both settings on.
 - New worlds are manual: nothing is written to a sheet as a side effect until the GM turns on the matching Automation group. Existing worlds become manual too; Turn all on brings back the old behaviour.
 - The system is now called **Cypher** (id `cypher`, previously `cypher-2026`). Worlds created with the old id must be pointed at the new one; world settings and flags stored under the old id are not migrated.
-- Development files (plan, status, rules notes, the book, agent instructions) moved out of the system folder to `Cypher_dev`.
+- Development files live outside this repository.
 - The system ships with no compendia and works without any module: create your own content as world Items. A content module can name a default cypher table in its manifest (`flags.cypher.cypherTable`). The content generator and its tests left the repository.
 - The character sheet and the setup screen show the "Compatible with Cypher" logo, and the license carries the Cypher Open License's legal text.
 

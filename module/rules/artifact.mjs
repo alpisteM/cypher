@@ -2,6 +2,8 @@
  * Artifact depletion (docs/rules/10-artifacts.md). No Foundry globals.
  */
 
+import { CYPHER } from "../config.mjs";
+
 const NEVER = text => ({ never: true, unknown: text });
 
 /**
@@ -21,6 +23,7 @@ export function parseDepletion(text) {
   const count = match[3] === "" ? 1 : Number(match[3]);
   const faces = Number(match[4]);
   if (max < min || count < 1 || faces < 1) return NEVER(true);
+  if (count > CYPHER.depletionLimits.count || faces > CYPHER.depletionLimits.faces) return NEVER(true);
   return { min, max, die: `${count}d${faces}` };
 }
 

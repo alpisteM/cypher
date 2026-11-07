@@ -287,6 +287,8 @@ async function otherAdvancement(actor, { option, uuid, name }, update) {
  * @returns {Promise<Item|null>}
  */
 async function addAbility(actor, kind, uuid) {
+  const { focus: hasFocus, realWorld } = actor.system.sentence;
+  if (kind === "focus" && (!hasFocus || realWorld)) return warn("CYPHER.Warning.noFocus");
   const [ability] = uuid ? await resolveItems([uuid]) : [];
   if (ability?.type !== "ability") return warn("CYPHER.Warning.chooseAbility");
   // Focus abilities are of the character's tier or lower (p. 315).
@@ -354,6 +356,7 @@ export function pendingAbilities(actor) {
  * @returns {Promise<ChatMessage|null>}
  */
 export async function pickFreeAbility(actor, kind, uuid) {
+  if (kind === "genre" && actor.system.sentence.realWorld) return warn("CYPHER.Warning.realWorldGenre");
   const pending = pendingAbilities(actor);
   if (!(pending[kind] > 0)) return warn("CYPHER.Warning.noPendingAbility");
   const ability = await addAbility(actor, kind, uuid);

@@ -6,7 +6,7 @@ A Foundry VTT **v14+** system, compatible with Cypher: wounds, recoveries, speci
 
 Built from scratch on the modern Foundry API: `TypeDataModel`, `ActorSheetV2`/`ItemSheetV2` with `HandlebarsApplicationMixin`, `DialogV2` and Active Effects.
 
-> **Private project.** There is no public release and no translations (English only). The plan, status and rules notes live outside the system, in the separate dev folder (`Cypher_dev`).
+> **Private project.** There is no public release and no translations (English only). Development files live outside this repository.
 
 ## What it does
 

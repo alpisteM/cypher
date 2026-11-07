@@ -86,7 +86,9 @@ export function woundHindrance(track) {
  * @returns {boolean}
  */
 export function desperateAction(track) {
-  return track.moderate.value >= 2 || track.major.value >= 1;
+  // A hand-edited value above its maximum counts as the maximum.
+  const count = ({ value, max }) => Math.min(value, max);
+  return count(track.moderate) >= 2 || count(track.major) >= 1;
 }
 
 /**

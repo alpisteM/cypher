@@ -113,6 +113,7 @@ function requestDetails(card) {
  */
 function answerText(card, result, name) {
   const row = key => game.i18n.format("CYPHER.RollRequest.Row", { name, text: game.i18n.localize(key) });
+  if (result.deleted) return game.i18n.format("CYPHER.RollRequest.Deleted", { name: result.name ?? name });
   if (result.pending) return row("CYPHER.RollRequest.Rolling");
   if (!settlesOnRoll(card.visibility) && !result.revealed) return row("CYPHER.RollRequest.Awaiting");
   if (card.hazard) {
@@ -351,6 +352,13 @@ async function revealActor(message, uuid) {
     const { hazard, results } = message.getFlag(SYSTEM_ID, FLAG);
     const result = getResult(results, uuid);
     if (!result || result.pending || result.revealed) return;
+    // A character deleted since it answered: the row closes and applies nothing.
+    if (!(await fromUuid(uuid))) {
+      // The actor is gone; its task card still names who rolled.
+      const name = game.messages.get(result.messageId)?.speaker?.alias ?? "?";
+      ui.notifications.warn(game.i18n.format("CYPHER.RollRequest.Deleted", { name }));
+      return await patchCardResult(message, CARD, uuid, { revealed: true, deleted: true, name });
+    }
     await patchCardResult(message, CARD, uuid, { revealed: true });
 
     const taskMessage = result.messageId ? game.messages.get(result.messageId) : null;
