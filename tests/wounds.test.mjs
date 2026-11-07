@@ -101,4 +101,13 @@ describe("desperateAction", () => {
     expect(desperateAction(track(3, 0, 0))).toBe(false);
     expect(desperateAction(track(0, -1, -1))).toBe(false);
   });
+
+  it("clamps a value above its maximum", () => {
+    const high = { moderate: { value: 5, max: 3 }, major: { value: 0, max: 3 } };
+    expect(desperateAction(high)).toBe(true);
+    const major = { moderate: { value: 1, max: 3 }, major: { value: 2, max: 1 } };
+    expect(desperateAction(major)).toBe(true);
+    const capped = { moderate: { value: 5, max: 1 }, major: { value: 0, max: 0 } };
+    expect(desperateAction(capped)).toBe(false);
+  });
 });
