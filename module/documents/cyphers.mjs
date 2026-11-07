@@ -60,7 +60,7 @@ async function cypherFromResult(result, document, dead = []) {
  * @param {string} options.table    The RollTable's UUID.
  * @param {number} [options.count=1]
  * @returns {Promise<object[]|null>} Item data of the cyphers drawn; null when a warning already said
- *                                    why nothing was drawn (not a GM, no table).
+ *                                    why nothing was drawn (not a GM, no table, only dead links).
  */
 export async function drawCypherData({ table, count = 1 }) {
   if (!requireGM()) return null;
@@ -84,6 +84,8 @@ export async function drawCypherData({ table, count = 1 }) {
   }
   if (dead.length) {
     ui.notifications.warn(game.i18n.format("CYPHER.Warning.deadTableResult", { name: dead.join(", ") }));
+    // That warning already says why nothing came out.
+    if (!data.length) return null;
   }
   return data;
 }
