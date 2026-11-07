@@ -1,5 +1,5 @@
 import { defenseButtons } from "../chat.mjs";
-import { taskChoices } from "../helpers/display.mjs";
+import { taskChoices, untickedLine } from "../helpers/display.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
 import { hitDamage, rollOutcome } from "../rules/task.mjs";
 
@@ -78,6 +78,7 @@ export default class TaskRoll extends Roll {
     const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
     const unannounced = task.target === null;
     const awaitingVerdict = outcome.success === null;
+    const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     return {
       task,
       outcome,
@@ -90,11 +91,8 @@ export default class TaskRoll extends Roll {
       skillName: task.skill === task.label ? null : task.skill,
       difficultyLabel: CONFIG.CYPHER.difficulties[task.difficulty],
       difficultyChanged: task.base !== task.difficulty,
-      choices: taskChoices(task, {
-        t: (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key)),
-        stats: CONFIG.CYPHER.stats,
-        skillLevels: CONFIG.CYPHER.skillLevels
-      }),
+      choices: taskChoices(task, { t, stats: CONFIG.CYPHER.stats, skillLevels: CONFIG.CYPHER.skillLevels }),
+      unticked: untickedLine(task, t),
       // Spend costs off: the cost waits for its button, which a 20 (even after a reroll) takes away.
       spendCost: task.costPending && !outcome.free && task.cost > 0 ? task.cost : 0,
       costFree: !!task.costPending && !!outcome.free && task.cost > 0,

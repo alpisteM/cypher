@@ -11,6 +11,7 @@ import {
   freelyUsesArmor,
   freelyUsesWeapon,
   presetRules,
+  untickedRules,
   weaponRules,
   woundRule
 } from "../module/rules/attack.mjs";
@@ -246,8 +247,47 @@ describe("presetRules", () => {
     ]);
   });
 
-  it("leaves the detected rows out when the group is off, keeping the table's own rows", () => {
-    const rules = [light(), woundRule(1), ...defenseRules("dodge", { area: true }), area()];
-    expect(presetRules(rules, false).map(rule => rule.key)).toEqual(["area"]);
+  it("keeps every row when the group is off, the detected ones unchecked and marked", () => {
+    const rules = [light(), woundRule(1), area()];
+    const preset = presetRules(rules, false);
+    expect(preset.map(rule => [rule.key, rule.checked, rule.detected])).toEqual([
+      ["light", false, true],
+      ["wounds", false, true],
+      ["area", false, undefined]
+    ]);
+  });
+
+  it("does not mark anything with the group on", () => {
+    expect(presetRules([woundRule(1)], true)[0]).toMatchObject({ checked: true });
+    expect(presetRules([woundRule(1)], true)[0].detected).toBeUndefined();
+  });
+});
+
+describe("untickedRules", () => {
+  it("lists the detected rows left unticked that apply to the stat", () => {
+    const armor = {
+      key: "armorNotFreelyUsed",
+      reason: "a",
+      stats: ["speed"],
+      detected: true,
+      checked: false,
+      data: { a: 1 }
+    };
+    const wounds = {
+      key: "wounds",
+      reason: "w",
+      stats: null,
+      detected: true,
+      checked: false,
+      data: { steps: 1 }
+    };
+    expect(untickedRules([armor, wounds], "speed").map(r => r.reason)).toEqual(["a", "w"]);
+    expect(untickedRules([armor, wounds], "might").map(r => r.reason)).toEqual(["w"]);
+  });
+
+  it("skips ticked and non-detected rows", () => {
+    const ticked = { key: "wounds", detected: true, checked: true };
+    const own = { key: "guarding", checked: false };
+    expect(untickedRules([ticked, own], "might")).toEqual([]);
   });
 });

@@ -374,6 +374,18 @@ export function taskChoices(task, { t, stats, skillLevels }) {
 }
 
 /**
+ * The card line listing the detected rule rows the player left unticked.
+ * @param {object} task
+ * @param {(key: string, data?: object) => string} t
+ * @returns {string|null}
+ */
+export function untickedLine(task, t) {
+  const unticked = task.choices?.unticked;
+  if (!unticked?.length) return null;
+  return t("CYPHER.Task.NotTicked", { rules: unticked.map(r => t(r.reason, r.data)).join("; ") });
+}
+
+/**
  * One slot per cypher carried, or per point of cypher limit, whichever is greater. A slot is lit
  * when a cypher fills it; a slot past the limit is marked over.
  * @param {number} count   Cyphers carried.

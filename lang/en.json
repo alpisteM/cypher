@@ -812,6 +812,7 @@
       "SourceWounds": "Wounds",
       "SourceOther": "Other",
       "Rule": "Rule",
+      "NotTicked": "Not ticked: {rules}",
       "Details": "Details",
       "CostLabel": "Cost",
       "DifficultyTarget": "Difficulty {difficulty} ({label}), target {target}",
@@ -831,6 +832,10 @@
       "Rerolled": "Rerolled for 1 XP by {name}: {die}",
       "Initiative": "Initiative",
       "InitiativeFormula": "Initiative {formula}"
+    },
+    "Initiative": {
+      "WoundsNotCounted": "Wounds not counted in initiative: {names}",
+      "WoundsEntry": "{name} (hindered by {steps})"
     },
     "Warning": {
       "characterOnly": "Only characters can do this.",

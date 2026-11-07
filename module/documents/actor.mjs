@@ -42,6 +42,7 @@ import {
   defenseRules,
   effortDamagePerLevel,
   presetRules,
+  untickedRules,
   weaponRules,
   woundRule
 } from "../rules/attack.mjs";
@@ -217,7 +218,9 @@ export default class CypherActor extends Actor {
             ease,
             hinder,
             assets
-          }))
+          })),
+        // Detected rows left unticked (Pre-check rule rows off), for the card's "Not ticked" line.
+        unticked: untickedRules(config.rules, config.stat)
       },
       cost,
       refunded: false,
@@ -290,7 +293,7 @@ export default class CypherActor extends Actor {
     if (armorRule) rules.push(armorRule);
     const wounds = woundRule(this.system.hindrance);
     if (wounds) rules.push(wounds);
-    // With the Pre-check rule rows automation off, the player checks what applies.
+    // With the Pre-check rule rows automation off the detected rows arrive unticked; the player ticks what applies.
     return presetRules(rules, automation("ruleRows"));
   }
 

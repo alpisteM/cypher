@@ -2,7 +2,7 @@ import { CYPHER } from "../config.mjs";
 
 /**
  * @typedef {{key: string, ease: number, hinder: number, assets: number, checked: boolean,
- *   stats: string[]|null, reason: string, data?: object}} TaskRule
+ *   stats: string[]|null, reason: string, data?: object, detected?: boolean}} TaskRule
  * `stats` null = applies to any stat; `reason` is an i18n key; `data` is format data for it.
  * `xp`, on a row that has it, is what the roll costs when the row is checked.
  * `source` names where the steps come from in a breakdown: an i18n key or an item's name.
@@ -142,15 +142,24 @@ export function woundRule(hindrance) {
 
 /**
  * The rows the dialog shows. The rows the system detects (weapon, armor, area, wounds) arrive checked.
- * With the Pre-check rule rows automation off they are left out: the table puts those steps in Other
- * easing or hindering steps by hand. Rows that are always the table's call (guarding, lucky shot, an
- * ally's help) stay, unchecked.
+ * With the Pre-check rule rows automation off they still show, but unchecked and marked `detected`, so
+ * the player ticks what applies and the card can list what was left out. Rows that are always the
+ * table's call (guarding, lucky shot, an ally's help) are unchecked either way.
  * @param {TaskRule[]} rules
- * @param {boolean} detected  Whether the detected rows are shown.
+ * @param {boolean} detected  Whether the detected rows arrive checked.
  * @returns {TaskRule[]}
  */
 export function presetRules(rules, detected) {
-  return detected ? rules : rules.filter(rule => !rule.checked);
+  return detected
+    ? rules
+    : rules.map(rule => (rule.checked ? { ...rule, checked: false, detected: true } : rule));
+}
+
+/** The detected rows the player left unticked that apply to `stat`, as `{reason, data}` for the card. */
+export function untickedRules(rules, stat) {
+  return rules
+    .filter(rule => rule.detected && !rule.checked && (!rule.stats || rule.stats.includes(stat)))
+    .map(({ reason, data }) => ({ reason, data }));
 }
 
 /** The checked rows that apply to `stat`. */

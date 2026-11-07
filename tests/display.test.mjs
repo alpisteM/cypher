@@ -22,7 +22,8 @@ import {
   stepParts,
   stepSources,
   stepValue,
-  taskChoices
+  taskChoices,
+  untickedLine
 } from "../module/helpers/display.mjs";
 import { resolveTask } from "../module/rules/task.mjs";
 
@@ -508,5 +509,21 @@ describe("grant choices", () => {
       weights: [],
       families: []
     });
+  });
+});
+
+describe("untickedLine", () => {
+  const t = (key, data) =>
+    key === "CYPHER.Task.NotTicked" ? `Not ticked: ${data.rules}` : data ? `${key}(${data.steps})` : key;
+
+  it("is null without detected rows left unticked", () => {
+    expect(untickedLine({}, t)).toBeNull();
+    expect(untickedLine({ choices: {} }, t)).toBeNull();
+    expect(untickedLine({ choices: { unticked: [] } }, t)).toBeNull();
+  });
+
+  it("joins the reasons with semicolons", () => {
+    const task = { choices: { unticked: [{ reason: "a.one" }, { reason: "a.two", data: { steps: 1 } }] } };
+    expect(untickedLine(task, t)).toBe("Not ticked: a.one; a.two(1)");
   });
 });
