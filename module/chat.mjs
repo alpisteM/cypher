@@ -225,7 +225,8 @@ export function resultApplyButtons(result) {
  */
 export function pendingResultText(text, buttons, apply = null) {
   if (buttons.length) return game.i18n.format("CYPHER.Card.Apply.NotApplied", { text });
-  return text + poolTakenText(apply);
+  const taken = poolTakenText(apply);
+  return taken ? `${text} · ${taken}` : text;
 }
 
 /**

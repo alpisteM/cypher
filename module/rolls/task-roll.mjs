@@ -117,7 +117,7 @@ export default class TaskRoll extends Roll {
             pool: game.i18n.localize(CONFIG.CYPHER.stats[spent.stat])
           })
         : null,
-      poolTakenLine: poolTakenText(task.defensePending)?.replace(/^ � /, "") || null,
+      poolTakenLine: poolTakenText(task.defensePending) || null,
       xpLine: task.xpSpent > 0 ? game.i18n.format("CYPHER.Card.XPSpent", { xp: task.xpSpent }) : null,
       treatedLine: task.treated
         ? game.i18n.format("CYPHER.Card.Apply.Healed", {
