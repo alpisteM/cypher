@@ -1062,7 +1062,7 @@
         "AdvanceTier": "Advance to tier {tier}",
         "Recovery": "Apply recovery",
         "PoolTaken": "{amount} {pool} damage taken",
-        "Spent": "Spent {amount} {pool}.",
+        "SpentCost": "Spent {amount} {pool}.",
         "Heal": "Heal {patient}'s {wound} wound",
         "Healed": "Healed {patient}'s {wound} wound.",
         "RecoveryPoints": "Not applied yet: {points} points to place.",

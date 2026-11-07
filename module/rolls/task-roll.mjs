@@ -112,7 +112,7 @@ export default class TaskRoll extends Roll {
           })
         : null,
       spentLine: spent
-        ? game.i18n.format("CYPHER.Card.Apply.Spent", {
+        ? game.i18n.format("CYPHER.Card.Apply.SpentCost", {
             amount: spent.amount,
             pool: game.i18n.localize(CONFIG.CYPHER.stats[spent.stat])
           })
