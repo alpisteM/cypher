@@ -9,7 +9,7 @@ import {
   replaceAward,
   revealAwards
 } from "../../party-awards.mjs";
-import ItemPicker, { itemCandidates } from "../item-picker.mjs";
+import ItemPicker, { cypherFilters, itemCandidates, physicalFilters } from "../item-picker.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -160,7 +160,8 @@ export default class AwardsTab {
     const uuid = await ItemPicker.pick({
       title: game.i18n.localize("CYPHER.Inventory.Choose"),
       entries: await itemCandidates("cypher"),
-      type: "cypher"
+      type: "cypher",
+      filters: cypherFilters()
     });
     await this.#addPicked(party, uuid);
   }
@@ -174,7 +175,8 @@ export default class AwardsTab {
     const uuid = await ItemPicker.pick({
       title: game.i18n.localize("CYPHER.Inventory.AddItem"),
       entries: entries.flat().sort((a, b) => a.name.localeCompare(b.name)),
-      type: PHYSICAL_TYPES
+      type: PHYSICAL_TYPES,
+      filters: physicalFilters(PHYSICAL_TYPES)
     });
     await this.#addPicked(party, uuid);
   }

@@ -1247,7 +1247,11 @@
       "SelectHint": "Click an entry to read its description.",
       "WrongType": "That item can't go here.",
       "NothingInGenre": "Nothing here fits this world's genre.",
-      "ShowAll": "Show every genre"
+      "ShowAll": "Show every genre",
+      "All": "All",
+      "Source": "Source",
+      "ItemType": "Type",
+      "NoMatch": "Nothing matches these filters."
     },
     "PartySheet": {
       "Title": "Party",

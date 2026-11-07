@@ -1,5 +1,36 @@
 <div class="picker-list">
   <input type="search" name="filter" class="picker-filter" aria-label="{{localize 'CYPHER.Picker.Filter'}}" value="{{filter}}" placeholder="{{localize 'CYPHER.Picker.Filter'}}" />
+  {{#if (or filters.length toggles.length)}}
+    <div class="picker-facets">
+      {{#each filters as |group|}}
+        {{#if group.select}}
+          <label class="picker-facet">
+            <span class="facet-label">{{localize group.label}}</span>
+            <select data-filter="{{group.key}}">
+              <option value="">{{localize "CYPHER.Picker.All"}}</option>
+              {{#each group.options as |option|}}
+                <option value="{{option.value}}" {{#if option.active}}selected{{/if}}>{{localize option.label}}</option>
+              {{/each}}
+            </select>
+          </label>
+        {{else}}
+          <div class="picker-facet" role="group" aria-label="{{localize group.label}}">
+            <span class="facet-label">{{localize group.label}}</span>
+            {{#each group.options as |option|}}
+              <button type="button" class="cy-button facet" data-action="filter" data-filter="{{group.key}}" data-value="{{option.value}}" aria-pressed="{{option.active}}">{{localize option.label}}</button>
+            {{/each}}
+          </div>
+        {{/if}}
+      {{/each}}
+      {{#if toggles.length}}
+        <div class="picker-facet">
+          {{#each toggles as |toggle|}}
+            <button type="button" class="cy-button facet" data-action="filter" data-filter="{{toggle.key}}" aria-pressed="{{toggle.active}}">{{localize toggle.label}}</button>
+          {{/each}}
+        </div>
+      {{/if}}
+    </div>
+  {{/if}}
   <ol class="plain">
     {{#each entries as |entry|}}
       <li class="{{#if entry.active}}active{{/if}}" data-uuid="{{entry.uuid}}" data-name="{{entry.name}}">
@@ -10,7 +41,7 @@
         </button>
       </li>
     {{else}}
-      <li class="hint">{{#if hidden}}{{localize "CYPHER.Picker.NothingInGenre"}}{{else}}{{localize "CYPHER.Picker.Empty"}}{{/if}}</li>
+      <li class="hint">{{#if noMatch}}{{localize "CYPHER.Picker.NoMatch"}}{{else if hidden}}{{localize "CYPHER.Picker.NothingInGenre"}}{{else}}{{localize "CYPHER.Picker.Empty"}}{{/if}}</li>
     {{/each}}
   </ol>
   {{#if isGM}}

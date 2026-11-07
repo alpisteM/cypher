@@ -67,11 +67,11 @@
 
   /* ---- Item picker ---- */
   .application.cypher.item-picker {
-    min-width: 560px;
-    min-height: 360px;
+    min-width: 520px;
+    min-height: 420px;
     .window-content {
       display: grid;
-      grid-template-columns: minmax(12rem, 280px) minmax(0, 1fr);
+      grid-template-columns: minmax(12rem, 260px) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       gap: 0;
       padding: 0;
@@ -93,6 +93,43 @@
         background: transparent;
         &:hover:not(:disabled) {
           border-bottom-color: var(--cy-red);
+        }
+      }
+      /* Filter groups: a small label, then buttons that wrap; the chosen one is gold. */
+      .picker-facets {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid var(--cy-line);
+      }
+      .picker-facet {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+        .facet-label {
+          flex: 0 0 100%;
+          font-size: var(--font-size-11);
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          opacity: 0.75;
+        }
+        select {
+          flex: 1;
+          height: 1.6rem;
+        }
+        .facet {
+          flex: none;
+          width: auto;
+          min-height: 1.5rem;
+          padding: 0 0.5rem;
+          font-size: var(--font-size-12);
+          &[aria-pressed="true"] {
+            border-color: var(--cy-gold);
+            color: var(--cy-gold-light);
+          }
         }
       }
       ol {

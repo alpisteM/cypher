@@ -1,4 +1,12 @@
 import { fitsGenre } from "../rules/content.mjs";
+import {
+  entryFacets,
+  filterShown,
+  passesFilters,
+  setFilter,
+  sourceFilter,
+  usefulFilters
+} from "../rules/picker-filters.mjs";
 import { getSetting } from "../settings.mjs";
 import CypherItemSheet from "./sheets/item-sheet.mjs";
 
@@ -12,6 +20,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
  * @property {string} [hint]   Short text after the name (e.g. the tier or the compendium).
  * @property {boolean} [outOfGenre]  The item does not fit the world's genre (hidden unless the GM
  *                                   shows every genre).
+ * @property {Record<string, string|boolean>} [facets]  Values the picker's filters read.
  */
 
 /**
@@ -24,8 +33,57 @@ const INDEX_FIELDS = [
   "system.genres",
   "system.weight",
   "system.families",
+  "system.kind",
+  "system.powerLevel",
+  "system.powerBoost",
+  "system.nonstandard",
   "flags.cypher.realWorldData"
 ];
+
+/** Localized-key options from a config map whose values are labels or {label} objects. */
+const configOptions = map =>
+  Object.entries(map).map(([value, entry]) => ({ value, label: entry.label ?? entry }));
+
+/**
+ * Filters for choosing a cypher: kind, a manifest cypher's power level, and the book's flags.
+ * @returns {import("../rules/picker-filters.mjs").PickerFilter[]}
+ */
+export function cypherFilters() {
+  const { CYPHER } = CONFIG;
+  const field = name => `CYPHER.Item.Cypher.FIELDS.${name}.label`;
+  return [
+    { key: "kind", label: field("kind"), options: configOptions(CYPHER.cypherKinds) },
+    {
+      key: "powerLevel",
+      label: field("powerLevel"),
+      when: { kind: "manifest" },
+      options: configOptions(CYPHER.cypherPowerLevels)
+    },
+    { key: "nonstandard", label: field("nonstandard"), mode: "toggle" },
+    { key: "powerBoost", label: field("powerBoost"), mode: "toggle" }
+  ];
+}
+
+/**
+ * Filters for choosing a physical item: its type and, for weapons and armor, its weight.
+ * @param {string[]} types
+ * @returns {import("../rules/picker-filters.mjs").PickerFilter[]}
+ */
+export function physicalFilters(types) {
+  return [
+    {
+      key: "type",
+      label: "CYPHER.Picker.ItemType",
+      options: types.map(value => ({ value, label: CONFIG.Item.typeLabels[value] ?? value }))
+    },
+    {
+      key: "weight",
+      label: "CYPHER.Item.Weapon.FIELDS.weight.label",
+      when: { type: ["weapon", "armor"] },
+      options: configOptions(CONFIG.CYPHER.weaponWeights)
+    }
+  ];
+}
 
 /** Whether an index entry or Item is the Real-World Character data document, not a real type. */
 const isRealWorldData = entry => !!foundry.utils.getProperty(entry, "flags.cypher.realWorldData");
@@ -56,7 +114,8 @@ export async function itemCandidates(type, filter = () => true) {
       name: item.name,
       img: item.img,
       hint: game.i18n.localize("DOCUMENT.Items"),
-      outOfGenre: !fitsGenre(item.system.genres, genre)
+      outOfGenre: !fitsGenre(item.system.genres, genre),
+      facets: entryFacets(item, "world")
     }));
   for (const pack of contentPacks()) {
     const index = await pack.getIndex({ fields: ["type", ...INDEX_FIELDS] });
@@ -67,7 +126,8 @@ export async function itemCandidates(type, filter = () => true) {
         name: entry.name,
         img: entry.img,
         hint: pack.title,
-        outOfGenre: !fitsGenre(foundry.utils.getProperty(entry, "system.genres"), genre)
+        outOfGenre: !fitsGenre(foundry.utils.getProperty(entry, "system.genres"), genre),
+        facets: entryFacets(entry, pack.collection)
       });
     }
   }
@@ -112,17 +172,26 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
    * @param {object} options
    * @param {PickerEntry[]} options.entries
    * @param {string|string[]} [options.type]   Item type or types accepted when dropped.
+   * @param {import("../rules/picker-filters.mjs").PickerFilter[]} [options.filters]
    * @param {(uuid: string|null) => void} options.resolve
    */
-  constructor({ entries, type, resolve, ...options }) {
+  constructor({ entries, type, filters = [], resolve, ...options }) {
     super(options);
     this.#entries = entries;
     this.#type = type;
     this.#resolve = resolve;
+    const source = sourceFilter(entries, "CYPHER.Picker.Source");
+    this.#filters = usefulFilters([source, ...filters], entries);
   }
 
   /** @type {PickerEntry[]} */
   #entries;
+
+  /** Filters that can narrow this list. */
+  #filters;
+
+  /** Value chosen in each filter. */
+  #filterState = {};
 
   /** @type {string|string[]|undefined} */
   #type;
@@ -142,9 +211,10 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
   /** @override */
   static DEFAULT_OPTIONS = {
     classes: ["cypher", "themed", "theme-dark", "item-picker"],
-    position: { width: 840, height: 420 },
+    position: { width: 620, height: 680 },
     window: { resizable: true, icon: "fa-solid fa-list" },
     actions: {
+      filter: ItemPicker.#onFilter,
       select: ItemPicker.#onSelect,
       choose: ItemPicker.#onChoose,
       openGrant: ItemPicker.#onOpenGrant
@@ -163,11 +233,13 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
    * @param {string} options.title
    * @param {PickerEntry[]} options.entries
    * @param {string|string[]} [options.type]   Item type or types accepted by drop.
+   * @param {import("../rules/picker-filters.mjs").PickerFilter[]} [options.filters]  Besides the
+   *        source filter every picker has.
    * @returns {Promise<string|null>}  The chosen UUID, or null if closed.
    */
-  static pick({ title, entries, type }) {
+  static pick({ title, entries, type, filters }) {
     return new Promise(resolve => {
-      new this({ entries, type, resolve, window: { title } }).render({ force: true });
+      new this({ entries, type, filters, resolve, window: { title } }).render({ force: true });
     });
   }
 
@@ -176,13 +248,20 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
     const context = await super._prepareContext(options);
     const selected = this.#selected ? await fromUuid(this.#selected) : null;
     const showAll = this.#showAll || getSetting("showAllGenres");
-    const entries = this.#entries.filter(entry => showAll || !entry.outOfGenre);
+    const inGenre = this.#entries.filter(entry => showAll || !entry.outOfGenre);
+    const state = this.#filterState;
+    const entries = inGenre.filter(entry => passesFilters(entry.facets, this.#filters, state));
     return Object.assign(context, {
       filter: this.#filter,
+      filters: this.#filterContext(),
+      toggles: this.#filters
+        .filter(filter => filter.mode === "toggle")
+        .map(filter => ({ ...filter, active: !!state[filter.key] })),
       entries: entries.map(entry => ({ ...entry, active: entry.uuid === this.#selected })),
+      noMatch: inGenre.length > 0,
       isGM: game.user.isGM,
       showAll: this.#showAll,
-      hidden: this.#entries.length - entries.length,
+      hidden: this.#entries.length - inGenre.length,
       preview: selected ? await CypherItemSheet.playView(selected) : null
     });
   }
@@ -200,7 +279,35 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
       this.#showAll = event.target.checked;
       this.render();
     });
+    for (const select of htmlElement.querySelectorAll("select[data-filter]")) {
+      select.addEventListener("change", () => this.#setFilter(select.dataset.filter, select.value));
+    }
     this.#applyFilter(htmlElement);
+  }
+
+  /**
+   * The button and drop-down groups shown under the current choices (toggles are listed apart).
+   * @returns {object[]}
+   */
+  #filterContext() {
+    const state = this.#filterState;
+    return this.#filters
+      .filter(filter => filter.mode !== "toggle" && filterShown(filter, state))
+      .map(filter => ({
+        ...filter,
+        select: filter.mode === "select",
+        value: state[filter.key] ?? "",
+        options: filter.options.map(option => ({ ...option, active: state[filter.key] === option.value }))
+      }));
+  }
+
+  /**
+   * @param {string} key
+   * @param {string|boolean} value  Empty or false clears it.
+   */
+  #setFilter(key, value) {
+    this.#filterState = setFilter(this.#filters, this.#filterState, key, value);
+    this.render({ parts: ["list"] });
   }
 
   /** @override */
@@ -263,6 +370,18 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
     this.element.querySelector("li.active")?.classList.remove("active");
     entry.classList.add("active");
     await this.render({ parts: ["detail"] });
+  }
+
+  /**
+   * A filter button: a choice (clicking the chosen one again clears it) or a toggle.
+   * @this {ItemPicker}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static #onFilter(_event, target) {
+    const { filter: key, value } = target.dataset;
+    if (value === undefined) return this.#setFilter(key, !this.#filterState[key]);
+    this.#setFilter(key, this.#filterState[key] === value ? "" : value);
   }
 
   /**
