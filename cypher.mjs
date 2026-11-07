@@ -105,4 +105,5 @@ Hooks.once("ready", async () => {
   await migratePartyInventory();
   documents.CypherActor.persistMigratedArcs();
   migrateGenreSetting();
+  documents.CypherItem.migrateDefaultIcons();
 });

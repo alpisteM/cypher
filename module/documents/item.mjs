@@ -2,7 +2,7 @@ import { CHAT_TEMPLATES } from "../chat.mjs";
 import { abilityCostParts } from "../helpers/display.mjs";
 import { renderArtifactCard } from "../reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
-import { itemIcon } from "../rules/item-icons.mjs";
+import { itemIcon, replacementIcon } from "../rules/item-icons.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -19,6 +19,27 @@ export default class CypherItem extends Item {
   static getDefaultArtwork(itemData = {}) {
     const img = itemIcon(itemData);
     return img ? { img } : super.getDefaultArtwork(itemData);
+  }
+
+  /**
+   * Items saved with Foundry's default bag get their specific icon: world items and the items of
+   * world actors. Run by the active GM when the world is ready; a chosen image is never replaced,
+   * so it does nothing once every bag is gone.
+   * @returns {Promise<void>}
+   */
+  static async migrateDefaultIcons() {
+    if (!game.user.isActiveGM) return;
+    const updatesOf = items =>
+      Array.from(items).flatMap(item => {
+        const img = replacementIcon(item._source);
+        return img ? [{ _id: item.id, img }] : [];
+      });
+    const world = updatesOf(game.items);
+    if (world.length) await Item.implementation.updateDocuments(world);
+    for (const actor of game.actors) {
+      const embedded = updatesOf(actor.items);
+      if (embedded.length) await actor.updateEmbeddedDocuments("Item", embedded);
+    }
   }
 
   /**

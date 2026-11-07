@@ -8,9 +8,11 @@ import {
   POOL_ICONS,
   RANGED_WEAPON_ICON,
   TYPE_ICONS,
+  DEFAULT_ITEM_ICON,
   allItemIcons,
   iconForName,
-  itemIcon
+  itemIcon,
+  replacementIcon
 } from "../module/rules/item-icons.mjs";
 
 describe("itemIcon", () => {
@@ -81,5 +83,20 @@ describe.skipIf(!existsSync(FOUNDRY_PUBLIC))("icon files", () => {
   it("exist in the core icon library", () => {
     const missing = [...new Set(allItemIcons())].filter(icon => !existsSync(path.join(FOUNDRY_PUBLIC, icon)));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("replacementIcon", () => {
+  it("replaces Foundry's default bag, or a missing image", () => {
+    expect(replacementIcon({ img: DEFAULT_ITEM_ICON, type: "skill" })).toBe(TYPE_ICONS.skill);
+    expect(replacementIcon({ type: "skill" })).toBe(TYPE_ICONS.skill);
+  });
+
+  it("keeps a chosen image", () => {
+    expect(replacementIcon({ img: "worlds/x/my-sword.png", type: "weapon", name: "Sword" })).toBeNull();
+  });
+
+  it("leaves unknown types alone", () => {
+    expect(replacementIcon({ img: DEFAULT_ITEM_ICON, type: "unknown" })).toBeNull();
   });
 });

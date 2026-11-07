@@ -150,6 +150,20 @@ export const NAME_ICONS = [
   [["backpack", "sack", "bag"], "icons/containers/bags/pack-simple-leather-tan.webp"]
 ];
 
+/** Foundry's default Item image, the only one the migration replaces. */
+export const DEFAULT_ITEM_ICON = "icons/svg/item-bag.svg";
+
+/**
+ * The icon an existing item should get instead of Foundry's default bag.
+ * @param {{img?: string, type?: string, name?: string, system?: object}} source  Item source data.
+ * @returns {string|null}  The new icon, or null to leave the item alone (a chosen image, or no better icon).
+ */
+export function replacementIcon(source = {}) {
+  if (source.img && source.img !== DEFAULT_ITEM_ICON) return null;
+  const icon = itemIcon(source);
+  return icon && icon !== source.img ? icon : null;
+}
+
 /** Every icon path this module can return. */
 export function allItemIcons() {
   return [

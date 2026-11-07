@@ -13,7 +13,7 @@
 
 ### Added
 
-- New items get a specific icon from Foundry's own library instead of the generic bag: by keyword in the name (weapons, armor, gear), the single Pool that pays an ability, weapon family or range, armor weight, cypher kind, and otherwise one icon per item type. Existing items keep their image.
+- New items get a specific icon from Foundry's own library instead of the generic bag: by keyword in the name (weapons, armor, gear), the single Pool that pays an ability, weapon family or range, armor weight, cypher kind, and otherwise one icon per item type. When the world loads, existing world items and actor items that still have the bag get theirs; a chosen image is never replaced.
 - Splitting XP setting (optional rule): half and half, or by where the XP came from. The sheet shows a reminder; no spend is blocked.
 - Automation: a GM settings menu with seven groups (spend costs, defense results, recovery results, character options, advance tier, pre-check rule rows, cypher and artifact upkeep), all off by default, with Turn all on/off. With a group off, the card or the sheet shows the result with a one-shot button that applies it; with Pre-check rule rows off, the detected rows (weapon, armor, area, wounds) are left out of the task dialog and the steps go in Other easing or hindering steps. Wound hindrance is now a rule row in the task dialog.
 - Item sheets edit the last three fields only pack data could set: genres on every item, Pool choices on sentence items, and equipment choices ("one light weapon") on a type's bundle and a focus's equipment.
