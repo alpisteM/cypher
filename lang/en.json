@@ -797,7 +797,7 @@
       "EffortEase": "Effort to ease",
       "EffortDamage": "Effort to damage",
       "FreeEffort": "Free Effort",
-      "FreeEffortHint": "Free levels of Effort from abilities or cyphers: they cost no points and don't count toward your Effort score, but a task still takes at most 6 levels.",
+      "FreeEffortHint": "Free levels of Effort from abilities or cyphers.",
       "PipLabel": "{label}: {value}",
       "Steps": "Steps",
       "StepsEased": "Steps eased",

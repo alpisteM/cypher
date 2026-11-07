@@ -868,6 +868,7 @@
     }
     .cypher-stepper.compact {
       justify-self: start;
+      justify-content: flex-start;
       input {
         flex: none;
         width: 2.5rem;
@@ -920,6 +921,15 @@
       background: transparent;
       &:hover {
         border-color: var(--cy-text);
+      }
+      /* No ring after a click; the keyboard still gets one. */
+      &:focus {
+        outline: none;
+        box-shadow: none;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--cy-gold-light);
+        outline-offset: 1px;
       }
       &.on {
         border-color: var(--cy-speed);
