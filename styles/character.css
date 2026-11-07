@@ -1391,37 +1391,4 @@
       background: var(--cy-heading-bg, var(--cy-bg));
     }
   }
-
-  /* Intrusion buttons in the header, slanted like the book's dashes. */
-  .cypher.character .header-side .intrusions {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    gap: 4px;
-    .intrusion {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      gap: 0.35rem;
-      height: 26px;
-      min-height: 0;
-      padding: 0 0.9rem;
-      border: none;
-      border-top: 2px solid rgb(255 255 255 / 15%);
-      border-radius: 0;
-      background: var(--cy-button);
-      font-size: var(--font-size-11);
-      white-space: nowrap;
-      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
-      small {
-        font-size: var(--font-size-11);
-        color: var(--cy-muted);
-      }
-      &:hover:not(:disabled),
-      &:focus-visible {
-        background: color-mix(in srgb, var(--cy-red) 45%, var(--cy-button));
-        color: #fff;
-      }
-    }
-  }
 }

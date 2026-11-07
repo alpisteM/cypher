@@ -56,11 +56,10 @@ The sentence is "I am a/an [descriptor] [species] [type] who [focus]". Dropping 
 ### The sheet
 
 - **Header:** portrait, name, sentence, Tier, Effort, XP, and the **Play / Edit** toggle.
-- **Play mode** locks the structural values (Pool maximums, Edge, Effort, Tier, XP, cypher limit, recovery bonus). Pool current values stay editable with +/− or by typing, up to the maximum. **Spend**, next to XP, spends XP on something with no button of its own, such as a lucky shot, and posts a card.
+- **Play mode** locks the structural values (Pool maximums, Edge, Effort, Tier, XP, cypher limit, recovery bonus). Pool current values stay editable with +/− or by typing, up to the maximum. **Spend**, next to XP, spends XP: pick a player intrusion, a reroll or a lucky shot made without a card (1 XP each), or Other with any amount. Nothing is typed; say what it is for at the table.
 - **Edit mode** unlocks everything, for building or correcting by hand. Here a Pool can be typed above its maximum, for Perfected Form.
-- **Hand edits go to chat:** a change to XP, Pools, Edge, wounds, recoveries, Tier, Effort, cypher limit, resource points or advancements posts a public card with the old and new values and who made it. Quick clicks on the same sheet make one card. A character with no sentence yet posts nothing, because it is still being built. Weapon and Armor Use and changes to items post nothing.
 - **Pool cards:** current/max with a ring gauge, Edge, and a roll button per stat. Might has a **Block** button and Speed a **Dodge** button.
-- **Right column** (always visible): wounds, rally and treat buttons, recoveries, cypher limit, intrusions.
+- **Right column** (always visible): wounds, rally and treat buttons, recoveries, cypher limit.
 - **Tabs** (left rail): Abilities, Skills, Cyphers, Equipment, Arc & Advancement, Notes.
 
 ### Wounds and recoveries
@@ -68,7 +67,7 @@ The sentence is "I am a/an [descriptor] [species] [type] who [focus]". Dropping 
 - Click an empty wound box to take that wound, a filled box to heal it. Wounds hinder tasks (a **Wounds** row in the task dialog) and a character with all major wounds is dead.
 - **Rally** and **Treat** are listed by severity; the tooltip shows the cost. Major rally only appears if the setting is on.
 - **Recoveries** (one action, ten minutes, one hour, ten hours) roll 1d6 + tier + bonus and remove wounds as the rest rules say (with Apply recovery results off, **Apply recovery** on the card does both, against the Pools at that moment). A card shows the roll and a window asks how to split the points across the Pools; if you close it, **Distribute** on the card opens it again. With room in a single Pool the points go there on their own, and points no Pool has room for are lost. **Reroll** (1 XP) on the card keeps the better die, and a better one adds the difference to split. Using the one-action recovery as your last action gives +2. **Reset** clears the used marks.
-- **Non-rest recovery:** the hourglass beside the Recoveries title spends a recovery against an ongoing effect, with no points and no wounds removed. Pick the recovery and, if you get a new defense, its stat. Cancelling that defense spends nothing.
+- **Non-rest recovery:** the shield beside the Recoveries title spends a recovery against an ongoing effect, with no points and no wounds removed. Pick the recovery and, if you get a new defense, its stat. Cancelling that defense spends nothing.
 
 ### Abilities, skills and items
 
@@ -117,7 +116,7 @@ Hiding is a courtesy: the data is in the message, so a curious player could read
 ## Intrusions and XP
 
 - **GM intrusion** from a task card, or from the bolt on a character's row in the Party tab: the player gains 2 XP and picks on the card who gets 1 of them. With no other player, the affected player keeps both. A free intrusion costs no XP. The player cannot refuse a GM intrusion.
-- **Player intrusion** (button next to XP, or React on the GM intrusion card): posts a proposal, with an optional description. The 1 XP is spent only when the GM clicks Accept; on Refuse nothing is spent. As a reaction it improves the situation and does not undo the GM intrusion.
+- **Player intrusion** (Spend next to XP, or React on the GM intrusion card): posts a proposal; the player says by voice what it changes. The 1 XP is spent only when the GM clicks Accept; on Refuse nothing is spent. As a reaction it improves the situation and does not undo the GM intrusion.
 - XP and advancement are in the **Arc & Advancement** tab.
 
 ## Advancement and arcs

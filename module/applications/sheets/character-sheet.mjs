@@ -2,7 +2,6 @@ import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
 import { armorEffects } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
 import { rallyCost, recoveryFormula, restChoice, unusedRecoveries } from "../../rules/recovery.mjs";
-import { logSheetChanges } from "../../documents/progress.mjs";
 import { SENTENCE_TYPES, grantedItems } from "../../documents/sentence.mjs";
 import {
   abilityIsUsable,
@@ -19,11 +18,12 @@ import {
   newArcDialog
 } from "../advancement-dialogs.mjs";
 import CharacterCreator from "../character-creator.mjs";
-import { markTextOptional, proposePlayerIntrusion } from "../player-intrusion.mjs";
 import { sentenceChoices } from "../sentence-choices.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
 const { DialogV2 } = foundry.applications.api;
+const { renderTemplate } = foundry.applications.handlebars;
+const CHOICE_TEMPLATE = "systems/cypher/templates/dialog/choice.hbs";
 
 /**
  * Player character sheet: Pools, wounds and recoveries always in view, items in tabs.
@@ -43,7 +43,6 @@ export default class CharacterSheet extends CypherActorSheet {
       resetRecoveries: CharacterSheet.#onResetRecoveries,
       nonRestRecovery: CharacterSheet.#onNonRestRecovery,
       spendXP: CharacterSheet.#onSpendXP,
-      playerIntrusion: CharacterSheet.#onPlayerIntrusion,
       useCypher: CharacterSheet.#onUseCypher,
       useArtifact: CharacterSheet.#onUseArtifact,
       toggleDescription: CharacterSheet.#onToggleDescription,
@@ -450,14 +449,9 @@ export default class CharacterSheet extends CypherActorSheet {
   }
 
   /** @override */
-  _handEdit(change) {
-    return logSheetChanges(this.actor, change);
-  }
-
-  /** @override */
   async _processSubmitData(event, form, submitData, options) {
     if (this.#mode === "play") this.#capPools(form, submitData);
-    return this._handEdit(() => super._processSubmitData(event, form, submitData, options));
+    return super._processSubmitData(event, form, submitData, options);
   }
 
   /**
@@ -511,11 +505,8 @@ export default class CharacterSheet extends CypherActorSheet {
     const { severity } = target.dataset;
     const index = Number(target.dataset.index);
     const { value } = this.actor.system.wounds[severity];
-    await this._handEdit(() =>
-      index < value
-        ? this.actor.healWound(severity, value - index)
-        : this.actor.takeWound(severity, index + 1 - value)
-    );
+    if (index < value) await this.actor.healWound(severity, value - index);
+    else await this.actor.takeWound(severity, index + 1 - value);
   }
 
   /**
@@ -569,7 +560,7 @@ export default class CharacterSheet extends CypherActorSheet {
     const localize = key => game.i18n.localize(key);
     const option = (value, label) => `<option value="${value}">${localize(label)}</option>`;
     const result = await DialogV2.input({
-      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-hourglass-half" },
+      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-shield-halved" },
       classes: ["cypher", "themed", "theme-dark"],
       content: `<p>${localize("CYPHER.Sheet.NonRestRecoveryHint")}</p>
         <div class="form-group">
@@ -585,41 +576,52 @@ export default class CharacterSheet extends CypherActorSheet {
               .join("")}
           </select>
         </div>`,
-      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-hourglass-half" }
+      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-shield-halved" }
     });
     if (result) await this.actor.useNonRestRecovery(result.recovery, { stat: result.stat || undefined });
   }
 
   /**
-   * Spend XP on something with no button of its own. In Play mode this is how XP goes down by hand.
+   * Spend XP from the sheet: a player intrusion (proposed to the GM), a reroll or lucky shot made
+   * without a card, or any other amount. In Play mode this is how XP goes down by hand. The table
+   * says what it is for by voice, so nothing is typed.
    * @this {CharacterSheet}
    */
   static async #onSpendXP() {
     const { xp } = this.actor.system;
-    const t = key => game.i18n.localize(key);
+    const uses = ["playerIntrusion", "reroll", "luckyShot", "other"];
+    const choices = await Promise.all(
+      uses.map((value, i) =>
+        renderTemplate(CHOICE_TEMPLATE, {
+          name: "use",
+          value,
+          text: game.i18n.localize(`CYPHER.Sheet.SpendXPUses.${value}`),
+          on: i === 0
+        })
+      )
+    );
     const result = await DialogV2.input({
       window: { title: "CYPHER.Sheet.SpendXPTitle", icon: "fa-solid fa-coins" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<div class="form-group">
-          <label>${t("CYPHER.Sheet.SpendXPAmount")}</label>
-          <input type="number" name="amount" value="1" min="1" max="${xp}" step="1" autofocus>
-        </div>
-        <div class="form-group stacked">
-          <label>${t("CYPHER.Sheet.SpendXPReason")}</label>
-          <textarea name="reason" rows="2"></textarea>
+      classes: ["cypher", "themed", "theme-dark", "spend-xp"],
+      content: `<div class="cy-choices spend-xp-uses">${choices.join("")}</div>
+        <div class="form-group">
+          <label>${game.i18n.localize("CYPHER.Sheet.SpendXPAmount")}</label>
+          <input type="number" name="amount" value="1" min="1" max="${xp}" step="1" disabled>
         </div>`,
-      render: markTextOptional,
+      render: (_event, dialog) => {
+        const amount = dialog.element.querySelector('input[name="amount"]');
+        dialog.element
+          .querySelectorAll('input[name="use"]')
+          .forEach(input =>
+            input.addEventListener("change", () => (amount.disabled = input.value !== "other"))
+          );
+      },
       ok: { label: "CYPHER.Sheet.SpendXP", icon: "fa-solid fa-coins" }
     });
-    if (result) await this.actor.spendXP(result.amount, result.reason);
-  }
-
-  /**
-   * Propose a player intrusion to the GM, who spends the 1 XP by accepting it.
-   * @this {CharacterSheet}
-   */
-  static async #onPlayerIntrusion() {
-    await proposePlayerIntrusion(this.actor);
+    if (!result) return;
+    if (result.use === "playerIntrusion") await this.actor.playerIntrusion();
+    else if (result.use === "other") await this.actor.spendXP(result.amount);
+    else await this.actor.spendXP(1, game.i18n.localize(`CYPHER.Sheet.SpendXPUseReason.${result.use}`));
   }
 
   /**

@@ -1,6 +1,6 @@
 <aside class="status">
   <h4 class="cy-heading">
-    <span class="rule-hint" data-tooltip="CYPHER.Sheet.WoundsHint">{{localize "CYPHER.Actor.Character.FIELDS.wounds.label"}}</span>
+    <span>{{localize "CYPHER.Actor.Character.FIELDS.wounds.label"}}</span>
     {{#if system.dead}}
       <span class="dead">{{localize "CYPHER.Sheet.Dead"}}</span>
     {{else if system.hindrance}}
@@ -59,15 +59,15 @@
   </div>
 
   <h4 class="cy-heading">
-    <span class="rule-hint" data-tooltip="CYPHER.Sheet.RecoveriesHint">{{localize "CYPHER.Sheet.Recoveries"}}</span>
+    <span>{{localize "CYPHER.Sheet.Recoveries"}}</span>
     <span class="recovery-formula rule-hint" data-tooltip="CYPHER.Sheet.RecoveryRollHint">{{recoveryFormula}}</span>
     <button
       type="button"
       class="icon"
       data-action="nonRestRecovery"
-      data-tooltip="CYPHER.Sheet.NonRestRecoveryHint"
+      data-tooltip="CYPHER.Sheet.NonRestRecovery"
       aria-label="{{localize 'CYPHER.Sheet.NonRestRecovery'}}"
-    ><i class="fa-solid fa-hourglass-half" inert></i></button>
+    ><i class="fa-solid fa-shield-halved" inert></i></button>
     <button
       type="button"
       class="icon"

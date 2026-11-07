@@ -5,7 +5,6 @@
  * directly; otherwise the active GM runs it through a query, after checking the requesting user is
  * allowed to. The rules themselves live in module/rules/ and the actor methods.
  */
-import { proposePlayerIntrusion } from "./applications/player-intrusion.mjs";
 import TaskRoll from "./rolls/task-roll.mjs";
 import {
   defenseApplication,
@@ -1218,7 +1217,7 @@ const ACTIONS = {
       return intrusion?.kind === "gmIntrusion" && (user.isGM || owns(cardActor(message), user));
     },
     local: (message, user) => owns(cardActor(message), user),
-    run: message => proposePlayerIntrusion(cardActor(message))
+    run: message => cardActor(message).playerIntrusion()
   },
 
   /**

@@ -67,7 +67,6 @@
               type="button"
               class="cy-button spend-xp"
               data-action="spendXP"
-              data-tooltip="CYPHER.Sheet.SpendXPHint"
               {{disabled (not systemSource.xp)}}
             >{{localize "CYPHER.Sheet.SpendXP"}}</button>
           {{else if editable}}
@@ -101,20 +100,6 @@
           </button>
         {{/if}}
         <img class="logo" src="systems/cypher/assets/ui/compatible-with-cypher.png" alt="Compatible with Cypher" />
-      </div>
-      <div class="intrusions" role="group" aria-label="{{localize 'CYPHER.Sheet.Intrusions'}}">
-        {{#if editable}}
-          <button
-            type="button"
-            class="intrusion"
-            data-action="playerIntrusion"
-            aria-label="{{localize 'CYPHER.Sheet.PlayerIntrusion'}}"
-          >
-            <i class="fa-solid fa-hand-sparkles" inert></i>
-            {{localize "CYPHER.Sheet.PlayerIntrusionLabel"}}
-            <small>{{localize "CYPHER.Sheet.PlayerIntrusionCost"}}</small>
-          </button>
-        {{/if}}
       </div>
     </div>
   </div>

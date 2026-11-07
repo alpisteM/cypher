@@ -1506,3 +1506,12 @@
     }
   }
 }
+
+@layer cypher.components {
+  /* Spend XP: the uses in two columns. */
+  .cypher.spend-xp .cy-choices.spend-xp-uses {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 0.5rem;
+  }
+}

@@ -987,22 +987,21 @@
       "ApplyDamage": "Apply damage (Armor reduces it)",
       "ApplyDamageIgnoreArmor": "Apply damage, ignoring Armor",
       "DamageAmount": "Damage",
-      "PlayerIntrusion": "Player intrusion (1 XP)",
-      "PlayerIntrusionHint": "Propose a way the situation changes in your favor. The XP is only spent if the GM accepts.",
-      "AskGM": "Ask the GM",
-      "Optional": "Optional",
       "SpendXP": "Spend",
       "SpendXPTitle": "Spend XP",
-      "SpendXPHint": "Spend XP on something with no button of its own, such as a lucky shot. Posts to chat.",
       "SpendXPAmount": "XP to spend",
-      "SpendXPReason": "What for",
-      "PlayerIntrusionLabel": "Player intrusion",
-      "PlayerIntrusionCost": "1 XP",
-      "Intrusions": "Intrusions",
+      "SpendXPUses": {
+        "playerIntrusion": "Player intrusion (1 XP)",
+        "reroll": "Reroll (1 XP)",
+        "luckyShot": "Lucky shot (1 XP)",
+        "other": "Other"
+      },
+      "SpendXPUseReason": {
+        "reroll": "Reroll",
+        "luckyShot": "Lucky shot"
+      },
       "CypherLimit": "Cypher limit",
       "RecoveryRollHint": "Recovery roll: 1d6 + tier + recovery bonus.",
-      "RecoveriesHint": "Four a day, in any order. Each gives the recovery roll in points, split among your Pools as you like.",
-      "WoundsHint": "Four ways to heal: rally, treatment, rest and healing abilities.",
       "AdvancementsHint": "Four per tier, 4 XP each, each one once per tier. The fourth takes you to the next tier.",
       "UseCypher": "Use cypher",
       "UseArtifact": "Use artifact",
@@ -1167,17 +1166,6 @@
       "Proposed": "{name} proposes a player intrusion for {xp} XP. Awaiting the GM.",
       "Accepted": "The GM accepted the intrusion; {name} spends {xp} XP.",
       "Refused": "The GM refused the intrusion; {name} keeps the XP."
-    },
-    "SheetLog": {
-      "Change": "{label}: {from} → {to}",
-      "PoolMax": "{pool} maximum",
-      "PoolEdge": "{pool} Edge",
-      "Wounds": "{wound} wounds",
-      "WoundMax": "{wound} wound capacity",
-      "Used": "used",
-      "Available": "available",
-      "Bought": "bought",
-      "NotBought": "not bought"
     },
     "Arc": {
       "Active": "Active",

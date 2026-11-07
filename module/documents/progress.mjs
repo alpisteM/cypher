@@ -1,10 +1,9 @@
 /**
  * Character progression at the table: XP awards, advancements, new tiers and character arcs.
  * Every action posts one short progress card to chat, so the GM sees what changed without having to
- * approve it. Hand edits on the sheet post a card of their own (logSheetChanges).
+ * approve it.
  */
 import { CHAT_TEMPLATES } from "../chat.mjs";
-import { changeLine, mergeChanges, sheetChanges, trackedValues } from "../helpers/sheet-log.mjs";
 import {
   canBuyAdvancement,
   freeAbilitiesAt,
@@ -118,52 +117,6 @@ export async function startNewDay(actor) {
     icon: "fa-sun",
     title: t("CYPHER.Progress.NewDay", { name: actor.name })
   });
-}
-
-/* -------------------------------------------- */
-/*  Hand edits                                  */
-/* -------------------------------------------- */
-
-/** How long to wait for more clicks before posting, so that three clicks on + make one card. */
-const SHEET_LOG_DELAY = 1500;
-
-/** Hand edits waiting to be posted, by actor. */
-const pendingLogs = new Map();
-
-/**
- * Make a hand edit on a character's sheet and tell the table what it changed. A character with no
- * sentence yet is still being built, so there's nothing to tell.
- * @param {Actor} actor
- * @param {() => Promise<*>} change
- * @returns {Promise<*>}  What the change returned.
- */
-export async function logSheetChanges(actor, change) {
-  const before = trackedValues(actor._source.system);
-  const result = await change();
-  if (actor.system.needsCreation) return result;
-  const changes = sheetChanges(before, trackedValues(actor._source.system));
-  if (changes.length) queueSheetLog(actor, changes);
-  return result;
-}
-
-/**
- * @param {Actor} actor
- * @param {object[]} changes
- */
-function queueSheetLog(actor, changes) {
-  const pending = pendingLogs.get(actor);
-  clearTimeout(pending?.timer);
-  const merged = mergeChanges(pending?.changes ?? [], changes);
-  const timer = setTimeout(() => {
-    pendingLogs.delete(actor);
-    if (!merged.length) return;
-    postProgress({
-      actor,
-      icon: "fa-pen",
-      lines: merged.map(change => changeLine(change, t))
-    });
-  }, SHEET_LOG_DELAY);
-  pendingLogs.set(actor, { changes: merged, timer });
 }
 
 /* -------------------------------------------- */

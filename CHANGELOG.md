@@ -17,12 +17,12 @@
 - Automation: a GM settings menu with seven groups (spend costs, defense results, recovery results, character options, advance tier, pre-check rule rows, cypher and artifact upkeep), all off by default, with Turn all on/off. With a group off, the card or the sheet shows the result with a one-shot button that applies it. Wound hindrance is now a rule row in the task dialog.
 - Item sheets edit the last three fields only pack data could set: genres on every item, Pool choices on sentence items, and equipment choices ("one light weapon") on a type's bundle and a focus's equipment.
 - Take the attack: a button on an NPC attack card, after a character takes the hit. Another character takes it instead, with one more minor wound, and the first gets the hit back.
-- Non-rest recovery: an hourglass beside the recoveries spends one with no points and no wounds removed, with an optional stat defense.
+- Non-rest recovery: a shield beside the recoveries spends one with no points and no wounds removed, with an optional stat defense.
 - Task dialog: unchecked rows on every defense for guarding and for a drawn attack, and rule hints on the asset and other-steps fields for help and distraction, which stay by hand.
 - Recovery: a card with the roll, and a window to split the points across the Pools as the player likes. Recovery and depletion rolls can be rerolled for 1 XP from their cards.
 - Lucky shot: a row in the weapon attack dialog (1 XP, hindered by four steps).
 - Party: a `party` Actor, opened by the GM and players from the Actors directory, with a table of the group (Pools, wounds, recoveries, cyphers, XP and story awards to the marked characters), an Advancement & Arcs tab, a hidden Item Awards tab and a Claims tab. Players see full details only for their own characters. They claim revealed items, the GM settles ties by choosing or rolling, and one Award button delivers everything. The old inventory setting migrates once on the active GM's ready.
-- Character sheet: hand edits to values that affect the game post a public chat card with the old and new values. A Spend button replaces the XP steppers in Play mode.
+- Character sheet: a Spend button replaces the XP steppers in Play mode, with a choice of player intrusion, reroll, lucky shot (1 XP each) or Other with any amount. It also proposes player intrusions, which no longer have their own button or a description box.
 - New characters have linked tokens, so what happens to a token reaches the actor, its sheet and the Party Sheet.
 - Roll Request: the GM asks one or more characters for a task or a hazard roll from the token tools, with the difficulty visible, hinted or hidden, and reveals concealed results and their consequences from the card.
 

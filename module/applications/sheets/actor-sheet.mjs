@@ -140,15 +140,6 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   }
 
   /**
-   * Make a hand edit. The character sheet tells the table about it.
-   * @param {() => Promise<*>} change
-   * @returns {Promise<*>}
-   */
-  _handEdit(change) {
-    return change();
-  }
-
-  /**
    * Nudge a number by one: `data-path` is the system path, `data-delta` 1 or -1, and the optional
    * `data-max-path` the path of its maximum. Going up stops at that maximum and going down at 0; a
    * value already above its maximum (Perfected Form, p. 227) goes down one at a time.
@@ -167,6 +158,6 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
     const next = stepValue(current, step, { min: 0, max });
     // A typed value already past a bound is left alone rather than pushed the other way.
     if (next === current || Math.sign(next - current) !== Math.sign(step)) return;
-    await this._handEdit(() => this.actor.update({ [path]: next }));
+    await this.actor.update({ [path]: next });
   }
 }
