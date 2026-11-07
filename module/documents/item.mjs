@@ -2,6 +2,7 @@ import { CHAT_TEMPLATES } from "../chat.mjs";
 import { abilityCostParts } from "../helpers/display.mjs";
 import { renderArtifactCard } from "../reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
+import { itemIcon } from "../rules/item-icons.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -11,6 +12,15 @@ const { renderTemplate } = foundry.applications.handlebars;
  * this class holds behavior shared by every Item type.
  */
 export default class CypherItem extends Item {
+  /**
+   * A specific icon per type, name and data instead of the generic bag.
+   * @override
+   */
+  static getDefaultArtwork(itemData = {}) {
+    const img = itemIcon(itemData);
+    return img ? { img } : super.getDefaultArtwork(itemData);
+  }
+
   /**
    * An ability's cost as shown on sheets, e.g. "2+ Speed or Intellect".
    * @returns {{text: string, stat: string}|null} The text, and the Pool key when only one Pool pays it.

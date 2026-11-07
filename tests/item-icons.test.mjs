@@ -1,0 +1,85 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  ARMOR_ICONS,
+  FAMILY_ICONS,
+  NONPHYSICAL_CYPHER_ICON,
+  POOL_ICONS,
+  RANGED_WEAPON_ICON,
+  TYPE_ICONS,
+  allItemIcons,
+  iconForName,
+  itemIcon
+} from "../module/rules/item-icons.mjs";
+
+describe("itemIcon", () => {
+  it("falls back to the type icon", () => {
+    expect(itemIcon({ type: "skill", name: "Climbing" })).toBe(TYPE_ICONS.skill);
+    expect(itemIcon({ type: "equipment", name: "Infiltrator" })).toBe(TYPE_ICONS.equipment);
+  });
+
+  it("returns null for an unknown type", () => {
+    expect(itemIcon({ type: "unknown" })).toBeNull();
+    expect(itemIcon()).toBeNull();
+  });
+
+  it("uses the single Pool that pays an ability", () => {
+    expect(itemIcon({ type: "ability", system: { cost: { pools: ["speed"] } } })).toBe(POOL_ICONS.speed);
+    expect(itemIcon({ type: "ability", system: { cost: { pools: new Set(["might"]) } } })).toBe(
+      POOL_ICONS.might
+    );
+    expect(itemIcon({ type: "ability", system: { cost: { pools: ["might", "speed"] } } })).toBe(
+      TYPE_ICONS.ability
+    );
+  });
+
+  it("does not pick an ability icon from its name", () => {
+    expect(itemIcon({ type: "ability", name: "Sword Strike" })).toBe(TYPE_ICONS.ability);
+  });
+
+  it("picks a weapon by name, then family, then range", () => {
+    expect(iconForName("Heavy blaster rifle")).toBe(
+      itemIcon({ type: "weapon", name: "Light blaster pistol" })
+    );
+    expect(itemIcon({ type: "weapon", name: "Odd thing", system: { families: ["knife"] } })).toBe(
+      FAMILY_ICONS.knife
+    );
+    expect(itemIcon({ type: "weapon", name: "Odd thing", system: { range: "long" } })).toBe(
+      RANGED_WEAPON_ICON
+    );
+    expect(itemIcon({ type: "weapon", name: "Odd thing", system: { range: "immediate" } })).toBe(
+      TYPE_ICONS.weapon
+    );
+  });
+
+  it("matches compounds and plurals, not word fragments", () => {
+    expect(iconForName("Battleaxe")).toBe(FAMILY_ICONS.axe);
+    expect(iconForName("Handaxe")).toBe(FAMILY_ICONS.axe);
+    expect(iconForName("Arrows (12)")).toBe(iconForName("Bullets (50)"));
+    expect(iconForName("Holographic suite")).toBeNull();
+  });
+
+  it("prefers tools over bags", () => {
+    expect(iconForName("Bag of light tools")).not.toBe(iconForName("Backpack"));
+  });
+
+  it("uses armor weight and cypher kind", () => {
+    expect(itemIcon({ type: "armor", name: "Mystery", system: { weight: "medium" } })).toBe(
+      ARMOR_ICONS.medium
+    );
+    expect(itemIcon({ type: "cypher", name: "Bleed", system: { kind: "subtle" } })).toBe(
+      NONPHYSICAL_CYPHER_ICON
+    );
+    expect(itemIcon({ type: "cypher", name: "Bleed", system: { kind: "manifest" } })).toBe(TYPE_ICONS.cypher);
+  });
+});
+
+// Only on a machine with Foundry installed in the default Windows folder; skipped in CI.
+const FOUNDRY_PUBLIC = "C:/Program Files/Foundry Virtual Tabletop/resources/app/public";
+describe.skipIf(!existsSync(FOUNDRY_PUBLIC))("icon files", () => {
+  it("exist in the core icon library", () => {
+    const missing = [...new Set(allItemIcons())].filter(icon => !existsSync(path.join(FOUNDRY_PUBLIC, icon)));
+    expect(missing).toEqual([]);
+  });
+});
