@@ -1130,6 +1130,7 @@
     "RollRequest": {
       "Steps": "Net steps eased: {steps}",
       "Awaiting": "Awaiting the GM",
+      "Deleted": "{name}: no longer in the world",
       "NotRevealed": "Not revealed to the player yet",
       "PoolChanged": "Requested {requested}, rolled {rolled}",
       "Who": "Who rolls",
