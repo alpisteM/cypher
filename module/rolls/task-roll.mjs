@@ -1,5 +1,5 @@
-import { defenseButtons, woundLabel } from "../chat.mjs";
-import { taskChoices, untickedLine } from "../helpers/display.mjs";
+import { defenseButtons, poolTakenText, woundLabel } from "../chat.mjs";
+import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
 import { hitDamage, rollOutcome } from "../rules/task.mjs";
@@ -79,6 +79,7 @@ export default class TaskRoll extends Roll {
     const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
     const unannounced = task.target === null;
     const awaitingVerdict = outcome.success === null;
+    const spent = spentLine(task, outcome);
     const heal = healChoice(task, outcome.success);
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     return {
@@ -110,6 +111,14 @@ export default class TaskRoll extends Roll {
             wound: woundLabel(heal.severity)
           })
         : null,
+      spentLine: spent
+        ? game.i18n.format("CYPHER.Card.Apply.Spent", {
+            amount: spent.amount,
+            pool: game.i18n.localize(CONFIG.CYPHER.stats[spent.stat])
+          })
+        : null,
+      poolTakenLine: poolTakenText(task.defensePending)?.replace(/^ � /, "") || null,
+      xpLine: task.xpSpent > 0 ? game.i18n.format("CYPHER.Card.XPSpent", { xp: task.xpSpent }) : null,
       treatedLine: task.treated
         ? game.i18n.format("CYPHER.Card.Apply.Healed", {
             patient: task.treated.patientName,

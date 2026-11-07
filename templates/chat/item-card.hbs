@@ -9,6 +9,7 @@
   {{#each rerolls}}
     <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=die name=by}}</div>
   {{/each}}
+  {{#if notDepleted}}<p class="cypher-card-details">{{localize "CYPHER.Card.NotDepleted"}}</p>{{/if}}
   {{#if lastUse}}<p class="cypher-card-last-use"><strong>{{localize "CYPHER.Card.LastUse"}}</strong></p>{{/if}}
   {{#if description}}<div class="cypher-card-description">{{{description}}}</div>{{/if}}
   {{#if remove}}

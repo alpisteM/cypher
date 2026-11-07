@@ -140,7 +140,7 @@ export function renderRequestCard(card) {
       const apply = resultApplyButtons(result);
       return {
         uuid,
-        text: pendingResultText(answerText(card, currentResult(result), name), apply),
+        text: pendingResultText(answerText(card, currentResult(result), name), apply, result.apply),
         apply,
         reveal: deferred && !result.pending && !result.revealed,
         reset: true

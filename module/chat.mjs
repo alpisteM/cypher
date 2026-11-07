@@ -219,10 +219,26 @@ export function resultApplyButtons(result) {
  * A row's text, marked while part of it is still to apply.
  * @param {string} text
  * @param {object[]} buttons  From `resultApplyButtons`.
+ * @param {object|null} [apply]  The row's pending defense, to say what was taken by hand.
  * @returns {string}
  */
-export function pendingResultText(text, buttons) {
-  return buttons.length ? game.i18n.format("CYPHER.Card.Apply.NotApplied", { text }) : text;
+export function pendingResultText(text, buttons, apply = null) {
+  if (buttons.length) return game.i18n.format("CYPHER.Card.Apply.NotApplied", { text });
+  return text + poolTakenText(apply);
+}
+
+/**
+ * What a defense left pending says once its Pool damage was taken by hand ("" otherwise).
+ * @param {{done?: {poolTaken?: boolean}, poolDamage?: {amount: number, stat: string}}|null} apply
+ * @returns {string}
+ */
+export function poolTakenText(apply) {
+  const damage = apply?.poolDamage;
+  if (!apply?.done?.poolTaken || !(damage?.amount > 0)) return "";
+  return game.i18n.format("CYPHER.Card.Apply.PoolTaken", {
+    amount: damage.amount,
+    pool: game.i18n.localize(CONFIG.CYPHER.stats[damage.stat] ?? "")
+  });
 }
 
 /**
@@ -376,7 +392,7 @@ export function renderAttackCard(card) {
     const apply = resultApplyButtons(stored);
     return {
       actor: result.actor,
-      text: pendingResultText(resultText(result, attack), apply),
+      text: pendingResultText(resultText(result, attack), apply, stored.apply),
       takeable: canTakeAttack(result),
       apply
     };
@@ -446,7 +462,12 @@ function onRenderMessage(message, html) {
   }
   // A used cypher's Remove button goes once it is removed (the card's content keeps the button).
   if (message.getFlag(SYSTEM_ID, "used")?.removed) {
-    for (const button of html.querySelectorAll('[data-card-action="removeCypher"]')) button.remove();
+    for (const button of html.querySelectorAll('[data-card-action="removeCypher"]')) {
+      const line = document.createElement("p");
+      line.className = "hint";
+      line.textContent = game.i18n.format("CYPHER.Card.Removed", { actor: message.alias });
+      button.replaceWith(line);
+    }
   }
   const buttons = html.querySelectorAll("[data-card-action]");
   const actor = buttons.length ? cardActor(message) : null;

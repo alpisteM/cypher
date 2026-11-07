@@ -1041,7 +1041,9 @@
     },
     "RecoveryCard": {
       "Title": "Recovery: {recovery}",
-      "Roll": "{formula}: die {die}, {points} points",
+      "Roll": "{formula}: {dice}, {points} points",
+      "Keeps": "keeps {die}",
+      "MajorStays": "The major wound stays: the Might task failed.",
       "Removed": "Wounds removed: {wounds}",
       "Pending": "Points to distribute: {points}",
       "Lost": "Points lost, no room in the Pools: {points}",
@@ -1050,12 +1052,17 @@
       "Apply": "Apply"
     },
     "Card": {
+      "XPSpent": "Spent {xp} XP: lucky shot.",
+      "Removed": "Removed from {actor}.",
+      "NotDepleted": "Not depleted.",
       "DepletionDie": "Depletion: {die}, not rolled yet",
       "Apply": {
         "RemoveCypher": "Remove cypher",
         "RollDepletion": "Roll depletion",
         "AdvanceTier": "Advance to tier {tier}",
         "Recovery": "Apply recovery",
+        "PoolTaken": " � {amount} {pool} damage taken",
+        "Spent": "Spent {amount} {pool}.",
         "Heal": "Heal {patient}'s {wound} wound",
         "Healed": "Healed {patient}'s {wound} wound.",
         "RecoveryPoints": "Not applied yet: {points} points to place.",

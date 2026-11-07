@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   sentenceParts,
+  spentLine,
   abilityCostParts,
   abilityIsUsable,
   ANY_POOL,
   cypherKindLabel,
   cypherSlots,
+  diceLine,
   equipmentLayout,
   factText,
   freeUseRows,
@@ -525,5 +527,35 @@ describe("untickedLine", () => {
   it("joins the reasons with semicolons", () => {
     const task = { choices: { unticked: [{ reason: "a.one" }, { reason: "a.two", data: { steps: 1 } }] } };
     expect(untickedLine(task, t)).toBe("Not ticked: a.one; a.two(1)");
+  });
+});
+
+describe("spentLine", () => {
+  it("is null when the cost was spent at the roll", () => {
+    expect(spentLine({ stat: "might", cost: 3 }, {})).toBeNull();
+    expect(spentLine({ stat: "might", cost: 3, costPending: true }, {})).toBeNull();
+  });
+
+  it("gives the amount once the pending cost was spent", () => {
+    expect(spentLine({ stat: "might", cost: 3, costPending: false }, {})).toEqual({
+      amount: 3,
+      stat: "might"
+    });
+  });
+
+  it("is null for a free outcome or no cost", () => {
+    expect(spentLine({ stat: "might", cost: 3, costPending: false }, { free: true })).toBeNull();
+    expect(spentLine({ stat: "might", cost: 0, costPending: false }, {})).toBeNull();
+  });
+});
+
+describe("diceLine", () => {
+  it("shows one die alone", () => {
+    expect(diceLine([4])).toBe("4");
+  });
+
+  it("shows every die and the one kept", () => {
+    expect(diceLine([4, 6])).toBe("4, 6 (keeps 6)");
+    expect(diceLine([6, 3])).toBe("6, 3 (keeps 6)");
   });
 });

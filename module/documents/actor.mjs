@@ -223,6 +223,7 @@ export default class CypherActor extends Actor {
         unticked: untickedRules(config.rules, config.stat)
       },
       cost,
+      xpSpent: applied.xp,
       refunded: false,
       // Absent on cards posted with Spend costs on (or before it existed): the cost was spent.
       ...(spend ? {} : { costPending: cost > 0 }),
@@ -917,7 +918,8 @@ export default class CypherActor extends Actor {
 
     // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
     let majorSuccess = false;
-    if (key === "tenHours" && this.system.wounds.major.value > 0) {
+    const majorTried = key === "tenHours" && this.system.wounds.major.value > 0;
+    if (majorTried) {
       const task = await this.rollTask({
         stat: "might",
         difficulty: CONFIG.CYPHER.restMajorDifficulty,
@@ -949,6 +951,7 @@ export default class CypherActor extends Actor {
         // What the button removes is worked out again on the click; this is what it would remove now.
         preview: removed,
         majorSuccess,
+        majorTried,
         choice: choice ?? null,
         allocation: allocation ?? null
       };
@@ -978,6 +981,8 @@ export default class CypherActor extends Actor {
       lost: placed.lost,
       restored: placed.restored,
       removed,
+      majorSuccess,
+      majorTried,
       rerolls: []
     };
     const message = await ChatMessage.implementation.create({

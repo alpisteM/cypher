@@ -386,6 +386,29 @@ export function untickedLine(task, t) {
 }
 
 /**
+ * What a card says was spent once its pending cost was paid by hand.
+ * @param {object} task
+ * @param {{free?: boolean}} outcome
+ * @returns {{amount: number, stat: string}|null}  Null when the cost was spent at the roll, is still
+ *   pending, is free or nil.
+ */
+export function spentLine(task, outcome) {
+  if (task.costPending !== false || !(task.cost > 0) || outcome?.free) return null;
+  return { amount: task.cost, stat: task.stat };
+}
+
+/**
+ * Every die of a roll that keeps the best of several.
+ * @param {number[]} dice
+ * @param {(die: number) => string} [keeps]  Localized "keeps N".
+ * @returns {string}
+ */
+export function diceLine(dice, keeps = die => `keeps ${die}`) {
+  if (dice.length === 1) return String(dice[0]);
+  return `${dice.join(", ")} (${keeps(Math.max(...dice))})`;
+}
+
+/**
  * One slot per cypher carried, or per point of cypher limit, whichever is greater. A slot is lit
  * when a cypher fills it; a slot past the limit is marked over.
  * @param {number} count   Cyphers carried.
