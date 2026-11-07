@@ -17,7 +17,9 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
  * @property {string} uuid
  * @property {string} name
  * @property {string} [img]
- * @property {string} [hint]   Short text after the name (e.g. the tier or the compendium).
+ * @property {string} [hint]   Short text after the name (e.g. the tier).
+ * @property {string} [sourceLabel]    Name of the world or compendium in the Source filter.
+ * @property {string} [sourceTooltip]  Tooltip of the world or compendium icon after the name.
  * @property {boolean} [outOfGenre]  The item does not fit the world's genre (hidden unless the GM
  *                                   shows every genre).
  * @property {Record<string, string|boolean>} [facets]  Values the picker's filters read.
@@ -113,7 +115,8 @@ export async function itemCandidates(type, filter = () => true) {
       uuid: item.uuid,
       name: item.name,
       img: item.img,
-      hint: game.i18n.localize("CYPHER.Picker.World"),
+      sourceLabel: game.i18n.localize("CYPHER.Picker.WorldItems"),
+      sourceTooltip: game.i18n.localize("CYPHER.Picker.WorldItems"),
       outOfGenre: !fitsGenre(item.system.genres, genre),
       facets: entryFacets(item, "world")
     }));
@@ -125,7 +128,8 @@ export async function itemCandidates(type, filter = () => true) {
         uuid: entry.uuid,
         name: entry.name,
         img: entry.img,
-        hint: pack.title,
+        sourceLabel: pack.title,
+        sourceTooltip: game.i18n.format("CYPHER.Picker.FromCompendium", { name: pack.title }),
         outOfGenre: !fitsGenre(foundry.utils.getProperty(entry, "system.genres"), genre),
         facets: entryFacets(entry, pack.collection)
       });
@@ -298,6 +302,11 @@ export default class ItemPicker extends HandlebarsApplicationMixin(ApplicationV2
         select: filter.mode === "select",
         value: state[filter.key] ?? "",
         options: filter.options.map(option => ({ ...option, active: state[filter.key] === option.value }))
+      }))
+      .map(filter => ({
+        ...filter,
+        topOptions: filter.options.filter(option => !option.compendium),
+        compendiums: filter.options.filter(option => option.compendium)
       }));
   }
 

@@ -181,6 +181,11 @@
         flex: none;
         font-size: var(--font-size-11);
       }
+      .source {
+        flex: none;
+        font-size: var(--font-size-11);
+        opacity: 0.6;
+      }
     }
     /* The item as its sheet reads in Play mode (items.css), with Choose pinned under it. */
     .picker-detail {

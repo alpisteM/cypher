@@ -8,9 +8,16 @@
             <span class="facet-label">{{localize group.label}}</span>
             <select data-filter="{{group.key}}">
               <option value="">{{localize "CYPHER.Picker.All"}}</option>
-              {{#each group.options as |option|}}
+              {{#each group.topOptions as |option|}}
                 <option value="{{option.value}}" {{#if option.active}}selected{{/if}}>{{localize option.label}}</option>
               {{/each}}
+              {{#if group.compendiums.length}}
+                <optgroup label="{{localize 'CYPHER.Picker.Compendiums'}}">
+                  {{#each group.compendiums as |option|}}
+                    <option value="{{option.value}}" {{#if option.active}}selected{{/if}}>{{option.label}}</option>
+                  {{/each}}
+                </optgroup>
+              {{/if}}
             </select>
           </label>
         {{else}}
@@ -38,6 +45,9 @@
           <img src="{{entry.img}}" alt="" />
           <span class="name">{{entry.name}}</span>
           {{#if entry.hint}}<span class="hint">{{entry.hint}}</span>{{/if}}
+          {{#if entry.sourceTooltip}}
+            <i class="source fa-solid {{#if (eq entry.facets.source 'world')}}fa-earth-americas{{else}}fa-book{{/if}}" data-tooltip="{{entry.sourceTooltip}}" aria-label="{{entry.sourceTooltip}}"></i>
+          {{/if}}
         </button>
       </li>
     {{else}}

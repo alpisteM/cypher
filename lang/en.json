@@ -1250,7 +1250,9 @@
       "ShowAll": "Show every genre",
       "All": "All",
       "Source": "Source",
-      "World": "World",
+      "WorldItems": "World items",
+      "Compendiums": "Compendiums",
+      "FromCompendium": "Compendium: {name}",
       "ItemType": "Type",
       "NoMatch": "Nothing matches these filters."
     },

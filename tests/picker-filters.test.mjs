@@ -113,15 +113,17 @@ describe("usefulFilters", () => {
 });
 
 describe("sourceFilter", () => {
-  it("lists each source once, labelled by its hint", () => {
+  it("lists each source once, the world first, compendiums marked", () => {
     const entries = [
-      { facets: { source: "world" }, hint: "Items" },
-      { facets: { source: "pack.a" }, hint: "Cyphers" },
-      { facets: { source: "world" }, hint: "Items" }
+      { facets: { source: "pack.b" }, sourceLabel: "Equipment" },
+      { facets: { source: "world" }, sourceLabel: "World items" },
+      { facets: { source: "pack.a" }, sourceLabel: "Cyphers" },
+      { facets: { source: "world" }, sourceLabel: "World items" }
     ];
     expect(sourceFilter(entries, "Source").options).toEqual([
-      { value: "world", label: "Items" },
-      { value: "pack.a", label: "Cyphers" }
+      { value: "world", label: "World items", compendium: false },
+      { value: "pack.b", label: "Equipment", compendium: true },
+      { value: "pack.a", label: "Cyphers", compendium: true }
     ]);
   });
 });

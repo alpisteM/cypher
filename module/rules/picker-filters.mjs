@@ -100,8 +100,9 @@ export function usefulFilters(filters, entries) {
 }
 
 /**
- * A drop-down of the places the entries come from, in order of first appearance.
- * @param {{facets?: {source?: string}, hint?: string}[]} entries
+ * A drop-down of the places the entries come from: the world first, then each compendium (marked
+ * `compendium`, so the drop-down can group them) in order of first appearance.
+ * @param {{facets?: {source?: string}, sourceLabel?: string}[]} entries
  * @param {string} label
  * @returns {PickerFilter}
  */
@@ -109,12 +110,17 @@ export function sourceFilter(entries, label) {
   const options = new Map();
   for (const entry of entries) {
     const source = entry.facets?.source;
-    if (source && !options.has(source)) options.set(source, entry.hint ?? source);
+    if (source && !options.has(source)) options.set(source, entry.sourceLabel ?? source);
   }
+  const list = [...options].map(([value, optionLabel]) => ({
+    value,
+    label: optionLabel,
+    compendium: value !== "world"
+  }));
   return {
     key: "source",
     label,
     mode: "select",
-    options: [...options].map(([value, optionLabel]) => ({ value, label: optionLabel }))
+    options: [...list.filter(option => !option.compendium), ...list.filter(option => option.compendium)]
   };
 }
