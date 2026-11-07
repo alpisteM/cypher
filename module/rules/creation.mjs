@@ -207,12 +207,17 @@ const BACKGROUND_PARAGRAPH = /<p data-creation-background>[\s\S]*?<\/p>/g;
 
 /**
  * Put the wizard's background paragraph at the start of the biography, replacing the one a previous
- * run wrote. Text outside the marked paragraph is kept.
+ * run wrote (or, with `label`, the unmarked one older runs put first). Other text is kept.
  * @param {string} biography
  * @param {string} paragraph  The inner HTML of the paragraph; empty removes it.
+ * @param {string} [label]    The localized "Background" label that opens an older, unmarked paragraph.
  * @returns {string}
  */
-export function replaceBackground(biography = "", paragraph = "") {
-  const rest = (biography ?? "").replace(BACKGROUND_PARAGRAPH, "");
+export function replaceBackground(biography = "", paragraph = "", label = "") {
+  let rest = (biography ?? "").replace(BACKGROUND_PARAGRAPH, "");
+  const legacy = `<p><strong>${label}:</strong>`;
+  if (label && rest.startsWith(legacy) && rest.includes("</p>")) {
+    rest = rest.slice(rest.indexOf("</p>") + "</p>".length);
+  }
   return paragraph ? `<p data-creation-background>${paragraph}</p>${rest}` : rest;
 }

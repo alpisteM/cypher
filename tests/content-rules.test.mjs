@@ -3,20 +3,20 @@ import {
   fitsGenre,
   matchesChoice,
   migrateGenre,
-  moduleCypherTable,
+  moduleCypherTables,
   pickCypherTable
 } from "../module/rules/content.mjs";
 
-describe("moduleCypherTable", () => {
+describe("moduleCypherTables", () => {
   const table = uuid => ({ active: true, flags: { cypher: { cypherTable: uuid } } });
-  it("takes the first active module that names a table", () => {
+  it("lists the active modules that name a table, in order", () => {
     expect(
-      moduleCypherTable([{ active: true }, { ...table("A"), active: false }, table("B"), table("C")])
-    ).toBe("B");
+      moduleCypherTables([{ active: true }, { ...table("A"), active: false }, table("B"), table("C")])
+    ).toEqual(["B", "C"]);
   });
-  it("gives null when none does", () => {
-    expect(moduleCypherTable([])).toBeNull();
-    expect(moduleCypherTable([{ active: true, flags: {} }])).toBeNull();
+  it("gives an empty list when none does", () => {
+    expect(moduleCypherTables([])).toEqual([]);
+    expect(moduleCypherTables([{ active: true, flags: {} }])).toEqual([]);
   });
 });
 

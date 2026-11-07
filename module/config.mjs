@@ -42,10 +42,10 @@ CYPHER.wounds = {
   major: { label: "CYPHER.Wound.Major", hint: "CYPHER.Wound.MajorHint", base: 3 }
 };
 
-/** Wound capacity of a shield: it breaks when its last major box is filled. */
 /** Largest depletion die an artifact may name: the dice count and the faces. */
 CYPHER.depletionLimits = { faces: 1000, count: 100 };
 
+/** Wound capacity of a shield: it breaks when its last major box is filled. */
 CYPHER.shieldWounds = { minor: 3, moderate: 2, major: 1 };
 
 /** Range categories. */
@@ -399,7 +399,7 @@ CYPHER.statDefenses = {
   intellect: "CYPHER.Defense.Intellect"
 };
 
-/** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */
+/** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 CYPHER.automationKeys = [
   "spendCosts",
   "defenseResults",
@@ -410,6 +410,7 @@ CYPHER.automationKeys = [
   "cypherUpkeep"
 ];
 
+/** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */
 CYPHER.automation = Object.fromEntries(
   CYPHER.automationKeys.map(key => {
     const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;

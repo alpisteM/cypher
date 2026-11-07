@@ -226,4 +226,10 @@ describe("replaceBackground", () => {
     const once = replaceBackground("<p>Notes</p>", "A");
     expect(replaceBackground(once, "")).toBe("<p>Notes</p>");
   });
+  it("replaces an older unmarked paragraph only when it opens the biography", () => {
+    const old = "<p><strong>Background:</strong> Old</p><p>Notes</p>";
+    expect(replaceBackground(old, "B", "Background")).toBe("<p data-creation-background>B</p><p>Notes</p>");
+    const inside = "<p>Notes</p><p><strong>Background:</strong> Old</p>";
+    expect(replaceBackground(inside, "B", "Background")).toBe(`<p data-creation-background>B</p>${inside}`);
+  });
 });

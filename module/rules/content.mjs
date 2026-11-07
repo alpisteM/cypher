@@ -38,16 +38,17 @@ export function matchesChoice(item, choose) {
 }
 
 /**
- * The cypher table a content module names in its manifest (flags.cypher.cypherTable).
+ * The cypher tables content modules name in their manifests (flags.cypher.cypherTable).
  * @param {Iterable<{active: boolean, flags?: object}>} modules   game.modules.
- * @returns {string|null}  The table of the first active module that names one.
+ * @returns {string[]}  The tables of the active modules that name one, in order.
  */
-export function moduleCypherTable(modules) {
+export function moduleCypherTables(modules) {
+  const tables = [];
   for (const module of modules) {
     const table = module.active && module.flags?.cypher?.cypherTable;
-    if (table) return table;
+    if (table) tables.push(table);
   }
-  return null;
+  return tables;
 }
 
 /**

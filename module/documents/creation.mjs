@@ -68,12 +68,12 @@ export async function applyCreation(actor, result) {
     update[`system.pools.${stat}.value`] = pool.value;
   }
   let paragraph = "";
+  const label = game.i18n.localize("CYPHER.Creator.Background");
   if (result.background?.trim()) {
-    const label = game.i18n.localize("CYPHER.Creator.Background");
     const text = foundry.utils.escapeHTML(result.background.trim());
     paragraph = `<strong>${label}:</strong> ${text}`;
   }
-  update["system.biography"] = replaceBackground(source.biography ?? "", paragraph);
+  update["system.biography"] = replaceBackground(source.biography ?? "", paragraph, label);
   await actor.update(update);
 
   for (const { item, choices } of result.sentence) await applySentenceItem(actor, item, choices);

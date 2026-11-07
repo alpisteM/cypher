@@ -232,8 +232,8 @@ export default class AwardsTab {
     const row = awardRows(party, "hidden").find(entry => entry.item.id === itemId);
     if (!row?.award.table) return;
     const drawn = await drawCypherData({ table: row.award.table });
-    const [data] = drawn ?? [];
     if (!drawn) return;
+    const [data] = drawn;
     if (!data) return this.#warnNoResult();
     const newId = await replaceAward(party, itemId, data);
     if (this.#selected.delete(itemId) && newId) this.#selected.add(newId);

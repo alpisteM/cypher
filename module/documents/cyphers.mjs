@@ -1,5 +1,5 @@
 import { CHAT_TEMPLATES } from "../chat.mjs";
-import { pickCypherTable } from "../rules/content.mjs";
+import { moduleCypherTables, pickCypherTable } from "../rules/content.mjs";
 import { getSetting } from "../settings.mjs";
 
 /**
@@ -12,9 +12,6 @@ import { getSetting } from "../settings.mjs";
  * @returns {string}  A RollTable UUID, or an empty string when there is none.
  */
 export function defaultCypherTable() {
-  const fromModules = [...game.modules]
-    .filter(module => module.active)
-    .map(module => module.flags?.cypher?.cypherTable);
   const exists = uuid => {
     try {
       return !!fromUuidSync(uuid);
@@ -22,7 +19,7 @@ export function defaultCypherTable() {
       return false;
     }
   };
-  return pickCypherTable([getSetting("cypherTable"), ...fromModules], exists) ?? "";
+  return pickCypherTable([getSetting("cypherTable"), ...moduleCypherTables(game.modules)], exists) ?? "";
 }
 
 /**
