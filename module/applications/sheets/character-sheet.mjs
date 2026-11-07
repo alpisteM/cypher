@@ -155,10 +155,12 @@ export default class CharacterSheet extends CypherActorSheet {
       { key: "stat", stat, label: CYPHER.statDefenses[stat], text: "CYPHER.Defense.StatShort" }
     ];
     const majorRally = getSetting("majorRally");
+    const xpSplitHint = CYPHER.xpSplit[getSetting("xpSplit")]?.hint ?? null;
     const carried = this.actor.itemTypes.cypher.length;
 
     return Object.assign(context, {
       isGM: game.user.isGM,
+      xpSplitHint,
       locked: this.#mode === "play",
       columns: this.constructor.COLUMNS,
       sentence: this.#prepareSentence(),

@@ -82,6 +82,36 @@ export function registerSettings() {
     type: new foundry.data.fields.BooleanField({ initial: false })
   });
 
+  // Optional Action rules (p. 35), apart from the genre like Desperate Actions.
+  game.settings.register(SYSTEM_ID, "actionWounds", {
+    name: "CYPHER.Setting.ActionWounds.Name",
+    hint: "CYPHER.Setting.ActionWounds.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: false })
+  });
+
+  game.settings.register(SYSTEM_ID, "actionTreatment", {
+    name: "CYPHER.Setting.ActionTreatment.Name",
+    hint: "CYPHER.Setting.ActionTreatment.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: false })
+  });
+
+  // Optional rule: Splitting XP (p. 314). Only a reminder on the sheet.
+  game.settings.register(SYSTEM_ID, "xpSplit", {
+    name: "CYPHER.Setting.XPSplit.Name",
+    hint: "CYPHER.Setting.XPSplit.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.StringField({
+      required: true,
+      choices: () => labelChoices(CYPHER.xpSplit),
+      initial: "off"
+    })
+  });
+
   game.settings.register(SYSTEM_ID, "majorRally", {
     name: "CYPHER.Setting.MajorRally.Name",
     hint: "CYPHER.Setting.MajorRally.Hint",
@@ -100,8 +130,9 @@ export function registerSettings() {
 }
 
 /**
- * Worlds saved before Phase 6 may hold the old "fantasy" genre (now Dungeon Fantasy). The active GM
- * rewrites the stored value once.
+ * Worlds saved before Phase 6 may hold the old "fantasy" genre (now Dungeon Fantasy), and older worlds
+ * the "realWorldAction" genre (now Real World with the Action Wounds and Wound Treatment settings on).
+ * The active GM rewrites the stored value once.
  */
 export async function migrateGenreSetting() {
   if (!game.user.isActiveGM) return;
@@ -114,7 +145,12 @@ export async function migrateGenreSetting() {
     value = stored.value;
   }
   const migrated = migrateGenre(value);
-  if (migrated !== value) await game.settings.set(SYSTEM_ID, "genre", migrated);
+  if (migrated === value) return;
+  await game.settings.set(SYSTEM_ID, "genre", migrated);
+  if (value === "realWorldAction") {
+    await game.settings.set(SYSTEM_ID, "actionWounds", true);
+    await game.settings.set(SYSTEM_ID, "actionTreatment", true);
+  }
 }
 
 /**
