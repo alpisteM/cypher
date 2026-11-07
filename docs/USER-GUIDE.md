@@ -121,7 +121,7 @@ Hiding is a courtesy: the data is in the message, so a curious player could read
 
 ## Advancement and arcs
 
-- Four advancements per tier, 4 XP each: capabilities, perfection, effort, skill (and one "Other"). The **Buy** buttons open a dialog; each purchase posts a short progress card. After four the character advances a tier, receives resource points and picks up free focus and genre abilities (shown as pending until chosen).
+- Four advancements per tier, 4 XP each: capabilities, perfection, effort, skill (and one "Other"). The **Buy** buttons open a dialog; each purchase posts a short progress card. After four the character advances a tier (with Advance tier off, through **Advance to tier N**; nothing more can be bought until then), receives resource points and picks up free focus and genre abilities (shown as pending until chosen).
 - **Character arcs:** the first is free, further ones cost 1 XP. The GM moves an arc through step, climax and resolution; the player can start or abandon an arc.
 
 ## Party

@@ -868,6 +868,7 @@
       "missingItem": "Could not find {uuid}; it was skipped.",
       "alreadyBought": "This advancement was already bought this tier.",
       "otherTaken": "An \"Other\" advancement was already bought this tier.",
+      "tierComplete": "This tier's four advancements are bought. Advance to the next tier first.",
       "unknownAdvancement": "Unknown advancement.",
       "capabilityPoints": "Split exactly 4 points among the Pools.",
       "chooseStat": "Choose a stat.",

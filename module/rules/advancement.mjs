@@ -28,6 +28,8 @@ export function canBuyAdvancement(state, key, choice = {}) {
   const refuse = reason => ({ ok: false, reason, warnings: [] });
   if (!(key in CYPHER.advancements)) return refuse("unknownAdvancement");
   if (state.advancements?.[key]) return refuse(key === "other" ? "otherTaken" : "alreadyBought");
+  // Four per tier (p. 315): with Advance tier off, the tier waits for its button, not a fifth purchase.
+  if (tierComplete(state.advancements)) return refuse("tierComplete");
   if (key === "effort" && state.effort >= CYPHER.limits.maxEffort) return refuse("maxEffort");
   if ((state.xp ?? 0) < CYPHER.advancementCost) return refuse("notEnoughXP");
 

@@ -33,6 +33,7 @@
 
 ### Fixed
 
+- Advancement: with Advance tier off, a fifth advancement could be bought in a tier whose four were done. Buy now waits for Advance to tier N.
 - Character sheet: a Pool value typed in Play mode no longer stays above the maximum.
 - Item sheet: Play mode benefits left out Pool choices, such as "+2 Speed / Might".
 - NPC attack card: the defense buttons stayed disabled after cancelling the dialog.

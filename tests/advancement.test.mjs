@@ -64,6 +64,13 @@ describe("canBuyAdvancement", () => {
     expect(canBuyAdvancement(actor, "other", { option: "recovery" }).reason).toBe("otherTaken");
   });
 
+  it("refuses a fifth advancement until the character reaches the next tier", () => {
+    const actor = character({
+      advancements: { ...none, capabilities: true, effort: true, perfection: true, other: true }
+    });
+    expect(canBuyAdvancement(actor, "skill").reason).toBe("tierComplete");
+  });
+
   it("refuses Extra Effort at Effort 6", () => {
     expect(canBuyAdvancement(character({ effort: 6 }), "effort").reason).toBe("maxEffort");
   });
