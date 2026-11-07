@@ -186,3 +186,33 @@ export function lowerSkillLevel(level) {
 export function withoutSlotChoices(choices, slot) {
   return Object.fromEntries(Object.entries(choices).filter(([key]) => !key.startsWith(`${slot}:`)));
 }
+
+/**
+ * Skills the wizard raised that go back to their old level when it runs again. A skill that was
+ * deleted, or that is no longer at the level the wizard gave it (raised by hand since), is left alone.
+ * @param {Array<{id: string, from: string, to: string}>} raised  The last run's records.
+ * @param {Array<{id: string, system: {level: string}}>} skills   The actor's skills.
+ * @returns {Array<{id: string, level: string}>}
+ */
+export function skillsToRestore(raised = [], skills = []) {
+  const restore = [];
+  for (const { id, from, to } of raised) {
+    const skill = skills.find(s => s.id === id);
+    if (skill && skill.system.level === to) restore.push({ id, level: from });
+  }
+  return restore;
+}
+
+const BACKGROUND_PARAGRAPH = /<p data-creation-background>[\s\S]*?<\/p>/g;
+
+/**
+ * Put the wizard's background paragraph at the start of the biography, replacing the one a previous
+ * run wrote. Text outside the marked paragraph is kept.
+ * @param {string} biography
+ * @param {string} paragraph  The inner HTML of the paragraph; empty removes it.
+ * @returns {string}
+ */
+export function replaceBackground(biography = "", paragraph = "") {
+  const rest = (biography ?? "").replace(BACKGROUND_PARAGRAPH, "");
+  return paragraph ? `<p data-creation-background>${paragraph}</p>${rest}` : rest;
+}

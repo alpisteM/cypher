@@ -9,7 +9,9 @@ import {
   withoutSlotChoices,
   raiseSkillLevel,
   replaceExtraPoints,
-  woundBonusDelta
+  woundBonusDelta,
+  skillsToRestore,
+  replaceBackground
 } from "../module/rules/creation.mjs";
 
 /** A complete, legal plan: Fast Warrior who Bears a Halo of Fire. */
@@ -196,5 +198,32 @@ describe("woundBonusDelta", () => {
   it("gives the change from the last bonus", () => {
     expect(woundBonusDelta({}, bonus)).toEqual(bonus);
     expect(woundBonusDelta(bonus, {})).toEqual({ minor: -2, moderate: -1, major: 0 });
+  });
+});
+
+describe("skillsToRestore", () => {
+  const rec = { id: "a", from: "trained", to: "specialized" };
+  it("restores a skill still at the level the wizard gave", () => {
+    expect(skillsToRestore([rec], [{ id: "a", system: { level: "specialized" } }])).toEqual([
+      { id: "a", level: "trained" }
+    ]);
+  });
+  it("skips a deleted skill", () => {
+    expect(skillsToRestore([rec], [])).toEqual([]);
+  });
+  it("skips a skill now at another level", () => {
+    expect(skillsToRestore([rec], [{ id: "a", system: { level: "expert" } }])).toEqual([]);
+  });
+});
+
+describe("replaceBackground", () => {
+  it("adds one, and a second call replaces it", () => {
+    const once = replaceBackground("<p>Notes</p>", "A");
+    const twice = replaceBackground(once, "B");
+    expect(twice).toBe("<p data-creation-background>B</p><p>Notes</p>");
+  });
+  it("an empty paragraph removes it, keeping other text", () => {
+    const once = replaceBackground("<p>Notes</p>", "A");
+    expect(replaceBackground(once, "")).toBe("<p>Notes</p>");
   });
 });
