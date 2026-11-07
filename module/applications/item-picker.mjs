@@ -113,7 +113,7 @@ export async function itemCandidates(type, filter = () => true) {
       uuid: item.uuid,
       name: item.name,
       img: item.img,
-      hint: game.i18n.localize("DOCUMENT.Items"),
+      hint: game.i18n.localize("CYPHER.Picker.World"),
       outOfGenre: !fitsGenre(item.system.genres, genre),
       facets: entryFacets(item, "world")
     }));
