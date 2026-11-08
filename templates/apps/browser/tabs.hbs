@@ -1,0 +1,7 @@
+<nav class="browser-tabs" role="tablist" aria-label="{{localize 'CYPHER.Browser.Title'}}">
+  {{#each categories as |category|}}
+    <button type="button" role="tab" class="browser-tab {{#if category.active}}active{{/if}}" data-action="category" data-category="{{category.key}}" aria-selected="{{category.active}}">
+      <i class="{{category.icon}}" inert></i> {{localize category.label}}
+    </button>
+  {{/each}}
+</nav>

@@ -4,6 +4,7 @@
  */
 import * as sheets from "./module/applications/sheets/_module.mjs";
 import CharacterCreator from "./module/applications/character-creator.mjs";
+import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
@@ -32,7 +33,7 @@ globalThis.cypher = {
   documents,
   rolls: { TaskRoll },
   sheets,
-  apps: { CharacterCreator, RollRequest },
+  apps: { CharacterCreator, CompendiumBrowser, RollRequest },
   rules: { advancement, combat, content, creation, cypher, recovery, task, wounds, xp }
 };
 
@@ -59,6 +60,26 @@ Hooks.once("init", () => {
   registerRerollCards();
   registerDefaultScene();
   sheets.registerSheets();
+
+  game.keybindings.register("cypher", "openBrowser", {
+    name: "CYPHER.Browser.Keybinding",
+    editable: [{ key: "KeyB", modifiers: ["Shift"] }],
+    onDown: () => {
+      CompendiumBrowser.open();
+      return true;
+    }
+  });
+});
+
+/** Everyone opens the Compendium Browser from the Compendiums directory. */
+Hooks.on("renderCompendiumDirectory", (app, html) => {
+  if (html.querySelector(".cypher-browser-button")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "cypher-browser-button";
+  button.innerHTML = `<i class="fa-solid fa-book-open" inert></i> ${game.i18n.localize("CYPHER.Browser.Open")}`;
+  button.addEventListener("click", () => CompendiumBrowser.open());
+  (html.querySelector(".header-actions") ?? html.querySelector(".directory-header"))?.append(button);
 });
 
 /** Everyone opens the Party from the Actors directory. */

@@ -1276,6 +1276,24 @@
       "NoMatch": "Nothing matches these filters."
     },
     "Browser": {
+      "Title": "Compendium Browser",
+      "Open": "Browse",
+      "Keybinding": "Open the Compendium Browser",
+      "Sources": "Content sources",
+      "Search": "Search…",
+      "Empty": "Nothing here that you can see.",
+      "ChooseCount": "{n} selected (choose 1)",
+      "Category": {
+        "type": "Types",
+        "descriptor": "Descriptors",
+        "focus": "Foci",
+        "species": "Species",
+        "ability": "Abilities",
+        "skill": "Skills",
+        "cypher": "Cyphers",
+        "artifact": "Artifacts",
+        "equipment": "Equipment"
+      },
       "Filter": {
         "CostPool": "Cost Pool",
         "Shield": "Shield"
