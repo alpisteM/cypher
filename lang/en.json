@@ -567,7 +567,9 @@
       "Immediate": "Immediate",
       "Short": "Short",
       "Long": "Long",
-      "VeryLong": "Very Long"
+      "VeryLong": "Very Long",
+      "Beyond": "Beyond",
+      "Label": "{range} · {distance}"
     },
     "Recovery": {
       "ActionHint": "Removes no wounds. As a Last action, the roll gets +2.",
@@ -685,6 +687,14 @@
         "Name": "Genre",
         "Hint": "Sets the suggested time to treat wounds and which compendium content is offered when creating and advancing characters."
       },
+      "TokenPoolRing": {
+        "Name": "Pool ring on tokens",
+        "Hint": "Show each character's Might, Speed and Intellect as a ring around its token, with its worst wound and a dead overlay. The ring follows the token's Display Bars option. Off: character tokens show the core bars."
+      },
+      "RulerRanges": {
+        "Name": "Range categories on the ruler",
+        "Hint": "Label and colour ruler distances as immediate, short, long, very long or beyond on scenes measured in feet or metres."
+      },
       "DesperateActions": {
         "Name": "Desperate Actions",
         "Hint": "Optional Action rule: a character with two moderate wounds or a major wound gets one reroll per round without spending XP. The card shows a reminder; the GM gives the XP back by hand."
@@ -752,6 +762,10 @@
         "CypherUpkeep": {
           "Name": "Cypher and artifact upkeep",
           "Hint": "Using a cypher removes it, and using an artifact rolls its depletion. Off: the card shows a Remove cypher or Roll depletion button."
+        },
+        "MarkDefeated": {
+          "Name": "Mark dead characters defeated",
+          "Hint": "When a character's last major wound is filled, its combatants are marked defeated, and unmarked if it stops being dead. Off: the tracker's defeated toggle stays manual."
         }
       }
     },

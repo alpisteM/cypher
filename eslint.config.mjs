@@ -20,7 +20,8 @@ const foundryGlobals = Object.fromEntries(
     "Roll",
     "TextEditor",
     "fromUuid",
-    "fromUuidSync"
+    "fromUuidSync",
+    "PIXI"
   ].map(name => [name, "readonly"])
 );
 

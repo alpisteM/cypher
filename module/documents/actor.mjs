@@ -8,6 +8,7 @@ import {
   renderRoutineCard
 } from "../chat.mjs";
 import { defenseApplication } from "../rules/automation.mjs";
+import { defeatedChange, rememberDead } from "../rules/canvas.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import {
   canShieldBlock,
@@ -77,6 +78,41 @@ export default class CypherActor extends Actor {
   static getDefaultArtwork(actorData = {}) {
     const artwork = super.getDefaultArtwork(actorData);
     return actorData.type === "party" ? { ...artwork, img: PARTY_ICON } : artwork;
+  }
+
+  /**
+   * Remember whether a character was dead, so every client can tell the transition after the update.
+   * @override
+   */
+  async _preUpdate(changes, options, user) {
+    if ((await super._preUpdate(changes, options, user)) === false) return false;
+    if (this.type === "character") rememberDead(options, this.id, this.system.dead);
+  }
+
+  /** @override */
+  _onUpdate(changed, options, userId) {
+    super._onUpdate(changed, options, userId);
+    if (this.type !== "character") return;
+    for (const token of this.getActiveTokens())
+      token.renderFlags.set({ refreshBars: true, redrawEffects: true });
+    if (game.users.activeGM?.isSelf && automation("markDefeated")) {
+      const change = defeatedChange(options.cypherWasDead?.[this.id], this.system.dead);
+      if (change) this.#setDefeated(change === "mark");
+    }
+  }
+
+  /**
+   * Mark or unmark this character's combatants as defeated, in every combat.
+   * @param {boolean} defeated
+   * @returns {Promise<void>}
+   */
+  async #setDefeated(defeated) {
+    for (const combat of game.combats) {
+      const updates = combat.combatants
+        .filter(combatant => combatant.actorId === this.id && combatant.defeated !== defeated)
+        .map(combatant => ({ _id: combatant.id, defeated }));
+      if (updates.length) await combat.updateEmbeddedDocuments("Combatant", updates);
+    }
   }
 
   /**

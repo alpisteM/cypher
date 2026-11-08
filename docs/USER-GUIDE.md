@@ -25,15 +25,16 @@ A new world is **manual**: rolls, defenses and recoveries show their result, and
 
 **Game Settings → Configure Settings → Cypher → Automation** (GM only) has one checkbox per group, all off by default, plus **Turn all on** and **Turn all off**. Changes count from the next action; a card already posted keeps what it was posted with.
 
-| Group                      | On                                                                        | Off: what the card or sheet offers                                                                |
-| -------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Spend costs on rolls       | The roll subtracts its cost from the Pool; a 20 gives it back             | **Spend N Pool** on the card (gone on a 20). A roll the Pool can't pay only warns                 |
-| Apply defense results      | The wound, the shield and the Pool damage that get through apply          | **Take wound**, **Shield takes it** and **Take N Pool damage** on the card                        |
-| Apply recovery results     | The points go to the Pools; the rest and a successful Treat remove wounds | The recovery is marked as used; **Apply recovery** on the card. A successful Treat shows **Heal** |
-| Apply character options    | Dropping a descriptor, type, focus or species applies its benefits        | The item is only added; **Apply benefits** under the sentence on the sheet                        |
-| Advance tier               | The fourth advancement of a tier raises the tier                          | **Advance to tier N** on the card and on the Advancement tab                                      |
-| Pre-check rule rows        | The dialog's rule rows (weapon, armor, wounds) arrive checked             | The rows arrive unchecked; tick what applies. The card lists those left unticked                  |
-| Cypher and artifact upkeep | Using a cypher removes it; using an artifact rolls its depletion          | **Remove cypher** or **Roll depletion** on the card                                               |
+| Group                         | On                                                                                          | Off: what the card or sheet offers                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Spend costs on rolls          | The roll subtracts its cost from the Pool; a 20 gives it back                               | **Spend N Pool** on the card (gone on a 20). A roll the Pool can't pay only warns                 |
+| Apply defense results         | The wound, the shield and the Pool damage that get through apply                            | **Take wound**, **Shield takes it** and **Take N Pool damage** on the card                        |
+| Apply recovery results        | The points go to the Pools; the rest and a successful Treat remove wounds                   | The recovery is marked as used; **Apply recovery** on the card. A successful Treat shows **Heal** |
+| Apply character options       | Dropping a descriptor, type, focus or species applies its benefits                          | The item is only added; **Apply benefits** under the sentence on the sheet                        |
+| Advance tier                  | The fourth advancement of a tier raises the tier                                            | **Advance to tier N** on the card and on the Advancement tab                                      |
+| Pre-check rule rows           | The dialog's rule rows (weapon, armor, wounds) arrive checked                               | The rows arrive unchecked; tick what applies. The card lists those left unticked                  |
+| Cypher and artifact upkeep    | Using a cypher removes it; using an artifact rolls its depletion                            | **Remove cypher** or **Roll depletion** on the card                                               |
+| Mark dead characters defeated | A character that dies is marked defeated in every combat it is in, and unmarked when healed | The tracker's defeated toggle, by hand                                                            |
 
 ## Your own content
 
@@ -166,6 +167,8 @@ The NPC sheet is a creature card: a band with the name and `level (target number
 - **Object mode:** level equals Armor and health. Damage lowers the level; at 0 the object is broken, and excess damage equal to the original level destroys it.
 
 ## Combat
+
+**On the canvas.** A character's token shows a ring split in three: Might on top, Speed lower right, Intellect lower left, each filled as far as its Pool. A drop icon in the corner shows the worst wound taken (yellow minor, orange moderate, red major) and a dead character gets the skull. The ring follows the token's **Display Bars** option, so set it to Always (or Owner) to see it. Rulers show the range category with the distance ("Short · 35 ft") and colour the path green, yellow, orange, red, then grey beyond very long, on scenes measured in feet or metres. Both can be turned off per user in **Game Settings → Cypher** (Pool ring on tokens, Range categories on the ruler).
 
 Initiative: a PC rolls 1d20 modified by 3 per step of ease or hindrance (wounds hinder), an NPC uses its target number, ties go to PCs. When a single player rolls their own PC, the task dialog opens in initiative mode so skill, assets and Effort (paid from Speed) can ease it. "Roll all" applies wounds only.
 

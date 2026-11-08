@@ -56,6 +56,34 @@ CYPHER.ranges = {
   veryLong: "CYPHER.Range.VeryLong"
 };
 
+/** Range labels on the ruler, with the category past very long. */
+CYPHER.rangeLabels = { ...CYPHER.ranges, beyond: "CYPHER.Range.Beyond" };
+
+/** Upper limit of each range category, inclusive, in the book's feet and metres (p. 296). */
+CYPHER.rangeLimits = {
+  ft: { immediate: 10, short: 50, long: 100, veryLong: 500 },
+  m: { immediate: 3.5, short: 16, long: 30, veryLong: 150 }
+};
+
+/** Scene grid units read as feet or metres by the range ruler (lower case, without a trailing dot). */
+CYPHER.rangeUnits = {
+  ft: ["ft", "feet", "foot"],
+  m: ["m", "meter", "meters", "metre", "metres"]
+};
+
+/** Ruler colours per range category, from the system's colour tokens (styles/tokens.css). */
+CYPHER.rangeColors = {
+  immediate: "#3fbf6a",
+  short: "#d9b21e",
+  long: "#e07b2a",
+  veryLong: "#c0352f",
+  beyond: "#a39794"
+};
+
+/** Pool and wound colours drawn on tokens, from styles/tokens.css. */
+CYPHER.poolColors = { might: "#e0483f", speed: "#3fbf6a", intellect: "#3d9be0" };
+CYPHER.woundColors = { minor: "#d9b21e", moderate: "#e07b2a", major: "#c0352f" };
+
 /** Recoveries available each day, in the order they are usually taken. */
 CYPHER.recoveries = {
   action: "CYPHER.Recovery.Action",
@@ -407,7 +435,8 @@ CYPHER.automationKeys = [
   "characterOptions",
   "advanceTier",
   "ruleRows",
-  "cypherUpkeep"
+  "cypherUpkeep",
+  "markDefeated"
 ];
 
 /** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */
