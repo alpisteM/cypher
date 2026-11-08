@@ -161,7 +161,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   static GRANT_LISTS = {
     descriptor: { abilities: "tier" },
     species: { abilities: "tier" },
-    type: { abilities: "tier", bundle: "quantity" },
+    type: { abilities: "tier", bundleWeapons: "quantity", bundle: "quantity" },
     focus: { abilities: "tier", equipment: "quantity" }
   };
 
@@ -170,6 +170,10 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     abilities: {
       label: "CYPHER.Item.Sentence.FIELDS.abilities.label",
       number: "CYPHER.Item.Ability.FIELDS.tier.label"
+    },
+    bundleWeapons: {
+      label: "CYPHER.Item.Type.FIELDS.bundleWeapons.label",
+      number: "CYPHER.Item.Physical.FIELDS.quantity.label"
     },
     bundle: {
       label: "CYPHER.Item.Type.FIELDS.bundle.label",
@@ -375,7 +379,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         "CYPHER.Item.Sentence.FIELDS.skills.label",
         source.skills.map(skill => ({ text: skill.choices.join(" / ") }))
       ),
-      ...this.#facts(extras[this.item.type] ?? [])
+      ...this.#facts(extras[this.item.type] ?? []),
+      ...(this.item.type === "type" && source.weaponChoices ? this.#facts(["weaponChoices"]) : [])
     ];
   }
 
@@ -578,6 +583,9 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     if (!dropped) return;
     if (list === "abilities" && dropped.type !== "ability") {
       return ui.notifications.warn("CYPHER.Warning.notAnAbility", { localize: true });
+    }
+    if (list === "bundleWeapons" && dropped.type !== "weapon") {
+      return ui.notifications.warn("CYPHER.Picker.WrongType", { localize: true });
     }
     const number = this.constructor.GRANT_LISTS[this.item.type][list];
     const value = number === "tier" ? (dropped.system.tier ?? 1) : 1;

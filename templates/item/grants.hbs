@@ -58,6 +58,7 @@
         {{formGroup systemFields.weapons value=system._source.weapons localize=true}}
         {{formGroup systemFields.weaponFamilies value=system._source.weaponFamilies localize=true}}
         {{formGroup systemFields.armor value=system._source.armor localize=true}}
+        {{formGroup systemFields.weaponChoices value=system._source.weaponChoices localize=true}}
       {{/if}}
       {{#if grants.species}}
         {{formGroup systemFields.secondDescriptor value=system._source.secondDescriptor localize=true}}
@@ -68,6 +69,7 @@
   {{> "systems/cypher/templates/item/grant-list.hbs" grants.abilities}}
 
   {{#if grants.type}}
+    {{> "systems/cypher/templates/item/grant-list.hbs" grants.bundleWeapons}}
     {{> "systems/cypher/templates/item/grant-list.hbs" grants.bundle}}
     {{#if locked}}
       {{#each grants.bundleFacts as |fact|}}
