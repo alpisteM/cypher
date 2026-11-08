@@ -82,7 +82,7 @@ export function registerSettings() {
     type: new foundry.data.fields.BooleanField({ initial: true }),
     onChange: () => {
       for (const token of canvas?.tokens?.placeables ?? []) {
-        token.renderFlags.set({ refreshBars: true, refreshEffects: true });
+        token.renderFlags.set({ refreshBars: true, redrawEffects: true });
       }
     }
   });
