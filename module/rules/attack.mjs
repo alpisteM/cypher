@@ -52,7 +52,6 @@ export function weaponRules(weapon, proficiency) {
   rules.push(
     row("area"),
     row("ignoreArmor"),
-    row("allyHelps", { assets: 1 }),
     row("luckyShot", { hinder: CYPHER.luckyShotHinder, xp: CYPHER.xp.luckyShot })
   );
   return rules;
@@ -144,7 +143,7 @@ export function woundRule(hindrance) {
  * The rows the dialog shows. The rows the system detects (weapon, armor, area, wounds) arrive checked.
  * With the Pre-check rule rows automation off they still show, but unchecked and marked `detected`, so
  * the player ticks what applies and the card can list what was left out. Rows that are always the
- * table's call (guarding, lucky shot, an ally's help) are unchecked either way.
+ * table's call (guarding, lucky shot) are unchecked either way.
  * @param {TaskRule[]} rules
  * @param {boolean} detected  Whether the detected rows arrive checked.
  * @returns {TaskRule[]}

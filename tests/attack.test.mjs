@@ -50,7 +50,7 @@ describe("weaponRules", () => {
     expect(row(rules, "notFreelyUsed")).toBeUndefined();
     expect(row(rules, "area").checked).toBe(false);
     expect(row(rules, "ignoreArmor").checked).toBe(false);
-    expect(row(rules, "allyHelps")).toMatchObject({ assets: 1, checked: false });
+    expect(row(rules, "allyHelps")).toBeUndefined();
   });
   it("hinders a heavy weapon that is not freely used", () => {
     const rules = weaponRules({ weight: "heavy", families: [], range: "immediate" }, none);
