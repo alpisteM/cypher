@@ -82,6 +82,10 @@ export class TypeData extends SentenceItemData {
       // Weapon families used freely whatever their weight ("Freely use all axes").
       weaponFamilies: new SetField(new StringField({ choices: CYPHER.weaponFamilies })),
       armor: weights(),
+      // "Gain one weapon of your choice (or accept the equipment bundle weapons)": a type benefit,
+      // kept out of the bundle because it applies on either equipment route.
+      weaponChoices: integerField(0, { min: 0 }),
+      bundleWeapons: new ArrayField(itemGrant()),
       bundle: new ArrayField(itemGrant()),
       bundleNotes: new StringField({ required: true, blank: true }),
       backgrounds: new ArrayField(new StringField({ required: true, blank: false }))

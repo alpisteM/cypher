@@ -497,6 +497,13 @@
           "armor": {
             "label": "Armor Used Freely"
           },
+          "weaponChoices": {
+            "label": "Weapons of Your Choice"
+          },
+          "bundleWeapons": {
+            "label": "Bundle Weapons",
+            "hint": "Taken instead of the weapons of your choice."
+          },
           "bundle": {
             "label": "Equipment Bundle"
           },
@@ -1510,7 +1517,10 @@
       "Back": "Back",
       "Next": "Next",
       "Create": "Create",
-      "ChooseItem": "Choose…"
+      "ChooseItem": "Choose…",
+      "Weapon": "Type weapon",
+      "WeaponBundle": "Bundle weapons: {names}",
+      "WeaponChoice": "Weapons of your choice"
     },
     "Creation": {
       "Warning": {
@@ -1526,7 +1536,8 @@
         "thirdSkillNoInability": "A third skill needs an inability in exchange.",
         "focusPicks": "Choose exactly 2 tier 1 focus abilities.",
         "bundleCount": "More items than the book allows for some price, or items of another price.",
-        "bundleChoice": "A bundle item of your choice has not been chosen yet."
+        "bundleChoice": "A bundle item of your choice has not been chosen yet.",
+        "weaponChoice": "A type weapon of your choice has not been chosen yet."
       }
     },
     "GenreList": {

@@ -1,9 +1,11 @@
 import { matchesChoice } from "../rules/content.mjs";
 import {
   creationWarnings,
+  defaultWeaponRoute,
   extraPointsLeft,
   poolChoiceBonuses,
   poolTotals,
+  typeWeaponGrants,
   withoutSlotChoices
 } from "../rules/creation.mjs";
 import { getSetting } from "../settings.mjs";
@@ -89,6 +91,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     equipment: [],
     // Items picked for bundle choices ("one weapon of your choice"), by "<slot>:<index>".
     bundleChoices: {},
+    // The type weapon: "bundle" (its bundle's weapons) or "choice"; null until the player picks one.
+    weaponRoute: null,
     background: "",
     // Real World: descriptor + profession, with no type or focus.
     realWorld: false,
@@ -250,6 +254,20 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     );
   }
 
+  /** The type weapon route: the player's pick, or the default for the equipment route. */
+  get #weaponRoute() {
+    return this.#plan.weaponRoute ?? defaultWeaponRoute(this.#plan.equipmentRoute);
+  }
+
+  /**
+   * The weapons the type gives, apart from the bundle and the items dropped (both routes).
+   * @returns {Array<{uuid: string|null, quantity: number, choice?: {key: string, choose: object}}>}
+   */
+  get #typeWeapons() {
+    if (this.#plan.realWorld) return [];
+    return typeWeaponGrants(this.#item("type")?.system ?? null, this.#weaponRoute, this.#plan.bundleChoices);
+  }
+
   /** The plan as the pure creation rules read it. */
   get #rulesPlan() {
     const descriptors = [this.#item("descriptor"), this.#secondDescriptor ? this.#item("descriptor2") : null];
@@ -287,6 +305,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     this.#plan.slots[slot] = uuid;
     this.#plan.choices[slot] = {};
     this.#plan.bundleChoices = withoutSlotChoices(this.#plan.bundleChoices, slot);
+    if (slot === "type") this.#plan.weaponRoute = null;
     if (slot === "focus") {
       this.#plan.focusPicks = [];
       this.#openAbilities.clear();
@@ -345,20 +364,36 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       };
     });
 
-    const equipment = await Promise.all(
-      this.#equipment.map(async ({ uuid, quantity, choice }) => {
-        const item = uuid ? (this.#docs.get(uuid) ?? fromUuidSync(uuid, { strict: false })) : null;
-        return {
-          uuid,
-          quantity,
-          choice: choice ? { key: choice.key, label: choiceLabel(choice.choose) } : null,
-          name: item?.name ?? (choice ? "" : uuid),
-          price: item?.system?.price ? t(CYPHER.prices[item.system.price]) : ""
-        };
-      })
-    );
+    const grantContext = ({ uuid, quantity, choice }) => {
+      const item = uuid ? (this.#docs.get(uuid) ?? fromUuidSync(uuid, { strict: false })) : null;
+      return {
+        uuid,
+        quantity,
+        choice: choice ? { key: choice.key, label: choiceLabel(choice.choose) } : null,
+        name: item?.name ?? (choice ? "" : uuid),
+        price: item?.system?.price ? t(CYPHER.prices[item.system.price]) : ""
+      };
+    };
+    const equipment = this.#equipment.map(grantContext);
     if (this.#equipment.some(entry => entry.choice && !entry.uuid)) {
       warnings.push("bundleChoice");
+    }
+    const typeWeapons = this.#typeWeapons;
+    let weapon = null;
+    if (typeWeapons.length) {
+      const { bundleWeapons, weaponChoices } = this.#item("type").system;
+      const names = bundleWeapons.map(({ uuid, quantity, choose }) => {
+        const name = uuid ? (fromUuidSync(uuid, { strict: false })?.name ?? uuid) : choiceLabel(choose);
+        return quantity > 1 ? `${name} ×${quantity}` : name;
+      });
+      weapon = {
+        route: this.#weaponRoute,
+        // The radios only when there is something to choose between.
+        hasBundle: bundleWeapons.length > 0 && weaponChoices > 0,
+        bundleLabel: t("CYPHER.Creator.WeaponBundle", { names: names.join(", ") }),
+        entries: typeWeapons.map(grantContext)
+      };
+      if (typeWeapons.some(entry => entry.choice && !entry.uuid)) warnings.push("weaponChoice");
     }
 
     const warningTexts = warnings.map(key => t(`CYPHER.Creation.Warning.${key}`));
@@ -384,6 +419,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       grantedSkills: this.#grantedSkills,
       skillNames: (await browserEntries("skill")).map(entry => entry.name),
       equipment,
+      weapon,
       manual: this.#plan.equipmentRoute === "manual",
       bundleNotes: bundleSource?.system.bundleNotes ?? "",
       equipmentLimits: Object.entries(CYPHER.creation.equipment).map(([price, most]) => ({
@@ -545,7 +581,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
    */
   static async #onChooseBundleItem(_event, target) {
     const { key } = target.dataset;
-    const entry = this.#equipment.find(e => e.choice?.key === key);
+    const entry = [...this.#equipment, ...this.#typeWeapons].find(e => e.choice?.key === key);
     if (!entry) return;
     const { choose } = entry.choice;
     const uuid = await CompendiumBrowser.choose({
@@ -623,7 +659,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       coreSkills: this.#plan.coreSkills,
       thirdSkill: this.#plan.thirdSkill,
       inability: this.#plan.inability,
-      equipment: this.#equipment
+      equipment: [...this.#equipment, ...this.#typeWeapons]
         .filter(entry => entry.uuid)
         .map(({ uuid, quantity }) => ({ uuid, quantity })),
       background: this.#plan.background

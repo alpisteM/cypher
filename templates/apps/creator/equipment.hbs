@@ -15,6 +15,38 @@
   {{else if bundleNotes}}
     <p>{{bundleNotes}}</p>
   {{/if}}
+  {{#if weapon}}
+    <fieldset class="creator-weapon">
+      <legend>{{localize "CYPHER.Creator.Weapon"}}</legend>
+    {{#if weapon.hasBundle}}
+      <div class="form-group">
+        <label class="checkbox">
+          <input type="radio" name="weaponRoute" data-bind="weaponRoute" value="bundle" {{checked (eq weapon.route "bundle")}} />
+          {{weapon.bundleLabel}}
+        </label>
+        <label class="checkbox">
+          <input type="radio" name="weaponRoute" data-bind="weaponRoute" value="choice" {{checked (eq weapon.route "choice")}} />
+          {{localize "CYPHER.Creator.WeaponChoice"}}
+        </label>
+      </div>
+    {{/if}}
+    <ol class="plain equipment-list weapon-list">
+      {{#each weapon.entries as |entry|}}
+        <li>
+          {{#if entry.choice}}
+            <span class="name">{{entry.choice.label}}{{#if entry.name}}: <strong>{{entry.name}}</strong>{{/if}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
+            <button type="button" class="cy-button" data-action="chooseBundleItem" data-key="{{entry.choice.key}}">
+              <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.ChooseItem"}}
+            </button>
+          {{else}}
+            <span class="name">{{entry.name}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
+          {{/if}}
+          <span class="hint">{{entry.price}}</span>
+        </li>
+      {{/each}}
+    </ol>
+    </fieldset>
+  {{/if}}
   <ol class="plain equipment-list" data-equipment-drop>
     {{#each equipment as |entry|}}
       <li>

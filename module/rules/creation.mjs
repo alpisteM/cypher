@@ -188,6 +188,47 @@ export function withoutSlotChoices(choices, slot) {
 }
 
 /**
+ * The type weapon the wizard offers first: the bundle's weapons with the bundle, a weapon of the
+ * player's choice when they assemble their equipment by hand.
+ * @param {"bundle"|"manual"} equipmentRoute
+ * @returns {"bundle"|"choice"}
+ */
+export function defaultWeaponRoute(equipmentRoute) {
+  return equipmentRoute === "bundle" ? "bundle" : "choice";
+}
+
+/**
+ * The weapons a type gives: its weapons of the player's choice, or the weapons its bundle names
+ * instead (a type benefit, on either equipment route). A type with no weapon of choice gives its bundle
+ * weapons, if any. A choice entry carries `choice` (its key in
+ * the plan's bundle choices and its filter) and the UUID picked for it, if any.
+ * @param {{weaponChoices?: number, bundleWeapons?: object[]}|null} type   The type's system data.
+ * @param {"bundle"|"choice"} route
+ * @param {Record<string, string>} picks   The plan's bundle choices.
+ * @returns {Array<{uuid: string|null, quantity: number, choice?: {key: string, choose: object}}>}
+ */
+export function typeWeaponGrants(type, route, picks) {
+  const count = type?.weaponChoices ?? 0;
+  const bundleWeapons = [...(type?.bundleWeapons ?? [])];
+  // With no weapon of choice (a homebrew type), its bundle weapons are simply given.
+  if ((route === "bundle" || !count) && bundleWeapons.length) {
+    return bundleWeapons.map((entry, index) => {
+      if (entry.uuid || !entry.choose?.type) return { uuid: entry.uuid, quantity: entry.quantity };
+      const key = `type:bundleWeapon:${index}`;
+      return { uuid: picks[key] ?? null, quantity: entry.quantity, choice: { key, choose: entry.choose } };
+    });
+  }
+  return Array.from({ length: count }, (_, index) => {
+    const key = `type:weapon:${index}`;
+    return {
+      uuid: picks[key] ?? null,
+      quantity: 1,
+      choice: { key, choose: { type: "weapon", weights: [], families: [] } }
+    };
+  });
+}
+
+/**
  * Skills the wizard raised that go back to their old level when it runs again. A skill that was
  * deleted, or that is no longer at the level the wizard gave it (raised by hand since), is left alone.
  * @param {Array<{id: string, from: string, to: string}>} raised  The last run's records.

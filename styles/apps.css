@@ -1444,6 +1444,10 @@
         }
       }
     }
+    .weapon-list {
+      /* Not a drop zone: only as tall as its rows. */
+      min-height: 0;
+    }
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
