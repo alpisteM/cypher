@@ -3,6 +3,7 @@
  * Registers configuration, document classes, data models, rolls and settings.
  */
 import * as sheets from "./module/applications/sheets/_module.mjs";
+import { registerCanvas } from "./module/canvas/_module.mjs";
 import CharacterCreator from "./module/applications/character-creator.mjs";
 import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
@@ -54,6 +55,7 @@ Hooks.once("init", () => {
   CONFIG.Combat.initiative = { formula: "1d20", decimals: 0 };
 
   registerSettings();
+  registerCanvas();
   registerChat();
   registerRollRequestCard();
   registerPartyAwards();
