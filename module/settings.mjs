@@ -73,6 +73,28 @@ export function registerSettings() {
     type: new foundry.data.fields.ArrayField(new foundry.data.fields.ObjectField())
   });
 
+  // Display only, per user: the Pool ring on character tokens and the range categories on rulers.
+  game.settings.register(SYSTEM_ID, "tokenPoolRing", {
+    name: "CYPHER.Setting.TokenPoolRing.Name",
+    hint: "CYPHER.Setting.TokenPoolRing.Hint",
+    scope: "client",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: true }),
+    onChange: () => {
+      for (const token of canvas?.tokens?.placeables ?? []) {
+        token.renderFlags.set({ refreshBars: true, refreshEffects: true });
+      }
+    }
+  });
+
+  game.settings.register(SYSTEM_ID, "rulerRanges", {
+    name: "CYPHER.Setting.RulerRanges.Name",
+    hint: "CYPHER.Setting.RulerRanges.Hint",
+    scope: "client",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: true })
+  });
+
   // Optional Action rule (p. 35), apart from the genre: the GM may use it in any game or one encounter.
   game.settings.register(SYSTEM_ID, "desperateActions", {
     name: "CYPHER.Setting.DesperateActions.Name",
@@ -171,4 +193,20 @@ export function getSetting(key) {
 export function automation(key) {
   if (!AUTOMATION_KEYS.includes(key)) throw new Error(`Unknown automation group: ${key}`);
   return game.settings.get(SYSTEM_ID, `automation.${key}`) === true;
+}
+
+/**
+ * Whether this user shows the Pool ring on character tokens.
+ * @returns {boolean}
+ */
+export function showPoolRing() {
+  return game.settings.get(SYSTEM_ID, "tokenPoolRing") === true;
+}
+
+/**
+ * Whether this user shows range categories on rulers.
+ * @returns {boolean}
+ */
+export function showRulerRanges() {
+  return game.settings.get(SYSTEM_ID, "rulerRanges") === true;
 }

@@ -12,7 +12,7 @@ import {
 } from "../module/rules/automation.mjs";
 
 describe("automation keys", () => {
-  it("lists the seven groups in menu order", () => {
+  it("lists the eight groups in menu order", () => {
     expect(AUTOMATION_KEYS).toEqual([
       "spendCosts",
       "defenseResults",
@@ -20,7 +20,8 @@ describe("automation keys", () => {
       "characterOptions",
       "advanceTier",
       "ruleRows",
-      "cypherUpkeep"
+      "cypherUpkeep",
+      "markDefeated"
     ]);
   });
 

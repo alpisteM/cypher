@@ -435,7 +435,8 @@ CYPHER.automationKeys = [
   "characterOptions",
   "advanceTier",
   "ruleRows",
-  "cypherUpkeep"
+  "cypherUpkeep",
+  "markDefeated"
 ];
 
 /** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */
