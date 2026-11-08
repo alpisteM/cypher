@@ -870,6 +870,16 @@
       "CreateFailed": "The hotbar macro could not be created.",
       "DragPool": "Click to roll {stat}, drag to the hotbar for a macro"
     },
+    "Keybinding": {
+      "SkipRollDialog": {
+        "Name": "Roll without the dialog",
+        "Hint": "Hold while clicking a Pool, skill, ability, weapon or defense on a character sheet, or a hotbar macro, to roll at once: no Effort, no assets, the suggested rule rows as the dialog would tick them."
+      },
+      "ToggleSheetMode": {
+        "Name": "Toggle Play / Edit",
+        "Hint": "Switch the sheet in front between Play and Edit, where you may edit it."
+      }
+    },
     "Warning": {
       "characterOnly": "Only characters can do this.",
       "realWorldGenre": "A Real World character takes a genre skill instead.",

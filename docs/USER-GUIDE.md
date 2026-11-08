@@ -98,6 +98,10 @@ Any roll opens the **task dialog**: stat, difficulty, skill, assets, Effort (to 
 
 Drag an ability you can use, a weapon, a skill, a cypher or an artifact from your character sheet to the hotbar, or a Pool's name on its card. The macro does what clicking it on the sheet does: it opens the task dialog, or uses the cypher (after asking) or the artifact. Dropping the same thing again reuses your macro. Only the character's owners get these macros; any other drop makes Foundry's usual macro, which opens the sheet. If the item is later deleted, the macro says so.
 
+### Keyboard shortcuts
+
+Hold **Shift** while clicking a Pool, skill, ability, weapon or defense on a character sheet, or a hotbar macro, to roll at once without the task dialog: no Effort and no assets, with the suggested rule rows as the dialog would tick them. Cards from a roll request keep the dialog. **Shift+E** switches the sheet in front (character, NPC or item) between Play and Edit, where you may edit it; it does nothing while you type in a field. Both keys can be changed in Configure Controls.
+
 ### The task card
 
 The header shows the difficulty before and after easing. The line below it opens the list of everything chosen in the dialog (values at zero are left out).
