@@ -497,6 +497,13 @@
           "armor": {
             "label": "Armor Used Freely"
           },
+          "weaponChoices": {
+            "label": "Weapons of Your Choice"
+          },
+          "bundleWeapons": {
+            "label": "Bundle Weapons",
+            "hint": "Taken instead of the weapons of your choice."
+          },
           "bundle": {
             "label": "Equipment Bundle"
           },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   creationWarnings,
+  defaultWeaponRoute,
   extraPointsLeft,
   focusPicksNeeded,
   poolChoiceBonuses,
@@ -9,6 +10,7 @@ import {
   withoutSlotChoices,
   raiseSkillLevel,
   replaceExtraPoints,
+  typeWeaponGrants,
   woundBonusDelta,
   skillsToRestore,
   replaceBackground
@@ -162,6 +164,59 @@ describe("withoutSlotChoices", () => {
     const choices = { "type:0": "Item.a", "type:3": "Item.b", "focus:0": "Item.c" };
     expect(withoutSlotChoices(choices, "type")).toEqual({ "focus:0": "Item.c" });
     expect(choices).toEqual({ "type:0": "Item.a", "type:3": "Item.b", "focus:0": "Item.c" });
+  });
+});
+
+describe("defaultWeaponRoute", () => {
+  it("takes the bundle weapons with the bundle and a weapon of choice when assembling by hand", () => {
+    expect(defaultWeaponRoute("bundle")).toBe("bundle");
+    expect(defaultWeaponRoute("manual")).toBe("choice");
+  });
+});
+
+describe("typeWeaponGrants", () => {
+  const any = { type: "weapon", weights: [], families: [] };
+  const sword = { uuid: "U.sword", quantity: 1, choose: { type: "", weights: [], families: [] } };
+
+  it("gives nothing without a type or a weapon of choice (old world items)", () => {
+    expect(typeWeaponGrants(null, "bundle", {})).toEqual([]);
+    expect(typeWeaponGrants({ weaponChoices: 0, bundleWeapons: [sword] }, "bundle", {})).toEqual([]);
+  });
+
+  it("gives the bundle weapon or the weapon picked instead", () => {
+    const type = { weaponChoices: 1, bundleWeapons: [sword] };
+    expect(typeWeaponGrants(type, "bundle", {})).toEqual([{ uuid: "U.sword", quantity: 1 }]);
+    expect(typeWeaponGrants(type, "choice", { "type:weapon:0": "U.axe" })).toEqual([
+      { uuid: "U.axe", quantity: 1, choice: { key: "type:weapon:0", choose: any } }
+    ]);
+  });
+
+  it("offers one picker per weapon of choice", () => {
+    const grants = typeWeaponGrants({ weaponChoices: 2, bundleWeapons: [sword] }, "choice", {});
+    expect(grants.map(g => [g.choice.key, g.uuid])).toEqual([
+      ["type:weapon:0", null],
+      ["type:weapon:1", null]
+    ]);
+  });
+
+  it("keeps a filtered bundle weapon as a choice and ignores the other side's picks", () => {
+    const heavy = { uuid: null, quantity: 1, choose: { type: "weapon", weights: ["heavy"], families: [] } };
+    const grants = typeWeaponGrants({ weaponChoices: 1, bundleWeapons: [heavy] }, "bundle", {
+      "type:weapon:0": "U.x"
+    });
+    expect(grants).toEqual([
+      { uuid: null, quantity: 1, choice: { key: "type:bundleWeapon:0", choose: heavy.choose } }
+    ]);
+  });
+
+  it("offers only the choice when the bundle names no weapon", () => {
+    const grants = typeWeaponGrants({ weaponChoices: 1, bundleWeapons: [] }, "bundle", {});
+    expect(grants).toEqual([{ uuid: null, quantity: 1, choice: { key: "type:weapon:0", choose: any } }]);
+  });
+
+  it("weapon picks go with the type", () => {
+    const choices = { "type:weapon:0": "a", "type:bundleWeapon:0": "b", "focus:0": "c" };
+    expect(withoutSlotChoices(choices, "type")).toEqual({ "focus:0": "c" });
   });
 });
 
