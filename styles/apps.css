@@ -868,6 +868,10 @@
         }
       }
     }
+    /* A row tied to another stat: core gives checkbox labels a display, which beats [hidden]. */
+    .cypher-task-rules label[hidden] {
+      display: none;
+    }
     .cypher-task-rules label.eases {
       color: var(--cy-speed-light);
     }

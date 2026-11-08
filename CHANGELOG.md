@@ -10,6 +10,8 @@
 - Reveal skips a character deleted since it answered, and Reveal all goes on with the other rows.
 - A cypher table result that links to a deleted item warns instead of giving a blank cypher; a Party draw with no table warns once; a deleted `cypherTable` setting no longer hides a module's table.
 - An artifact's depletion die is limited to 100 dice of up to 1000 faces.
+- The task dialog hides a rule row tied to another stat (such as the Speed-only armor row on a Might task).
+- With Apply recovery results on, a successful Treat card says the wound was healed.
 
 ### Changed
 
