@@ -107,13 +107,16 @@
   <div class="pools">
     {{#each pools as |pool|}}
       <section class="pool-card {{pool.key}}">
-        <button
-          type="button"
-          class="pool-roll"
-          data-action="rollStat"
-          data-stat="{{pool.key}}"
-          aria-label="{{localize 'CYPHER.Sheet.RollStat' stat=(localize pool.label)}}"
-        ><i class="fa-solid fa-dice-d20"></i> {{localize pool.label}}</button>
+        <span class="pool-roll-drag draggable" data-stat="{{pool.key}}">
+          <button
+            type="button"
+            class="pool-roll"
+            data-action="rollStat"
+            data-stat="{{pool.key}}"
+            aria-label="{{localize 'CYPHER.Sheet.RollStat' stat=(localize pool.label)}}"
+            data-tooltip="{{localize 'CYPHER.Macro.DragPool' stat=(localize pool.label)}}"
+          ><i class="fa-solid fa-dice-d20"></i> {{localize pool.label}}</button>
+        </span>
         {{#if @root.editable}}
           <span class="cy-stepper pool-steppers">
             <button

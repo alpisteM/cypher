@@ -10,6 +10,7 @@ import {
   ringPercent,
   sentenceParts
 } from "../../helpers/display.mjs";
+import { poolDragData } from "../../helpers/macros.mjs";
 import { automation, getSetting } from "../../settings.mjs";
 import {
   buyAdvancementFlow,
@@ -397,6 +398,16 @@ export default class CharacterSheet extends CypherActorSheet {
    */
   #prepareSentence() {
     return sentenceParts(this.actor.system.sentence, type => game.i18n.localize(`TYPES.Item.${type}`));
+  }
+
+  /**
+   * A Pool roll button drags its Pool, for a hotbar macro; item rows drag as in core.
+   * @override
+   */
+  async _onDragStart(event) {
+    const { stat } = event.currentTarget.dataset;
+    if (!stat) return super._onDragStart(event);
+    event.dataTransfer.setData("text/plain", JSON.stringify(poolDragData(this.actor.uuid, stat)));
   }
 
   /**
