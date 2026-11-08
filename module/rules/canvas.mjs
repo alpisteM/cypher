@@ -1,6 +1,7 @@
 /**
  * Pure helpers for what the canvas shows: the range category of a ruler distance, the Pool ring's
- * angles, a character's worst wound, the defeated transition and the scrolling text over tokens. No Foundry globals: covered by unit tests.
+ * angles, a character's worst wound, the defeated transition and the scrolling text over tokens. No Foundry
+ * globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
 
