@@ -82,6 +82,12 @@ CYPHER.rangeColors = {
 
 /** Pool and wound colours drawn on tokens, from styles/tokens.css. */
 CYPHER.poolColors = { might: "#e0483f", speed: "#3fbf6a", intellect: "#3d9be0" };
+/** The three stops of each Pool gauge (dark, base, light), as on the character sheet. */
+CYPHER.poolGradients = {
+  might: ["#6e1410", "#e0483f", "#ff9a5c"],
+  speed: ["#124a26", "#3fbf6a", "#a6f5a0"],
+  intellect: ["#123c63", "#3d9be0", "#7fe0ff"]
+};
 CYPHER.woundColors = { minor: "#d9b21e", moderate: "#e07b2a", major: "#c0352f" };
 
 /** Recoveries available each day, in the order they are usually taken. */

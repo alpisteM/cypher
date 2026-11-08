@@ -5,15 +5,10 @@
 import { CYPHER } from "../config.mjs";
 import { poolRingSegments, worstWound } from "../rules/canvas.mjs";
 import { showPoolRing } from "../settings.mjs";
+import PoolRingMesh from "./pool-ring-mesh.mjs";
 
 /** Core icon for the worst-wound marker, tinted by severity. */
 const WOUND_ICON = "icons/svg/blood.svg";
-
-/**
- * @param {number} degrees  Clockwise from 12 o'clock.
- * @returns {number}        Radians as PIXI measures them (0 at 3 o'clock).
- */
-const toRadians = degrees => ((degrees - 90) * Math.PI) / 180;
 
 export default class CypherToken extends foundry.canvas.placeables.Token {
   /**
@@ -38,34 +33,19 @@ export default class CypherToken extends foundry.canvas.placeables.Token {
     this.#drawWoundIcon();
   }
 
-  /** Draw the three Pool segments around the token. */
+  /** Draw the three Pool gauges around the token. */
   #drawPoolRing() {
-    let graphics = this.bars.getChildByName("cypherPoolRing");
-    if (!graphics) {
-      graphics = this.bars.addChild(new PIXI.Graphics());
-      graphics.name = "cypherPoolRing";
+    let mesh = this.bars.getChildByName("cypherPoolRing");
+    if (!(mesh instanceof PoolRingMesh)) {
+      mesh?.destroy();
+      mesh = this.bars.addChildAt(new PoolRingMesh(), 0);
     }
-    graphics.clear();
-
     const { width, height } = this.document.getSize();
-    const s = canvas.dimensions.uiScale;
-    const thickness = 6 * s * (this.document.height >= 2 ? 1.5 : 1);
-    const radius = Math.min(width, height) / 2 - thickness / 2;
-    const cx = width / 2;
-    const cy = height / 2;
-    const arc = (from, to, style) => {
-      if (to <= from) return;
-      graphics.lineStyle({ cap: PIXI.LINE_CAP.BUTT, ...style });
-      graphics.moveTo(cx + radius * Math.cos(toRadians(from)), cy + radius * Math.sin(toRadians(from)));
-      graphics.arc(cx, cy, radius, toRadians(from), toRadians(to));
-    };
-
-    for (const { stat, start, end, fillEnd } of poolRingSegments(this.actor.system.pools)) {
-      const color = foundry.utils.Color.from(CYPHER.poolColors[stat]);
-      arc(start, end, { width: thickness + 2 * s, color: 0x000000, alpha: 0.6 });
-      arc(start, end, { width: thickness, color, alpha: 0.25 });
-      arc(start, fillEnd, { width: thickness, color, alpha: 1 });
-    }
+    const segments = poolRingSegments(this.actor.system.pools);
+    const colors = segments.map(({ stat }) =>
+      CYPHER.poolGradients[stat].map(hex => foundry.utils.Color.from(hex).rgb)
+    );
+    mesh.configure({ width, height, segments, colors });
   }
 
   /** Draw the worst-wound icon in the token's top-right corner. */

@@ -57,28 +57,33 @@ describe("poolRingSegments", () => {
     intellect: { value: intellect, max }
   });
 
-  it("places three 110° segments", () => {
-    expect(poolRingSegments(pools(10, 10, 10)).map(({ stat, start, end }) => [stat, start, end])).toEqual([
-      ["might", -55, 55],
-      ["speed", 65, 175],
-      ["intellect", 185, 295]
+  it("places the three segments on the lower half", () => {
+    const segments = poolRingSegments(pools(10, 10, 10));
+    expect(segments.map(({ stat, start, end }) => [stat, start, end])).toEqual([
+      ["might", 212, 264],
+      ["speed", 154, 206],
+      ["intellect", 96, 148]
     ]);
+    for (const { start, end } of segments) {
+      expect(start).toBeGreaterThan(90);
+      expect(end).toBeLessThan(270);
+    }
   });
 
-  it("fills by value / max", () => {
-    const [might, speed, intellect] = poolRingSegments(pools(5, 0, 10));
-    expect(might.fillEnd).toBe(0);
-    expect(speed.fillEnd).toBe(65);
-    expect(intellect.fillEnd).toBe(295);
+  it("fills Might and Intellect from the bottom and Speed from left to right", () => {
+    const [might, speed, intellect] = poolRingSegments(pools(5, 5, 5));
+    expect([might.fillStart, might.fillEnd]).toEqual([212, 238]);
+    expect([speed.fillStart, speed.fillEnd]).toEqual([180, 206]);
+    expect([intellect.fillStart, intellect.fillEnd]).toEqual([122, 148]);
   });
 
   it("clamps above max and handles max 0", () => {
     const [might] = poolRingSegments(pools(15, 0, 0));
-    expect(might.fillEnd).toBe(55);
-    expect(poolRingSegments(pools(3, 3, 3, 0)).every(segment => segment.fillEnd === segment.start)).toBe(
-      true
-    );
-    expect(poolRingSegments(pools(-2, 3, 3))[0].fillEnd).toBe(-55);
+    expect(might.fillEnd).toBe(264);
+    const empty = poolRingSegments(pools(3, 3, 3, 0));
+    expect(empty.every(({ fillStart, fillEnd }) => fillStart === fillEnd)).toBe(true);
+    const [negative] = poolRingSegments(pools(-2, 3, 3));
+    expect(negative.fillEnd).toBe(negative.fillStart);
   });
 });
 

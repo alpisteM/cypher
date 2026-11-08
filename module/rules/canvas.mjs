@@ -8,9 +8,15 @@ import { CYPHER } from "../config.mjs";
 /** Range categories in order, nearest first. */
 const RANGE_ORDER = ["immediate", "short", "long", "veryLong"];
 
-/** The Pools on the ring, clockwise from the top, and the arc each one spans (degrees). */
-const RING_STATS = ["might", "speed", "intellect"];
-const SEGMENT_SPAN = 110;
+/**
+ * The Pool ring sits on the lower half of the token, so the top stays free for art that rises above the
+ * dynamic token ring. Degrees clockwise from 12 o'clock; each Pool fills from the anchor the bar grows from.
+ */
+const RING_LAYOUT = Object.freeze({
+  might: { start: 212, end: 264, anchor: "start" },
+  speed: { start: 154, end: 206, anchor: "end" },
+  intellect: { start: 96, end: 148, anchor: "end" }
+});
 
 /**
  * Which of the book's unit systems a scene's grid units are.
@@ -38,17 +44,21 @@ export function rangeCategory(distance, units) {
 }
 
 /**
- * The three Pool segments of the token ring, in degrees clockwise from 12 o'clock: Might on top, Speed
- * lower right, Intellect lower left. Each fills from its start in proportion to value / max.
+ * The three Pool segments of the token ring, in degrees clockwise from 12 o'clock, all on the lower half:
+ * Might on the left, Speed at the bottom, Intellect on the right. Each fills in proportion to value / max,
+ * Might and Intellect upwards from the bottom, Speed from left to right.
  * @param {Record<string, {value: number, max: number}>} pools
- * @returns {{stat: string, start: number, end: number, fillEnd: number}[]}
+ * @returns {{stat: string, start: number, end: number, origin: number, fillStart: number, fillEnd: number}[]}
+ *   `origin` is the angle the fill grows from.
  */
 export function poolRingSegments(pools) {
-  return RING_STATS.map((stat, index) => {
-    const start = index * 120 - SEGMENT_SPAN / 2;
+  return Object.entries(RING_LAYOUT).map(([stat, { start, end, anchor }]) => {
     const { value = 0, max = 0 } = pools?.[stat] ?? {};
     const ratio = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
-    return { stat, start, end: start + SEGMENT_SPAN, fillEnd: start + SEGMENT_SPAN * ratio };
+    const filled = (end - start) * ratio;
+    if (anchor === "start")
+      return { stat, start, end, origin: start, fillStart: start, fillEnd: start + filled };
+    return { stat, start, end, origin: end, fillStart: end - filled, fillEnd: end };
   });
 }
 
