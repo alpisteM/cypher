@@ -4,6 +4,7 @@
 
 ### Added
 
+- Dragging a character's usable ability, weapon, skill, cypher or artifact, or a Pool's roll button, to the hotbar makes a macro that does what the sheet click does; dropping it again reuses the macro.
 - Character tokens show Might, Speed and Intellect as a ring around the token, with an icon for the worst wound and the skull overlay when dead. The ring follows the token's Display Bars option; NPC tokens keep the core bars. A client setting turns it off.
 - Rulers label and colour distances as immediate, short, long, very long or beyond ("Short · 35 ft") on scenes measured in feet or metres, when dragging a token and with the measuring tool. A client setting turns it off.
 - A short text floats over a token when its character's Pools or wounds, or its NPC's health, change ("−4 Might", "+Minor wound", "−3 health"), in the Pool or wound colour. It follows the token's Display Bars option. A client setting turns it off.

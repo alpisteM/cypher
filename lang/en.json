@@ -862,6 +862,14 @@
       "WoundsNotCounted": "Wounds not counted in initiative: {names}",
       "WoundsEntry": "{name} (hindered by {steps})"
     },
+    "Macro": {
+      "Name": "{actor}: {label}",
+      "ItemMissing": "The macro's item no longer exists or isn't on a character.",
+      "ActorMissing": "The macro's character no longer exists.",
+      "NotOwner": "You don't own this character.",
+      "CreateFailed": "The hotbar macro could not be created.",
+      "DragPool": "Click to roll {stat}, drag to the hotbar for a macro"
+    },
     "Warning": {
       "characterOnly": "Only characters can do this.",
       "realWorldGenre": "A Real World character takes a genre skill instead.",

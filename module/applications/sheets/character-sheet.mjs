@@ -10,6 +10,7 @@ import {
   ringPercent,
   sentenceParts
 } from "../../helpers/display.mjs";
+import { poolDragData } from "../../helpers/macros.mjs";
 import { automation, getSetting } from "../../settings.mjs";
 import {
   buyAdvancementFlow,
@@ -400,6 +401,16 @@ export default class CharacterSheet extends CypherActorSheet {
   }
 
   /**
+   * A Pool roll button drags its Pool, for a hotbar macro; item rows drag as in core.
+   * @override
+   */
+  async _onDragStart(event) {
+    const { stat } = event.currentTarget.dataset;
+    if (!stat) return super._onDragStart(event);
+    event.dataTransfer.setData("text/plain", JSON.stringify(poolDragData(this.actor.uuid, stat)));
+  }
+
+  /**
    * Dropping a descriptor, species, type or focus adds it with its benefits, replacing the one the
    * character already had (a species with a second descriptor makes room for two descriptors).
    * @override
@@ -631,17 +642,7 @@ export default class CharacterSheet extends CypherActorSheet {
    * @param {HTMLElement} target
    */
   static async #onUseCypher(_event, target) {
-    const item = this._getItem(target);
-    if (!item) return;
-    const confirmed = await DialogV2.confirm({
-      window: { title: "CYPHER.Sheet.UseCypher", icon: "fa-solid fa-wand-sparkles" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.format(
-        automation("cypherUpkeep") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
-        { name: item.name }
-      )}</p>`
-    });
-    if (confirmed) await item.use();
+    await this._getItem(target)?.confirmUse();
   }
 
   /**

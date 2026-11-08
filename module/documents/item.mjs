@@ -107,6 +107,22 @@ export default class CypherItem extends Item {
   }
 
   /**
+   * Ask before using a cypher, then use it. Shared by the sheet's Use cypher button and hotbar macros.
+   * @returns {Promise<ChatMessage|null>}
+   */
+  async confirmUse() {
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "CYPHER.Sheet.UseCypher", icon: "fa-solid fa-wand-sparkles" },
+      classes: ["cypher", "themed", "theme-dark"],
+      content: `<p>${game.i18n.format(
+        automation("cypherUpkeep") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
+        { name: this.name }
+      )}</p>`
+    });
+    return confirmed ? this.use() : null;
+  }
+
+  /**
    * Remove a cypher once used: cyphers are used up.
    * @returns {Promise<Item>}
    */

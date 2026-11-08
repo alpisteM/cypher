@@ -94,6 +94,10 @@ Any roll opens the **task dialog**: stat, difficulty, skill, assets, Effort (to 
 - Effort above your Effort score is refused. Edge is applied once to the total cost.
 - A natural 1 and 17–20 trigger the special roll results; a 20 makes the action free and refunds the cost (or, with Spend costs off, removes the card's Spend button).
 
+### Hotbar macros
+
+Drag an ability you can use, a weapon, a skill, a cypher or an artifact from your character sheet to the hotbar, or a Pool's name on its card. The macro does what clicking it on the sheet does: it opens the task dialog, or uses the cypher (after asking) or the artifact. Dropping the same thing again reuses your macro. Only the character's owners get these macros; any other drop makes Foundry's usual macro, which opens the sheet. If the item is later deleted, the macro says so.
+
 ### The task card
 
 The header shows the difficulty before and after easing. The line below it opens the list of everything chosen in the dialog (values at zero are left out).

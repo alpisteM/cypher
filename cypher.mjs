@@ -9,6 +9,7 @@ import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
+import { registerMacros, rollItem, rollPool } from "./module/macros.mjs";
 import { CYPHER } from "./module/config.mjs";
 import * as dataModels from "./module/data/_module.mjs";
 import * as documents from "./module/documents/_module.mjs";
@@ -35,6 +36,7 @@ globalThis.cypher = {
   rolls: { TaskRoll },
   sheets,
   apps: { CharacterCreator, CompendiumBrowser, RollRequest },
+  macros: { rollItem, rollPool },
   rules: { advancement, combat, content, creation, cypher, recovery, task, wounds, xp }
 };
 
@@ -61,6 +63,7 @@ Hooks.once("init", () => {
   registerPartyAwards();
   registerRerollCards();
   registerDefaultScene();
+  registerMacros();
   sheets.registerSheets();
 
   game.keybindings.register("cypher", "openBrowser", {
