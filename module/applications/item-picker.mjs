@@ -1,3 +1,4 @@
+export { contentPacks, realWorldData } from "./browser-data.mjs";
 import { fitsGenre } from "../rules/content.mjs";
 import {
   entryFacets,
@@ -8,6 +9,7 @@ import {
   usefulFilters
 } from "../rules/picker-filters.mjs";
 import { getSetting } from "../settings.mjs";
+import { contentPacks, INDEX_FIELDS, isRealWorldData } from "./browser-data.mjs";
 import CypherItemSheet from "./sheets/item-sheet.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -24,23 +26,6 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
  *                                   shows every genre).
  * @property {Record<string, string|boolean>} [facets]  Values the picker's filters read.
  */
-
-/**
- * Index fields read from Item compendia, so lists can be filtered without loading documents.
- */
-const INDEX_FIELDS = [
-  "system.tier",
-  "system.origin",
-  "system.genreList",
-  "system.genres",
-  "system.weight",
-  "system.families",
-  "system.kind",
-  "system.powerLevel",
-  "system.powerBoost",
-  "system.nonstandard",
-  "flags.cypher.realWorldData"
-];
 
 /** Localized-key options from a config map whose values are labels or {label} objects. */
 const configOptions = map =>
@@ -87,19 +72,6 @@ export function physicalFilters(types) {
   ];
 }
 
-/** Whether an index entry or Item is the Real-World Character data document, not a real type. */
-const isRealWorldData = entry => !!foundry.utils.getProperty(entry, "flags.cypher.realWorldData");
-
-/**
- * Item compendia that feed the pickers: visible ones the GM has not switched off in the content
- * sources setting.
- * @returns {CompendiumCollection[]}
- */
-export function contentPacks() {
-  const disabled = new Set(getSetting("disabledSources"));
-  return game.packs.filter(p => p.documentName === "Item" && p.visible && !disabled.has(p.collection));
-}
-
 /**
  * Every Item of a type in the world and in the enabled Item compendia, without importing anything.
  * Each entry says whether it fits the world's genre.
@@ -136,20 +108,6 @@ export async function itemCandidates(type, filter = () => true) {
     }
   }
   return entries.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/**
- * The Real-World Character data document (equipment bundle and backgrounds), from the enabled
- * compendia; null when no compendium holds it.
- * @returns {Promise<Item|null>}
- */
-export async function realWorldData() {
-  for (const pack of contentPacks()) {
-    const index = await pack.getIndex({ fields: ["type", ...INDEX_FIELDS] });
-    const entry = index.find(isRealWorldData);
-    if (entry) return pack.getDocument(entry._id);
-  }
-  return null;
 }
 
 /**
