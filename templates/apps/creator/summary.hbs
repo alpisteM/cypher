@@ -7,10 +7,16 @@
   <div class="form-group stacked">
     <label>{{localize "CYPHER.Creator.Background"}}</label>
     {{#if backgrounds.length}}
-      <select data-bind="backgroundChoice">
-        <option value="">{{localize "CYPHER.Creator.BackgroundPick"}}</option>
-        {{#each backgrounds as |text|}}<option value="{{text}}">{{text}}</option>{{/each}}
-      </select>
+      <p class="hint">{{localize "CYPHER.Creator.BackgroundPick"}}</p>
+      <div class="background-options" role="radiogroup" aria-label="{{localize "CYPHER.Creator.Background"}}">
+        {{#each backgrounds as |text|}}
+          <label class="background-option">
+            <input type="radio" name="backgroundChoice" data-bind="backgroundChoice" value="{{text}}"
+              {{checked (eq text @root.plan.background)}} />
+            <span>{{text}}</span>
+          </label>
+        {{/each}}
+      </div>
     {{/if}}
     <textarea data-bind="background" rows="3">{{plan.background}}</textarea>
   </div>

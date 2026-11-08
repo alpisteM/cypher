@@ -119,7 +119,11 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       scrollable: [""]
     },
     pools: { template: "systems/cypher/templates/apps/creator/pools.hbs", scrollable: [""] },
-    skills: { template: "systems/cypher/templates/apps/creator/skills.hbs", scrollable: [""] },
+    skills: {
+      template: "systems/cypher/templates/apps/creator/skills.hbs",
+      templates: ["systems/cypher/templates/apps/creator/skill-combo.hbs"],
+      scrollable: [""]
+    },
     equipment: { template: "systems/cypher/templates/apps/creator/equipment.hbs", scrollable: [""] },
     summary: { template: "systems/cypher/templates/apps/creator/summary.hbs", scrollable: [""] },
     footer: { template: "systems/cypher/templates/apps/creator/footer.hbs" }
@@ -447,6 +451,12 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     this.element.addEventListener("drop", event => this.#onDrop(event));
   }
 
+  /** @override */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    for (const combo of this.element.querySelectorAll(".skill-combo")) wireSkillCombo(combo);
+  }
+
   /**
    * Remember which focus abilities are open, since a render rebuilds them.
    * @param {ToggleEvent} event
@@ -620,4 +630,72 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     await this.close();
     this.actor.sheet.render({ force: true });
   }
+}
+
+/**
+ * A skill field with its own suggestion list: it opens under the field, scrolls inside the window
+ * and narrows as the player types. Any other name can still be typed.
+ * @param {HTMLElement} combo  A `.skill-combo` with an input and a `.skill-options` list.
+ */
+function wireSkillCombo(combo) {
+  const input = combo.querySelector("input");
+  const list = combo.querySelector(".skill-options");
+  const options = [...list.querySelectorAll("[data-value]")];
+  const empty = list.querySelector("[data-empty]");
+  let active = -1;
+  const visible = () => options.filter(option => !option.hidden);
+  const mark = index => {
+    const shown = visible();
+    active = shown.length ? (index + shown.length) % shown.length : -1;
+    shown.forEach((option, i) => option.classList.toggle("active", i === active));
+    shown[active]?.scrollIntoView({ block: "nearest" });
+  };
+  const filter = () => {
+    const query = input.value.trim().toLowerCase();
+    for (const option of options)
+      option.hidden = !!query && !option.dataset.value.toLowerCase().includes(query);
+    empty.hidden = visible().length > 0;
+    mark(-1);
+  };
+  const open = show => {
+    list.hidden = !show;
+    input.setAttribute("aria-expanded", String(show));
+  };
+  const pick = option => {
+    input.value = option.dataset.value;
+    open(false);
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  input.addEventListener("focus", () => {
+    // Opened on focus, the whole list shows: what is already written only marks where it is.
+    for (const option of options) option.hidden = false;
+    empty.hidden = true;
+    open(true);
+    const current = options.findIndex(option => option.dataset.value === input.value);
+    if (current >= 0) mark(current);
+  });
+  input.addEventListener("input", () => {
+    open(true);
+    filter();
+  });
+  input.addEventListener("blur", () => open(false));
+  input.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      open(true);
+      mark(active + (event.key === "ArrowDown" ? 1 : -1));
+    } else if (event.key === "Enter" && !list.hidden && active >= 0) {
+      event.preventDefault();
+      pick(visible()[active]);
+    } else if (event.key === "Escape" && !list.hidden) {
+      event.stopPropagation();
+      open(false);
+    }
+  });
+  // mousedown, not click: the field keeps the focus, so blur doesn't close the list first.
+  list.addEventListener("mousedown", event => {
+    const option = event.target.closest("[data-value]");
+    event.preventDefault();
+    if (option) pick(option);
+  });
 }

@@ -1156,6 +1156,69 @@
   .application.cypher.character-creator {
     min-width: 640px;
     min-height: 520px;
+    /* A skill field's own suggestions: under the field, inside the window, scrolled. */
+    .skill-combo {
+      position: relative;
+      flex: 1;
+      input {
+        width: 100%;
+      }
+    }
+    .skill-options {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      z-index: 2;
+      max-height: 14rem;
+      margin: 2px 0 0;
+      padding: 0.25rem 0;
+      overflow-y: auto;
+      list-style: none;
+      background: var(--cy-panel);
+      border: 1px solid var(--cy-line);
+      box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+      li {
+        padding: 0.2rem 0.6rem;
+        cursor: pointer;
+        &[hidden] {
+          display: none;
+        }
+        &:hover,
+        &.active {
+          background: var(--cy-red);
+          color: var(--cy-text);
+        }
+        &.hint {
+          cursor: default;
+          background: none;
+        }
+      }
+    }
+    /* The type's backgrounds: a list of choices that wraps its sentences and scrolls when long. */
+    .background-options {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 12rem;
+      overflow-y: auto;
+      border: 1px solid var(--cy-line);
+      padding: 0.25rem;
+    }
+    .background-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.25rem 0.4rem;
+      cursor: pointer;
+      input {
+        flex: none;
+        margin-top: 0.15rem;
+      }
+      &:hover,
+      &:has(input:checked) {
+        background: rgb(255 255 255 / 6%);
+      }
+    }
     .window-content {
       display: flex;
       flex-direction: column;

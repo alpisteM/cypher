@@ -1,19 +1,16 @@
 <section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="skills">
-  <datalist id="cypher-creator-skills">
-    {{#each skillNames as |name|}}<option value="{{name}}"></option>{{/each}}
-  </datalist>
   <p>{{localize "CYPHER.Creator.SkillsHint"}}</p>
   {{#if plan.realWorld}}<p class="hint">{{localize "CYPHER.Creator.WeaponExceptionHint"}}</p>{{/if}}
   <div class="form-group">
     <label>{{localize "CYPHER.Creator.BackgroundSkill"}}</label>
     <div class="form-fields">
-      <input type="text" list="cypher-creator-skills" data-bind="coreSkills.0" value="{{plan.coreSkills.[0]}}" />
+      {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="coreSkills.0" value=plan.coreSkills.[0] names=@root.skillNames}}
     </div>
   </div>
   <div class="form-group">
     <label>{{localize "CYPHER.Creator.CoreSkill"}}</label>
     <div class="form-fields">
-      <input type="text" list="cypher-creator-skills" data-bind="coreSkills.1" value="{{plan.coreSkills.[1]}}" />
+      {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="coreSkills.1" value=plan.coreSkills.[1] names=@root.skillNames}}
     </div>
   </div>
   <fieldset>
@@ -22,13 +19,13 @@
     <div class="form-group">
       <label>{{localize "CYPHER.Creator.ThirdSkill"}}</label>
       <div class="form-fields">
-        <input type="text" list="cypher-creator-skills" data-bind="thirdSkill" value="{{plan.thirdSkill}}" />
+        {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="thirdSkill" value=plan.thirdSkill names=@root.skillNames}}
       </div>
     </div>
     <div class="form-group">
       <label>{{localize "CYPHER.Skill.Inability"}}</label>
       <div class="form-fields">
-        <input type="text" list="cypher-creator-skills" data-bind="inability" value="{{plan.inability}}" />
+        {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="inability" value=plan.inability names=@root.skillNames}}
       </div>
     </div>
   </fieldset>

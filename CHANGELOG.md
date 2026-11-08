@@ -12,6 +12,7 @@
 - An artifact's depletion die is limited to 100 dice of up to 1000 faces.
 - The task dialog hides a rule row tied to another stat (such as the Speed-only armor row on a Might task).
 - With Apply recovery results on, a successful Treat card says the wound was healed.
+- The creation wizard's skill fields show their own scrolling list inside the window (typing narrows it), and the type's backgrounds are a list of choices instead of a dropdown.
 
 ### Changed
 
