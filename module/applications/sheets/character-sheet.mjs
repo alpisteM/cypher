@@ -631,17 +631,7 @@ export default class CharacterSheet extends CypherActorSheet {
    * @param {HTMLElement} target
    */
   static async #onUseCypher(_event, target) {
-    const item = this._getItem(target);
-    if (!item) return;
-    const confirmed = await DialogV2.confirm({
-      window: { title: "CYPHER.Sheet.UseCypher", icon: "fa-solid fa-wand-sparkles" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.format(
-        automation("cypherUpkeep") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
-        { name: item.name }
-      )}</p>`
-    });
-    if (confirmed) await item.use();
+    await this._getItem(target)?.confirmUse();
   }
 
   /**
