@@ -6,6 +6,7 @@ import * as sheets from "./module/applications/sheets/_module.mjs";
 import CharacterCreator from "./module/applications/character-creator.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
+import { registerDefaultScene } from "./module/default-scene.mjs";
 import { CYPHER } from "./module/config.mjs";
 import * as dataModels from "./module/data/_module.mjs";
 import * as documents from "./module/documents/_module.mjs";
@@ -56,6 +57,7 @@ Hooks.once("init", () => {
   registerRollRequestCard();
   registerPartyAwards();
   registerRerollCards();
+  registerDefaultScene();
   sheets.registerSheets();
 });
 

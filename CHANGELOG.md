@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
+
 ### Changed
 
 - Verified on Foundry VTT 14.370.
