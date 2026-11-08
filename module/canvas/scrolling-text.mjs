@@ -2,11 +2,14 @@
  * Floating text over tokens when a character's Pools or wounds, or an NPC's health, change. Display only.
  */
 import { CYPHER } from "../config.mjs";
-import { scrollingVisible } from "../rules/canvas.mjs";
+import { scrollingDelays, scrollingVisible } from "../rules/canvas.mjs";
 import { showScrollingText } from "../settings.mjs";
 
 /** Delay between the lines of one update (ms). */
 const LINE_DELAY = 300;
+
+/** When each token's line queue is free (ms), so the lines of consecutive updates don't overlap. */
+const queues = new WeakMap();
 
 /** Colour of NPC health lines. */
 const HEALTH_COLOR = "#ffffff";
@@ -57,6 +60,13 @@ export function showScrollingChanges(actor, changes) {
       secret: token.document.isSecret
     });
     if (!shown) continue;
+    const { delays, nextFree } = scrollingDelays(
+      Date.now(),
+      queues.get(token) ?? 0,
+      lines.length,
+      LINE_DELAY
+    );
+    queues.set(token, nextFree);
     lines.forEach(({ text, fill, delta }, index) => {
       setTimeout(() => {
         if (token.destroyed) return;
@@ -70,7 +80,7 @@ export function showScrollingChanges(actor, changes) {
           strokeThickness: 4,
           jitter: 0.25
         });
-      }, index * LINE_DELAY);
+      }, delays[index]);
     });
   }
 }

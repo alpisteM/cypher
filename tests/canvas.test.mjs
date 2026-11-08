@@ -4,6 +4,7 @@ import {
   DISPLAY_MODES,
   rememberDead,
   rememberScrolling,
+  scrollingDelays,
   scrollingChanges,
   scrollingSnapshot,
   scrollingVisible,
@@ -221,5 +222,21 @@ describe("scrollingVisible", () => {
   it("hides the text on a token this client can't see or a secret one", () => {
     expect(scrollingVisible({ mode: ALWAYS, owner: true, visible: false, secret: false })).toBe(false);
     expect(scrollingVisible({ mode: ALWAYS, owner: true, visible: true, secret: true })).toBe(false);
+  });
+});
+
+describe("scrollingDelays", () => {
+  it("spaces the lines of one update", () => {
+    expect(scrollingDelays(1000, 0, 3, 300)).toEqual({ delays: [0, 300, 600], nextFree: 1900 });
+  });
+
+  it("queues a second update's lines after the first one's on the same token", () => {
+    const first = scrollingDelays(1000, 0, 1, 300);
+    expect(first).toEqual({ delays: [0], nextFree: 1300 });
+    expect(scrollingDelays(1005, first.nextFree, 1, 300)).toEqual({ delays: [295], nextFree: 1600 });
+  });
+
+  it("starts at once when the token's queue is free", () => {
+    expect(scrollingDelays(5000, 1300, 2, 300)).toEqual({ delays: [0, 300], nextFree: 5600 });
   });
 });

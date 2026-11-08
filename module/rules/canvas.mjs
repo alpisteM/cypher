@@ -164,6 +164,21 @@ export function scrollingChanges(before, after) {
     .map(key => ({ key, kind: scrollingKind(key), delta: after[key] - before[key] }));
 }
 
+/**
+ * When each line of an update goes out on one token: one after the other, and after any line still queued on
+ * that token by an earlier update (a roll-over can take a Pool and a wound in two updates).
+ * @param {number} now       The current time (ms).
+ * @param {number} nextFree  When the token's queue is free (ms); 0 if nothing was queued.
+ * @param {number} count     How many lines.
+ * @param {number} delay     Time between lines (ms).
+ * @returns {{delays: number[], nextFree: number}}  Delay of each line from now, and the queue's new end.
+ */
+export function scrollingDelays(now, nextFree, count, delay) {
+  const start = Math.max(now, nextFree);
+  const delays = Array.from({ length: count }, (_, index) => start - now + index * delay);
+  return { delays, nextFree: start + count * delay };
+}
+
 /** A copy of core `CONST.TOKEN_DISPLAY_MODES`, so this module stays free of Foundry globals. */
 export const DISPLAY_MODES = Object.freeze({
   NONE: 0,
