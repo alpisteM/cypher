@@ -178,9 +178,14 @@ describe("typeWeaponGrants", () => {
   const any = { type: "weapon", weights: [], families: [] };
   const sword = { uuid: "U.sword", quantity: 1, choose: { type: "", weights: [], families: [] } };
 
-  it("gives nothing without a type or a weapon of choice (old world items)", () => {
+  it("gives nothing without a type or type weapons (old world items)", () => {
     expect(typeWeaponGrants(null, "bundle", {})).toEqual([]);
-    expect(typeWeaponGrants({ weaponChoices: 0, bundleWeapons: [sword] }, "bundle", {})).toEqual([]);
+    expect(typeWeaponGrants({ weaponChoices: 0, bundleWeapons: [] }, "bundle", {})).toEqual([]);
+  });
+
+  it("gives the bundle weapons of a type with no weapon of choice, whatever the route", () => {
+    const type = { weaponChoices: 0, bundleWeapons: [sword] };
+    expect(typeWeaponGrants(type, "choice", {})).toEqual([{ uuid: "U.sword", quantity: 1 }]);
   });
 
   it("gives the bundle weapon or the weapon picked instead", () => {

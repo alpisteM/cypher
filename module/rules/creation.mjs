@@ -199,7 +199,8 @@ export function defaultWeaponRoute(equipmentRoute) {
 
 /**
  * The weapons a type gives: its weapons of the player's choice, or the weapons its bundle names
- * instead (a type benefit, on either equipment route). A choice entry carries `choice` (its key in
+ * instead (a type benefit, on either equipment route). A type with no weapon of choice gives its bundle
+ * weapons, if any. A choice entry carries `choice` (its key in
  * the plan's bundle choices and its filter) and the UUID picked for it, if any.
  * @param {{weaponChoices?: number, bundleWeapons?: object[]}|null} type   The type's system data.
  * @param {"bundle"|"choice"} route
@@ -208,9 +209,9 @@ export function defaultWeaponRoute(equipmentRoute) {
  */
 export function typeWeaponGrants(type, route, picks) {
   const count = type?.weaponChoices ?? 0;
-  if (!count) return [];
-  const bundleWeapons = [...(type.bundleWeapons ?? [])];
-  if (route === "bundle" && bundleWeapons.length) {
+  const bundleWeapons = [...(type?.bundleWeapons ?? [])];
+  // With no weapon of choice (a homebrew type), its bundle weapons are simply given.
+  if ((route === "bundle" || !count) && bundleWeapons.length) {
     return bundleWeapons.map((entry, index) => {
       if (entry.uuid || !entry.choose?.type) return { uuid: entry.uuid, quantity: entry.quantity };
       const key = `type:bundleWeapon:${index}`;

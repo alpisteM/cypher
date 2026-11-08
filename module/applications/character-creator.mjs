@@ -381,14 +381,15 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const typeWeapons = this.#typeWeapons;
     let weapon = null;
     if (typeWeapons.length) {
-      const bundleWeapons = this.#item("type").system.bundleWeapons;
+      const { bundleWeapons, weaponChoices } = this.#item("type").system;
       const names = bundleWeapons.map(({ uuid, quantity, choose }) => {
         const name = uuid ? (fromUuidSync(uuid, { strict: false })?.name ?? uuid) : choiceLabel(choose);
         return quantity > 1 ? `${name} ×${quantity}` : name;
       });
       weapon = {
         route: this.#weaponRoute,
-        hasBundle: bundleWeapons.length > 0,
+        // The radios only when there is something to choose between.
+        hasBundle: bundleWeapons.length > 0 && weaponChoices > 0,
         bundleLabel: t("CYPHER.Creator.WeaponBundle", { names: names.join(", ") }),
         entries: typeWeapons.map(grantContext)
       };
