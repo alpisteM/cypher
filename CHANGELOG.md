@@ -17,6 +17,7 @@
 
 - The wizard, advancement picks and Item Awards choose through the Compendium Browser; the old item picker is gone.
 - Verified on Foundry VTT 14.370.
+- Task chat cards are more compact: the d20 total, the result and the damage share one line, and Reroll, GM intrusion and Change verdict are icon buttons (with a tooltip) beside the main action.
 - The task dialog no longer has an "An ally helps" rule row: an ally's help is marked with the asset steps (it gives one or two assets, or none, depending on the helper).
 
 ### Fixed

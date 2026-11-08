@@ -1,21 +1,4 @@
-{{#if awaitingVerdict}}
-  <div class="cypher-task-outcome">
-    <i class="fa-solid fa-hourglass-half" inert></i>
-    {{localize "CYPHER.RollRequest.Awaiting"}}
-  </div>
-{{else}}
-  <div class="cypher-task-outcome {{outcomeClass}}"{{#if concealed}} data-gm-only{{/if}}>
-    <i class="fa-solid {{#if outcome.success}}fa-check{{else}}fa-xmark{{/if}}" inert></i>
-    {{#if task.routine}}{{localize "CYPHER.Task.Routine"}}{{else if outcome.success}}{{localize
-        "CYPHER.Task.Success"
-      }}{{else}}{{localize "CYPHER.Task.Failure"}}{{/if}}
-  </div>
-{{/if}}
 {{#if concealed}}
-  <div class="cypher-task-outcome" data-player-only>
-    <i class="fa-solid fa-hourglass-half" inert></i>
-    {{localize "CYPHER.RollRequest.Awaiting"}}
-  </div>
   <div class="cypher-task-special" data-gm-only>{{localize "CYPHER.RollRequest.NotRevealed"}}</div>
 {{/if}}
 {{#if poolChange}}<div class="cypher-task-special">{{poolChange}}</div>{{/if}}
@@ -43,10 +26,6 @@
       cost=task.cost
     }}</div>{{/if}}
 {{#if costFree}}<div class="cypher-task-special">{{localize "CYPHER.Card.Apply.CostFree" cost=task.cost}}</div>{{/if}}
-{{#if (ne damage null)}}<div class="cypher-task-damage">{{localize
-      "CYPHER.Task.Damage"
-      damage=damage
-    }}</div>{{/if}}
 {{#if targetNames}}<div class="cypher-task-special">{{localize
       "CYPHER.Task.Targets"
       names=targetNames
@@ -63,10 +42,13 @@
     </button>
   {{/if}}
   {{#if canChangeVerdict}}
-    <button type="button" class="cy-button" data-card-action="taskVerdict" data-visible="gm">
-      <i class="fa-solid fa-gavel" inert></i>
-      {{localize "CYPHER.Card.ChangeVerdict"}}
-    </button>
+    <button
+      type="button"
+      class="cy-button cy-icon-button"
+      data-card-action="taskVerdict" data-visible="gm"
+      data-tooltip="CYPHER.Card.ChangeVerdict"
+      aria-label="{{localize 'CYPHER.Card.ChangeVerdict'}}"
+    ><i class="fa-solid fa-gavel" inert></i></button>
   {{/if}}
   {{#each defenseButtons as |button|}}
     <button type="button" class="cy-button" data-card-action="applyDefense" data-choice="{{button.choice}}" data-visible="owner">
@@ -103,15 +85,21 @@
     {{/if}}
   {{/if}}
   {{#if canReroll}}
-    <button type="button" class="cy-button" data-card-action="reroll" data-visible="player">
-      <i class="fa-solid fa-rotate" inert></i>
-      {{localize "CYPHER.Card.Reroll"}}
-    </button>
+    <button
+      type="button"
+      class="cy-button cy-icon-button"
+      data-card-action="reroll" data-visible="player"
+      data-tooltip="CYPHER.Card.Reroll"
+      aria-label="{{localize 'CYPHER.Card.Reroll'}}"
+    ><i class="fa-solid fa-rotate" inert></i></button>
   {{/if}}
   {{#if canIntrude}}
-    <button type="button" class="cy-button" data-card-action="gmIntrusion" data-visible="gm">
-      <i class="fa-solid fa-bolt-lightning" inert></i>
-      {{localize "CYPHER.Card.GMIntrusion"}}
-    </button>
+    <button
+      type="button"
+      class="cy-button cy-icon-button"
+      data-card-action="gmIntrusion" data-visible="gm"
+      data-tooltip="CYPHER.Card.GMIntrusion"
+      aria-label="{{localize 'CYPHER.Card.GMIntrusion'}}"
+    ><i class="fa-solid fa-bolt-lightning" inert></i></button>
   {{/if}}
 </div>

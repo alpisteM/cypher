@@ -4,10 +4,13 @@
     {{#if task}}{{> "systems/cypher/templates/chat/task-summary.hbs"}}{{/if}}
   </header>
   {{#if task}}{{> "systems/cypher/templates/chat/task-choices.hbs"}}{{/if}}
-  <div class="dice-result" data-action="expandRoll">
-    <div class="dice-formula">{{formula}}</div>
-    {{{tooltip}}}
-    <h4 class="dice-total">{{total}}</h4>
+  <div class="cypher-task-result">
+    <div class="dice-result" data-action="expandRoll">
+      <div class="dice-formula">{{formula}}</div>
+      {{{tooltip}}}
+      <h4 class="dice-total">{{total}}</h4>
+    </div>
+    {{#if outcome}}{{> "systems/cypher/templates/chat/task-verdict.hbs"}}{{/if}}
   </div>
   {{#if outcome}}{{> "systems/cypher/templates/chat/task-outcome.hbs"}}{{/if}}
 </div>

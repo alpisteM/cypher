@@ -47,6 +47,7 @@ export const CHAT_TEMPLATES = {
   cost: "systems/cypher/templates/chat/cost-card.hbs",
   partials: [
     "systems/cypher/templates/chat/task-summary.hbs",
+    "systems/cypher/templates/chat/task-verdict.hbs",
     "systems/cypher/templates/chat/task-choices.hbs",
     "systems/cypher/templates/chat/task-outcome.hbs"
   ]
