@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { narrowEntries, visibleSources } from "../module/rules/browser-narrow.mjs";
+import { missingAllowed, narrowEntries, visibleSources } from "../module/rules/browser-narrow.mjs";
 
 describe("visibleSources", () => {
   const packs = [
@@ -40,5 +40,15 @@ describe("narrowEntries", () => {
     expect(out).toHaveLength(3);
     expect(out[0]).not.toBe(list[0]);
     expect(out[0]).toEqual(list[0]);
+  });
+});
+
+describe("missingAllowed", () => {
+  it("lists the allowed UUIDs no gathered entry has", () => {
+    const entries = [{ uuid: "u1" }, { uuid: "u2" }];
+    expect(missingAllowed(entries, new Set(["u1", "u3", "u4"]))).toEqual(["u3", "u4"]);
+  });
+  it("is empty with no allow-list", () => {
+    expect(missingAllowed([{ uuid: "u1" }], undefined)).toEqual([]);
   });
 });

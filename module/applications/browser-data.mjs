@@ -65,6 +65,34 @@ export async function realWorldData() {
 }
 
 /**
+ * Browser entries for Items named by UUID, wherever they are (a pack switched off in Content
+ * Sources, for instance). Unresolved UUIDs are skipped.
+ * @param {string[]} uuids
+ * @returns {Promise<BrowserEntry[]>}
+ */
+export async function entriesFromUuids(uuids) {
+  const genre = getSetting("genre");
+  const items = await Promise.all(uuids.map(uuid => fromUuid(uuid).catch(() => null)));
+  return items
+    .filter(item => item instanceof Item)
+    .map(item => {
+      const label = item.pack
+        ? (game.packs.get(item.pack)?.title ?? item.pack)
+        : game.i18n.localize("CYPHER.Picker.WorldItems");
+      return {
+        uuid: item.uuid,
+        name: item.name,
+        img: item.img,
+        sourceLabel: label,
+        sourceTooltip: item.pack ? game.i18n.format("CYPHER.Picker.FromCompendium", { name: label }) : label,
+        outOfGenre: outOfGenre(item, genre, CONFIG.CYPHER),
+        facets: entryFacets(item, item.pack ?? "world"),
+        raw: item
+      };
+    });
+}
+
+/**
  * Every entry of a browser category the user can see: world Items they have permission to see and
  * the index of the enabled compendia, without importing anything. Sorted by name.
  * @param {string} categoryKey

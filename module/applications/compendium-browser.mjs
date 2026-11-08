@@ -1,5 +1,5 @@
 import { BROWSER_CATEGORIES, categoryFilters } from "../rules/browser-categories.mjs";
-import { narrowEntries } from "../rules/browser-narrow.mjs";
+import { missingAllowed, narrowEntries } from "../rules/browser-narrow.mjs";
 import {
   filterShown,
   passesFilters,
@@ -8,7 +8,7 @@ import {
   usefulFilters
 } from "../rules/picker-filters.mjs";
 import { getSetting } from "../settings.mjs";
-import { browserEntries } from "./browser-data.mjs";
+import { browserEntries, entriesFromUuids } from "./browser-data.mjs";
 import ContentSourcesConfig from "./content-sources.mjs";
 import CypherItemSheet from "./sheets/item-sheet.mjs";
 
@@ -99,7 +99,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       filter: CompendiumBrowser.#onFilter,
       select: CompendiumBrowser.#onSelect,
       choose: CompendiumBrowser.#onChoose,
-      configureSources: CompendiumBrowser.#onConfigureSources
+      configureSources: CompendiumBrowser.#onConfigureSources,
+      openGrant: CompendiumBrowser.#onOpenGrant
     }
   };
 
@@ -170,6 +171,12 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     if (!this.#loaded.has(category)) {
       let entries = await browserEntries(category);
       if (this.#choosing) {
+        const missing = missingAllowed(entries, this.#narrow?.allow);
+        if (missing.length) {
+          entries = [...entries, ...(await entriesFromUuids(missing))].sort((x, y) =>
+            x.name.localeCompare(y.name)
+          );
+        }
         entries = narrowEntries(entries, this.#narrow);
         // Entries the caller named one by one (a focus's abilities) are offered whatever their genre.
         if (this.#narrow?.allow) entries = entries.map(entry => ({ ...entry, outOfGenre: false }));
@@ -341,7 +348,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     const types = BROWSER_CATEGORIES.filter(category => this.#allowed.includes(category.key)).flatMap(
       category => category.types
     );
-    if (!item || !types.includes(item.type)) {
+    const narrowed = item && narrowEntries([{ uuid: item.uuid, name: item.name, raw: item }], this.#narrow);
+    if (!item || !types.includes(item.type) || !narrowed.length) {
       return ui.notifications.warn(game.i18n.localize("CYPHER.Picker.WrongType"));
     }
     this.#finish(item.uuid);
@@ -415,6 +423,17 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
    */
   static #onChoose() {
     if (this.#selected) this.#finish(this.#selected);
+  }
+
+  /**
+   * Open an item the preview lists (a type's or focus's grants).
+   * @this {CompendiumBrowser}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onOpenGrant(_event, target) {
+    const item = await fromUuid(target.dataset.uuid);
+    item?.sheet.render(true);
   }
 
   /**

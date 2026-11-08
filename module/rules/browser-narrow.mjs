@@ -37,3 +37,16 @@ export function narrowEntries(entries, { allow, deny, filter, hint } = {}) {
     .filter(entry => !filter || filter(entry.raw))
     .map(entry => (hint ? { ...entry, hint: hint(entry.raw) } : { ...entry }));
 }
+
+/**
+ * The allowed UUIDs no gathered entry has: items a caller names one by one (a focus's abilities)
+ * that sit in a pack the browser doesn't read, so the browser loads them itself.
+ * @param {{uuid: string}[]} entries
+ * @param {Set<string>|undefined} allow
+ * @returns {string[]}
+ */
+export function missingAllowed(entries, allow) {
+  if (!allow) return [];
+  const have = new Set(entries.map(entry => entry.uuid));
+  return [...allow].filter(uuid => !have.has(uuid));
+}
