@@ -5,6 +5,7 @@
  */
 import { CYPHER } from "./config.mjs";
 import { abilityIsUsable } from "./helpers/display.mjs";
+import { skipRollDialog } from "./keybindings.mjs";
 import {
   POOL_DRAG_TYPE,
   POOL_MACRO_ICONS,
@@ -51,7 +52,7 @@ export async function rollItem(uuid) {
   if (!item.actor.isOwner) return warn("CYPHER.Macro.NotOwner");
   switch (actionFor(item)) {
     case "roll":
-      return item.roll();
+      return item.roll({ dialog: !skipRollDialog() });
     case "useConfirm":
       return item.confirmUse();
     case "use":
@@ -72,7 +73,7 @@ export async function rollPool(actorUuid, stat) {
   if (!(actor instanceof Actor) || actor.type !== "character") return warn("CYPHER.Macro.ActorMissing");
   if (!actor.isOwner) return warn("CYPHER.Macro.NotOwner");
   if (!(stat in CYPHER.stats)) return warn("CYPHER.Warning.notRollable");
-  return actor.rollTask({ stat });
+  return actor.rollTask({ stat, dialog: !skipRollDialog() });
 }
 
 /**

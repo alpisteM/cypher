@@ -9,6 +9,7 @@ import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
+import { registerKeybindings } from "./module/keybindings.mjs";
 import { registerMacros, rollItem, rollPool } from "./module/macros.mjs";
 import { CYPHER } from "./module/config.mjs";
 import * as dataModels from "./module/data/_module.mjs";
@@ -74,6 +75,7 @@ Hooks.once("init", () => {
       return true;
     }
   });
+  registerKeybindings();
 });
 
 /** Everyone opens the Compendium Browser from the Compendiums directory. */

@@ -11,6 +11,7 @@ import {
   sentenceParts
 } from "../../helpers/display.mjs";
 import { poolDragData } from "../../helpers/macros.mjs";
+import { skipRollDialog } from "../../keybindings.mjs";
 import { automation, getSetting } from "../../settings.mjs";
 import {
   buyAdvancementFlow,
@@ -489,21 +490,21 @@ export default class CharacterSheet extends CypherActorSheet {
 
   /**
    * @this {CharacterSheet}
-   * @param {PointerEvent} _event
+   * @param {PointerEvent} event
    * @param {HTMLElement} target
    */
-  static async #onRollStat(_event, target) {
-    await this.actor.rollTask({ stat: target.dataset.stat });
+  static async #onRollStat(event, target) {
+    await this.actor.rollTask({ stat: target.dataset.stat, dialog: !skipRollDialog(event) });
   }
 
   /**
    * @this {CharacterSheet}
-   * @param {PointerEvent} _event
+   * @param {PointerEvent} event
    * @param {HTMLElement} target
    */
-  static async #onRollDefense(_event, target) {
+  static async #onRollDefense(event, target) {
     const { defense, stat } = target.dataset;
-    await this.actor.rollDefense(defense, { stat });
+    await this.actor.rollDefense(defense, { stat, task: { dialog: !skipRollDialog(event) } });
   }
 
   /**

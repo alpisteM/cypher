@@ -1,6 +1,7 @@
 import { SENTENCE_TYPES, grantedItems } from "../../documents/sentence.mjs";
 import { bindKeyboardClicks } from "../../helpers/a11y.mjs";
 import { stepValue } from "../../helpers/display.mjs";
+import { skipRollDialog } from "../../keybindings.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -122,11 +123,11 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   /**
    * Use a skill, ability or weapon for a task.
    * @this {CypherActorSheet}
-   * @param {PointerEvent} _event
+   * @param {PointerEvent} event
    * @param {HTMLElement} target
    */
-  static async #onRollItem(_event, target) {
-    await this._getItem(target)?.roll();
+  static async #onRollItem(event, target) {
+    await this._getItem(target)?.roll({ dialog: !skipRollDialog(event) });
   }
 
   /**
