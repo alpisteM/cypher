@@ -4,6 +4,9 @@
 
 ### Added
 
+- Character tokens show Might, Speed and Intellect as a ring around the token, with an icon for the worst wound and the skull overlay when dead. The ring follows the token's Display Bars option; NPC tokens keep the core bars. A client setting turns it off.
+- Rulers label and colour distances as immediate, short, long, very long or beyond ("Short · 35 ft") on scenes measured in feet or metres, when dragging a token and with the measuring tool. A client setting turns it off.
+- Automation group **Mark dead characters defeated** (off by default): a character's combatants are marked defeated when it dies and unmarked when it stops being dead.
 - Compendium Browser for GM and players (Browse in the Compendiums tab, Shift+B): tabs per Item category, filters per category, search, preview, double click to open, drag to a sheet. It follows Foundry's compendium and Item permissions.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
