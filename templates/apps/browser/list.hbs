@@ -1,0 +1,18 @@
+<section class="browser-list">
+  <input type="search" name="search" class="picker-filter" aria-label="{{localize 'CYPHER.Browser.Search'}}" value="{{search}}" placeholder="{{localize 'CYPHER.Browser.Search'}}" />
+  <ol class="plain">
+    {{#each entries as |entry|}}
+      <li class="{{#if entry.active}}active{{/if}}" data-uuid="{{entry.uuid}}" data-name="{{entry.name}}" draggable="true">
+        <button type="button" class="cy-link" data-action="select">
+          <img src="{{entry.img}}" alt="" />
+          <span class="name">{{entry.name}}</span>
+          {{#if entry.hint}}<span class="hint">{{entry.hint}}</span>{{/if}}
+          <i class="source fa-solid {{#if (eq entry.facets.source 'world')}}fa-earth-americas{{else}}fa-book{{/if}}" data-tooltip="{{entry.sourceTooltip}}" aria-label="{{entry.sourceTooltip}}"></i>
+        </button>
+      </li>
+    {{else}}
+      <li class="hint">{{#if noMatch}}{{localize "CYPHER.Picker.NoMatch"}}{{else if hidden}}{{localize "CYPHER.Picker.NothingInGenre"}}{{else}}{{localize "CYPHER.Browser.Empty"}}{{/if}}</li>
+    {{/each}}
+  </ol>
+  {{#if choosing}}<p class="hint">{{localize "CYPHER.Picker.DropHint"}}</p>{{/if}}
+</section>

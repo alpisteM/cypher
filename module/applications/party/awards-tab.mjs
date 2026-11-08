@@ -10,7 +10,7 @@ import {
   replaceAward,
   revealAwards
 } from "../../party-awards.mjs";
-import ItemPicker, { cypherFilters, itemCandidates, physicalFilters } from "../item-picker.mjs";
+import CompendiumBrowser from "../compendium-browser.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -186,11 +186,9 @@ export default class AwardsTab {
    * @param {Actor} party
    */
   async choose(party) {
-    const uuid = await ItemPicker.pick({
+    const uuid = await CompendiumBrowser.choose({
       title: game.i18n.localize("CYPHER.Inventory.Choose"),
-      entries: await itemCandidates("cypher"),
-      type: "cypher",
-      filters: cypherFilters()
+      category: "cypher"
     });
     await this.#addPicked(party, uuid);
   }
@@ -200,12 +198,9 @@ export default class AwardsTab {
    * @param {Actor} party
    */
   async addItem(party) {
-    const entries = await Promise.all(PHYSICAL_TYPES.map(type => itemCandidates(type)));
-    const uuid = await ItemPicker.pick({
+    const uuid = await CompendiumBrowser.choose({
       title: game.i18n.localize("CYPHER.Inventory.AddItem"),
-      entries: entries.flat().sort((a, b) => a.name.localeCompare(b.name)),
-      type: PHYSICAL_TYPES,
-      filters: physicalFilters(PHYSICAL_TYPES)
+      category: ["equipment", "artifact"]
     });
     await this.#addPicked(party, uuid);
   }

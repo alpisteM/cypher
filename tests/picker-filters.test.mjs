@@ -5,7 +5,8 @@ import {
   passesFilters,
   setFilter,
   sourceFilter,
-  usefulFilters
+  usefulFilters,
+  valueOptions
 } from "../module/rules/picker-filters.mjs";
 
 const type = {
@@ -44,7 +45,11 @@ describe("entryFacets", () => {
     });
   });
   it("works without a system", () => {
-    expect(entryFacets({ type: "equipment" }, "pack")).toEqual({ type: "equipment", source: "pack" });
+    expect(entryFacets({ type: "equipment" }, "pack")).toEqual({
+      type: "equipment",
+      source: "pack",
+      itemType: "equipment"
+    });
   });
 });
 
@@ -124,6 +129,96 @@ describe("sourceFilter", () => {
       { value: "world", label: "World items", compendium: false },
       { value: "pack.b", label: "Equipment", compendium: true },
       { value: "pack.a", label: "Cyphers", compendium: true }
+    ]);
+  });
+});
+
+describe("browser facets", () => {
+  it("reads array and numeric fields as strings or string arrays", () => {
+    const ability = {
+      type: "ability",
+      system: { tier: 2, origin: "focus", activation: "action", cost: { pools: ["might", "speed"] } }
+    };
+    expect(entryFacets(ability, "world")).toMatchObject({
+      tier: "2",
+      origin: "focus",
+      activation: "action",
+      pools: ["might", "speed"]
+    });
+  });
+  it("reads a Set like an array", () => {
+    const item = { type: "weapon", system: { families: new Set(["axe"]), price: "moderate" } };
+    expect(entryFacets(item, "world")).toMatchObject({
+      families: ["axe"],
+      price: "moderate",
+      itemType: "weapon"
+    });
+  });
+  it("marks a shield", () => {
+    expect(entryFacets({ type: "equipment", system: { shield: true } }, "w").itemType).toBe("shield");
+    expect(entryFacets({ type: "equipment", system: { shield: false } }, "w").itemType).toBe("equipment");
+  });
+  it("gives an artifact's level as a string", () => {
+    expect(entryFacets({ type: "artifact", system: { level: 5 } }, "w").level).toBe("5");
+  });
+  it("leaves out an empty list", () => {
+    expect(entryFacets({ type: "ability", system: { cost: { pools: [] } } }, "w")).not.toHaveProperty(
+      "pools"
+    );
+  });
+});
+
+describe("array facets", () => {
+  const pools = {
+    key: "pools",
+    label: "Pool",
+    options: [
+      { value: "might", label: "M" },
+      { value: "speed", label: "S" },
+      { value: "intellect", label: "I" }
+    ]
+  };
+  it("match by includes", () => {
+    expect(passesFilters({ pools: ["might", "speed"] }, [pools], { pools: "speed" })).toBe(true);
+    expect(passesFilters({ pools: ["might"] }, [pools], { pools: "speed" })).toBe(false);
+  });
+  it("keep the options found inside arrays", () => {
+    const kept = usefulFilters([pools], [{ facets: { pools: ["might"] } }, { facets: { pools: ["speed"] } }]);
+    expect(kept[0].options.map(o => o.value)).toEqual(["might", "speed"]);
+  });
+  it("match tier 2 with the '2' button", () => {
+    const tier = {
+      key: "tier",
+      label: "Tier",
+      options: [
+        { value: "1", label: "1" },
+        { value: "2", label: "2" }
+      ]
+    };
+    expect(
+      passesFilters(entryFacets({ type: "ability", system: { tier: 2 } }, "w"), [tier], { tier: "2" })
+    ).toBe(true);
+  });
+});
+
+describe("valueOptions", () => {
+  it("lists distinct values in numeric order", () => {
+    const entries = [
+      { facets: { level: "10" } },
+      { facets: { level: "2" } },
+      { facets: { level: "2" } },
+      { facets: {} }
+    ];
+    expect(valueOptions(entries, "level")).toEqual([
+      { value: "2", label: "2" },
+      { value: "10", label: "10" }
+    ]);
+  });
+  it("flattens arrays and uses the label function", () => {
+    const entries = [{ facets: { families: ["sword", "axe"] } }];
+    expect(valueOptions(entries, "families", v => v.toUpperCase())).toEqual([
+      { value: "axe", label: "AXE" },
+      { value: "sword", label: "SWORD" }
     ]);
   });
 });

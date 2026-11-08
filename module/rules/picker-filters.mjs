@@ -1,6 +1,8 @@
 /**
- * Filters of the item picker: groups of buttons that narrow the list by a value each entry carries
- * (its "facets"), such as a cypher's kind or a weapon's weight. Pure logic, no Foundry globals.
+ * Filters of the compendium browser: groups of buttons that narrow the list by a value each entry
+ * carries (its "facets"), such as a cypher's kind or a weapon's weight. A facet may be a list (an
+ * ability's cost Pools, a weapon's families); a list matches a value it includes. Pure logic, no
+ * Foundry globals.
  */
 
 /**
@@ -14,22 +16,65 @@
  */
 
 /** System fields copied into an entry's facets when present. */
-const FACET_FIELDS = ["kind", "powerLevel", "powerBoost", "nonstandard", "weight"];
+const FACET_FIELDS = [
+  "kind",
+  "powerLevel",
+  "powerBoost",
+  "nonstandard",
+  "weight",
+  "origin",
+  "activation",
+  "price"
+];
+
+/** Numeric system fields copied as strings, so they match the values of filter buttons. */
+const NUMBER_FIELDS = ["tier", "level"];
+
+/** Item types whose facets carry an item type for the Equipment filter (a shield is its own value). */
+const PHYSICAL_TYPES = ["weapon", "armor", "equipment"];
+
+/**
+ * A list field (array or Set) as an array of strings; null when it is empty or absent.
+ * @param {Iterable<string>|undefined} value
+ * @returns {string[]|null}
+ */
+function listFacet(value) {
+  if (!value || typeof value === "string" || typeof value[Symbol.iterator] !== "function") return null;
+  const list = [...value].map(String);
+  return list.length ? list : null;
+}
 
 /**
  * The facets of an Item or compendium index entry.
  * @param {{type: string, system?: object}} entry
  * @param {string} source  Where the entry comes from ("world" or a compendium id).
- * @returns {Record<string, string|boolean>}
+ * @returns {Record<string, string|boolean|string[]>}
  */
 export function entryFacets(entry, source) {
   const facets = { type: entry.type, source };
+  const system = entry.system ?? {};
   for (const key of FACET_FIELDS) {
-    const value = entry.system?.[key];
+    const value = system[key];
     if (value !== undefined && value !== null && value !== "") facets[key] = value;
   }
+  for (const key of NUMBER_FIELDS) {
+    if (Number.isFinite(system[key])) facets[key] = String(system[key]);
+  }
+  const pools = listFacet(system.cost?.pools);
+  if (pools) facets.pools = pools;
+  const families = listFacet(system.families);
+  if (families) facets.families = families;
+  if (PHYSICAL_TYPES.includes(entry.type)) facets.itemType = system.shield ? "shield" : entry.type;
   return facets;
 }
+
+/**
+ * Whether a facet holds a value: equal to it or, for a list, including it.
+ * @param {string|boolean|string[]|undefined} facet
+ * @param {string|boolean} value
+ * @returns {boolean}
+ */
+const facetHas = (facet, value) => (Array.isArray(facet) ? facet.includes(value) : facet === value);
 
 /**
  * Whether a filter is shown under the current choices.
@@ -52,7 +97,7 @@ export function passesFilters(facets = {}, filters, state) {
   return filters.every(filter => {
     const want = state[filter.key];
     if (!want || !filterShown(filter, state)) return true;
-    return filter.mode === "toggle" ? facets[filter.key] === true : facets[filter.key] === want;
+    return filter.mode === "toggle" ? facets[filter.key] === true : facetHas(facets[filter.key], want);
   });
 }
 
@@ -80,7 +125,7 @@ export function setFilter(filters, state, key, value) {
  * @returns {PickerFilter[]}
  */
 export function usefulFilters(filters, entries) {
-  const has = (key, value) => entries.some(entry => entry.facets?.[key] === value);
+  const has = (key, value) => entries.some(entry => facetHas(entry.facets?.[key], value));
   const kept = [];
   for (const filter of filters) {
     if (filter.mode === "toggle") {
@@ -123,4 +168,25 @@ export function sourceFilter(entries, label) {
     mode: "select",
     options: [...list.filter(option => !option.compendium), ...list.filter(option => option.compendium)]
   };
+}
+
+/**
+ * The distinct values entries hold for a facet, as filter options: in numeric order when every value
+ * is a number, otherwise in alphabetical order.
+ * @param {{facets?: Record<string, string|boolean|string[]>}[]} entries
+ * @param {string} key
+ * @param {(value: string) => string} [label]  Option label for a value (the value itself by default).
+ * @returns {{value: string, label: string}[]}
+ */
+export function valueOptions(entries, key, label = value => value) {
+  const values = new Set();
+  for (const entry of entries) {
+    const facet = entry.facets?.[key];
+    if (facet === undefined || facet === null || facet === "") continue;
+    for (const value of [facet].flat()) values.add(String(value));
+  }
+  const list = [...values];
+  const numeric = list.every(value => value.trim() !== "" && Number.isFinite(Number(value)));
+  list.sort(numeric ? (a, b) => Number(a) - Number(b) : (a, b) => a.localeCompare(b));
+  return list.map(value => ({ value, label: label(value) }));
 }

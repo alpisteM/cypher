@@ -4,10 +4,12 @@
 
 ### Added
 
+- Compendium Browser for GM and players (Browse in the Compendiums tab, Shift+B): tabs per Item category, filters per category, search, preview, double click to open, drag to a sheet. It follows Foundry's compendium and Item permissions.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed
 
+- The wizard, advancement picks and Item Awards choose through the Compendium Browser; the old item picker is gone.
 - Verified on Foundry VTT 14.370.
 
 ### Fixed

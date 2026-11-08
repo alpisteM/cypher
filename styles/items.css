@@ -38,7 +38,7 @@
     min-height: 400px;
   }
 
-  /* Not only windows: the item picker shows the same view inside its own. */
+  /* Not only windows: the compendium browser shows the same view inside its own. */
   .cypher.item {
     /* A single thin rule in the family accent, in place of the actor sheets' double red rule. */
     :not(.status) > .cy-heading:not(legend) {

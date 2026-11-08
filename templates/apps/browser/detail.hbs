@@ -1,0 +1,7 @@
+<section class="browser-detail">
+  {{#if preview}}
+    <div class="picker-preview cypher item {{preview.classes}}">{{{preview.html}}}</div>
+  {{else}}
+    <p class="hint">{{localize "CYPHER.Picker.SelectHint"}}</p>
+  {{/if}}
+</section>

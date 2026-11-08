@@ -1259,8 +1259,6 @@
       }
     },
     "Picker": {
-      "Filter": "Filter…",
-      "Empty": "Nothing found in the world or the compendiums.",
       "DropHint": "You can also drop an item here.",
       "Choose": "Choose",
       "SelectHint": "Click an entry to read its description.",
@@ -1274,6 +1272,30 @@
       "FromCompendium": "Compendium: {name}",
       "ItemType": "Type",
       "NoMatch": "Nothing matches these filters."
+    },
+    "Browser": {
+      "Title": "Compendium Browser",
+      "Open": "Browse",
+      "Keybinding": "Open the Compendium Browser",
+      "Sources": "Content sources",
+      "Search": "Search…",
+      "Empty": "Nothing here that you can see.",
+      "ChooseCount": "{n} selected (choose 1)",
+      "Category": {
+        "type": "Types",
+        "descriptor": "Descriptors",
+        "focus": "Foci",
+        "species": "Species",
+        "ability": "Abilities",
+        "skill": "Skills",
+        "cypher": "Cyphers",
+        "artifact": "Artifacts",
+        "equipment": "Equipment"
+      },
+      "Filter": {
+        "CostPool": "Cost Pool",
+        "Shield": "Shield"
+      }
     },
     "PartySheet": {
       "Title": "Party",

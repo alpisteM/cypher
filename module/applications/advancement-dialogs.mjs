@@ -1,6 +1,5 @@
 import { canBuyAdvancement } from "../rules/advancement.mjs";
-import ItemPicker, { genreAbilityCandidates } from "./item-picker.mjs";
-import { focusOptions } from "./sentence-choices.mjs";
+import CompendiumBrowser from "./compendium-browser.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -168,26 +167,27 @@ async function otherChoice(actor, input) {
  */
 export async function chooseAbility(actor, kind) {
   const owned = new Set(actor.itemTypes.ability.map(item => item.name));
-  let entries;
+  let narrow;
   if (kind === "focus") {
     const focus = actor.system.sentence.focus;
     if (!focus) {
       ui.notifications.warn(t("CYPHER.Warning.noFocus"));
       return null;
     }
-    const abilities = await focusOptions(focus, actor.system.tier);
-    entries = abilities
-      .filter(ability => !owned.has(ability.name))
-      .map(ability => ({
-        uuid: ability.uuid,
-        name: ability.name,
-        img: ability.img,
-        hint: t("CYPHER.Choice.Tier", { tier: ability.system.tier })
-      }));
+    const tiers = new Map(
+      focus.system.abilities
+        .filter(entry => entry.tier <= actor.system.tier)
+        .map(entry => [entry.uuid, entry.tier])
+    );
+    narrow = {
+      allow: new Set(tiers.keys()),
+      deny: owned,
+      hint: raw => t("CYPHER.Choice.Tier", { tier: tiers.get(raw.uuid) })
+    };
   } else {
-    entries = (await genreAbilityCandidates()).filter(entry => !owned.has(entry.name));
+    narrow = { filter: raw => foundry.utils.getProperty(raw, "system.origin") === "genre", deny: owned };
   }
-  return ItemPicker.pick({ title: t(`CYPHER.Dialog.Choose.${kind}`), entries, type: "ability" });
+  return CompendiumBrowser.choose({ title: t(`CYPHER.Dialog.Choose.${kind}`), category: "ability", narrow });
 }
 
 /**

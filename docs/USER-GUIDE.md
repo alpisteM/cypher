@@ -8,7 +8,7 @@ Open **Game Settings → Configure Settings → Cypher**:
 
 | Setting                | Effect                                                                                                              |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Genre                  | Sets the suggested time to treat wounds and which compendium content is offered in pickers and wizard               |
+| Genre                  | Sets the suggested time to treat wounds and which compendium content is offered in the browser and wizard           |
 | Show all genres        | Shows items from every genre instead of only the world's genre                                                      |
 | Content Sources (menu) | GM only. Picks which Item compendia feed character creation                                                         |
 | Desperate Actions      | Optional Action rule: one reroll per round without XP for a badly wounded character (a reminder on the card)        |
@@ -37,13 +37,21 @@ A new world is **manual**: rolls, defenses and recoveries show their result, and
 
 ## Your own content
 
-The system ships with no compendia. To play, create your content as Items in the Items directory: descriptors, species, types, foci, abilities, skills, equipment, weapons, armor, cyphers and artifacts. The creation wizard and the item pickers offer every world Item, along with any Item compendia you have.
+The system ships with no compendia. To play, create your content as Items in the Items directory: descriptors, species, types, foci, abilities, skills, equipment, weapons, armor, cyphers and artifacts. The creation wizard and the Compendium Browser offer every world Item, along with any Item compendia you have.
 
 - A type, focus, descriptor or species lists what it gives (Pool bonuses, Edge, skills, abilities, equipment) in Edit mode on its sheet. Drop abilities and items on those lists.
 - **Add Pool choice** gives points the player puts in one of the Pools you tick, for "+2 to Might or Speed". The wizard and the sheet ask which one.
 - **Add a choice**, on a type's bundle and a focus's equipment, lets the player pick an item when the character is created: a weapon, armor or equipment, with weights and weapon families to narrow it. If no item answers the filter, the list is empty and the wizard still finishes, with a warning.
-- Every item has **Genres** in Edit mode. Leave it empty for an item that fits every genre; a tagged item is hidden from the pickers when the world's genre doesn't match it, and the GM can show it anyway.
+- Every item has **Genres** in Edit mode. Leave it empty for an item that fits every genre; a tagged item is hidden from the browser when the world's genre doesn't match it, and the GM can show it anyway.
 - To draw cyphers, create a RollTable whose results link your cyphers, and choose it in the **Cypher table** setting. A content module can also name a default table in its manifest, under `flags.cypher.cypherTable`; the setting wins.
+
+### Compendium Browser
+
+**Browse** at the top of the Compendiums tab (or Shift+B, rebindable in Configure Controls) opens the Compendium Browser for everyone. Tabs list Types, Descriptors, Foci, Species, Abilities, Skills, Cyphers, Artifacts and Equipment; the left column filters the tab (abilities by tier, origin, cost Pool and activation; cyphers by kind; artifacts by level; equipment by type, weight, price and weapon family; every tab by source), the search field narrows by name, and a click shows the item on the right. Double click opens its sheet; drag an entry onto a sheet, the Party or a journal.
+
+Each user sees only what Foundry lets them see: compendia whose permission hides them from a role don't appear for that role, and world Items follow their own permissions. The cog (GM only) opens Content Sources, which also limits the wizard. The browser remembers its tab, filters and search until you reload.
+
+The wizard, the advancement picks and the Party's Item Awards open the same browser locked on what they need, with a **Choose** button; double clicking an entry or dropping an item on the window also chooses it.
 
 ## Characters
 

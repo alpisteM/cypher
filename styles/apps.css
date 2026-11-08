@@ -1,5 +1,5 @@
 /*
- * Applications: item picker, creation wizard, XP manager, content sources,
+ * Applications: compendium browser, creation wizard, XP manager, content sources,
  * task dialog, advancement dialogs. Built on the tokens and .cy-* classes of
  * tokens.css and base.css.
  */
@@ -65,24 +65,100 @@
     }
   }
 
-  /* ---- Item picker ---- */
-  .application.cypher.item-picker {
-    min-width: 520px;
+  /* ---- Compendium browser (layout B): tabs on top, filters | list | preview, footer in choose mode ---- */
+  .application.cypher.compendium-browser {
+    min-width: 640px;
     min-height: 420px;
     .window-content {
       display: grid;
-      grid-template-columns: minmax(12rem, 260px) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas:
+        "tabs tabs tabs"
+        "filters list detail"
+        "footer footer footer";
+      grid-template-columns: minmax(10rem, 200px) minmax(14rem, 1fr) minmax(14rem, 1.1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
       gap: 0;
       padding: 0;
     }
-    .picker-list {
+    .browser-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      grid-area: tabs;
+      gap: 0.125rem;
+      padding: 0 0.5rem;
+      border-bottom: 1px solid var(--cy-line);
+      background: var(--cy-rail);
+      .browser-tab {
+        flex: none;
+        width: auto;
+        min-height: 2rem;
+        padding: 0 0.6rem;
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--cy-muted);
+        &:hover {
+          color: var(--cy-text);
+        }
+        &.active {
+          border-bottom-color: var(--cy-red);
+          color: var(--cy-gold-light);
+        }
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+      }
+    }
+    .browser-filters {
       display: flex;
       flex-direction: column;
+      grid-area: filters;
+      gap: 0.5rem;
+      min-height: 0;
+      padding: 0.5rem;
+      overflow-y: auto;
+      border-right: 1px solid var(--cy-line);
+      background: var(--cy-column);
+    }
+    .picker-facet {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      .facet-label {
+        flex: 0 0 100%;
+        font-size: var(--font-size-11);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--cy-gold);
+      }
+      select {
+        flex: 1;
+        height: 1.6rem;
+      }
+      .facet {
+        flex: none;
+        width: auto;
+        min-height: 1.5rem;
+        padding: 0 0.5rem;
+        font-size: var(--font-size-12);
+        &[aria-pressed="true"] {
+          border-color: var(--cy-gold);
+          color: var(--cy-gold-light);
+        }
+      }
+    }
+    .picker-show-all {
+      font-size: var(--font-size-12);
+    }
+    .browser-list {
+      display: flex;
+      flex-direction: column;
+      grid-area: list;
       gap: 0.25rem;
       min-height: 0;
       padding: 0.5rem;
-      background: var(--cy-column);
       .picker-filter {
         flex: none;
         height: 1.75rem;
@@ -91,46 +167,6 @@
         border-bottom: 2px solid var(--cy-red);
         border-radius: 0;
         background: transparent;
-        &:hover:not(:disabled) {
-          border-bottom-color: var(--cy-red);
-        }
-      }
-      /* Filter groups: a small label, then buttons that wrap; the chosen one is gold. */
-      .picker-facets {
-        display: flex;
-        flex: none;
-        flex-direction: column;
-        gap: 0.25rem;
-        padding-bottom: 0.25rem;
-        border-bottom: 1px solid var(--cy-line);
-      }
-      .picker-facet {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.25rem;
-        .facet-label {
-          flex: 0 0 100%;
-          font-size: var(--font-size-11);
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          opacity: 0.75;
-        }
-        select {
-          flex: 1;
-          height: 1.6rem;
-        }
-        .facet {
-          flex: none;
-          width: auto;
-          min-height: 1.5rem;
-          padding: 0 0.5rem;
-          font-size: var(--font-size-12);
-          &[aria-pressed="true"] {
-            border-color: var(--cy-gold);
-            color: var(--cy-gold-light);
-          }
-        }
       }
       ol {
         flex: 1;
@@ -139,6 +175,9 @@
         padding: 0;
         overflow-y: auto;
         list-style: none;
+      }
+      li:nth-child(odd) .cy-link {
+        background: var(--cy-row);
       }
       li .cy-link {
         display: flex;
@@ -186,13 +225,18 @@
         font-size: var(--font-size-11);
         opacity: 0.6;
       }
+      > .hint {
+        margin: 0;
+      }
     }
-    /* The item as its sheet reads in Play mode (items.css), with Choose pinned under it. */
-    .picker-detail {
+    /* The item as its sheet reads in Play mode (items.css). */
+    .browser-detail {
       display: flex;
       flex-direction: column;
+      grid-area: detail;
       min-width: 0;
       min-height: 0;
+      border-left: 1px solid var(--cy-line);
       > .hint {
         margin: 0;
         padding: 0.75rem 1rem;
@@ -208,15 +252,19 @@
         border-radius: 0 0 12px;
       }
     }
-    .picker-actions {
+    .browser-footer {
       display: flex;
-      flex: none;
-      justify-content: flex-end;
-      padding: 0.5rem 1rem;
-    }
-    .picker-show-all {
-      flex: none;
-      font-size: var(--font-size-12);
+      grid-area: footer;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.4rem 1rem;
+      border-top: 1px solid var(--cy-line);
+      background: var(--cy-rail);
+      .cy-button {
+        flex: none;
+        width: auto;
+      }
     }
   }
 
