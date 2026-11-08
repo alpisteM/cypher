@@ -195,6 +195,17 @@ describe("scrollingChanges", () => {
     ]);
   });
 
+  it("reports only the values the update itself changed", () => {
+    const changed = { system: { pools: { speed: { value: 2 } } } };
+    expect(scrollingChanges(full, { ...full, might: 4, speed: 2 }, changed)).toEqual([
+      { key: "speed", kind: "pool", delta: -3 }
+    ]);
+    expect(scrollingChanges({ health: 9 }, { health: 6 }, { system: { level: 2 } })).toEqual([]);
+    expect(scrollingChanges({ health: 9 }, { health: 6 }, { system: { health: { value: 6 } } })).toEqual([
+      { key: "health", kind: "health", delta: -3 }
+    ]);
+  });
+
   it("gives nothing without a change or without old values", () => {
     expect(scrollingChanges(full, { ...full })).toEqual([]);
     expect(scrollingChanges(undefined, full)).toEqual([]);

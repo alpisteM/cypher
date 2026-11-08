@@ -137,6 +137,18 @@ export function scrollingSnapshot(type, system) {
 }
 
 /**
+ * Where a scrolling text value is stored on the actor.
+ * @param {string} key
+ * @returns {string[]}  The path's parts, from the actor.
+ */
+function scrollingPath(key) {
+  const kind = scrollingKind(key);
+  if (kind === "pool") return ["system", "pools", key, "value"];
+  if (kind === "wound") return ["system", "wounds", key, "value"];
+  return ["system", "health", "value"];
+}
+
+/**
  * Store an actor's scrolling text values before an update. The options object is shared by every document of
  * a batch update, so the values are kept per actor id.
  * @param {object} options        The update options.
@@ -155,11 +167,14 @@ export function rememberScrolling(options, id, snapshot) {
  * The changes an update made, one per value, in the order of the snapshot.
  * @param {object|undefined} before  The snapshot before the update; anything else means unknown.
  * @param {object|null} after        The snapshot after the update.
+ * @param {object} [changed]         The update's (expanded) changes: when given, only the values it sets count,
+ *                                   so a change another client made meanwhile isn't shown twice.
  * @returns {{key: string, kind: string, delta: number}[]}
  */
-export function scrollingChanges(before, after) {
+export function scrollingChanges(before, after, changed) {
   if (!before || !after) return [];
   return Object.keys(after)
+    .filter(key => !changed || scrollingPath(key).reduce((node, part) => node?.[part], changed) !== undefined)
     .filter(key => typeof before[key] === "number" && after[key] !== before[key])
     .map(key => ({ key, kind: scrollingKind(key), delta: after[key] - before[key] }));
 }

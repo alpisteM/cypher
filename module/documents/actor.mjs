@@ -105,7 +105,7 @@ export default class CypherActor extends Actor {
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
     const before = options.cypherOldValues?.[this.id];
-    showScrollingChanges(this, scrollingChanges(before, scrollingSnapshot(this.type, this.system)));
+    showScrollingChanges(this, scrollingChanges(before, scrollingSnapshot(this.type, this.system), changed));
     if (this.type !== "character") return;
     for (const token of this.getActiveTokens())
       token.renderFlags.set({ refreshBars: true, redrawEffects: true });
