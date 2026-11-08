@@ -11,6 +11,7 @@
 - A short text floats over a token when its character's Pools or wounds, or its NPC's health, change ("−4 Might", "+Minor wound", "−3 health"), in the Pool or wound colour. It follows the token's Display Bars option. A client setting turns it off.
 - Automation group **Mark dead characters defeated** (off by default): a character's combatants are marked defeated when it dies and unmarked when it stops being dead.
 - Compendium Browser for GM and players (Browse in the Compendiums tab, Shift+B): tabs per Item category, filters per category, search, preview, double click to open, drag to a sheet. It follows Foundry's compendium and Item permissions.
+- Recovery and artifact depletion cards carry their dice roll, so dice animation modules show those dice; a reroll on a task, recovery or depletion card adds its die to the card's roll and shows the new die through Dice So Nice when it is active.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed

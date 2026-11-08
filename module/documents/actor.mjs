@@ -1016,6 +1016,7 @@ export default class CypherActor extends Actor {
       await ChatMessage.implementation.create({
         speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
         content: await renderRecoveryCard(card),
+        rolls: [roll],
         sound: CONFIG.sounds.dice,
         flags: { [SYSTEM_ID]: { recovery: card } }
       });
@@ -1046,6 +1047,7 @@ export default class CypherActor extends Actor {
     const message = await ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
       content: await renderRecoveryCard(card),
+      rolls: [roll],
       sound: CONFIG.sounds.dice,
       flags: { [SYSTEM_ID]: { recovery: card } }
     });

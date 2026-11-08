@@ -1,6 +1,7 @@
 /**
  * Cards for the rolls that aren't tasks but can be rerolled with XP (p. 314): recovery and artifact
- * depletion. The dice live in the card's flag, and a reroll keeps the best of them.
+ * depletion. The dice live in the card's flag, and a reroll keeps the best of them. The message's
+ * roll holds the same dice, for dice modules and the roll tooltip.
  */
 import RecoveryDialog from "./applications/recovery-dialog.mjs";
 import {
@@ -13,6 +14,7 @@ import {
   runAction,
   woundLabel
 } from "./chat.mjs";
+import { animateRoll, rollWithReroll } from "./dice.mjs";
 import { diceLine } from "./helpers/display.mjs";
 import { rerollDepletion } from "./rules/artifact.mjs";
 import { canRerollRecovery, placeRecovery, recoveryFormula, rerollRecovery } from "./rules/recovery.mjs";
@@ -166,9 +168,10 @@ async function payForReroll(payerUuid) {
  * @param {Actor} actor
  * @param {RecoveryCard} card
  * @param {ReturnType<typeof placeRecovery>} placed
+ * @param {object} [extra]  More message changes, like its rolls.
  * @returns {Promise<RecoveryCard>}  The new card.
  */
-async function writeRecovery(message, actor, card, placed) {
+async function writeRecovery(message, actor, card, placed, extra = {}) {
   const updates = Object.entries(placed.restored)
     .filter(([, amount]) => amount > 0)
     .map(([stat]) => [`system.pools.${stat}.value`, placed.pools[stat].value]);
@@ -182,6 +185,7 @@ async function writeRecovery(message, actor, card, placed) {
     )
   };
   await message.update({
+    ...extra,
     content: await renderRecoveryCard(next),
     [`flags.${SYSTEM_ID}.recovery`]: next
   });
@@ -268,10 +272,15 @@ const ACTIONS = {
         const dice = [...card.dice, roll.total];
         const best = rerollRecovery({ dice, tier: card.tier, bonus: card.bonus, points: card.points });
         const rerolls = [...card.rerolls, { die: roll.total, by: payer.name }];
+        const total = best.die + card.tier + card.bonus;
+        const kept = rollWithReroll(message, roll, dice.indexOf(best.die), total);
+        const rolls = kept ? { rolls: [kept] } : {};
+        animateRoll(roll, message);
         // Nothing placed yet: the better points wait for Apply recovery.
         if (card.applyPending) {
           const next = { ...card, dice, points: best.points, rerolls };
           await message.update({
+            ...rolls,
             content: await renderRecoveryCard(next),
             [`flags.${SYSTEM_ID}.recovery`]: next
           });
@@ -287,7 +296,8 @@ const ACTIONS = {
             points: best.points,
             rerolls
           },
-          placeRecovery(actor.system.pools, card.pending + best.extra)
+          placeRecovery(actor.system.pools, card.pending + best.extra),
+          rolls
         );
         return {
           die: roll.total,
@@ -321,8 +331,10 @@ const ACTIONS = {
         if (!card?.pending) throw new Error("CYPHER.Warning.notAllowed");
         const item = await fromUuid(card.item);
         if (!item) throw new Error("CYPHER.Warning.itemGone");
-        const next = await item.rollDepletion(card);
+        const { card: next, roll } = await item.rollDepletion(card);
+        animateRoll(roll, message);
         await message.update({
+          rolls: [roll],
           content: await renderArtifactCard(item, next),
           [`flags.${SYSTEM_ID}.depletion`]: next
         });
@@ -381,7 +393,10 @@ const ACTIONS = {
           rerolls: [...card.rerolls, { die: roll.total, by: payer.name }]
         };
         if (!depleted) await item.update({ "system.depleted": false });
+        const kept = rollWithReroll(message, roll, dice.indexOf(die), die);
+        animateRoll(roll, message);
         await message.update({
+          ...(kept ? { rolls: [kept] } : {}),
           content: await renderArtifactCard(item, next),
           [`flags.${SYSTEM_ID}.depletion`]: next
         });

@@ -179,11 +179,12 @@ export default class CypherItem extends Item {
           pending: true
         };
     // Cypher and artifact upkeep off: the card offers the depletion roll as a button.
-    const card = pending && automation("cypherUpkeep") ? await this.rollDepletion(pending) : pending;
-    const rolled = !!card && !card.pending;
+    const rolled = pending && automation("cypherUpkeep") ? await this.rollDepletion(pending) : null;
+    const card = rolled?.card ?? pending;
     return ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
       content: await renderArtifactCard(this, card),
+      rolls: rolled ? [rolled.roll] : [],
       sound: rolled ? CONFIG.sounds.dice : undefined,
       flags: card ? { [SYSTEM_ID]: { depletion: card } } : {}
     });
@@ -193,13 +194,13 @@ export default class CypherItem extends Item {
    * Roll an artifact's depletion die for a card. A depleted result still works but is the last use,
    * so the artifact is marked `depleted` (never deleted).
    * @param {object} card  The `depletion` flag, waiting for its roll.
-   * @returns {Promise<object>}  The card with the roll.
+   * @returns {Promise<{card: object, roll: Roll}>}  The card with the roll, and the roll for the message.
    */
   async rollDepletion(card) {
     const roll = await new Roll(card.die).evaluate();
     const depleted = isDepleted(roll.total, card);
     if (depleted) await this.update({ "system.depleted": true });
-    return { ...card, dice: [roll.total], depleted, pending: false };
+    return { card: { ...card, dice: [roll.total], depleted, pending: false }, roll };
   }
 
   /**

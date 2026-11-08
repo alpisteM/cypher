@@ -5,6 +5,7 @@
  * directly; otherwise the active GM runs it through a query, after checking the requesting user is
  * allowed to. The rules themselves live in module/rules/ and the actor methods.
  */
+import { animateRoll } from "./dice.mjs";
 import TaskRoll from "./rolls/task-roll.mjs";
 import {
   defenseApplication,
@@ -1086,6 +1087,7 @@ const ACTIONS = {
           [`system.pools.${task.stat}.value`]: Math.min(pool.value + task.cost, pool.max)
         });
       }
+      animateRoll(reroll, message);
       await message.update({ rolls: [TaskRoll.fromData(data)] });
       return { die: reroll.total, kept: best.die };
     },
