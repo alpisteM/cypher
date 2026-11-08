@@ -74,8 +74,17 @@ describe("itemIcon", () => {
   });
 });
 
-// Only on a machine with Foundry installed in the default Windows folder; skipped in CI.
-const FOUNDRY_PUBLIC = "C:/Program Files/Foundry Virtual Tabletop/resources/app/public";
+// Only on a machine with Foundry installed (FOUNDRY_PATH or a default Windows folder); skipped in CI.
+const FOUNDRY_PUBLIC =
+  [
+    process.env.FOUNDRY_PATH,
+    process.env.LOCALAPPDATA &&
+      path.join(process.env.LOCALAPPDATA, "Programs/Foundry Virtual Tabletop/resources/app"),
+    "C:/Program Files/Foundry Virtual Tabletop/resources/app"
+  ]
+    .filter(Boolean)
+    .map(app => path.join(app, "public"))
+    .find(p => existsSync(p)) ?? "";
 describe.skipIf(!existsSync(FOUNDRY_PUBLIC))("icon files", () => {
   it("exist in the core icon library", () => {
     const missing = [...new Set(allItemIcons())].filter(icon => !existsSync(path.join(FOUNDRY_PUBLIC, icon)));

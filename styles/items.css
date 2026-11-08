@@ -320,7 +320,9 @@
           width: 3rem;
           text-align: center;
         }
+        /* Core draws multi-checkbox as a grid (14.370); keep these on one wrapping line. */
         multi-checkbox {
+          display: flex;
           flex: 1;
           flex-direction: row;
           flex-wrap: wrap;
@@ -364,6 +366,7 @@
           min-width: 8rem;
         }
         multi-checkbox {
+          display: flex;
           flex-direction: row;
           flex-wrap: wrap;
           gap: 0.15rem 0.75rem;

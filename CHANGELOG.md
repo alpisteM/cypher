@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Verified on Foundry VTT 14.370.
+
 ### Fixed
 
+- Pool and weight checkboxes in grant lists stay on one wrapping line under Foundry 14.370, which draws checkbox groups as a grid.
+- `link-foundry` and the icon test also find Foundry installed per user (`%LOCALAPPDATA%Programs`), or at `FOUNDRY_PATH`.
 - Running the creation wizard again replaces the items and background it added last time and puts back the skills it raised, instead of adding them twice.
 - A character without a focus (or a Real World one) gets a warning, not an error, when taking a focus ability; a Real World character can't take a free genre ability.
 - Desperate Actions count a wound value above its maximum as the maximum.
