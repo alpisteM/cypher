@@ -34,9 +34,12 @@
     </div>
   {{/if}}
   {{#if isGM}}
-    <label class="checkbox picker-show-all">
-      <input type="checkbox" name="showAll" {{checked showAll}} />
-      {{localize "CYPHER.Picker.ShowAll"}}{{#if hidden}} ({{hidden}}){{/if}}
-    </label>
+    <div class="picker-facet">
+      <span class="facet-label">{{localize "CYPHER.Picker.Genre"}}</span>
+      <label class="checkbox picker-show-all">
+        <input type="checkbox" name="showAll" {{checked showAll}} />
+        {{localize "CYPHER.Picker.ShowAll"}}{{#if hidden}} ({{hidden}}){{/if}}
+      </label>
+    </div>
   {{/if}}
 </aside>

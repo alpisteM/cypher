@@ -1307,6 +1307,7 @@
       "WrongType": "That item can't go here.",
       "NothingInGenre": "Nothing here fits this world's genre.",
       "ShowAll": "Show every genre",
+      "Genre": "Genre",
       "All": "All",
       "Source": "Source",
       "WorldItems": "World items",
