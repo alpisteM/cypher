@@ -1259,8 +1259,6 @@
       }
     },
     "Picker": {
-      "Filter": "Filter…",
-      "Empty": "Nothing found in the world or the compendiums.",
       "DropHint": "You can also drop an item here.",
       "Choose": "Choose",
       "SelectHint": "Click an entry to read its description.",

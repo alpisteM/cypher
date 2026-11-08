@@ -7,7 +7,9 @@ import {
   withoutSlotChoices
 } from "../rules/creation.mjs";
 import { getSetting } from "../settings.mjs";
-import ItemPicker, { itemCandidates, realWorldData } from "./item-picker.mjs";
+import { categoryFor } from "../rules/browser-categories.mjs";
+import { browserEntries, realWorldData } from "./browser-data.mjs";
+import CompendiumBrowser from "./compendium-browser.mjs";
 import { ABILITY_PICK_TEMPLATE, abilityPickContext, focusOptions } from "./sentence-choices.mjs";
 import { choiceLabel } from "./sheets/item-sheet.mjs";
 
@@ -380,7 +382,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       })),
       pointsLeft: extraPointsLeft(this.#plan.extra),
       grantedSkills: this.#grantedSkills,
-      skillNames: (await itemCandidates("skill")).map(entry => entry.name),
+      skillNames: (await browserEntries("skill")).map(entry => entry.name),
       equipment,
       manual: this.#plan.equipmentRoute === "manual",
       bundleNotes: bundleSource?.system.bundleNotes ?? "",
@@ -528,10 +530,9 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
   static async #onChooseSlot(_event, target) {
     const { slot } = target.dataset;
     const type = SLOTS[slot];
-    const uuid = await ItemPicker.pick({
+    const uuid = await CompendiumBrowser.choose({
       title: t("CYPHER.Creator.ChooseSlot", { slot: t(`CYPHER.Creator.Slot.${slot}`) }),
-      entries: await itemCandidates(type),
-      type
+      category: categoryFor(type)
     });
     if (uuid) await this.#setSlot(slot, uuid);
   }
@@ -547,10 +548,10 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const entry = this.#equipment.find(e => e.choice?.key === key);
     if (!entry) return;
     const { choose } = entry.choice;
-    const uuid = await ItemPicker.pick({
+    const uuid = await CompendiumBrowser.choose({
       title: choiceLabel(choose),
-      entries: await itemCandidates(choose.type, candidate => matchesChoice(candidate, choose)),
-      type: choose.type
+      category: categoryFor(choose.type),
+      narrow: { filter: candidate => matchesChoice(candidate, choose) }
     });
     if (!uuid) return;
     const item = await fromUuid(uuid);

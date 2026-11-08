@@ -29,7 +29,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   /**
    * @param {object} options
    * @param {"free"|"choose"} [options.mode="free"]
-   * @param {string} [options.category]   Category key; required in choose mode.
+   * @param {string|string[]} [options.category]  Category key; in choose mode the category or the
+   *        categories the window is locked to (tabs show only when there are several).
    * @param {import("../rules/browser-narrow.mjs").BrowserNarrowing} [options.narrow]  Choose mode only.
    * @param {(uuid: string|null) => void} [options.resolve]  Choose mode only.
    */
@@ -38,8 +39,10 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     this.#mode = mode;
     this.#narrow = narrow;
     this.#resolve = resolve;
-    if (this.#choosing) this.#category = category;
-    else {
+    if (this.#choosing) {
+      this.#allowed = [category].flat();
+      this.#category = this.#allowed[0];
+    } else {
       this.#category = category ?? memory.category;
       this.#filterState = memory.filters;
       this.#search = memory.search;
@@ -60,6 +63,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
 
   /** Shown category key. */
   #category;
+
+  /** Category keys a choose-mode window may show (all of them in free mode). @type {string[]|null} */
+  #allowed = null;
 
   /** Entries and filters loaded per category. @type {Map<string, {entries: object[], filters: object[]}>} */
   #loaded = new Map();
@@ -123,7 +129,7 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
    * Open a browser locked on a category and wait for the choice.
    * @param {object} options
    * @param {string} options.title
-   * @param {string} options.category  Category key.
+   * @param {string|string[]} options.category  Category key, or several keys shown as tabs.
    * @param {import("../rules/browser-narrow.mjs").BrowserNarrowing} [options.narrow]
    * @returns {Promise<string|null>}  The chosen UUID, or null if closed.
    */
@@ -136,8 +142,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   /** @override */
   _configureRenderParts(options) {
     const parts = super._configureRenderParts(options);
-    if (this.#choosing) delete parts.tabs;
-    else delete parts.footer;
+    if (this.#choosing && this.#allowed.length < 2) delete parts.tabs;
+    if (!this.#choosing) delete parts.footer;
     return parts;
   }
 
@@ -163,7 +169,11 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   async #load(category) {
     if (!this.#loaded.has(category)) {
       let entries = await browserEntries(category);
-      if (this.#choosing) entries = narrowEntries(entries, this.#narrow);
+      if (this.#choosing) {
+        entries = narrowEntries(entries, this.#narrow);
+        // Entries the caller named one by one (a focus's abilities) are offered whatever their genre.
+        if (this.#narrow?.allow) entries = entries.map(entry => ({ ...entry, outOfGenre: false }));
+      }
       const source = sourceFilter(entries, "CYPHER.Picker.Source");
       const filters = usefulFilters([source, ...categoryFilters(category, CONFIG.CYPHER, entries)], entries);
       this.#loaded.set(category, { entries, filters });
@@ -182,12 +192,14 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     const shown = inGenre.filter(entry => passesFilters(entry.facets, filters, state));
     return Object.assign(context, {
       choosing: this.#choosing,
-      categories: BROWSER_CATEGORIES.map(({ key, icon }) => ({
-        key,
-        icon,
-        label: `CYPHER.Browser.Category.${key}`,
-        active: key === category
-      })),
+      categories: BROWSER_CATEGORIES.filter(({ key }) => !this.#allowed || this.#allowed.includes(key)).map(
+        ({ key, icon }) => ({
+          key,
+          icon,
+          label: `CYPHER.Browser.Category.${key}`,
+          active: key === category
+        })
+      ),
       categoryLabel: `CYPHER.Browser.Category.${category}`,
       search: this.#search[category] ?? "",
       filters: this.#filterContext(filters, state),
@@ -319,14 +331,16 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   }
 
   /**
-   * Choose a dropped Item of the locked category's types.
+   * Choose a dropped Item of one of the allowed categories' types.
    * @param {DragEvent} event
    */
   async #onDrop(event) {
     const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
     if (data?.type !== "Item" || !data.uuid) return;
     const item = await fromUuid(data.uuid);
-    const types = BROWSER_CATEGORIES.find(category => category.key === this.#category)?.types ?? [];
+    const types = BROWSER_CATEGORIES.filter(category => this.#allowed.includes(category.key)).flatMap(
+      category => category.types
+    );
     if (!item || !types.includes(item.type)) {
       return ui.notifications.warn(game.i18n.localize("CYPHER.Picker.WrongType"));
     }
