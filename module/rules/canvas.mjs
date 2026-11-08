@@ -1,6 +1,7 @@
 /**
  * Pure helpers for what the canvas shows: the range category of a ruler distance, the Pool ring's
- * angles, a character's worst wound and the defeated transition. No Foundry globals: covered by unit tests.
+ * angles, a character's worst wound, the defeated transition and the scrolling text over tokens. No Foundry
+ * globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
 
@@ -83,4 +84,147 @@ export function rememberDead(options, id, dead) {
 export function defeatedChange(wasDead, isDead) {
   if (typeof wasDead !== "boolean" || wasDead === !!isDead) return null;
   return isDead ? "mark" : "unmark";
+}
+
+/** The values that make scrolling text, per actor type, in the order the lines go out. */
+export const SCROLLING_KEYS = Object.freeze({
+  character: Object.freeze(["might", "speed", "intellect", "minor", "moderate", "major"]),
+  npc: Object.freeze(["health"])
+});
+
+/**
+ * What a scrolling text key measures.
+ * @param {string} key
+ * @returns {"pool"|"wound"|"health"}
+ */
+export function scrollingKind(key) {
+  if (key in CYPHER.stats) return "pool";
+  if (key in CYPHER.wounds) return "wound";
+  return "health";
+}
+
+/**
+ * Whether an update may change a value that makes scrolling text.
+ * @param {string} type     The actor type.
+ * @param {object} changes  The update's changes, nested or with dotted keys.
+ * @returns {boolean}
+ */
+export function shouldSnapshot(type, changes) {
+  if (!(type in SCROLLING_KEYS)) return false;
+  return Object.keys(changes ?? {}).some(key => key === "system" || key.startsWith("system."));
+}
+
+/**
+ * The values that make scrolling text, read from an actor's system data.
+ * @param {string} type    The actor type.
+ * @param {object} system  The actor's system data.
+ * @returns {object|null}  Key → number, or null for a type with no scrolling text.
+ */
+export function scrollingSnapshot(type, system) {
+  const keys = SCROLLING_KEYS[type];
+  if (!keys) return null;
+  const read = key => {
+    const kind = scrollingKind(key);
+    const value =
+      kind === "pool"
+        ? system?.pools?.[key]?.value
+        : kind === "wound"
+          ? system?.wounds?.[key]?.value
+          : system?.health?.value;
+    return Number.isFinite(value) ? value : 0;
+  };
+  return Object.fromEntries(keys.map(key => [key, read(key)]));
+}
+
+/**
+ * Where a scrolling text value is stored on the actor.
+ * @param {string} key
+ * @returns {string[]}  The path's parts, from the actor.
+ */
+function scrollingPath(key) {
+  const kind = scrollingKind(key);
+  if (kind === "pool") return ["system", "pools", key, "value"];
+  if (kind === "wound") return ["system", "wounds", key, "value"];
+  return ["system", "health", "value"];
+}
+
+/**
+ * Store an actor's scrolling text values before an update. The options object is shared by every document of
+ * a batch update, so the values are kept per actor id.
+ * @param {object} options        The update options.
+ * @param {string} id             The actor's id.
+ * @param {object|null} snapshot  From {@link scrollingSnapshot}; null stores nothing.
+ * @returns {object}              The options.
+ */
+export function rememberScrolling(options, id, snapshot) {
+  if (!snapshot) return options;
+  options.cypherOldValues ??= {};
+  options.cypherOldValues[id] = snapshot;
+  return options;
+}
+
+/**
+ * The changes an update made, one per value, in the order of the snapshot.
+ * @param {object|undefined} before  The snapshot before the update; anything else means unknown.
+ * @param {object|null} after        The snapshot after the update.
+ * @param {object} [changed]         The update's (expanded) changes: when given, only the values it sets count,
+ *                                   so a change another client made meanwhile isn't shown twice.
+ * @returns {{key: string, kind: string, delta: number}[]}
+ */
+export function scrollingChanges(before, after, changed) {
+  if (!before || !after) return [];
+  return Object.keys(after)
+    .filter(key => !changed || scrollingPath(key).reduce((node, part) => node?.[part], changed) !== undefined)
+    .filter(key => typeof before[key] === "number" && after[key] !== before[key])
+    .map(key => ({ key, kind: scrollingKind(key), delta: after[key] - before[key] }));
+}
+
+/**
+ * When each line of an update goes out on one token: one after the other, and after any line still queued on
+ * that token by an earlier update (a roll-over can take a Pool and a wound in two updates).
+ * @param {number} now       The current time (ms).
+ * @param {number} nextFree  When the token's queue is free (ms); 0 if nothing was queued.
+ * @param {number} count     How many lines.
+ * @param {number} delay     Time between lines (ms).
+ * @returns {{delays: number[], nextFree: number}}  Delay of each line from now, and the queue's new end.
+ */
+export function scrollingDelays(now, nextFree, count, delay) {
+  const start = Math.max(now, nextFree);
+  const delays = Array.from({ length: count }, (_, index) => start - now + index * delay);
+  return { delays, nextFree: start + count * delay };
+}
+
+/** A copy of core `CONST.TOKEN_DISPLAY_MODES`, so this module stays free of Foundry globals. */
+export const DISPLAY_MODES = Object.freeze({
+  NONE: 0,
+  CONTROL: 10,
+  OWNER_HOVER: 20,
+  HOVER: 30,
+  OWNER: 40,
+  ALWAYS: 50
+});
+
+/**
+ * Whether this client shows scrolling text on a token. It follows the token's Display Bars option, with the
+ * hover modes counted as shown (the text is gone before anyone could hover) and Control read as Owner.
+ * @param {object} token
+ * @param {number} token.mode       The token's `displayBars`.
+ * @param {boolean} token.owner     Whether this user owns the token (the GM always does).
+ * @param {boolean} token.visible   Whether this client sees the token.
+ * @param {boolean} token.secret    Whether the token is secret.
+ * @returns {boolean}
+ */
+export function scrollingVisible({ mode, owner, visible, secret }) {
+  if (!visible || secret) return false;
+  switch (mode) {
+    case DISPLAY_MODES.ALWAYS:
+    case DISPLAY_MODES.HOVER:
+      return true;
+    case DISPLAY_MODES.OWNER:
+    case DISPLAY_MODES.OWNER_HOVER:
+    case DISPLAY_MODES.CONTROL:
+      return !!owner;
+    default:
+      return false;
+  }
 }

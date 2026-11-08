@@ -8,7 +8,15 @@ import {
   renderRoutineCard
 } from "../chat.mjs";
 import { defenseApplication } from "../rules/automation.mjs";
-import { defeatedChange, rememberDead } from "../rules/canvas.mjs";
+import { showScrollingChanges } from "../canvas/scrolling-text.mjs";
+import {
+  defeatedChange,
+  rememberDead,
+  rememberScrolling,
+  scrollingChanges,
+  scrollingSnapshot,
+  shouldSnapshot
+} from "../rules/canvas.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import {
   canShieldBlock,
@@ -81,17 +89,23 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * Remember whether a character was dead, so every client can tell the transition after the update.
+   * Remember whether a character was dead and the values that make scrolling text, so every client can tell
+   * what changed after the update.
    * @override
    */
   async _preUpdate(changes, options, user) {
     if ((await super._preUpdate(changes, options, user)) === false) return false;
     if (this.type === "character") rememberDead(options, this.id, this.system.dead);
+    if (shouldSnapshot(this.type, changes)) {
+      rememberScrolling(options, this.id, scrollingSnapshot(this.type, this.system));
+    }
   }
 
   /** @override */
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
+    const before = options.cypherOldValues?.[this.id];
+    showScrollingChanges(this, scrollingChanges(before, scrollingSnapshot(this.type, this.system), changed));
     if (this.type !== "character") return;
     for (const token of this.getActiveTokens())
       token.renderFlags.set({ refreshBars: true, redrawEffects: true });

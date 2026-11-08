@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   defeatedChange,
+  DISPLAY_MODES,
   rememberDead,
+  rememberScrolling,
+  scrollingDelays,
+  scrollingChanges,
+  scrollingSnapshot,
+  scrollingVisible,
+  shouldSnapshot,
   poolRingSegments,
   rangeCategory,
   rangeUnitSystem,
@@ -113,5 +120,134 @@ describe("rememberDead", () => {
     expect(defeatedChange(options.cypherWasDead.a, false)).toBe("unmark");
     expect(defeatedChange(options.cypherWasDead.b, true)).toBe("mark");
     expect(options.cypherWasDead.c).toBeUndefined();
+  });
+});
+
+describe("scrollingSnapshot", () => {
+  it("reads a character's Pools and wounds", () => {
+    const system = {
+      pools: { might: { value: 8 }, speed: { value: 5 }, intellect: { value: 3 } },
+      wounds: { minor: { value: 1 }, moderate: { value: 0 }, major: { value: 0 } }
+    };
+    expect(scrollingSnapshot("character", system)).toEqual({
+      might: 8,
+      speed: 5,
+      intellect: 3,
+      minor: 1,
+      moderate: 0,
+      major: 0
+    });
+  });
+
+  it("reads an NPC's health and nothing for other types", () => {
+    expect(scrollingSnapshot("npc", { health: { value: 9 } })).toEqual({ health: 9 });
+    expect(scrollingSnapshot("party", {})).toBeNull();
+  });
+
+  it("reads missing numbers as 0", () => {
+    expect(scrollingSnapshot("npc", {})).toEqual({ health: 0 });
+  });
+});
+
+describe("shouldSnapshot", () => {
+  it.each([
+    ["character", { system: {} }, true],
+    ["npc", { "system.health.value": 3 }, true],
+    ["character", { name: "x" }, false],
+    ["party", { system: {} }, false]
+  ])("%s %j → %s", (type, changes, expected) => {
+    expect(shouldSnapshot(type, changes)).toBe(expected);
+  });
+});
+
+describe("rememberScrolling", () => {
+  it("keeps each actor's snapshot apart in a shared options object", () => {
+    const options = {};
+    rememberScrolling(options, "a", { health: 3 });
+    rememberScrolling(options, "b", { health: 7 });
+    rememberScrolling(options, "c", null);
+    expect(options.cypherOldValues).toEqual({ a: { health: 3 }, b: { health: 7 } });
+  });
+});
+
+describe("scrollingChanges", () => {
+  const full = { might: 8, speed: 5, intellect: 3, minor: 0, moderate: 0, major: 0 };
+
+  it("lists Pool then wound changes in order", () => {
+    expect(scrollingChanges(full, { ...full, might: 0, minor: 1 })).toEqual([
+      { key: "might", kind: "pool", delta: -8 },
+      { key: "minor", kind: "wound", delta: 1 }
+    ]);
+  });
+
+  it("gives several wounds and removals as one delta each", () => {
+    expect(scrollingChanges(full, { ...full, moderate: 2 })).toEqual([
+      { key: "moderate", kind: "wound", delta: 2 }
+    ]);
+    expect(scrollingChanges({ ...full, major: 1 }, full)).toEqual([
+      { key: "major", kind: "wound", delta: -1 }
+    ]);
+  });
+
+  it("reads NPC health", () => {
+    expect(scrollingChanges({ health: 9 }, { health: 6 })).toEqual([
+      { key: "health", kind: "health", delta: -3 }
+    ]);
+  });
+
+  it("reports only the values the update itself changed", () => {
+    const changed = { system: { pools: { speed: { value: 2 } } } };
+    expect(scrollingChanges(full, { ...full, might: 4, speed: 2 }, changed)).toEqual([
+      { key: "speed", kind: "pool", delta: -3 }
+    ]);
+    expect(scrollingChanges({ health: 9 }, { health: 6 }, { system: { level: 2 } })).toEqual([]);
+    expect(scrollingChanges({ health: 9 }, { health: 6 }, { system: { health: { value: 6 } } })).toEqual([
+      { key: "health", kind: "health", delta: -3 }
+    ]);
+  });
+
+  it("gives nothing without a change or without old values", () => {
+    expect(scrollingChanges(full, { ...full })).toEqual([]);
+    expect(scrollingChanges(undefined, full)).toEqual([]);
+    expect(scrollingChanges(full, null)).toEqual([]);
+  });
+});
+
+describe("scrollingVisible", () => {
+  const { NONE, CONTROL, OWNER_HOVER, HOVER, OWNER, ALWAYS } = DISPLAY_MODES;
+  it.each([
+    [ALWAYS, false, true],
+    [HOVER, false, true],
+    [OWNER, false, false],
+    [OWNER, true, true],
+    [OWNER_HOVER, false, false],
+    [OWNER_HOVER, true, true],
+    [CONTROL, false, false],
+    [CONTROL, true, true],
+    [NONE, true, false],
+    [NONE, false, false]
+  ])("mode %s, owner %s → %s", (mode, owner, expected) => {
+    expect(scrollingVisible({ mode, owner, visible: true, secret: false })).toBe(expected);
+  });
+
+  it("hides the text on a token this client can't see or a secret one", () => {
+    expect(scrollingVisible({ mode: ALWAYS, owner: true, visible: false, secret: false })).toBe(false);
+    expect(scrollingVisible({ mode: ALWAYS, owner: true, visible: true, secret: true })).toBe(false);
+  });
+});
+
+describe("scrollingDelays", () => {
+  it("spaces the lines of one update", () => {
+    expect(scrollingDelays(1000, 0, 3, 300)).toEqual({ delays: [0, 300, 600], nextFree: 1900 });
+  });
+
+  it("queues a second update's lines after the first one's on the same token", () => {
+    const first = scrollingDelays(1000, 0, 1, 300);
+    expect(first).toEqual({ delays: [0], nextFree: 1300 });
+    expect(scrollingDelays(1005, first.nextFree, 1, 300)).toEqual({ delays: [295], nextFree: 1600 });
+  });
+
+  it("starts at once when the token's queue is free", () => {
+    expect(scrollingDelays(5000, 1300, 2, 300)).toEqual({ delays: [0, 300], nextFree: 5600 });
   });
 });

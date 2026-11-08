@@ -563,6 +563,12 @@
       "Moderate": "Moderate",
       "Major": "Major"
     },
+    "ScrollingText": {
+      "Pool": "{sign}{amount} {pool}",
+      "Wound": "{sign}{severity} wound",
+      "WoundMany": "{sign}{severity} wound ×{count}",
+      "Health": "{sign}{amount} health"
+    },
     "Range": {
       "Immediate": "Immediate",
       "Short": "Short",
@@ -694,6 +700,10 @@
       "RulerRanges": {
         "Name": "Range categories on the ruler",
         "Hint": "Label and colour ruler distances as immediate, short, long, very long or beyond on scenes measured in feet or metres."
+      },
+      "ScrollingPoolText": {
+        "Name": "Scrolling text on tokens",
+        "Hint": "Show a short floating text over a token when its character's Might, Speed, Intellect or wounds change, or its NPC's health changes. The text follows the token's Display Bars option. Core's Scrolling Status Text setting turns it off for everyone."
       },
       "DesperateActions": {
         "Name": "Desperate Actions",

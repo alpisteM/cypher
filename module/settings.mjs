@@ -95,6 +95,14 @@ export function registerSettings() {
     type: new foundry.data.fields.BooleanField({ initial: true })
   });
 
+  game.settings.register(SYSTEM_ID, "scrollingPoolText", {
+    name: "CYPHER.Setting.ScrollingPoolText.Name",
+    hint: "CYPHER.Setting.ScrollingPoolText.Hint",
+    scope: "client",
+    config: true,
+    type: new foundry.data.fields.BooleanField({ initial: true })
+  });
+
   // Optional Action rule (p. 35), apart from the genre: the GM may use it in any game or one encounter.
   game.settings.register(SYSTEM_ID, "desperateActions", {
     name: "CYPHER.Setting.DesperateActions.Name",
@@ -209,4 +217,12 @@ export function showPoolRing() {
  */
 export function showRulerRanges() {
   return game.settings.get(SYSTEM_ID, "rulerRanges") === true;
+}
+
+/**
+ * Whether this user shows scrolling text over tokens when Pools, wounds or health change.
+ * @returns {boolean}
+ */
+export function showScrollingText() {
+  return game.settings.get(SYSTEM_ID, "scrollingPoolText") === true;
 }
