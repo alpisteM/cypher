@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   defeatedChange,
+  rememberDead,
   poolRingSegments,
   rangeCategory,
   rangeUnitSystem,
@@ -101,5 +102,16 @@ describe("defeatedChange", () => {
     expect(defeatedChange(true, true)).toBeNull();
     expect(defeatedChange(false, false)).toBeNull();
     expect(defeatedChange(undefined, true)).toBeNull();
+  });
+});
+
+describe("rememberDead", () => {
+  it("keeps each actor's state apart in one batch update", () => {
+    const options = {};
+    rememberDead(options, "a", true);
+    rememberDead(options, "b", false);
+    expect(defeatedChange(options.cypherWasDead.a, false)).toBe("unmark");
+    expect(defeatedChange(options.cypherWasDead.b, true)).toBe("mark");
+    expect(options.cypherWasDead.c).toBeUndefined();
   });
 });

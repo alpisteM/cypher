@@ -61,6 +61,20 @@ export function worstWound(track) {
 }
 
 /**
+ * Store whether an actor was dead before an update. The options object is shared by every document of a
+ * batch update, so the state is kept per actor id.
+ * @param {object} options  The update options.
+ * @param {string} id       The actor's id.
+ * @param {boolean} dead
+ * @returns {object}        The options.
+ */
+export function rememberDead(options, id, dead) {
+  options.cypherWasDead ??= {};
+  options.cypherWasDead[id] = !!dead;
+  return options;
+}
+
+/**
  * What the defeated automation does after an update.
  * @param {boolean|undefined} wasDead  Before the update; anything but a boolean means unknown.
  * @param {boolean} isDead             After the update.

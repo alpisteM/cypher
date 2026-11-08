@@ -8,7 +8,7 @@ import {
   renderRoutineCard
 } from "../chat.mjs";
 import { defenseApplication } from "../rules/automation.mjs";
-import { defeatedChange } from "../rules/canvas.mjs";
+import { defeatedChange, rememberDead } from "../rules/canvas.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import {
   canShieldBlock,
@@ -86,7 +86,7 @@ export default class CypherActor extends Actor {
    */
   async _preUpdate(changes, options, user) {
     if ((await super._preUpdate(changes, options, user)) === false) return false;
-    if (this.type === "character") options.cypherWasDead = this.system.dead;
+    if (this.type === "character") rememberDead(options, this.id, this.system.dead);
   }
 
   /** @override */
@@ -96,7 +96,7 @@ export default class CypherActor extends Actor {
     for (const token of this.getActiveTokens())
       token.renderFlags.set({ refreshBars: true, redrawEffects: true });
     if (game.users.activeGM?.isSelf && automation("markDefeated")) {
-      const change = defeatedChange(options.cypherWasDead, this.system.dead);
+      const change = defeatedChange(options.cypherWasDead?.[this.id], this.system.dead);
       if (change) this.#setDefeated(change === "mark");
     }
   }
