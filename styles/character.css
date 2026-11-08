@@ -789,15 +789,10 @@
       --pool-dark: var(--cy-intellect-dark);
     }
 
-    /* Drag source for a hotbar macro: a wrapper, since Firefox starts no drag from a button. */
-    .pool-roll-drag {
-      display: inline-block;
-      cursor: grab;
-    }
-
-    /* The label rolls; its d20 sits in the card's top-left corner. */
+    /* The label rolls (and drags to the hotbar); its d20 sits in the card's top-left corner. */
     .pool-roll {
       display: inline-block;
+      cursor: pointer;
       width: auto;
       height: auto;
       min-height: 0;
