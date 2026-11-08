@@ -26,6 +26,7 @@
       </li>
     {{/each}}
   </ul>
+  {{#if (or (not locked) artifacts.length)}}
   <ul class="item-list">
     {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
       label="CYPHER.Sheet.Artifacts"
@@ -55,4 +56,5 @@
       </li>
     {{/each}}
   </ul>
+  {{/if}}
 </section>
