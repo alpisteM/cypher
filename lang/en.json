@@ -1275,6 +1275,12 @@
       "ItemType": "Type",
       "NoMatch": "Nothing matches these filters."
     },
+    "Browser": {
+      "Filter": {
+        "CostPool": "Cost Pool",
+        "Shield": "Shield"
+      }
+    },
     "PartySheet": {
       "Title": "Party",
       "Tab": {
