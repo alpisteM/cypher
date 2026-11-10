@@ -1183,7 +1183,7 @@ export default class CypherActor extends Actor {
   }
 
   /**
-   * Take the free genre pick of a Real World character, which is a skill.
+   * Take a Real World character's free genre pick (a skill).
    * @param {string} name  The skill.
    * @returns {Promise<ChatMessage|null>}
    */
