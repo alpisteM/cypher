@@ -47,6 +47,34 @@ describe("parseDepletion", () => {
     }
   });
 
+  it("reads 1d00 as a d100", () => {
+    expect(parseDepletion("1 in 1d00")).toEqual({ min: 1, max: 1, die: "1d100" });
+    expect(parseDepletion("1–2 in 1d00")).toEqual({ min: 1, max: 2, die: "1d100" });
+  });
+
+  it("ignores a note after the die", () => {
+    expect(parseDepletion("1 in 1d20 (roll once a day)")).toEqual({ min: 1, max: 1, die: "1d20" });
+    expect(parseDepletion("1 in 1d20, a note in plain words")).toEqual({
+      min: 1,
+      max: 1,
+      die: "1d20"
+    });
+    expect(parseDepletion("1 in 1d6x")).toEqual({ never: true, unknown: true });
+  });
+
+  it("treats a dash with a note as never depleting", () => {
+    expect(parseDepletion("— (a note)")).toEqual({
+      never: true,
+      unknown: false
+    });
+  });
+
+  it("reads automatic as depleted after one use, with or without a note", () => {
+    expect(parseDepletion("Automatic")).toEqual({ automatic: true });
+    expect(parseDepletion("automatic (a note)")).toEqual({ automatic: true });
+    expect(parseDepletion("automatically")).toEqual({ never: true, unknown: true });
+  });
+
   it("flags unknown text as never depleting, without throwing", () => {
     expect(parseDepletion("sometimes")).toEqual({ never: true, unknown: true });
     expect(parseDepletion("3-1 in 1d6")).toEqual({ never: true, unknown: true });

@@ -45,9 +45,10 @@ const { renderTemplate } = foundry.applications.handlebars;
 /**
  * @typedef {object} DepletionCard  The `depletion` flag.
  * @property {string} item      The artifact's UUID.
- * @property {string} die       The depletion die, like "1d6".
- * @property {number} min
- * @property {number} max
+ * @property {string} [die]     The depletion die, like "1d6"; none when `automatic`.
+ * @property {number} [min]
+ * @property {number} [max]
+ * @property {boolean} [automatic]  Depleted by this use, with no roll (GM's Guide p. 130).
  * @property {number[]} dice    Every roll so far.
  * @property {boolean} depleted
  * @property {{die: number, by: string}[]} rerolls
@@ -113,7 +114,8 @@ export function renderRecoveryCard(card) {
 export async function renderArtifactCard(item, card) {
   const details = [];
   if (item.system.level) details.push(game.i18n.format("CYPHER.Card.Level", { level: item.system.level }));
-  if (card?.pending) details.push(game.i18n.format("CYPHER.Card.DepletionDie", { die: card.die }));
+  if (card?.automatic) details.push(game.i18n.localize("CYPHER.Card.DepletionAutomatic"));
+  else if (card?.pending) details.push(game.i18n.format("CYPHER.Card.DepletionDie", { die: card.die }));
   else if (card) {
     const { die } = rerollDepletion(card.dice, card);
     details.push(game.i18n.format("CYPHER.Card.DepletionRoll", { die: card.die, total: die }));
@@ -124,9 +126,13 @@ export async function renderArtifactCard(item, card) {
     details,
     rerolls: card?.rerolls ?? [],
     rollDepletion: !!card?.pending,
+    rollDepletionLabel: card?.automatic
+      ? "CYPHER.Card.Apply.MarkDepleted"
+      : "CYPHER.Card.Apply.RollDepletion",
     notDepleted: !!card && !card.pending && !card.depleted,
     lastUse: !!card?.depleted,
-    canReroll: !!card?.depleted,
+    // An automatic depletion has no die to reroll.
+    canReroll: !!card?.depleted && !card.automatic,
     description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description, {
       relativeTo: item,
       secrets: false
@@ -332,9 +338,9 @@ const ACTIONS = {
         const item = await fromUuid(card.item);
         if (!item) throw new Error("CYPHER.Warning.itemGone");
         const { card: next, roll } = await item.rollDepletion(card);
-        animateRoll(roll, message);
+        if (roll) animateRoll(roll, message);
         await message.update({
-          rolls: [roll],
+          ...(roll ? { rolls: [roll] } : {}),
           content: await renderArtifactCard(item, next),
           [`flags.${SYSTEM_ID}.depletion`]: next
         });
@@ -373,7 +379,9 @@ const ACTIONS = {
     collect: (_button, message) => rerollPayer(message),
     allowed(message, user, { payer }) {
       const card = message.getFlag(SYSTEM_ID, "depletion");
-      return !!card?.depleted && !!fromUuidSync(card.item) && owns(fromUuidSync(payer), user);
+      return (
+        !!card?.depleted && !card.automatic && !!fromUuidSync(card.item) && owns(fromUuidSync(payer), user)
+      );
     },
     local: (message, user) => message.isOwner && owns(cardActor(message), user),
     run(message, { payer: payerUuid }) {

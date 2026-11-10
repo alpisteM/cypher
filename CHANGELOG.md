@@ -23,6 +23,7 @@
 
 ### Fixed
 
+- Artifact depletion reads "1 in 1d00" as a d100, "automatic" as depleted by its first use (no roll and no reroll; Mark depleted on the card with upkeep off) and ignores a note after the die or the dash. Before, these never depleted and the sheet warned.
 - Pool and weight checkboxes in grant lists stay on one wrapping line under Foundry 14.370, which draws checkbox groups as a grid.
 - `link-foundry` and the icon test also find Foundry installed per user (`%LOCALAPPDATA%Programs`), or at `FOUNDRY_PATH`.
 - Running the creation wizard again replaces the items and background it added last time and puts back the skills it raised, instead of adding them twice.

@@ -155,8 +155,9 @@ export default class CypherItem extends Item {
 
   /**
    * Use an artifact: post the card, then roll its depletion die. A depleted result still works
-   * but is the last use, so the artifact is marked `depleted` (never deleted). An empty or
-   * unreadable depletion never depletes (INT-19); the item sheet warns about it.
+   * but is the last use, so the artifact is marked `depleted` (never deleted). An "automatic"
+   * depletion has no die: this use is the last (GM's Guide p. 130). An empty or unreadable depletion
+   * never depletes (INT-19); the item sheet warns about it.
    * @returns {Promise<ChatMessage|null>}
    */
   async #useArtifact() {
@@ -170,9 +171,9 @@ export default class CypherItem extends Item {
       ? null
       : {
           item: this.uuid,
-          die: depletion.die,
-          min: depletion.min,
-          max: depletion.max,
+          ...(depletion.automatic
+            ? { automatic: true }
+            : { die: depletion.die, min: depletion.min, max: depletion.max }),
           dice: [],
           depleted: false,
           rerolls: [],
@@ -184,19 +185,23 @@ export default class CypherItem extends Item {
     return ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
       content: await renderArtifactCard(this, card),
-      rolls: rolled ? [rolled.roll] : [],
-      sound: rolled ? CONFIG.sounds.dice : undefined,
+      rolls: rolled?.roll ? [rolled.roll] : [],
+      sound: rolled?.roll ? CONFIG.sounds.dice : undefined,
       flags: card ? { [SYSTEM_ID]: { depletion: card } } : {}
     });
   }
 
   /**
    * Roll an artifact's depletion die for a card. A depleted result still works but is the last use,
-   * so the artifact is marked `depleted` (never deleted).
+   * so the artifact is marked `depleted` (never deleted). An automatic depletion rolls nothing.
    * @param {object} card  The `depletion` flag, waiting for its roll.
-   * @returns {Promise<{card: object, roll: Roll}>}  The card with the roll, and the roll for the message.
+   * @returns {Promise<{card: object, roll: Roll|null}>}  The card with the roll, and the roll for the message.
    */
   async rollDepletion(card) {
+    if (card.automatic) {
+      await this.update({ "system.depleted": true });
+      return { card: { ...card, depleted: true, pending: false }, roll: null };
+    }
     const roll = await new Roll(card.die).evaluate();
     const depleted = isDepleted(roll.total, card);
     if (depleted) await this.update({ "system.depleted": true });
