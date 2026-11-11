@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CYPHER } from "../module/config.mjs";
 import {
   damageVehiclePart,
+  outOfControl,
   partState,
   stateChange,
   targetableParts,
@@ -150,5 +151,20 @@ describe("stateChange", () => {
   it("no change → null", () => {
     expect(stateChange("control", "intact", "damaged")).toBeNull();
     expect(stateChange("control", "broken", "broken")).toBeNull();
+  });
+});
+
+describe("outOfControl", () => {
+  const p = (kind, state) => ({ kind, state });
+  it("a broken body or power source loses control", () => {
+    expect(outOfControl("body", [p("body", "broken")])).toBe(true);
+    expect(outOfControl("power", [p("power", "broken"), p("body", "intact")])).toBe(true);
+  });
+  it("a broken control only once every control is down (INT-27)", () => {
+    expect(outOfControl("control", [p("control", "broken"), p("control", "intact")])).toBe(false);
+    expect(outOfControl("control", [p("control", "broken"), p("control", "destroyed")])).toBe(true);
+  });
+  it("other kinds never", () => {
+    expect(outOfControl("weapon", [p("weapon", "broken")])).toBe(false);
   });
 });

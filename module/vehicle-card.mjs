@@ -5,14 +5,12 @@
  */
 import RollRequest from "./applications/roll-request.mjs";
 import { registerCardActions } from "./chat.mjs";
+import { outOfControl } from "./rules/vehicle.mjs";
 import { SYSTEM_ID } from "./settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
 const TEMPLATE = "systems/cypher/templates/chat/vehicle-part.hbs";
-
-/** Kinds whose break can leave a moving vehicle out of control. */
-const OUT_OF_CONTROL = new Set(["body", "control", "power"]);
 
 /**
  * The localized hint for a part kind in a state. A destroyed part without its own text reads as broken.
@@ -67,7 +65,8 @@ export async function postVehiclePartCard(actor, part, change) {
       state: t(`CYPHER.Vehicle.State.${state}`)
     }),
     hint: partHint(kind, state),
-    outOfControl: state === "broken" && OUT_OF_CONTROL.has(kind) ? t("CYPHER.Vehicle.OutOfControl") : "",
+    outOfControl:
+      state === "broken" && outOfControl(kind, actor.system.parts) ? t("CYPHER.Vehicle.OutOfControl") : "",
     mightRoll: change.mightRoll
   });
   return ChatMessage.implementation.create({

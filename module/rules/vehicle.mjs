@@ -101,3 +101,15 @@ export function stateChange(kind, before, after) {
   const mightRoll = after === "broken" && (kind === "body" || kind === "weapon");
   return { hint: `${kind}.${after}`, mightRoll };
 }
+
+/**
+ * Whether breaking a part of this kind leaves a moving vehicle out of control: a body or power source
+ * always, a control only once every control part is broken or destroyed (INT-27).
+ * @param {string} kind
+ * @param {Array<{kind: string, state: string}>} parts  The vehicle's parts after the hit.
+ * @returns {boolean}
+ */
+export function outOfControl(kind, parts = []) {
+  if (kind === "body" || kind === "power") return true;
+  return kind === "control" && vehicleStatus(parts).includes("controlLost");
+}
