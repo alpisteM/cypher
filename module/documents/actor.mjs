@@ -18,6 +18,8 @@ import {
   shouldSnapshot
 } from "../rules/canvas.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
+import { damageVehiclePart, stateChange, targetableParts } from "../rules/vehicle.mjs";
+import { postVehiclePartCard } from "../vehicle-card.mjs";
 import { canShieldBlock, damageNPC, damageObject, defenseSkill, shieldTakesWound } from "../rules/combat.mjs";
 import {
   nextRecovery,
@@ -911,10 +913,12 @@ export default class CypherActor extends Actor {
    * @param {number} amount
    * @param {object} [options]
    * @param {string} [options.stat]              Pool to damage (characters).
-   * @param {boolean} [options.ignoreArmor=false] For NPCs.
+   * @param {boolean} [options.ignoreArmor=false] For NPCs and vehicles.
+   * @param {string} [options.partId]            Vehicles: the part hit (default: the first body that can be hit).
    * @returns {Promise<object>}  What happened: the rule helper's result.
    */
-  async applyDamage(amount, { stat, ignoreArmor = false } = {}) {
+  async applyDamage(amount, { stat, ignoreArmor = false, partId } = {}) {
+    if (this.type === "vehicle") return this.#damageVehicle(amount, { partId, ignoreArmor });
     if (this.type === "npc" && this.system.object) {
       const { level, originalLevel, excess } = this.system;
       const result = damageObject({ level, originalLevel, excess }, amount);
@@ -934,6 +938,44 @@ export default class CypherActor extends Actor {
     const result = damagePool(this.system.pools[stat].value, amount);
     await this.update({ [`system.pools.${stat}.value`]: result.value });
     if (result.wound) await this.takeWound(result.wound);
+    return result;
+  }
+
+  /**
+   * Damage one part of a vehicle: vehicle Armor first, then the part's level (INT-26). Only the
+   * shields can be hit while one stands (INT-27). A part that becomes broken or destroyed posts its card.
+   * @param {number} amount
+   * @param {object} options
+   * @param {string} [options.partId]
+   * @param {boolean} [options.ignoreArmor]
+   * @returns {Promise<object|null>}  `{name, part, taken, current, state, broken, destroyed}`, or null.
+   */
+  async #damageVehicle(amount, { partId, ignoreArmor }) {
+    const parts = this.system.parts;
+    const open = targetableParts(parts);
+    const part = partId ? open.find(p => p.id === partId) : (open.find(p => p.kind === "body") ?? open[0]);
+    if (!part) {
+      ui.notifications.warn(game.i18n.format("CYPHER.Warning.vehicleNoPart", { name: this.name }));
+      return null;
+    }
+    const hit = damageVehiclePart(part, amount, { armor: this.system.armor, ignoreArmor });
+    const name = part.name || game.i18n.localize(CONFIG.CYPHER.vehicleParts[part.kind]);
+    const result = {
+      name: this.name,
+      part: name,
+      taken: hit.taken,
+      current: hit.current,
+      state: hit.after,
+      broken: hit.after === "broken",
+      destroyed: hit.after === "destroyed"
+    };
+    if (hit.lost === part.lost && hit.excess === part.excess) return result;
+    const source = this.system
+      .toObject()
+      .parts.map(p => (p.id === part.id ? { ...p, lost: hit.lost, excess: hit.excess } : p));
+    await this.update({ "system.parts": source });
+    const change = stateChange(part.kind, hit.before, hit.after);
+    if (change) await postVehiclePartCard(this, { ...part, name }, change);
     return result;
   }
 

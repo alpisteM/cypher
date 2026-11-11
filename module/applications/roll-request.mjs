@@ -34,16 +34,21 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
   /** UUIDs of the characters marked on the Party Sheet for this opening. */
   #marked = [];
 
+  /** Values to start the form with for this opening only (e.g. a vehicle's Might roll). */
+  #preset = null;
+
   /**
    * Open the window (GM only).
    * @param {object} [options]
    * @param {string[]} [options.actorUuids]     Characters to start checked instead of the selected tokens.
+   * @param {object} [options.preset]           Starting values: `{label, difficulty, hazard: {stat, wound}}`.
    * @returns {RollRequest|null}
    */
-  static open({ actorUuids = [] } = {}) {
+  static open({ actorUuids = [], preset = null } = {}) {
     if (!game.user.isGM) return null;
     const app = foundry.applications.instances.get("cypher-roll-request") ?? new this();
     app.#marked = actorUuids;
+    app.#preset = preset;
     app.render({ force: true });
     return app;
   }
@@ -69,7 +74,12 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     this.#target = target?.type === "npc" ? { uuid: target.uuid, name: target.name } : null;
     context.who = this.#who;
     context.target = this.#target;
-    const difficulty = requestDifficulty(this.#target ? target.system.level : undefined);
+    // A preset is used for one render: a later re-open starts clean.
+    const preset = this.#preset;
+    this.#preset = null;
+    context.preset = preset;
+    const difficulty =
+      preset?.difficulty ?? requestDifficulty(this.#target ? target.system.level : undefined);
     const t = key => game.i18n.localize(key);
     context.difficulties = Object.entries(CYPHER.difficulties).map(([level, label]) => ({
       level,
@@ -79,14 +89,15 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     const stats = Object.entries(CYPHER.stats).map(([key, label]) => ({ key, label: t(label) }));
     context.stats = stats.map(stat => ({ ...stat, checked: stat.key === "might" }));
     context.poolStats = context.stats;
-    context.defenses = [
-      { key: "", label: t("CYPHER.RollRequest.BlockOrDodge"), checked: true, class: "" },
-      ...stats
-    ];
+    const defense = preset?.hazard?.stat ?? "";
+    context.defenses = [{ key: "", label: t("CYPHER.RollRequest.BlockOrDodge"), class: "" }, ...stats].map(
+      entry => ({ ...entry, checked: entry.key === defense })
+    );
+    const wound = preset?.hazard?.wound ?? "";
     context.wounds = [
-      { key: "", label: t("CYPHER.RollRequest.NoWound"), checked: true },
-      ...Object.entries(CYPHER.wounds).map(([key, wound]) => ({ key, label: t(wound.label) }))
-    ];
+      { key: "", label: t("CYPHER.RollRequest.NoWound") },
+      ...Object.entries(CYPHER.wounds).map(([key, entry]) => ({ key, label: t(entry.label) }))
+    ].map(entry => ({ ...entry, checked: entry.key === wound }));
     context.visibilities = [
       { key: "visible", icon: "fa-solid fa-eye", label: t("CYPHER.RollRequest.Visible"), checked: true },
       { key: "hint", icon: "fa-solid fa-comment-dots", label: t("CYPHER.RollRequest.Hint") },

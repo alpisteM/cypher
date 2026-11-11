@@ -18,6 +18,7 @@ import { dropFromParties, ensureParty, migratePartyIcon, openParty } from "./mod
 import { migratePartyInventory, registerPartyAwards } from "./module/party-awards.mjs";
 import { registerRerollCards } from "./module/reroll-cards.mjs";
 import { registerRollRequestCard } from "./module/roll-request-card.mjs";
+import { registerVehicleCard } from "./module/vehicle-card.mjs";
 import TaskRoll from "./module/rolls/task-roll.mjs";
 import * as advancement from "./module/rules/advancement.mjs";
 import * as combat from "./module/rules/combat.mjs";
@@ -61,6 +62,7 @@ Hooks.once("init", () => {
   registerCanvas();
   registerChat();
   registerRollRequestCard();
+  registerVehicleCard();
   registerPartyAwards();
   registerRerollCards();
   registerDefaultScene();
@@ -124,6 +126,13 @@ Hooks.on("createActor", (actor, options, userId) => {
 Hooks.on("preCreateToken", document => {
   if (game.actors.get(document.actorId)?.type !== "party") return;
   ui.notifications.warn("CYPHER.PartySheet.NoToken", { localize: true });
+  return false;
+});
+
+/** A vehicle takes no turns: its driver and crew act on their own. */
+Hooks.on("preCreateCombatant", combatant => {
+  if (combatant.actor?.type !== "vehicle") return;
+  ui.notifications.info("CYPHER.Notify.VehicleNoCombat", { localize: true });
   return false;
 });
 

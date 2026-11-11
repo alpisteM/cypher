@@ -1085,7 +1085,8 @@
       "alreadyDefended": "That character already defended against this attack.",
       "alreadyAnswered": "This character has already answered.",
       "taskCardMissing": "The task card of {name} was deleted. Reset the row to ask again.",
-      "noShield": "Your character has no equipped, unbroken shield."
+      "noShield": "Your character has no equipped, unbroken shield.",
+      "vehicleNoPart": "{name} has no part that can take this damage."
     },
     "Notify": {
       "Dead": "{name} has taken their last major wound.",
@@ -1097,7 +1098,11 @@
       "DamageDestroyed": "{name} takes {taken} damage and is destroyed.",
       "DamagePool": "{name} takes damage to {stat} (Pool {value}).",
       "DamagePoolWound": "{name} takes damage to {stat} (Pool {value}) and a {wound} wound.",
-      "Rerolled": "Rerolled a {die}; keeping {kept}."
+      "Rerolled": "Rerolled a {die}; keeping {kept}.",
+      "VehicleNoCombat": "Vehicles don't take turns in combat: add the driver and crew instead.",
+      "DamageVehiclePart": "{name}, {part}: {taken} damage (level {current}).",
+      "DamageVehicleBroken": "{name}, {part}: {taken} damage, broken.",
+      "DamageVehicleDestroyed": "{name}, {part}: {taken} damage, destroyed."
     },
     "Sheet": {
       "ApplyBenefits": "Apply benefits: {name}",
@@ -1756,7 +1761,43 @@
         "damaged": "Damaged",
         "broken": "Broken",
         "destroyed": "Destroyed"
-      }
+      },
+      "Hint": {
+        "body": {
+          "broken": "Inoperable; out of control if it was moving. Everyone inside rolls Might, difficulty 5: a moderate wound on a failure, a minor wound on a success (apply the wounds by hand).",
+          "destroyed": "If this was the last body part, the vehicle is destroyed and everyone inside takes a major wound (by hand). A destroyed body part may leave the vehicle inoperable anyway: GM's call."
+        },
+        "control": {
+          "broken": "With every control part down: out of control, no maneuvers, no defense rolls. With some control parts left: control hindered by two steps."
+        },
+        "power": {
+          "broken": "The vehicle cannot move; out of control if it was moving."
+        },
+        "computer": {
+          "broken": "This computer's function is lost."
+        },
+        "weapon": {
+          "broken": "Cannot be used. An exposed gunner rolls Might, difficulty 5: a moderate wound on a failure, a minor wound on a success (by hand)."
+        },
+        "shields": {
+          "broken": "The other parts can now be attacked."
+        }
+      },
+      "Status": {
+        "bodyBroken": "Body broken: inoperable",
+        "destroyed": "Vehicle destroyed",
+        "controlLost": "Control lost: no maneuvers or defense rolls",
+        "controlHindered": "Control hindered by two steps",
+        "powerBroken": "Power source broken: cannot move",
+        "computerBroken": "A computer's function is lost",
+        "weaponBroken": "A weapon cannot be used",
+        "shieldsDown": "Shields down: other parts open to attack"
+      },
+      "OutOfControl": "If it was moving, it is out of control: the driver has one chance, on their next action, to regain control (difficulty 6).",
+      "RequestMight": "Request Might roll",
+      "MightRollLabel": "{vehicle}: {part} broken, Might roll",
+      "CardTitle": "{vehicle}: {part}",
+      "CardState": "{kind}, now {state}"
     }
   }
 }

@@ -1,0 +1,14 @@
+<div class="cypher cypher-card cypher-vehicle-part">
+  <div class="cypher-card-title"><i class="fa-solid fa-car-burst" inert></i> {{title}}</div>
+  <p class="cypher-vehicle-state" data-state="{{state}}">{{stateLine}}</p>
+  <p>{{hint}}</p>
+  {{#if outOfControl}}<p class="hint">{{outOfControl}}</p>{{/if}}
+  {{#if mightRoll}}
+    <div class="cypher-card-buttons">
+      <button type="button" class="cy-button" data-card-action="vehicleMightRoll" data-visible="gm">
+        <i class="fa-solid fa-dice-d20" inert></i>
+        {{localize "CYPHER.Vehicle.RequestMight"}}
+      </button>
+    </div>
+  {{/if}}
+</div>

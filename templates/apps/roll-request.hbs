@@ -10,7 +10,7 @@
   </div>
   <div class="rr-field">
     <label class="rr-name" for="roll-request-label">{{localize "CYPHER.RollRequest.Label"}}</label>
-    <input id="roll-request-label" type="text" name="label" />
+    <input id="roll-request-label" type="text" name="label" value="{{preset.label}}" />
   </div>
   <div class="rr-field pool-row">
     <span class="rr-name" id="rr-stat">{{localize "CYPHER.Task.Stat"}}</span>
@@ -70,7 +70,7 @@
         <strong>{{localize "CYPHER.RollRequest.Hazard"}}</strong>
         <small>{{localize "CYPHER.RollRequest.HazardHint"}}</small>
       </span>
-      <input type="checkbox" name="hazard" role="switch" />
+      <input type="checkbox" name="hazard" role="switch" {{checked preset.hazard}} />
       <span class="rr-switch-track" inert></span>
     </label>
     <div class="rr-fold" hidden>
