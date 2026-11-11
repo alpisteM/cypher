@@ -491,12 +491,24 @@ export default class CharacterSheet extends CypherActorSheet {
         role: other.getFlag(SYSTEM_ID, "focusRole") ?? null
       }))
     ).map(entry => entry.item);
-    const timing = kind === "focus" && needsTimingWarning("switch", this.actor.pendingAbilities.focus);
+    // Shown in the dialog only while Switch focus or Additional is selected.
+    const timing = kind === "focus" && this.actor.pendingAbilities.focus < 1;
     const result = await DialogV2.input({
       window: { title: "CYPHER.Sheet.ChangeSentence", icon: "fa-solid fa-right-left" },
       classes: ["cypher", "themed", "theme-dark", "sentence-change"],
       position: { width: 480 },
       content: this.#changeContent(item, modes, targets, timing),
+      // The timing warning only concerns Switch focus and Additional, not Replace.
+      render: (_event, dialog) => {
+        const warning = dialog.element.querySelector(".change-timing");
+        if (!warning) return;
+        const show = () => {
+          const mode = dialog.element.querySelector("input[name=mode]:checked")?.value;
+          warning.style.display = needsTimingWarning(mode, 0) ? "" : "none";
+        };
+        dialog.element.querySelector(".change-modes").addEventListener("change", show);
+        show();
+      },
       ok: { label: "CYPHER.Choice.Apply", icon: "fa-solid fa-check" }
     });
     if (!result) return null;
@@ -541,7 +553,9 @@ export default class CharacterSheet extends CypherActorSheet {
         return `<li>${esc(other.name)}${granted.length ? `<ul>${granted.join("")}</ul>` : ""}</li>`;
       })
       .join("");
-    const warning = timing ? `<p class="notification warning">${t("CYPHER.Warning.changeTiming")}</p>` : "";
+    const warning = timing
+      ? `<p class="notification warning change-timing">${t("CYPHER.Warning.changeTiming")}</p>`
+      : "";
     return `<p>${t("CYPHER.Sheet.ChangeSentenceHint", { name: esc(item.name), type })}</p>
       <fieldset class="change-modes">${radios}</fieldset>
       ${select}

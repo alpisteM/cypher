@@ -18,6 +18,7 @@
 - An NPC at 0 health gets the core Dead status, removed when healed.
 - Group GM intrusion from the Party sheet: each character picked gets 1 XP and shares none.
 - Artifacts have a Form line and a Level formula (such as `1d6 + 2`), shown in place of the level until the GM fixes it with the GM-only **Roll level** button (a whispered roll); the description is labelled Effect on artifacts.
+- Dropping a descriptor or focus on a character that already has one offers **Replace**, **Additional** and, for a focus, **Switch focus**: a switched focus stays as a former focus with its abilities, the new one offers lower-tier abilities; an additional focus takes two tier 1 abilities and later picks may come from either focus. The sentence lists every active focus.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed

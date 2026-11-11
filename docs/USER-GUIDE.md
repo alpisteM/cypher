@@ -63,6 +63,8 @@ Creating a character opens the **creation wizard** (it can be reopened from the 
 
 The sentence is "I am a/an [descriptor] [species] [type] who [focus]". Dropping a descriptor, species, type or focus on the sheet replaces the previous one, applies its benefits (Pool bonuses, Edge, skills, abilities, wounds) and reverses them exactly if you remove it.
 
+A character can also be started above tier 1: create it at tier 1, award the XP and buy the advancements. For a character who begins with no type or focus at all, create a Real World character (a profession) and later drop a type, and then a focus, on the sheet.
+
 ### The sheet
 
 - **Header:** portrait, name, sentence, Tier, Effort, XP, and the **Play / Edit** toggle.
@@ -143,6 +145,13 @@ Hiding is a courtesy: the data is in the message, so a curious player could read
 ## Advancement and arcs
 
 - Four advancements per tier, 4 XP each: capabilities, perfection, effort, skill (and one "Other"). The **Buy** buttons open a dialog; each purchase posts a short progress card. After four the character advances a tier (with Advance tier off, through **Advance to tier N**; nothing more can be bought until then), receives resource points and picks up free focus and genre abilities (shown as pending until chosen).
+- **Changing the sentence in play.** Dropping a descriptor or focus on a character that already has one asks how it joins:
+  - **Replace** (the default) swaps it for the one held and takes back what that one gave. Use it to correct a choice, or to switch descriptor.
+  - **Switch focus** keeps the old focus as a _former focus_: its abilities stay, marked "Former focus" on the Abilities tab, and it leaves the sentence. The new focus offers one ability of a tier lower than the character's now, and its later picks (a new tier's free pick or "Other → Focus") also stay below the character's tier.
+  - **Additional** keeps the one held. An additional descriptor brings its usual benefits; an additional focus asks for two of its tier 1 abilities and joins the sentence ("who X and Y"). Later focus picks may come from either focus.
+  - A switch or an additional focus takes the place of the tier's free focus pick if one is waiting; if none is, the dialog warns (these changes normally come on reaching a new tier) and lets you go on. With **Apply character options** off the mode is kept on the item until **Apply benefits**.
+  - A switched or additional focus's extra equipment is not added: give it by hand. The game's guidance on what such a change is worth in XP is advice for the GM; the sheet charges nothing.
+- **Physical transformations** and similar story rewards have no feature: add the ability, or an Active Effect, by hand. As a rough guide, a small change is worth about one advancement (4 XP) and a large one about a tier.
 - **Character arcs:** the first is free, further ones cost 1 XP. The GM moves an arc through step, climax and resolution; the player can start or abandon an arc.
 
 ## Party
