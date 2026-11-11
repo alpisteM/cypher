@@ -19,6 +19,7 @@
 - Group GM intrusion from the Party sheet: each character picked gets 1 XP and shares none.
 - Artifacts have a Form line and a Level formula (such as `1d6 + 2`), shown in place of the level until the GM fixes it with the GM-only **Roll level** button (a whispered roll); the description is labelled Effect on artifacts.
 - Dropping a descriptor or focus on a character that already has one offers **Replace**, **Additional** and, for a focus, **Switch focus**: a switched focus stays as a former focus with its abilities, the new one offers lower-tier abilities; an additional focus takes two tier 1 abilities and later picks may come from either focus. The sentence lists every active focus.
+- **Vehicle** actor: a level, an optional Armor and parts (body, control, power source, computer, weapon, shields), each damaged as an object after the vehicle's Armor, with only the shields open to attack while one stands. A broken or destroyed part posts a card with what it means; a broken body or weapon offers the GM a roll request preset to a Might hazard (difficulty 5, moderate wound). The sheet groups the parts by kind with steppers, hints, a status line and a folding reference of the maneuver difficulties. The task card's Apply damage works on vehicle tokens; vehicles are kept out of the combat tracker.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed
