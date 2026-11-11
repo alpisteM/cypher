@@ -2,6 +2,12 @@ import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
 import { artifactLevelText } from "../../rules/artifact.mjs";
 import { armorEffects } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
+import {
+  FOCUS_ROLES,
+  changeModes,
+  needsTimingWarning,
+  replaceTargets
+} from "../../rules/sentence-change.mjs";
 import { rallyCost, recoveryFormula, restChoice, unusedRecoveries } from "../../rules/recovery.mjs";
 import { SENTENCE_TYPES, grantedItems } from "../../documents/sentence.mjs";
 import {
@@ -427,37 +433,120 @@ export default class CharacterSheet extends CypherActorSheet {
   }
 
   /**
-   * Dropping a descriptor, species, type or focus adds it with its benefits, replacing the one the
-   * character already had (a species with a second descriptor makes room for two descriptors).
+   * Dropping a descriptor, species, type or focus adds it with its benefits. When the character
+   * already has that part, the player chooses how it joins (GM's Guide p. 42–43): Replace (today's
+   * swap), Switch focus (the old focus stays as a former focus) or Additional.
    * @override
    */
   async _onDropItem(event, item) {
     if (!SENTENCE_TYPES.includes(item.type) || item.parent === this.actor)
       return super._onDropItem(event, item);
     if (!this.actor.isOwner) return null;
-    const replaced = this.#replacedBy(item);
-    if (replaced.length && !(await this.#confirmReplace(replaced))) return null;
-    // Apply character options off: only the item is added; Apply benefits on the sheet does the rest.
+    const change = await this.#chooseChange(item);
+    if (!change) return null;
+    // Apply character options off: only the item is added; Apply benefits on the sheet does the rest
+    // with the same mode, which the item records.
     if (!automation("characterOptions")) {
-      for (const old of replaced) await this.actor.removeSentenceItem(old);
-      return this.actor.addSentenceItem(item);
+      await this.#makeRoom(change);
+      return this.actor.addSentenceItem(item, change.mode);
     }
-    const choices = await sentenceChoices(this.actor, item);
+    const choices = await sentenceChoices(this.actor, item, change.mode);
     if (!choices) return null;
-    for (const old of replaced) await this.actor.removeSentenceItem(old);
-    return this.actor.applySentenceItem(item, choices);
+    await this.#makeRoom(change);
+    return this.actor.applySentenceItem(item, choices, change.mode);
   }
 
   /**
-   * The sentence items a new one replaces.
-   * @param {Item} item
-   * @returns {Item[]}
+   * Take away what a Replace swaps out, or mark the focus a Switch leaves behind.
+   * @param {{mode: string, targets: Item[]}} change
    */
-  #replacedBy(item) {
-    const same = this.actor.itemTypes[item.type];
-    if (item.type !== "descriptor" || !this.actor.system.sentence.species?.system.secondDescriptor)
-      return same;
-    return same.length < 2 ? [] : same.slice(1);
+  async #makeRoom({ mode, targets }) {
+    if (mode === "replace") for (const old of targets) await this.actor.removeSentenceItem(old);
+    if (mode === "switch")
+      for (const old of targets) await old.setFlag(SYSTEM_ID, "focusRole", FOCUS_ROLES.former);
+  }
+
+  /**
+   * How a dropped sentence item joins the character. A species or type replaces the one held, after a
+   * confirmation; a descriptor or focus offers the modes of `changeModes`.
+   * @param {Item} item
+   * @returns {Promise<{mode: string, targets: Item[]}|null>}  null if cancelled.
+   */
+  async #chooseChange(item) {
+    const kind = item.type;
+    if (kind !== "descriptor" && kind !== "focus") {
+      const held = this.actor.itemTypes[kind];
+      if (!held.length) return { mode: "new", targets: [] };
+      return (await this.#confirmReplace(held)) ? { mode: "replace", targets: held } : null;
+    }
+    const { sentence } = this.actor.system;
+    const held = kind === "focus" ? sentence.foci : sentence.descriptors;
+    const expected = kind === "descriptor" && sentence.species?.system.secondDescriptor ? 2 : 1;
+    const modes = changeModes(kind, held.length, expected);
+    if (!modes.length) return { mode: "new", targets: [] };
+    const targets = replaceTargets(
+      kind,
+      this.actor.itemTypes[kind].map(other => ({
+        item: other,
+        role: other.getFlag(SYSTEM_ID, "focusRole") ?? null
+      }))
+    ).map(entry => entry.item);
+    const timing = kind === "focus" && needsTimingWarning("switch", this.actor.pendingAbilities.focus);
+    const result = await DialogV2.input({
+      window: { title: "CYPHER.Sheet.ChangeSentence", icon: "fa-solid fa-right-left" },
+      classes: ["cypher", "themed", "theme-dark", "sentence-change"],
+      position: { width: 480 },
+      content: this.#changeContent(item, modes, targets, timing),
+      ok: { label: "CYPHER.Choice.Apply", icon: "fa-solid fa-check" }
+    });
+    if (!result) return null;
+    const mode = modes.includes(result.mode) ? result.mode : "replace";
+    if (mode === "additional") return { mode, targets: [] };
+    const target = targets.find(other => other.id === result.target) ?? targets[0];
+    return { mode, targets: target ? [target] : [] };
+  }
+
+  /**
+   * The mode dialog: one radio per mode (Replace checked), the target when several are held, what
+   * Replace takes away, and the timing warning.
+   * @param {Item} item
+   * @param {string[]} modes
+   * @param {Item[]} targets
+   * @param {boolean} timing
+   * @returns {string}
+   */
+  #changeContent(item, modes, targets, timing) {
+    const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+    const esc = foundry.utils.escapeHTML;
+    const type = t(`TYPES.Item.${item.type}`);
+    const radios = modes
+      .map(mode => {
+        const hint = mode === "additional" && item.type === "focus" ? "focusHint" : "hint";
+        return `<label class="change-mode">
+          <input type="radio" name="mode" value="${mode}"${mode === "replace" ? " checked" : ""} />
+          <span><strong>${t(`CYPHER.Sheet.ChangeMode.${mode}.label`)}</strong>
+          <span class="hint">${t(`CYPHER.Sheet.ChangeMode.${mode}.${hint}`)}</span></span>
+        </label>`;
+      })
+      .join("");
+    const select =
+      targets.length > 1
+        ? `<div class="form-group"><label>${t("CYPHER.Sheet.ChangeTarget")}</label><div class="form-fields">
+            <select name="target">${targets.map(other => `<option value="${other.id}">${esc(other.name)}</option>`).join("")}</select>
+          </div></div>`
+        : "";
+    const removed = targets
+      .map(other => {
+        const granted = grantedItems(this.actor, other).map(entry => `<li>${esc(entry.name)}</li>`);
+        return `<li>${esc(other.name)}${granted.length ? `<ul>${granted.join("")}</ul>` : ""}</li>`;
+      })
+      .join("");
+    const warning = timing ? `<p class="notification warning">${t("CYPHER.Warning.changeTiming")}</p>` : "";
+    return `<p>${t("CYPHER.Sheet.ChangeSentenceHint", { name: esc(item.name), type })}</p>
+      <fieldset class="change-modes">${radios}</fieldset>
+      ${select}
+      <p class="hint">${t("CYPHER.Sheet.ReplaceSentenceHint")}</p><ul>${removed}</ul>
+      ${warning}`;
   }
 
   /**

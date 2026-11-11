@@ -1224,6 +1224,20 @@
     max-height: 50vh;
     overflow-y: auto;
   }
+  /* Replace / Switch focus / Additional when a sentence item is dropped. */
+  .application.cypher.sentence-change .change-modes {
+    display: grid;
+    gap: 0.4rem;
+    .change-mode {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      .hint {
+        display: block;
+        margin: 0.1rem 0 0;
+      }
+    }
+  }
 
   /* ---- Character creator ---- */
   .application.cypher.character-creator {

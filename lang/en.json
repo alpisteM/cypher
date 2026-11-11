@@ -1038,6 +1038,7 @@
       "arcState": "The arc can't do that now.",
       "abilityTier": "That ability is above the character's tier.",
       "noFocus": "The character has no focus.",
+      "changeTiming": "No free focus pick is waiting. Switching or adding a focus is normally done on reaching a new tier.",
       "skillMaxed": "That skill is already specialized; only an ability can make it expert.",
       "npcOnly": "Only an NPC that isn't an object can attack.",
       "unknownAttack": "That attack no longer exists.",
@@ -1170,6 +1171,24 @@
       "UseCypherConfirmKeep": "Use {name}? The card offers to remove it once used up.",
       "And": "and",
       "ReplaceSentence": "Replace",
+      "ChangeSentence": "Change the character sentence",
+      "ChangeSentenceHint": "{name} joins a character that already has a {type}. Choose how:",
+      "ChangeTarget": "Which one",
+      "ChangeMode": {
+        "replace": {
+          "label": "Replace",
+          "hint": "Swap it for the one held and take back everything that one gave. Use it to correct a choice or to switch descriptor."
+        },
+        "switch": {
+          "label": "Switch focus",
+          "hint": "The old focus stays as a former focus, with its abilities. The new focus offers one ability of a tier lower than the character's."
+        },
+        "additional": {
+          "label": "Additional",
+          "hint": "Keep the one held and add this one with its usual benefits.",
+          "focusHint": "Keep the focus held and add this one: choose two of its tier 1 abilities. Later focus picks may come from either focus."
+        }
+      },
       "ReplaceSentenceHint": "This replaces the following, and takes back what they gave the character:",
       "RemoveSentence": "Remove",
       "RemoveSentenceHint": "Remove {name} and take back what it gave the character, including:",

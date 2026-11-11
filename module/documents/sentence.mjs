@@ -4,6 +4,7 @@
  * records what it added so that replacing it can take exactly that away again.
  */
 import { lowerSkillLevel, poolChoiceBonuses, raiseSkillLevel } from "../rules/creation.mjs";
+import { FOCUS_ROLES } from "../rules/sentence-change.mjs";
 import { SYSTEM_ID } from "../settings.mjs";
 
 /** Item types that make up the character sentence. */
@@ -15,6 +16,13 @@ export const SENTENCE_TYPES = ["descriptor", "species", "type", "focus"];
  * @property {string[]} [pools]       Stat for each Pool bonus of the player's choice.
  * @property {string[]} [skills]      Skill chosen for each training entry with several choices.
  * @property {string[]} [focusPicks]  UUIDs of the focus abilities chosen.
+ */
+
+/**
+ * How a sentence item joins a character that already has one of its kind (GM's Guide p. 42–43):
+ * "new" (nothing held), "replace" (correcting a choice or switching descriptor), "switch" (switch
+ * focus: the old one stays as a former focus) or "additional" (a second descriptor or focus).
+ * @typedef {"new"|"replace"|"switch"|"additional"} ChangeMode
  */
 
 /**
@@ -31,25 +39,33 @@ export const SENTENCE_TYPES = ["descriptor", "species", "type", "focus"];
  * @param {Actor} actor
  * @param {Item} source            The item to copy, from a compendium, the world or another actor.
  * @param {SentenceChoices} [choices]
+ * @param {ChangeMode} [mode="new"]
  * @returns {Promise<Item|null>}   The embedded sentence item.
  */
-export async function applySentenceItem(actor, source, choices = {}) {
-  const item = await addSentenceItem(actor, source);
+export async function applySentenceItem(actor, source, choices = {}, mode = "new") {
+  const item = await addSentenceItem(actor, source, mode);
   return item && applySentenceBenefits(actor, item, choices);
 }
 
 /**
  * Add a sentence item to a character without its benefits (Apply character options off). It shows
- * Apply benefits on the sheet until they are applied.
+ * Apply benefits on the sheet until they are applied. A switch or an additional item records its mode
+ * until its benefits are applied (the focus picks depend on it); a switched-to focus keeps its role.
  * @param {Actor} actor
  * @param {Item} source  The item to copy.
+ * @param {ChangeMode} [mode="new"]
  * @returns {Promise<Item|null>}  The embedded sentence item.
  */
-export async function addSentenceItem(actor, source) {
+export async function addSentenceItem(actor, source, mode = "new") {
   const data = source.toObject();
   delete data._id;
   foundry.utils.setProperty(data, "_stats.compendiumSource", source.uuid);
-  if (data.flags?.[SYSTEM_ID]) delete data.flags[SYSTEM_ID].applied;
+  const flags = data.flags?.[SYSTEM_ID];
+  if (flags) for (const key of ["applied", "changeMode", "focusRole"]) delete flags[key];
+  if (mode === "switch" || mode === "additional")
+    foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.changeMode`, mode);
+  if (mode === "switch" && data.type === "focus")
+    foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.focusRole`, FOCUS_ROLES.switched);
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
   return item ?? null;
 }
@@ -149,7 +165,16 @@ async function applyOnce(actor, item, choices) {
   if (!foundry.utils.isEmpty(update)) await actor.update(update);
   if (skillUpdates.length) await actor.updateEmbeddedDocuments("Item", skillUpdates);
   if (granted.length) await actor.createEmbeddedDocuments("Item", granted);
+  // A switched-to or additional focus takes the place of the tier's free focus pick, if one waits.
+  // Its additional equipment is not granted: the GM adds it by hand (INT-25).
+  const mode = item.getFlag(SYSTEM_ID, "changeMode");
+  if (item.type === "focus" && (mode === "switch" || mode === "additional")) {
+    const pending = actor.getFlag(SYSTEM_ID, "pendingAbilities") ?? {};
+    if (pending.focus > 0)
+      await actor.setFlag(SYSTEM_ID, "pendingAbilities", { ...pending, focus: pending.focus - 1 });
+  }
   await item.setFlag(SYSTEM_ID, "applied", applied);
+  if (mode) await item.unsetFlag(SYSTEM_ID, "changeMode");
   return item;
 }
 

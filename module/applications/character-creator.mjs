@@ -309,7 +309,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     if (slot === "focus") {
       this.#plan.focusPicks = [];
       this.#openAbilities.clear();
-      this.#focusAbilities = item ? (await focusOptions(item, 1)).filter(a => a.system.tier === 1) : [];
+      this.#focusAbilities = item ? await focusOptions(item, { maxTier: 1, onlyTier: 1 }) : [];
     }
     await this.render();
   }

@@ -1309,21 +1309,23 @@ export default class CypherActor extends Actor {
    * the character's tier; focus: the picks in `choices`).
    * @param {Item} source
    * @param {import("./sentence.mjs").SentenceChoices} [choices]
+   * @param {import("./sentence.mjs").ChangeMode} [mode="new"]  How it joins the sentence.
    * @returns {Promise<Item|null>}
    */
-  async applySentenceItem(source, choices = {}) {
+  async applySentenceItem(source, choices = {}, mode = "new") {
     if (!this.#requireCharacter()) return null;
-    return applySentenceItem(this, source, choices);
+    return applySentenceItem(this, source, choices, mode);
   }
 
   /**
    * Add a descriptor, species, type or focus without its benefits (Apply character options off).
    * @param {Item} source
+   * @param {import("./sentence.mjs").ChangeMode} [mode="new"]  How it joins the sentence.
    * @returns {Promise<Item|null>}
    */
-  async addSentenceItem(source) {
+  async addSentenceItem(source, mode = "new") {
     if (!this.#requireCharacter()) return null;
-    return addSentenceItem(this, source);
+    return addSentenceItem(this, source, mode);
   }
 
   /**

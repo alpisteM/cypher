@@ -1,5 +1,6 @@
-import { focusPicksNeeded } from "../rules/creation.mjs";
+import { changePicks } from "../rules/sentence-change.mjs";
 import { resolveItems } from "../documents/sentence.mjs";
+import { SYSTEM_ID } from "../settings.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -36,25 +37,30 @@ export async function abilityPickContext(ability, options = {}) {
 }
 
 /**
- * The focus abilities a character of this tier may pick from: those of tier ≤ their tier.
+ * The focus abilities a character may pick from: those of tier ≤ `maxTier`, or only of `onlyTier`.
  * @param {Item} focus
- * @param {number} tier
+ * @param {{maxTier: number, onlyTier?: number|null}} limits
  * @returns {Promise<Item[]>}
  */
-export async function focusOptions(focus, tier) {
-  const entries = focus.system.abilities.filter(entry => entry.tier <= tier);
+export async function focusOptions(focus, { maxTier, onlyTier = null }) {
+  const entries = focus.system.abilities.filter(entry =>
+    onlyTier === null ? entry.tier <= maxTier : entry.tier === onlyTier
+  );
   const items = await resolveItems(entries.map(entry => entry.uuid));
   return items.sort((a, b) => a.system.tier - b.system.tier || a.name.localeCompare(b.name));
 }
 
 /**
  * Ask the player the choices a sentence item needs: the stat of each "Edge of your choice", the skill
- * of each training with alternatives and, for a focus, its abilities.
+ * of each training with alternatives and, for a focus, its abilities. How many abilities, and of which
+ * tiers, depends on how the focus joins the sentence (GM's Guide p. 42–43).
  * @param {Actor} actor
  * @param {Item} item   The sentence item about to be added.
+ * @param {import("../documents/sentence.mjs").ChangeMode} [mode]  Read from an embedded item's flag
+ *   when not given.
  * @returns {Promise<import("../documents/sentence.mjs").SentenceChoices|null>}  null if cancelled.
  */
-export async function sentenceChoices(actor, item) {
+export async function sentenceChoices(actor, item, mode = item.getFlag(SYSTEM_ID, "changeMode") ?? "new") {
   const { system } = item;
   const { stats } = CONFIG.CYPHER;
   const statOptions = Object.entries(stats)
@@ -87,9 +93,10 @@ export async function sentenceChoices(actor, item) {
   });
 
   let picks = [];
-  const needed = focusPicksNeeded(actor.system.tier);
+  const limits = changePicks(mode, actor.system.tier);
+  const needed = limits.count;
   if (item.type === "focus") {
-    picks = await focusOptions(item, actor.system.tier);
+    picks = needed > 0 ? await focusOptions(item, limits) : [];
     const rows = await Promise.all(
       picks.map(async (ability, index) =>
         renderTemplate(
