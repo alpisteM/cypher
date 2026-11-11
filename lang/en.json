@@ -531,7 +531,9 @@
           "depleted": {
             "label": "Depleted"
           }
-        }
+        },
+        "RollLevel": "Roll level (GM only): roll the level formula and keep the result",
+        "LevelRollFlavor": "{name}: level"
       },
       "Sentence": {
         "Benefits": "Benefits",

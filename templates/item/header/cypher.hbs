@@ -7,7 +7,15 @@
   {{/if}}
   <span class="item-kind">
     <span class="item-type">{{kindText}}</span>
-    {{#if levelText}}<span class="item-level {{#if levelIsFormula}}formula{{/if}}">{{levelText}}</span>{{/if}}
+    {{#if levelText}}
+      <span class="item-level {{#if levelIsFormula}}formula{{/if}}">
+        {{levelText}}
+        {{#if canRollLevel}}{{#if editable}}
+          <button type="button" class="icon roll-level fa-solid fa-dice-d6" data-action="rollArtifactLevel"
+            data-tooltip="{{localize 'CYPHER.Item.Artifact.RollLevel'}}" aria-label="{{localize 'CYPHER.Item.Artifact.RollLevel'}}"></button>
+        {{/if}}{{/if}}
+      </span>
+    {{/if}}
   </span>
   {{#if locked}}{{#if formText}}<p class="item-form">{{formText}}</p>{{/if}}{{/if}}
 </header>

@@ -13,7 +13,12 @@ import {
   readPoolChoices,
   resolveCostPools
 } from "../../helpers/display.mjs";
-import { artifactLevelText, parseDepletion } from "../../rules/artifact.mjs";
+import {
+  artifactLevelText,
+  levelFormulaRollable,
+  parseDepletion,
+  rolledLevel
+} from "../../rules/artifact.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -51,6 +56,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       openGrant: CypherItemSheet.#onOpenGrant,
       removeGrant: CypherItemSheet.#onRemoveGrant,
       removePoolChoice: CypherItemSheet.#onRemovePoolChoice,
+      rollArtifactLevel: CypherItemSheet.#onRollArtifactLevel,
       toggleMode: CypherItemSheet.#onToggleMode
     }
   };
@@ -111,7 +117,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     sheet.#mode = "play";
     const parts = Object.values(sheet._configureRenderParts({}));
     await loadTemplates(parts.flatMap(part => [part.template, ...part.templates]));
-    const context = { ...(await sheet._prepareContext({})), editable: false };
+    const context = { ...(await sheet._prepareContext({})), editable: false, canRollLevel: false };
     const html = await Promise.all(parts.map(part => renderTemplate(part.template, context)));
     return { classes: `family-${itemFamily(item.type)} type-${item.type}`, html: html.join("") };
   }
@@ -264,7 +270,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         kindText: localize(CONFIG.Item.typeLabels.artifact),
         levelText: levelText(shown.text),
         levelIsFormula: shown.formula,
-        formText: system.form.trim()
+        formText: system.form.trim(),
+        canRollLevel: this.#canRollLevel()
       };
     }
     if (item.type !== "cypher") return {};
@@ -275,6 +282,21 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       powerIconText: icon && localize(icon),
       powerTooltip: icon && localize(CYPHER.cypherPowerLevels[system.powerLevel])
     };
+  }
+
+  /**
+   * Whether this sheet offers Roll level: an artifact whose level formula has a die, on a sheet the
+   * GM can edit (a locked compendium item can't take the result).
+   * @returns {boolean}
+   */
+  #canRollLevel() {
+    const { levelFormula } = this.item.system;
+    return (
+      game.user.isGM &&
+      this.isEditable &&
+      levelFormulaRollable(levelFormula) &&
+      foundry.dice.Roll.validate(levelFormula)
+    );
   }
 
   /**
@@ -608,6 +630,21 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
    * @this {CypherItemSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
+   */
+  static async #onRollArtifactLevel() {
+    if (!this.#canRollLevel()) return;
+    const { item } = this;
+    const roll = await new foundry.dice.Roll(item.system.levelFormula).evaluate();
+    await roll.toMessage({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: item.actor }),
+      flavor: game.i18n.format("CYPHER.Item.Artifact.LevelRollFlavor", { name: item.name }),
+      whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id)
+    });
+    await item.update({ "system.level": rolledLevel(roll.total) });
+  }
+
+  /**
+   * @this {CypherItemSheet}
    */
   static #onToggleMode() {
     this.#mode = this.#mode === "play" ? "edit" : "play";
