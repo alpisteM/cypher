@@ -3,7 +3,8 @@
     "Actor": {
       "character": "Character",
       "npc": "NPC",
-      "party": "Party"
+      "party": "Party",
+      "vehicle": "Vehicle"
     },
     "Item": {
       "type": "Type",
@@ -340,6 +341,44 @@
           "stealth": "Stealth",
           "interaction": "Interaction",
           "other": "Other"
+        }
+      },
+      "Vehicle": {
+        "FIELDS": {
+          "level": {
+            "label": "Level"
+          },
+          "armor": {
+            "label": "Armor",
+            "hint": "Vehicle Armor, taken off each hit before the part's own level."
+          },
+          "parts": {
+            "label": "Parts",
+            "element": {
+              "kind": {
+                "label": "Kind"
+              },
+              "name": {
+                "label": "Name"
+              },
+              "level": {
+                "label": "Own level",
+                "hint": "Blank: the vehicle's level."
+              },
+              "lost": {
+                "label": "Levels lost"
+              },
+              "excess": {
+                "label": "Damage at 0"
+              }
+            }
+          },
+          "description": {
+            "label": "Description"
+          },
+          "notes": {
+            "label": "Notes"
+          }
         }
       }
     },
@@ -1701,6 +1740,22 @@
         "Advanced": "ADV",
         "High": "HIGH",
         "Ultra": "ULTRA"
+      }
+    },
+    "Vehicle": {
+      "Part": {
+        "body": "Body",
+        "control": "Control",
+        "power": "Power source",
+        "computer": "Computer",
+        "weapon": "Weapon",
+        "shields": "Shields"
+      },
+      "State": {
+        "intact": "Intact",
+        "damaged": "Damaged",
+        "broken": "Broken",
+        "destroyed": "Destroyed"
       }
     }
   }

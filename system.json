@@ -51,7 +51,10 @@
       "npc": {
         "htmlFields": ["description", "notes"]
       },
-      "party": {}
+      "party": {},
+      "vehicle": {
+        "htmlFields": ["description", "notes"]
+      }
     },
     "Item": {
       "type": {
