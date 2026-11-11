@@ -10,6 +10,7 @@ import {
   effortDamagePerLevel,
   freelyUsesArmor,
   freelyUsesWeapon,
+  modificationRules,
   presetRules,
   untickedRules,
   weaponRules,
@@ -185,7 +186,8 @@ describe("applyRules", () => {
       assets: 0,
       xp: 0,
       area: true,
-      ignoreArmor: false
+      ignoreArmor: false,
+      difficulty: null
     });
   });
   it("offers a lucky shot unchecked: 1 XP, hindered 4", () => {
@@ -289,5 +291,34 @@ describe("untickedRules", () => {
     const ticked = { key: "wounds", detected: true, checked: true };
     const own = { key: "guarding", checked: false };
     expect(untickedRules([ticked, own], "might")).toEqual([]);
+  });
+});
+
+describe("modificationRules", () => {
+  const list = [
+    { id: "a", task: "defense", level: 5, label: "" },
+    { id: "b", task: "perception", level: 6, label: "" },
+    { id: "c", task: "attack", level: 4, label: "" },
+    { id: "d", task: "other", level: 2, label: "climbing" }
+  ];
+  it("attack rolls get the defense rows, unticked", () => {
+    const rows = modificationRules(list, { attack: true });
+    expect(rows.map(r => r.difficulty)).toEqual([5]);
+    expect(rows.every(r => r.checked === false)).toBe(true);
+  });
+  it("other tasks get perception/stealth/interaction/other rows", () =>
+    expect(modificationRules(list, { attack: false }).map(r => r.difficulty)).toEqual([6, 2]));
+  it("never offers the NPC's own attack modification", () =>
+    expect(modificationRules(list, { attack: false }).some(r => r.data.task === "attack")).toBe(false));
+  it("empty list → no rows", () => expect(modificationRules([], { attack: true })).toEqual([]));
+  it("applyRules: a ticked row sets the difficulty, unticked does not", () => {
+    const rows = modificationRules(list, { attack: true });
+    expect(applyRules(rows, "might").difficulty).toBeNull();
+    rows[0].checked = true;
+    expect(applyRules(rows, "might").difficulty).toBe(5);
+  });
+  it("the highest ticked level wins", () => {
+    const rows = modificationRules(list, { attack: false }).map(r => ({ ...r, checked: true }));
+    expect(applyRules(rows, "speed").difficulty).toBe(6);
   });
 });

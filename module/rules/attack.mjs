@@ -168,7 +168,7 @@ export function activeRules(rules, stat) {
 
 /** Sums the checked rows that apply to `stat`. */
 export function applyRules(rules, stat) {
-  const total = { ease: 0, hinder: 0, assets: 0, xp: 0, area: false, ignoreArmor: false };
+  const total = { ease: 0, hinder: 0, assets: 0, xp: 0, area: false, ignoreArmor: false, difficulty: null };
   for (const rule of activeRules(rules, stat)) {
     total.ease += rule.ease;
     total.hinder += rule.hinder;
@@ -176,8 +176,38 @@ export function applyRules(rules, stat) {
     total.xp += rule.xp ?? 0;
     if (rule.key === "area") total.area = true;
     if (rule.key === "ignoreArmor") total.ignoreArmor = true;
+    // A target's modification replaces the difficulty; the highest ticked one wins.
+    if (rule.difficulty != null) total.difficulty = Math.max(total.difficulty ?? 0, rule.difficulty);
   }
   return total;
+}
+
+/** Which NPC modifications apply to an attack roll, and which to any other task. */
+const MODIFICATION_TASKS = {
+  attack: ["defense", "speedDefense"],
+  other: ["perception", "stealth", "interaction", "other"]
+};
+
+/**
+ * A targeted NPC's modifications as task rows, always unticked: the player ticks the one that applies and
+ * it sets the task's difficulty to that level. The NPC's own attack modification is never offered (it is
+ * the NPC's roll).
+ * @param {Array<{id: string, task: string, level: number, label: string}>} list
+ * @param {{attack: boolean}} options  Whether the roll is an attack.
+ * @returns {TaskRule[]}
+ */
+export function modificationRules(list = [], { attack }) {
+  const tasks = MODIFICATION_TASKS[attack ? "attack" : "other"];
+  return list
+    .filter(mod => tasks.includes(mod.task))
+    .map(({ id, task, level, label }) =>
+      row("targetModification", {
+        id: `mod-${id}`,
+        difficulty: level,
+        checked: false,
+        data: { task, level, label }
+      })
+    );
 }
 
 export function effortDamagePerLevel(area) {

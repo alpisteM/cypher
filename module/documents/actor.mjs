@@ -234,6 +234,8 @@ export default class CypherActor extends Actor {
     if (applied.xp) await this.update({ "system.xp": spent.xp });
     const resolved = resolveTask({
       ...config,
+      // A ticked target modification sets the difficulty (the NPC acts as that level for this task).
+      difficulty: applied.difficulty ?? config.difficulty,
       skill: skill?.system.steps ?? 0,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,

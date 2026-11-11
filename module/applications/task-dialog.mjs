@@ -219,6 +219,7 @@ export default class TaskDialog {
     const applied = applyRules(config.rules, config.stat);
     const task = resolveTask({
       ...config,
+      difficulty: applied.difficulty ?? config.difficulty,
       skill,
       assets: config.assets + applied.assets,
       ease: config.ease + applied.ease,

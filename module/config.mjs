@@ -327,6 +327,14 @@ CYPHER.specialRolls = {
  * they pass to another player; a roll of 1 is a free intrusion with no XP. Rerolls and player intrusions
  * cost 1 XP each, and so does every character arc after the first. A lucky shot costs 1 XP.
  */
+/** Tasks an NPC's modifications can apply to, as label keys. */
+CYPHER.npcModificationTasks = Object.fromEntries(
+  ["attack", "defense", "speedDefense", "perception", "stealth", "interaction", "other"].map(key => [
+    key,
+    `CYPHER.Actor.NPC.Modification.${key}`
+  ])
+);
+
 CYPHER.xp = { gmIntrusion: 2, intrusionShare: 1, reroll: 1, playerIntrusion: 1, newArc: 1, luckyShot: 1 };
 
 /** A lucky shot's attack is hindered by four steps (p. 315). */
