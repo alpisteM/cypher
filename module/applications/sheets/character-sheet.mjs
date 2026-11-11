@@ -1,4 +1,5 @@
 import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
+import { artifactLevelText } from "../../rules/artifact.mjs";
 import { armorEffects } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
 import { rallyCost, recoveryFormula, restChoice, unusedRecoveries } from "../../rules/recovery.mjs";
@@ -275,6 +276,10 @@ export default class CharacterSheet extends CypherActorSheet {
       case "cyphers": {
         context.cyphers = itemTypes.cypher;
         context.artifacts = itemTypes.artifact;
+        // The level, or its formula while the level is still to be rolled, by item id.
+        context.artifactLevels = Object.fromEntries(
+          itemTypes.artifact.map(item => [item.id, artifactLevelText(item.system)])
+        );
         context.descriptions = await this.#prepareDescriptions([...itemTypes.cypher, ...itemTypes.artifact]);
         break;
       }

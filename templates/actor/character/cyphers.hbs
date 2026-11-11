@@ -49,7 +49,9 @@
             {{localize "CYPHER.Sheet.DepletedArtifact"}}
           </span>
         {{/if}}
-        <span class="item-detail">{{item.system.level}}</span>
+        {{#with (lookup @root.artifactLevels item.id) as |level|}}
+          <span class="item-detail {{#if level.formula}}formula{{/if}}">{{level.text}}</span>
+        {{/with}}
         <span class="item-detail">{{item.system.depletion}}</span>
         {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
         {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
