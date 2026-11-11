@@ -29,6 +29,7 @@ import { tierComplete } from "./rules/advancement.mjs";
 import { healChoice } from "./rules/recovery.mjs";
 import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
 import { hitDamage } from "./rules/task.mjs";
+import { targetableParts } from "./rules/vehicle.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
 
@@ -1000,6 +1001,41 @@ async function askPool(actor) {
   return result?.stat ?? null;
 }
 
+/**
+ * Ask which part of a vehicle takes damage. Only the parts an attack can hit are offered (the shields
+ * while one stands); the first body is checked. With a single choice no dialog opens.
+ * @param {Actor} actor  The vehicle.
+ * @returns {Promise<string|null>}  The part id, or null when cancelled or nothing can be hit.
+ */
+async function askPart(actor) {
+  const parts = targetableParts(actor.system.parts);
+  if (!parts.length) {
+    ui.notifications.warn(game.i18n.format("CYPHER.Warning.vehicleNoPart", { name: actor.name }));
+    return null;
+  }
+  if (parts.length === 1) return parts[0].id;
+  const checked = (parts.find(part => part.kind === "body") ?? parts[0]).id;
+  const escape = foundry.utils.escapeHTML;
+  const options = parts
+    .map(part => {
+      const kind = game.i18n.localize(CONFIG.CYPHER.vehicleParts[part.kind]);
+      const name = part.name || kind;
+      return `<label class="checkbox"><input type="radio" name="part" value="${part.id}"${part.id === checked ? " checked" : ""} /> ${escape(name)} <small>(${escape(kind)}, ${part.current}/${part.originalLevel})</small></label>`;
+    })
+    .join("");
+  const result = await foundry.applications.api.DialogV2.input({
+    window: {
+      title: game.i18n.format("CYPHER.Card.DamagePart", { name: actor.name }),
+      icon: "fa-solid fa-car-burst"
+    },
+    classes: ["cypher", "themed", "theme-dark"],
+    content: `<fieldset class="cypher-part-choice"><legend>${game.i18n.localize("CYPHER.Card.DamagePartLabel")}</legend>${options}</fieldset>`,
+    ok: { label: "CYPHER.Card.ApplyDamageShort", icon: "fa-solid fa-burst" },
+    rejectClose: false
+  });
+  return result?.part ?? null;
+}
+
 /* -------------------------------------------- */
 /*  Actions                                     */
 /* -------------------------------------------- */
@@ -1036,18 +1072,32 @@ const ACTIONS = {
       }
       // Choose the Pool for each character here: the run may happen on the GM's client.
       const stats = {};
-      for (const uuid of targets) {
+      // And the part of each vehicle; a vehicle with nothing left to hit is dropped with a warning.
+      const parts = {};
+      for (const uuid of [...targets]) {
         const actor = fromUuidSync(uuid)?.actor;
+        if (actor?.type === "vehicle") {
+          if (!targetableParts(actor.system.parts).length) {
+            ui.notifications.warn(game.i18n.format("CYPHER.Warning.vehicleNoPart", { name: actor.name }));
+            targets.splice(targets.indexOf(uuid), 1);
+            continue;
+          }
+          const partId = await askPart(actor);
+          if (!partId) return null;
+          parts[uuid] = partId;
+          continue;
+        }
         if (actor?.type !== "character") continue;
         const stat = await askPool(actor);
         if (!stat) return null;
         stats[uuid] = stat;
       }
-      return { targets, stats, effect: button.dataset.effect === "true" };
+      if (!targets.length) return null;
+      return { targets, stats, parts, effect: button.dataset.effect === "true" };
     },
     allowed: (message, user) => user.isGM || message.author?.id === user.id,
     local: (_message, user, { targets }) => targets.every(uuid => owns(fromUuidSync(uuid)?.actor, user)),
-    async run(message, { targets, stats = {}, effect }) {
+    async run(message, { targets, stats = {}, parts = {}, effect }) {
       const { task, outcome, die } = messageTask(message);
       const amount = hitDamage({ damage: task.damage, success: outcome.success, die, useEffect: effect });
       if (amount === null) return [];
@@ -1061,10 +1111,12 @@ const ACTIONS = {
         const result =
           actor.type === "character"
             ? await actor.applyDamage(amount, { stat: stats[uuid] ?? "might" })
-            : await actor.applyDamage(amount, { ignoreArmor: !!task.ignoreArmor });
+            : await actor.applyDamage(amount, { ignoreArmor: !!task.ignoreArmor, partId: parts[uuid] });
+        if (!result) continue;
         results.push({
           name: actor.name,
           character: actor.type === "character",
+          vehicle: actor.type === "vehicle",
           stat: stats[uuid],
           ...result
         });
@@ -1075,6 +1127,13 @@ const ACTIONS = {
       for (const result of results) {
         if (result.missing) {
           ui.notifications.warn(game.i18n.format("CYPHER.Warning.targetMissing", { name: result.name }));
+        } else if (result.vehicle) {
+          const key = result.destroyed
+            ? "CYPHER.Notify.DamageVehicleDestroyed"
+            : result.broken
+              ? "CYPHER.Notify.DamageVehicleBroken"
+              : "CYPHER.Notify.DamageVehiclePart";
+          ui.notifications.info(game.i18n.format(key, result));
         } else if (result.destroyed) {
           ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageDestroyed", result));
         } else if (result.broken) {
