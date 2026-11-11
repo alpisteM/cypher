@@ -264,7 +264,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       };
     }
     if (item.type === "artifact") {
-      // Ruling: the item header formats a formula like a level ("Level 1d6 + 2"); the list column shows it bare.
+      // The header reads "Level 1d6 + 2" for a formula; the character sheet column shows it bare.
       const shown = artifactLevelText(system);
       return {
         kindText: localize(CONFIG.Item.typeLabels.artifact),
@@ -627,24 +627,29 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   }
 
   /**
+   * Roll an artifact's level formula, whispered to the GMs, and keep the total as its level. Rolling
+   * it, the whole number of at least 1 and overwriting a set level are ours (INT-12).
    * @this {CypherItemSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
    */
   static async #onRollArtifactLevel() {
     if (!this.#canRollLevel()) return;
     const { item } = this;
     const roll = await new foundry.dice.Roll(item.system.levelFormula).evaluate();
-    await roll.toMessage({
-      speaker: ChatMessage.implementation.getSpeaker({ actor: item.actor }),
-      flavor: game.i18n.format("CYPHER.Item.Artifact.LevelRollFlavor", { name: item.name }),
-      whisper: ChatMessage.implementation.getWhisperRecipients("GM").map(user => user.id)
-    });
+    // Whispered to the GMs whatever the roll mode in the chat box: players need not see how it was fixed.
+    await roll.toMessage(
+      {
+        speaker: ChatMessage.implementation.getSpeaker({ actor: item.actor }),
+        flavor: game.i18n.format("CYPHER.Item.Artifact.LevelRollFlavor", { name: item.name })
+      },
+      { messageMode: "gm" }
+    );
     await item.update({ "system.level": rolledLevel(roll.total) });
   }
 
   /**
    * @this {CypherItemSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
    */
   static #onToggleMode() {
     this.#mode = this.#mode === "play" ? "edit" : "play";

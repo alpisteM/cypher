@@ -17,6 +17,7 @@
 - NPC modifications as rows of task and level: a character targeting one NPC gets them as unticked rows in the task dialog, and a ticked row sets the difficulty.
 - An NPC at 0 health gets the core Dead status, removed when healed.
 - Group GM intrusion from the Party sheet: each character picked gets 1 XP and shares none.
+- Artifacts have a Form line and a Level formula (such as `1d6 + 2`), shown in place of the level until the GM fixes it with the GM-only **Roll level** button (a whispered roll); the description is labelled Effect on artifacts.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed

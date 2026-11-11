@@ -77,7 +77,7 @@ export function artifactLevelText({ level, levelFormula }) {
 }
 
 /**
- * The level fixed by a level-formula roll: a whole number, at least 1 (the field's minimum).
+ * The level fixed by a level-formula roll: a whole number, at least 1 (the field's minimum; INT-12).
  * @param {number} total
  * @returns {number}
  */

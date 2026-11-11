@@ -44,6 +44,7 @@ The system ships with no compendia. To play, create your content as Items in the
 - **Add Pool choice** gives points the player puts in one of the Pools you tick, for "+2 to Might or Speed". The wizard and the sheet ask which one.
 - **Add a choice**, on a type's bundle and a focus's equipment, lets the player pick an item when the character is created: a weapon, armor or equipment, with weights and weapon families to narrow it. If no item answers the filter, the list is empty and the wizard still finishes, with a warning.
 - Every item has **Genres** in Edit mode. Leave it empty for an item that fits every genre; a tagged item is hidden from the browser when the world's genre doesn't match it, and the GM can show it anyway.
+- An artifact has a **Level**, a **Form** (one line on what it looks like), its **Effect** (the description) and a **Depletion**. When the level is a roll such as `1d6 + 2`, write it in **Level formula** and leave Level empty: the formula shows in place of the level, to everyone. The GM fixes it with the die button beside it (**Roll level**): the roll is whispered to the GMs and the result goes into Level. Rolling again replaces it, and Level can always be typed by hand. Text that is not a roll ("Varies") shows as written, with no button.
 - To draw cyphers, create a RollTable whose results link your cyphers, and choose it in the **Cypher table** setting. A content module can also name a default table in its manifest, under `flags.cypher.cypherTable`; the setting wins.
 
 ### Compendium Browser
@@ -199,5 +200,5 @@ Cooperative actions are mostly in your hands, so the GM can rule on them as need
 The main limits to know at the table:
 
 - Two-user flows (a player defending from a card, a player applying damage) have been tested only as GM.
-- Real World characters in the wizard are not done. Inexplicably Unbroken is handled by hand: a player intrusion, then the GM clears Depleted on the artifact.
+- Real World characters in the wizard are not done. Inexplicably Unbroken and recharging are handled by hand: after the player intrusion, or when the GM allows a depleted artifact to be recharged or repaired (resource points, an ability), the GM clears Depleted on the artifact.
 - Where the book is ambiguous the system follows an interpretation of its own; the book always wins.
