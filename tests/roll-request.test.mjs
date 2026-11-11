@@ -262,3 +262,17 @@ describe("showRevealAll", () => {
     expect(showRevealAll(false, { ready: ["A", "B"], missing: [] })).toBe(false);
   });
 });
+
+describe("deferredDefense with a shield and ignore-Armor Pool damage", () => {
+  it("the shield takes the wound but the Pool damage still lands", () => {
+    expect(
+      deferredDefense({
+        defense: "shield",
+        wound: "moderate",
+        success: true,
+        shieldUsable: true,
+        ignoreArmor: true
+      })
+    ).toMatchObject({ shield: true, wounds: [], poolDamage: true });
+  });
+});

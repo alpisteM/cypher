@@ -122,7 +122,7 @@ export function undoHit({ wounds, pool }, hit) {
  */
 export function defenseChoices(attack, { shield = false } = {}) {
   if (attack?.stat) return ["stat", "none"];
-  return ["block", "dodge", ...(shield ? ["shield"] : []), "none"];
+  return ["block", "dodge", ...(shield && shieldAllowed(attack?.count ?? 1) ? ["shield"] : []), "none"];
 }
 
 /**

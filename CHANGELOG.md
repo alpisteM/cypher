@@ -12,6 +12,11 @@
 - Automation group **Mark dead characters defeated** (off by default): a character's combatants are marked defeated when it dies and unmarked when it stops being dead.
 - Compendium Browser for GM and players (Browse in the Compendiums tab, Shift+B): tabs per Item category, filters per category, search, preview, double click to open, drag to a sheet. It follows Foundry's compendium and Item permissions.
 - Recovery and artifact depletion cards carry their dice roll, so dice animation modules show those dice; a reroll on a task, recovery or depletion card adds its die to the card's roll and shows the new die through Dice So Nice when it is active.
+- NPC sheet as a stat block: Motive, Environment, movement notes, a GM-only fold (Interaction, Use, Loot, GM Intrusion), a limited view with only the portrait, name and Description, and a health hint with a reset to level × 3.
+- NPC attacks can inflict several wounds with one defense, a wound even on a successful dodge, Pool damage that ignores Armor and a level of their own; a new attack starts with the usual wound for the NPC's level.
+- NPC modifications as rows of task and level: a character targeting one NPC gets them as unticked rows in the task dialog, and a ticked row sets the difficulty.
+- An NPC at 0 health gets the core Dead status, removed when healed.
+- Group GM intrusion from the Party sheet: each character picked gets 1 XP and shares none.
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed

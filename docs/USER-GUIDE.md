@@ -133,6 +133,8 @@ Hiding is a courtesy: the data is in the message, so a curious player could read
 ## Intrusions and XP
 
 - **GM intrusion** from a task card, or from the bolt on a character's row in the Party tab: the player gains 2 XP and picks on the card who gets 1 of them. With no other player, the affected player keeps both. A free intrusion costs no XP. The player cannot refuse a GM intrusion.
+- **Group GM intrusion:** the button in the Party table's header picks the characters it affects (the marked ones, or everyone); each gets 1 XP and shares none, with the usual card.
+- An intrusion on a routine task (no roll) is posted by hand, from the character's row in the Party tab.
 - **Player intrusion** (Spend next to XP, or React on the GM intrusion card): posts a proposal; the player says by voice what it changes. The 1 XP is spent only when the GM clicks Accept; on Refuse nothing is spent. As a reaction it improves the situation and does not undo the GM intrusion.
 - XP and advancement are in the **Arc & Advancement** tab.
 
@@ -167,12 +169,21 @@ The marks and the selection stay when you close the sheet, and are lost when the
 
 ## NPCs
 
-The NPC sheet is a creature card: a band with the name and `level (target number)`, then health, and below them description, Damage Inflicted, Armor, Movement, Modifications, Combat and a Notes fold. Play mode shows the fields as text; Edit mode makes them editable.
+The NPC sheet is a creature card laid out like a stat block: a band with the name and `level (target number)`, then health, and below them Description, Motive and Environment, Damage Inflicted, Armor and Movement (with free notes such as "climbs walls"), Modifications, Combat, a **GM only** fold (Interaction, Use, Loot, GM Intrusion, never shown to players) and a Notes fold. Play mode shows the fields as text and hides empty ones; Edit mode makes them editable. A player with Limited permission sees only the portrait, the name and the Description.
+
+- **Health:** an NPC starts with level × 3. In Edit mode a hint shows that default, and a reset button sets health back to it when it differs; changing the level never changes health on its own.
+- **Dead status:** at 0 health a creature gets the core Dead status on its tokens, and loses it when healed above 0. For another outcome (unconscious, fled), change the status on the token HUD.
 
 - **Quick damage:** type an amount next to the health bar and press Enter to apply it after Armor, or use the buttons (the second ignores Armor).
-- **Damage Inflicted:** a list of attacks (wound inflicted, area, defense stat, Pool damage). Target the PCs and click an attack: each target gets a chat card with Block, Dodge, Shield, Defend and Don't defend. The defense dialog states the difficulty (the NPC's level) and target number, with nothing to change; steps still ease or hinder it.
+- **Damage Inflicted:** a list of attacks (wound inflicted, area, defense stat, Pool damage). Target the PCs and click an attack: each target gets a chat card with Block, Dodge, Shield, Defend and Don't defend. The defense dialog states the difficulty (the NPC's level) and target number, with nothing to change; steps still ease or hinder it. A new attack starts with the usual wound for the NPC's level, which you can change. An attack can also have:
+  - **Wounds** (1–5): several wounds from one defense roll. A block lowers each one a step; a dodge avoids them all. Shield is not offered against more than one wound.
+  - **Wound on a dodge:** taken once even when the dodge succeeds; a block ignores it.
+  - **Ignores Armor:** its Pool damage still lands through a block or a dodge; only a successful stat defense avoids it.
+  - **Level:** the attack's own difficulty; 0 uses the NPC's level.
+- **Modifications:** rows of task and level ("Speed defense 5", "Perception 7", or Other with a label), plus free text. When a character targets exactly one NPC, the task dialog lists the rows that fit the roll (defenses on an attack, the others on any other task) unticked; ticking one sets the difficulty to that level, and the highest ticked one wins. The NPC's own attack modification stays on the sheet for the GM.
 - **Take the attack:** after a character takes a full hit, another can step in from the card's row, using their assigned character or a selected token. The first character gets the hit back and the new one takes it, with one more minor wound. The once-per-turn limit is up to the table.
 - **Object mode:** level equals Armor and health. Damage lowers the level; at 0 the object is broken, and excess damage equal to the original level destroys it.
+- Followers and allies are plain NPCs. When two NPCs fight, the GM decides it by hand.
 
 ## Combat
 

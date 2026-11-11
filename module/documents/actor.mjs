@@ -651,7 +651,7 @@ export default class CypherActor extends Actor {
     // Pool damage that ignores Armor lands through a block or dodge (GM p. 156).
     const hit = await this.applyHit({
       wounds,
-      poolDamage: !shield && applied.poolDamage ? poolDamage : undefined
+      poolDamage: (ignoreArmor || !shield) && applied.poolDamage ? poolDamage : undefined
     });
     return { roll, outcome, wound: wounds[0] ?? null, wounds, shield, hit };
   }

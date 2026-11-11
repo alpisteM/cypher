@@ -10,7 +10,7 @@ const MODERATE_UP_TO = 7;
 const HEALTH_PER_LEVEL = 3;
 
 /**
- * The wound an NPC of a level inflicts by default: 1–3 minor, 4–7 moderate, 8+ major (GM p. 156).
+ * Default wound by NPC level: up to 3 minor, up to 7 moderate, above that major (GM p. 156).
  * Level 0 also gives minor.
  * @param {number} level
  * @returns {"minor"|"moderate"|"major"}

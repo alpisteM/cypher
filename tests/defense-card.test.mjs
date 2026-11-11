@@ -238,3 +238,10 @@ it("shield only for a single wound", () => {
   expect(shieldAllowed(1)).toBe(true);
   expect(shieldAllowed(2)).toBe(false);
 });
+
+describe("defenseChoices with several wounds", () => {
+  it("offers no shield when the attack inflicts several wounds", () =>
+    expect(defenseChoices({ count: 2 }, { shield: true })).toEqual(["block", "dodge", "none"]));
+  it("still offers it for one wound", () =>
+    expect(defenseChoices({ count: 1 }, { shield: true })).toContain("shield"));
+});

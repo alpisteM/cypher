@@ -187,6 +187,7 @@ export function deferredDefense({
   const outcome = shield ? "avoided" : defenseOutcome(wound ?? null, taken, held);
   // INT-20: Pool damage comes with any hit, i.e. unless the attack was avoided entirely; Pool damage
   // that ignores Armor lands through a block or dodge (GM p. 156).
-  const poolDamage = !shield && poolDamageLands({ outcome, ignoreArmor, defense, success: held });
+  const poolDamage =
+    (ignoreArmor || !shield) && poolDamageLands({ outcome, ignoreArmor, defense, success: held });
   return { wound: wounds[0] ?? null, wounds, outcome, shield, poolDamage };
 }
