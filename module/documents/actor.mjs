@@ -42,6 +42,7 @@ import {
   cooperativeDefenseRules,
   defenseRules,
   effortDamagePerLevel,
+  modificationRules,
   presetRules,
   untickedRules,
   weaponRules,
@@ -199,6 +200,7 @@ export default class CypherActor extends Actor {
       effort: { ease: 0, damage: 0, free: 0, ...options.effort }
     };
     config.rules ??= this.rulesFor({ stat: config.stat, defense: config.defense });
+    if (!options.isDefense) config.rules = [...config.rules, ...this.#targetModificationRules(config)];
     if (options.dialog !== false) {
       config = await TaskDialog.prompt(this, config);
       if (!config) return null;
@@ -629,6 +631,29 @@ export default class CypherActor extends Actor {
       poolDamage: !shield && applied.poolDamage ? poolDamage : undefined
     });
     return { roll, outcome, wound: wounds[0] ?? null, wounds, shield, hit };
+  }
+
+  /**
+   * The modifications of the one NPC this user targets, as unticked task rows (labels localized for the
+   * dialog and the card). None with no target, several targets, or a target that isn't an NPC.
+   * @param {{attack?: boolean}} config
+   * @returns {object[]}
+   */
+  #targetModificationRules(config) {
+    const targets = [...(game.user?.targets ?? [])];
+    if (targets.length !== 1) return [];
+    const npc = targets[0].actor;
+    if (npc?.type !== "npc" || npc.system.object) return [];
+    return modificationRules(npc.system.modificationList, { attack: !!config.attack }).map(rule => ({
+      ...rule,
+      data: {
+        ...rule.data,
+        task:
+          rule.data.task === "other" && rule.data.label
+            ? rule.data.label
+            : game.i18n.localize(CONFIG.CYPHER.npcModificationTasks[rule.data.task]).toLocaleLowerCase()
+      }
+    }));
   }
 
   /**

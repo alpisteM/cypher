@@ -93,7 +93,8 @@ export default class TaskDialog {
       },
       free: { value: defaults.effort?.free ?? 0, max: CYPHER.limits.maxEffort },
       rules: (defaults.rules ?? []).map(rule => ({
-        key: rule.key,
+        // Rows that share a key (a target's modifications) are told apart by their id.
+        key: rule.id ?? rule.key,
         checked: rule.checked,
         stats: rule.stats?.join(" ") ?? "",
         effect: ruleEffect(rule),
@@ -201,7 +202,7 @@ export default class TaskDialog {
       // Checkboxes are named `rule.<key>`; the form data may arrive expanded or flat.
       rules: (defaults.rules ?? []).map(rule => ({
         ...rule,
-        checked: Boolean(data.rule?.[rule.key] ?? data[`rule.${rule.key}`])
+        checked: Boolean(data.rule?.[rule.id ?? rule.key] ?? data[`rule.${rule.id ?? rule.key}`])
       }))
     };
   }
