@@ -32,6 +32,7 @@
     "styles/base.css",
     "styles/character.css",
     "styles/npc.css",
+    "styles/vehicle.css",
     "styles/chat.css",
     "styles/items.css",
     "styles/apps.css"

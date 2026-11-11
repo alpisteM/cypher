@@ -1795,11 +1795,42 @@
         "weaponBroken": "A weapon cannot be used",
         "shieldsDown": "Shields down: other parts open to attack"
       },
-      "OutOfControl": "If it was moving, it is out of control: the driver has one chance, on their next action, to regain control (difficulty 6).",
+      "OutOfControl": "A moving vehicle goes out of control. Its driver may try once, with their next action, to steer it back (difficulty 6).",
       "RequestMight": "Request Might roll",
       "MightRollLabel": "{vehicle}: {part} broken, Might roll",
       "CardTitle": "{vehicle}: {part}",
-      "CardState": "{kind}, now {state}"
+      "CardState": "{kind}, now {state}",
+      "NothingToHit": "No part left to hit.",
+      "CurrentLevel": "Current level / original level",
+      "LowerLevel": "Lower the part's level",
+      "RaiseLevel": "Raise the part's level (repair)",
+      "ExcessHint": "Damage taken at level 0; reaching the original level destroys the part.",
+      "LessExcess": "Less damage at level 0",
+      "MoreExcess": "More damage at level 0",
+      "RemovePart": "Remove part",
+      "NoParts": "No parts: add one below.",
+      "AddPart": "Add part",
+      "Reference": {
+        "Title": "Reference",
+        "Attack": "Attack on the vehicle",
+        "AttackValue": "The driver's level",
+        "Exposed": "Attack on an exposed occupant",
+        "ExposedValue": "Their level, hindered one or two steps",
+        "Obstacle": "Dodge an obstacle",
+        "ObstacleValue": "4, a step or two easier when slow, harder when fast",
+        "Tight": "Fit a tight space",
+        "TightValue": "5",
+        "Turn": "Very tight turn",
+        "TurnValue": "4 (failure: out of control)",
+        "Speed": "Push for more speed",
+        "SpeedValue": "5",
+        "Brakes": "Sudden stop",
+        "BrakesValue": "4 (failure: out of control)",
+        "Regain": "Regain control, next action",
+        "RegainValue": "6",
+        "Collision": "Avoid a collision",
+        "CollisionValue": "As an obstacle; hindered if out of control; two steps against a moving vehicle, three if it means to hit"
+      }
     }
   }
 }

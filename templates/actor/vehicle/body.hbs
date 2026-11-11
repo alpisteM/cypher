@@ -1,0 +1,114 @@
+<section class="npc-body vehicle-body">
+  {{#each groups as |group|}}
+    <section class="vehicle-group" data-kind="{{group.kind}}">
+      <h4 class="npc-label">{{group.label}}</h4>
+      {{#each group.rows as |part|}}
+        <div class="vehicle-part state-{{part.state}}" data-part-id="{{part.id}}">
+          <div class="vehicle-part-row">
+            <input type="hidden" name="system.parts.{{part.index}}.id" value="{{part.id}}" />
+            <input type="hidden" name="system.parts.{{part.index}}.kind" value="{{part.kind}}" />
+            <input type="hidden" name="system.parts.{{part.index}}.lost" value="{{part.source.lost}}" />
+            <input type="hidden" name="system.parts.{{part.index}}.excess" value="{{part.source.excess}}" />
+            <input
+              class="part-name"
+              type="text"
+              name="system.parts.{{part.index}}.name"
+              value="{{part.source.name}}"
+              placeholder="{{part.kindLabel}}"
+              aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.name.label'}}"
+              {{disabled (not @root.editable)}}
+            />
+            <span class="part-level" data-tooltip="{{localize 'CYPHER.Vehicle.CurrentLevel'}}">
+              {{#if @root.editable}}
+                <button type="button" class="cy-step" data-action="stepLost" data-delta="-1"
+                  aria-label="{{localize 'CYPHER.Vehicle.LowerLevel'}}"><i class="fa-solid fa-minus" inert></i></button>
+              {{/if}}
+              <strong>{{part.current}}</strong>/<input
+                class="part-own-level"
+                type="number"
+                min="1"
+                step="1"
+                name="system.parts.{{part.index}}.level"
+                value="{{part.source.level}}"
+                placeholder="{{@root.system.level}}"
+                data-tooltip="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.level.hint'}}"
+                aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.level.label'}}"
+                {{disabled (not @root.editable)}}
+              />
+              {{#if @root.editable}}
+                <button type="button" class="cy-step" data-action="stepLost" data-delta="1"
+                  aria-label="{{localize 'CYPHER.Vehicle.RaiseLevel'}}"><i class="fa-solid fa-plus" inert></i></button>
+              {{/if}}
+            </span>
+            {{#if part.atZero}}
+              <span class="part-excess" data-tooltip="{{localize 'CYPHER.Vehicle.ExcessHint'}}">
+                {{#if @root.editable}}
+                  <button type="button" class="cy-step" data-action="stepExcess" data-delta="-1"
+                    aria-label="{{localize 'CYPHER.Vehicle.LessExcess'}}"><i class="fa-solid fa-minus" inert></i></button>
+                {{/if}}
+                {{part.excess}}/{{part.originalLevel}}
+                {{#if @root.editable}}
+                  <button type="button" class="cy-step" data-action="stepExcess" data-delta="1"
+                    aria-label="{{localize 'CYPHER.Vehicle.MoreExcess'}}"><i class="fa-solid fa-plus" inert></i></button>
+                {{/if}}
+              </span>
+            {{/if}}
+            <span class="part-state">{{part.stateLabel}}</span>
+            {{#if @root.editable}}
+              <button type="button" class="part-remove" data-action="removePart"
+                data-tooltip="CYPHER.Vehicle.RemovePart" aria-label="{{localize 'CYPHER.Vehicle.RemovePart'}}"
+              ><i class="fa-solid fa-trash" inert></i></button>
+            {{/if}}
+          </div>
+          {{#if part.hint}}
+            <p class="hint part-hint">{{part.hint}}</p>
+          {{/if}}
+          {{#if part.mightRoll}}
+            <button type="button" class="cy-button part-might" data-action="requestMight">
+              <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.Vehicle.RequestMight"}}
+            </button>
+          {{/if}}
+        </div>
+      {{/each}}
+    </section>
+  {{else}}
+    <p class="hint">{{localize "CYPHER.Vehicle.NoParts"}}</p>
+  {{/each}}
+
+  {{#if editable}}
+    <div class="vehicle-add">
+      <select class="add-kind" aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.kind.label'}}">
+        {{#each kinds as |kind|}}<option value="{{kind.key}}">{{kind.label}}</option>{{/each}}
+      </select>
+      <button type="button" class="cy-button" data-action="addPart">
+        <i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Vehicle.AddPart"}}
+      </button>
+    </div>
+  {{/if}}
+
+  {{#if status.length}}
+    <ul class="vehicle-status">
+      {{#each status as |line|}}<li>{{line}}</li>{{/each}}
+    </ul>
+  {{/if}}
+
+  <details class="npc-fold" data-fold="reference" {{#if open.reference}}open{{/if}}>
+    <summary>{{localize "CYPHER.Vehicle.Reference.Title"}}</summary>
+    <dl class="vehicle-reference">
+      {{#each reference as |line|}}
+        <dt>{{line.label}}</dt>
+        <dd>{{line.value}}</dd>
+      {{/each}}
+    </dl>
+  </details>
+
+  <details class="npc-fold" data-fold="description" {{#if open.description}}open{{/if}}>
+    <summary>{{localize systemFields.description.label}}</summary>
+    {{formInput systemFields.description value=systemSource.description enriched=enriched.description toggled=true}}
+  </details>
+
+  <details class="npc-fold" data-fold="notes" {{#if open.notes}}open{{/if}}>
+    <summary>{{localize systemFields.notes.label}}</summary>
+    {{formInput systemFields.notes value=systemSource.notes enriched=enriched.notes toggled=true}}
+  </details>
+</section>
