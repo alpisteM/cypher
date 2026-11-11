@@ -50,7 +50,7 @@ import {
 } from "../rules/attack.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
-import { attackDifficulty } from "../rules/npc.mjs";
+import { attackDifficulty, deadStatusChange } from "../rules/npc.mjs";
 import { damagePool, desperateAction, healWounds, takeWounds } from "../rules/wounds.mjs";
 import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
 import { tierComplete } from "../rules/advancement.mjs";
@@ -90,6 +90,10 @@ export default class CypherActor extends Actor {
   async _preUpdate(changes, options, user) {
     if ((await super._preUpdate(changes, options, user)) === false) return false;
     if (this.type === "character") rememberDead(options, this.id, this.system.dead);
+    if (this.type === "npc" && foundry.utils.hasProperty(changes, "system.health.value")) {
+      options.cypherNpcHealth ??= {};
+      options.cypherNpcHealth[this.id] = this.system.health.value;
+    }
     if (shouldSnapshot(this.type, changes)) {
       rememberScrolling(options, this.id, scrollingSnapshot(this.type, this.system));
     }
@@ -100,6 +104,7 @@ export default class CypherActor extends Actor {
     super._onUpdate(changed, options, userId);
     const before = options.cypherOldValues?.[this.id];
     showScrollingChanges(this, scrollingChanges(before, scrollingSnapshot(this.type, this.system), changed));
+    if (this.type === "npc") return this.#updateDeadStatus(options, userId);
     if (this.type !== "character") return;
     for (const token of this.getActiveTokens())
       token.renderFlags.set({ refreshBars: true, redrawEffects: true });
@@ -107,6 +112,21 @@ export default class CypherActor extends Actor {
       const change = defeatedChange(options.cypherWasDead?.[this.id], this.system.dead);
       if (change) this.#setDefeated(change === "mark");
     }
+  }
+
+  /**
+   * An NPC at 0 health gets the core `dead` status, and loses it when healed above 0 (INT-23). The GM
+   * changes it by hand on the token HUD for another outcome. Runs on the updating user's client only.
+   * @param {object} options  The update options, with the health before it.
+   * @param {string} userId
+   */
+  #updateDeadStatus(options, userId) {
+    if (userId !== game.user.id) return;
+    const before = options.cypherNpcHealth?.[this.id];
+    if (before === undefined) return;
+    const change = deadStatusChange({ before, after: this.system.health.value, object: this.system.object });
+    if (change === "add") this.toggleStatusEffect("dead", { active: true, overlay: true });
+    else if (change === "remove") this.toggleStatusEffect("dead", { active: false });
   }
 
   /**
