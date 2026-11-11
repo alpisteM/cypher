@@ -37,6 +37,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       removeMember: PartySheet.#onRemoveMember,
       toggleManage: PartySheet.#onToggleManage,
       gmIntrusion: PartySheet.#onGMIntrusion,
+      groupIntrusion: PartySheet.#onGroupIntrusion,
       draw: PartySheet.#onAwardsAction,
       choose: PartySheet.#onAwardsAction,
       addItem: PartySheet.#onAwardsAction,
@@ -577,6 +578,32 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   static async #onGMIntrusion(_event, target) {
     const { actorId } = target.closest("[data-actor-id]").dataset;
     await game.actors.get(actorId)?.gmIntrusion();
+  }
+
+  /**
+   * A GM intrusion on the whole group (GM p. 15): pick who it affects; each gets 1 XP and shares none.
+   * Each picked character gets the usual intrusion card.
+   * @this {PartySheet}
+   */
+  static async #onGroupIntrusion() {
+    const members = this.members;
+    if (!members.length) return;
+    const marked = new Set(this.marked.map(actor => actor.id));
+    const content = members
+      .map(actor => {
+        const checked = !marked.size || marked.has(actor.id) ? "checked" : "";
+        const name = foundry.utils.escapeHTML(actor.name);
+        return `<label class="checkbox"><input type="checkbox" name="${actor.id}" ${checked} /> ${name}</label>`;
+      })
+      .join("");
+    const picked = await foundry.applications.api.DialogV2.input({
+      window: { title: "CYPHER.PartySheet.GroupIntrusion", icon: "fa-solid fa-bolt-lightning" },
+      content: `<p class="hint">${game.i18n.localize("CYPHER.PartySheet.GroupIntrusionHint")}</p>${content}`
+    });
+    if (!picked) return;
+    for (const actor of members) {
+      if (picked[actor.id]) await actor.gmIntrusion({ group: true });
+    }
   }
 
   /**

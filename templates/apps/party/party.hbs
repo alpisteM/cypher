@@ -15,7 +15,7 @@
             <th class="recoveries">{{localize "CYPHER.Sheet.Recoveries"}}</th>
             <th class="cyphers">{{localize "CYPHER.Sheet.Tab.cyphers"}}</th>
             <th class="xp">{{localize "CYPHER.Actor.Character.FIELDS.xp.label"}}</th>
-            {{#if @root.isGM}}<th class="row-action"></th>{{/if}}
+            {{#if @root.isGM}}<th class="row-action"><button type="button" class="icon" data-action="groupIntrusion" data-tooltip="CYPHER.PartySheet.GroupIntrusion" aria-label="{{localize 'CYPHER.PartySheet.GroupIntrusion'}}"><i class="fa-solid fa-users-rays" inert></i></button></th>{{/if}}
             {{#if @root.managing}}<th class="row-action"></th>{{/if}}
           </tr>
         </thead>

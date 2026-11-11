@@ -420,13 +420,16 @@ export default class CypherActor extends Actor {
    * @param {boolean} [options.free=false]
    * @returns {Promise<ChatMessage|null>}
    */
-  async gmIntrusion({ free = false } = {}) {
+  async gmIntrusion({ free = false, group = false } = {}) {
     if (!this.#requireCharacter()) return null;
     if (!game.user.isGM) return this.#warn("CYPHER.Warning.gmOnly");
-    const recipients = game.actors
-      .filter(a => a.type === "character" && a.hasPlayerOwner && a !== this)
-      .map(a => ({ uuid: a.uuid, name: a.name }));
-    const xp = gmIntrusionXP({ free, hasRecipient: recipients.length > 0 });
+    // A group intrusion gives each character 1 XP with nothing to share (GM p. 15).
+    const recipients = group
+      ? []
+      : game.actors
+          .filter(a => a.type === "character" && a.hasPlayerOwner && a !== this)
+          .map(a => ({ uuid: a.uuid, name: a.name }));
+    const xp = gmIntrusionXP({ free, group, hasRecipient: recipients.length > 0 });
     if (xp.award) await this.update({ "system.xp": this.system.xp + xp.award });
     const intrusion = {
       kind: "gmIntrusion",
