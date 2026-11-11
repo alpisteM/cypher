@@ -50,3 +50,37 @@ export function rerollDepletion(dice, depletion) {
   const kept = dice.find(die => !isDepleted(die, depletion));
   return kept === undefined ? { die: dice[0], depleted: true } : { die: kept, depleted: false };
 }
+
+/**
+ * Whether a level formula can be rolled: it has a die term and no `@` reference (an artifact has no
+ * roll data). Many artifacts give their level as a formula such as "1d6 + 2", fixed when the GM
+ * places them (docs/rules/10-artifacts.md § Fields); "Varies" or a conditional level is only text.
+ * A cheap pre-check: the sheet still validates the formula with Foundry's `Roll.validate`.
+ * @param {string|null|undefined} formula
+ * @returns {boolean}
+ */
+export function levelFormulaRollable(formula) {
+  const clean = String(formula ?? "").trim();
+  return clean !== "" && !clean.includes("@") && /\d*d\d+/i.test(clean);
+}
+
+/**
+ * What to show for an artifact's level: the level when set, else its formula (marked as a formula),
+ * else nothing. The level always wins (docs/rules/10-artifacts.md § Fields).
+ * @param {{level?: number|null, levelFormula?: string|null}} artifact
+ * @returns {{text: string, formula: boolean}}
+ */
+export function artifactLevelText({ level, levelFormula }) {
+  if (Number.isFinite(level) && level >= 1) return { text: String(level), formula: false };
+  const formula = String(levelFormula ?? "").trim();
+  return formula ? { text: formula, formula: true } : { text: "", formula: false };
+}
+
+/**
+ * The level fixed by a level-formula roll: a whole number, at least 1 (the field's minimum).
+ * @param {number} total
+ * @returns {number}
+ */
+export function rolledLevel(total) {
+  return Math.max(1, Math.floor(total));
+}

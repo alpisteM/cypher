@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseDepletion, isDepleted, rerollDepletion } from "../module/rules/artifact.mjs";
+import {
+  parseDepletion,
+  isDepleted,
+  rerollDepletion,
+  levelFormulaRollable,
+  artifactLevelText,
+  rolledLevel
+} from "../module/rules/artifact.mjs";
 
 describe("rerollDepletion", () => {
   const depletion = { min: 1, max: 2, die: "1d10" };
@@ -99,4 +106,43 @@ describe("isDepleted", () => {
   it("never depletes when there is no depletion", () => {
     expect(isDepleted(1, { never: true, unknown: false })).toBe(false);
   });
+});
+
+describe("levelFormulaRollable", () => {
+  it.each(["1d6 + 2", "1d6", "2d10+1", "d6 + 4"])("%s has a die", f =>
+    expect(levelFormulaRollable(f)).toBe(true)
+  );
+  it.each(["", "  ", null, undefined, "5", "Varies", "5 (level 7 when solved/opened)", "@level + 1d6"])(
+    "%s is not rollable",
+    f => expect(levelFormulaRollable(f)).toBe(false)
+  );
+});
+
+describe("artifactLevelText", () => {
+  it("prefers the level", () =>
+    expect(artifactLevelText({ level: 5, levelFormula: "1d6 + 2" })).toEqual({ text: "5", formula: false }));
+  it("shows the formula while the level is empty", () =>
+    expect(artifactLevelText({ level: null, levelFormula: " 1d6 + 2 " })).toEqual({
+      text: "1d6 + 2",
+      formula: true
+    }));
+  it("shows non-roll text as a formula too", () =>
+    expect(artifactLevelText({ level: null, levelFormula: "Varies" })).toEqual({
+      text: "Varies",
+      formula: true
+    }));
+  it("is empty with neither", () =>
+    expect(artifactLevelText({ level: null, levelFormula: "" })).toEqual({ text: "", formula: false }));
+  it("is empty when the formula is missing", () =>
+    expect(artifactLevelText({ level: null })).toEqual({ text: "", formula: false }));
+});
+
+describe("rolledLevel", () => {
+  it.each([
+    [7, 7],
+    [0, 1],
+    [-2, 1],
+    [3.5, 3],
+    [15, 15]
+  ])("%d → %d", (total, level) => expect(rolledLevel(total)).toBe(level));
 });
