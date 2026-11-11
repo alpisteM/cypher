@@ -2,6 +2,7 @@
  * Pure bookkeeping for NPC attack cards: one defense result per character per card.
  * No Foundry globals: covered by unit tests.
  */
+import { woundAfterDefense } from "./combat.mjs";
 import { SEVERITIES } from "./wounds.mjs";
 
 /**
@@ -138,4 +139,43 @@ export function addHits(a, b) {
     ),
     pool: (a?.pool ?? 0) + (b?.pool ?? 0)
   };
+}
+
+/**
+ * The wounds a defender takes from an NPC attack, in order (GM p. 156). Each of `count` wounds is lowered
+ * one step by a successful block (a shield counts as a block); a successful dodge or stat defense avoids
+ * them all, but an `onDodge` wound is still taken once on a successful dodge (INT-24).
+ * @param {{wound?: string, count?: number, onDodge?: string|null}} attack
+ * @param {{defense: "block"|"dodge"|"shield"|"stat"|"none", success: boolean}} result
+ * @returns {string[]}
+ */
+export function attackWounds({ wound, count = 1, onDodge = null }, { defense, success }) {
+  if (defense === "dodge" && success) return onDodge ? [onDodge] : [];
+  if (!wound) return [];
+  const kind = defense === "shield" ? "block" : defense;
+  const passes =
+    defense === "none" ? wound : woundAfterDefense(wound, kind === "stat" ? "dodge" : kind, success);
+  return passes ? Array(Math.max(count, 1)).fill(passes) : [];
+}
+
+/**
+ * Whether an attack's Pool damage lands. Normally whenever the attack was not avoided (INT-20); Pool
+ * damage that ignores Armor cannot be dodged or blocked, only a successful stat defense resists it
+ * (GM p. 156).
+ * @param {{outcome: string, ignoreArmor?: boolean, defense: string, success: boolean}} options
+ * @returns {boolean}
+ */
+export function poolDamageLands({ outcome, ignoreArmor = false, defense, success }) {
+  if (!ignoreArmor) return outcome !== "avoided";
+  return !(defense === "stat" && success);
+}
+
+/**
+ * Whether a shield may be used: only against a single wound. With several, the book says nothing, so the
+ * reduced wounds are taken as usual.
+ * @param {number} count
+ * @returns {boolean}
+ */
+export function shieldAllowed(count) {
+  return count === 1;
 }

@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   addHits,
+  attackWounds,
   canTakeAttack,
   defenseChoices,
   getResult,
   hitTaken,
+  poolDamageLands,
   recordResult,
   resetResult,
   resultKey,
+  shieldAllowed,
   undoHit
 } from "../module/rules/defense-card.mjs";
 
@@ -176,4 +179,62 @@ describe("addHits", () => {
   it("starts from nothing when no hit was recorded yet", () => {
     expect(addHits(null, hit(0, 1, 0, 2))).toEqual(hit(0, 1, 0, 2));
   });
+});
+
+describe("attackWounds", () => {
+  const bite = { wound: "major", count: 2 };
+  it("fail takes every wound", () =>
+    expect(attackWounds(bite, { defense: "dodge", success: false })).toEqual(["major", "major"]));
+  it("none takes every wound", () =>
+    expect(attackWounds(bite, { defense: "none", success: false })).toEqual(["major", "major"]));
+  it("block lowers each one step", () =>
+    expect(attackWounds(bite, { defense: "block", success: true })).toEqual(["moderate", "moderate"]));
+  it("shield counts as block", () =>
+    expect(attackWounds(bite, { defense: "shield", success: true })).toEqual(["moderate", "moderate"]));
+  it("blocked minor wounds vanish", () =>
+    expect(attackWounds({ wound: "minor", count: 3 }, { defense: "block", success: true })).toEqual([]));
+  it("dodge avoids all", () => expect(attackWounds(bite, { defense: "dodge", success: true })).toEqual([]));
+  it("onDodge applies once on a successful dodge", () =>
+    expect(attackWounds({ ...bite, onDodge: "minor" }, { defense: "dodge", success: true })).toEqual([
+      "minor"
+    ]));
+  it("onDodge ignored on a block and on a failure", () => {
+    expect(attackWounds({ ...bite, onDodge: "minor" }, { defense: "block", success: true })).toEqual([
+      "moderate",
+      "moderate"
+    ]);
+    expect(attackWounds({ ...bite, onDodge: "minor" }, { defense: "dodge", success: false })).toEqual([
+      "major",
+      "major"
+    ]);
+  });
+  it("count defaults to 1 (old cards)", () =>
+    expect(attackWounds({ wound: "moderate" }, { defense: "none", success: false })).toEqual(["moderate"]));
+  it("stat success avoids", () => expect(attackWounds(bite, { defense: "stat", success: true })).toEqual([]));
+  it("blank wound gives nothing but onDodge", () => {
+    expect(attackWounds({ wound: "" }, { defense: "none", success: false })).toEqual([]);
+    expect(attackWounds({ wound: "", onDodge: "minor" }, { defense: "dodge", success: true })).toEqual([
+      "minor"
+    ]);
+  });
+});
+
+describe("poolDamageLands", () => {
+  it("follows INT-20 without ignoreArmor", () => {
+    expect(poolDamageLands({ outcome: "reduced", defense: "block", success: true })).toBe(true);
+    expect(poolDamageLands({ outcome: "avoided", defense: "dodge", success: true })).toBe(false);
+  });
+  it("ignoreArmor lands through block and dodge, not a successful stat defense", () => {
+    expect(poolDamageLands({ outcome: "avoided", ignoreArmor: true, defense: "dodge", success: true })).toBe(
+      true
+    );
+    expect(poolDamageLands({ outcome: "avoided", ignoreArmor: true, defense: "stat", success: true })).toBe(
+      false
+    );
+  });
+});
+
+it("shield only for a single wound", () => {
+  expect(shieldAllowed(1)).toBe(true);
+  expect(shieldAllowed(2)).toBe(false);
 });
