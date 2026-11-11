@@ -315,7 +315,7 @@ async function addAbility(actor, kind, uuid) {
 export async function advanceTier(actor) {
   const tier = actor.system.tier + 1;
   const { sentence } = actor.system;
-  const free = freeAbilitiesAt(tier, { realWorld: sentence.realWorld, hasFocus: !!sentence.focus });
+  const free = freeAbilitiesAt(tier, { realWorld: sentence.realWorld, hasFocus: sentence.foci.length > 0 });
   const pending = pendingAbilities(actor);
   const reset = Object.fromEntries(Object.keys(CONFIG.CYPHER.advancements).map(key => [key, false]));
   await actor.update({

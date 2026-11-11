@@ -1,5 +1,7 @@
 import { CYPHER } from "../../config.mjs";
 import { isDead, woundHindrance } from "../../rules/wounds.mjs";
+import { splitFoci } from "../../rules/sentence-change.mjs";
+import { SYSTEM_ID } from "../../settings.mjs";
 import { integerField as integer, labelChoices } from "../fields.mjs";
 
 const { ArrayField, BooleanField, HTMLField, SchemaField, SetField, StringField } = foundry.data.fields;
@@ -114,6 +116,18 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
     this.sentence = Object.fromEntries(
       SENTENCE_TYPES.map(type => [type, this.parent.items.find(item => item.type === type) ?? null])
     );
+    /**
+     * Active foci (several after an additional focus) and foci left behind by a switch (GM's Guide
+     * p. 42–43). `focus` is the first active one, so callers that know one focus keep working.
+     */
+    const foci = splitFoci(
+      this.parent.items
+        .filter(item => item.type === "focus")
+        .map(item => ({ item, role: item.getFlag(SYSTEM_ID, "focusRole") ?? null }))
+    );
+    this.sentence.foci = foci.active.map(entry => entry.item);
+    this.sentence.formerFoci = foci.former.map(entry => entry.item);
+    this.sentence.focus = this.sentence.foci[0] ?? null;
     /** Human characters (and some sci-fi types) have two descriptors. */
     this.sentence.descriptors = this.parent.items.filter(item => item.type === "descriptor");
     this.sentence.profession = this.profession.trim();

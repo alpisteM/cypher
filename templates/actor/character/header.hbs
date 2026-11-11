@@ -22,9 +22,11 @@
           {{#each sentence.words as |word|}}
             {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
           {{/each}}
-          {{#if sentence.focus}}
+          {{#if sentence.foci.length}}
             {{localize "CYPHER.Sheet.Who"}}
-            {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=sentence.focus}}
+            {{#each sentence.foci as |word|}}
+              {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
+            {{/each}}
           {{/if}}
         </p>
         {{#if unapplied.length}}

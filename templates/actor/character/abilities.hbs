@@ -8,7 +8,7 @@
             <li class="item draggable sentence-card cy-row" data-item-id="{{item.id}}">
               {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
               {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
-              <small class="item-type">{{localize (concat "TYPES.Item." item.type)}}</small>
+              <small class="item-type">{{#if (lookup @root.formerFoci item.id)}}{{localize "CYPHER.Sheet.FormerFocusType"}}{{else}}{{localize (concat "TYPES.Item." item.type)}}{{/if}}</small>
               {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
               {{> "systems/cypher/templates/actor/character/item-description.hbs" item=item}}
             </li>
@@ -33,6 +33,7 @@
           label="CYPHER.Sheet.UseAbility"
         }}
         {{> "systems/cypher/templates/actor/character/item-name.hbs" item=entry.item}}
+        {{#if entry.formerFocus}}<small class="item-source former-focus">{{localize "CYPHER.Sheet.FormerFocus" name=entry.formerFocus}}</small>{{/if}}
         <span class="item-detail">
           {{#if entry.cost}}<span class="cy-cost {{entry.cost.stat}}">{{entry.cost.text}}</span>{{else}}<span class="dim">—</span>{{/if}}
         </span>

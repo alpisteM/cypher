@@ -428,10 +428,11 @@ export function cypherSlots(count, limit) {
  * "I am a [descriptor] [species] [type] who [focus]". The species is optional and left out when absent.
  * A Real World character says "[descriptor] [profession]" with no focus (p. 40); a type or focus given
  * later still shows, after the profession.
+ * Several active foci are joined with "and" in `foci` (GM's Guide p. 43); `focus` stays the first.
  * @param {{descriptors: object[], species: object|null, type: object|null, focus: object|null,
- *   profession?: string, realWorld?: boolean}} sentence
+ *   foci?: object[], profession?: string, realWorld?: boolean}} sentence
  * @param {(type: string) => string} blank    What to call a word not chosen yet.
- * @returns {{intro: string, words: object[], focus: object|null}}
+ * @returns {{intro: string, words: object[], focus: object|null, foci: object[]}}
  */
 export function sentenceParts(sentence, blank) {
   const word = type => ({ type, item: sentence[type], label: sentence[type]?.name ?? blank(type) });
@@ -450,9 +451,17 @@ export function sentenceParts(sentence, blank) {
     ...(profession ? [{ type: "profession", profession: true, item: null, label: profession }] : []),
     ...(sentence.type || !profession ? [word("type")] : [])
   ];
+  const focus = sentence.realWorld && !sentence.focus ? null : word("focus");
+  const active = sentence.foci ?? (sentence.focus ? [sentence.focus] : []);
+  const foci = active.length
+    ? active.map((item, index) => ({ ...word("focus"), item, label: item.name, and: index > 0 }))
+    : focus
+      ? [focus]
+      : [];
   return {
     intro: /^[aeiou]/i.test(words[0].label) ? "CYPHER.Sheet.SentenceAn" : "CYPHER.Sheet.SentenceA",
     words,
-    focus: sentence.realWorld && !sentence.focus ? null : word("focus")
+    focus,
+    foci
   };
 }

@@ -1075,6 +1075,8 @@
       "SentenceA": "I am a",
       "SentenceAn": "I am an",
       "Who": "who",
+      "FormerFocus": "Former focus: {name}",
+      "FormerFocusType": "Former focus",
       "DropHint": "Drag a {type} item onto the sheet.",
       "Current": "Current",
       "Max": "Max",

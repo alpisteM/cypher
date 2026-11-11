@@ -13,7 +13,7 @@ import {
 } from "../../helpers/display.mjs";
 import { poolDragData } from "../../helpers/macros.mjs";
 import { skipRollDialog } from "../../keybindings.mjs";
-import { automation, getSetting } from "../../settings.mjs";
+import { SYSTEM_ID, automation, getSetting } from "../../settings.mjs";
 import {
   buyAdvancementFlow,
   chooseAbility,
@@ -253,15 +253,25 @@ export default class CharacterSheet extends CypherActorSheet {
       case "abilities": {
         // The header sentence shows every descriptor and the first of the other types; list the rest here.
         const { sentence } = this.actor.system;
+        // Every active focus is in the sentence; a former focus stays listed here, marked.
+        const inSentence = new Set([
+          ...sentence.descriptors,
+          ...sentence.foci,
+          sentence.species,
+          sentence.type
+        ]);
         context.sentenceItems = SENTENCE_TYPES.flatMap(type => itemTypes[type]).filter(
-          item => item.type !== "descriptor" && item !== sentence[item.type]
+          item => !inSentence.has(item)
         );
+        context.formerFoci = Object.fromEntries(sentence.formerFoci.map(item => [item.id, true]));
+        const formerNames = new Map(sentence.formerFoci.map(item => [item.id, item.name]));
         context.abilities = itemTypes.ability
           .sort((a, b) => a.system.tier - b.system.tier || a.sort - b.sort)
           .map(item => ({
             item,
             cost: item.abilityCost(),
-            action: abilityIsUsable(item.system) ? "rollItem" : null
+            action: abilityIsUsable(item.system) ? "rollItem" : null,
+            formerFocus: formerNames.get(item.getFlag(SYSTEM_ID, "grantedBy")) ?? null
           }));
         context.descriptions = await this.#prepareDescriptions([
           ...context.sentenceItems,

@@ -456,6 +456,47 @@ describe("sentenceParts", () => {
     expect(parts.words.map(word => word.label)).toEqual(["DESCRIPTOR", "Elf", "TYPE"]);
     expect(parts.focus.label).toBe("FOCUS");
   });
+  it("joins several active foci with and", () => {
+    const first = { name: "Fights Dirty" };
+    const second = { name: "Leads" };
+    const parts = sentenceParts(
+      {
+        descriptors: [{ name: "Tough" }],
+        species: null,
+        type: { name: "Warrior" },
+        focus: first,
+        foci: [first, second]
+      },
+      blank
+    );
+    expect(parts.foci.map(word => word.label)).toEqual(["Fights Dirty", "Leads"]);
+    expect(parts.foci.map(word => !!word.and)).toEqual([false, true]);
+    expect(parts.foci[1].item).toBe(second);
+    expect(parts.focus.label).toBe("Fights Dirty");
+  });
+  it("gives no focus words to a Real World character with no focus", () => {
+    const parts = sentenceParts(
+      {
+        descriptors: [{ name: "Clever" }],
+        species: null,
+        type: null,
+        focus: null,
+        foci: [],
+        profession: "lawyer",
+        realWorld: true
+      },
+      blank
+    );
+    expect(parts.focus).toBeNull();
+    expect(parts.foci).toEqual([]);
+  });
+  it("falls back to the single focus when foci is absent", () => {
+    const parts = sentenceParts(
+      { descriptors: [], species: null, type: null, focus: { name: "Leads" } },
+      blank
+    );
+    expect(parts.foci.map(word => word.label)).toEqual(["Leads"]);
+  });
 });
 
 describe("readPoolChoices", () => {

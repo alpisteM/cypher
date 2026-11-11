@@ -395,7 +395,7 @@
   /* Abilities: the cost needs the most room and the tier (the last column) the least. */
   @container (max-width: 36rem) {
     .cypher.sheet .ability-list {
-      .item-detail:nth-child(3) {
+      .item-detail:nth-child(1 of .item-detail) {
         flex-basis: 5rem;
       }
       /* Not by the row's end: an open description is a child of the row too. */
@@ -410,6 +410,14 @@
     .cypher.sheet .tab[data-tab="equipment"] .item-detail {
       flex-basis: 3.75rem;
     }
+  }
+
+  /* An ability kept from a focus the character switched away from. */
+  .cypher.sheet .ability-list .former-focus {
+    flex: none;
+    font-size: var(--font-size-11);
+    font-style: italic;
+    color: var(--cy-muted);
   }
 
   /* Character sentence items: small cards with a red left bar. */
