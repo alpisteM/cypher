@@ -23,8 +23,12 @@
     "Actor": {
       "Party": {
         "FIELDS": {
-          "members": { "label": "Members" },
-          "done": { "label": "Finished choosing" }
+          "members": {
+            "label": "Members"
+          },
+          "done": {
+            "label": "Finished choosing"
+          }
         }
       },
       "Character": {
@@ -260,6 +264,30 @@
           },
           "excess": {
             "label": "Excess Damage"
+          },
+          "motive": {
+            "label": "Motive"
+          },
+          "environment": {
+            "label": "Environment"
+          },
+          "movementNotes": {
+            "label": "Movement notes"
+          },
+          "modificationList": {
+            "label": "Modifications"
+          },
+          "interaction": {
+            "label": "Interaction"
+          },
+          "use": {
+            "label": "Use"
+          },
+          "loot": {
+            "label": "Loot"
+          },
+          "intrusion": {
+            "label": "GM Intrusion"
           }
         },
         "Attack": {
@@ -267,15 +295,50 @@
           "NoPoolDamage": "No Pool damage",
           "NoWound": "No wound (Pool damage only)",
           "FIELDS": {
-            "name": { "label": "Name" },
-            "wound": { "label": "Wound" },
-            "area": { "label": "Area" },
+            "name": {
+              "label": "Name"
+            },
+            "wound": {
+              "label": "Wound"
+            },
+            "area": {
+              "label": "Area"
+            },
             "stat": {
               "label": "Defense roll",
               "hint": "Stat the target rolls to defend; Block or Dodge if blank."
             },
-            "poolDamage": { "label": "Pool damage", "amount": { "label": "Pool damage amount" } }
+            "poolDamage": {
+              "label": "Pool damage",
+              "amount": {
+                "label": "Pool damage amount"
+              }
+            },
+            "count": {
+              "label": "Wounds",
+              "hint": "How many wounds the attack inflicts; one defense covers them all."
+            },
+            "onDodge": {
+              "label": "Wound on a dodge",
+              "hint": "Taken once even when the target dodges. Blank means none."
+            },
+            "ignoreArmor": {
+              "label": "Ignores Armor"
+            },
+            "level": {
+              "label": "Level",
+              "hint": "The attack's own level; 0 uses the NPC's level."
+            }
           }
+        },
+        "Modification": {
+          "attack": "Attack",
+          "defense": "Defense",
+          "speedDefense": "Speed defense",
+          "perception": "Perception",
+          "stealth": "Stealth",
+          "interaction": "Interaction",
+          "other": "Other"
         }
       }
     },
@@ -384,9 +447,30 @@
           },
           "wounds": {
             "label": "Wounds",
-            "minor": { "value": { "label": "Minor Wounds" }, "max": { "label": "Minor Capacity" } },
-            "moderate": { "value": { "label": "Moderate Wounds" }, "max": { "label": "Moderate Capacity" } },
-            "major": { "value": { "label": "Major Wounds" }, "max": { "label": "Major Capacity" } }
+            "minor": {
+              "value": {
+                "label": "Minor Wounds"
+              },
+              "max": {
+                "label": "Minor Capacity"
+              }
+            },
+            "moderate": {
+              "value": {
+                "label": "Moderate Wounds"
+              },
+              "max": {
+                "label": "Moderate Capacity"
+              }
+            },
+            "major": {
+              "value": {
+                "label": "Major Wounds"
+              },
+              "max": {
+                "label": "Major Capacity"
+              }
+            }
           }
         }
       },
@@ -679,7 +763,9 @@
       "Postapocalypse": "Postapocalypse",
       "Superhero": "Superhero"
     },
-    "DefaultScene": { "name": "Welcome" },
+    "DefaultScene": {
+      "name": "Welcome"
+    },
     "Defense": {
       "Block": "Block",
       "Dodge": "Dodge",
@@ -799,7 +885,8 @@
       "AreaDodge": "Area attack: Dodge hindered by 1.",
       "LuckyShot": "Lucky shot at an unseen foe (1 XP): hindered by 4.",
       "Guarding": "Guarding: eased by 1.",
-      "Wounds": "Wounds: hindered by {steps}."
+      "Wounds": "Wounds: hindered by {steps}.",
+      "TargetModification": "Target: {task} as level {level}"
     },
     "RuleSource": {
       "Light": "Light weapon",
@@ -809,7 +896,8 @@
       "AreaDodge": "Area attack",
       "LuckyShot": "Lucky shot (1 XP)",
       "Guarding": "Guarding",
-      "Wounds": "Wounds"
+      "Wounds": "Wounds",
+      "TargetModification": "Target modification"
     },
     "Task": {
       "Rules": "Rules",

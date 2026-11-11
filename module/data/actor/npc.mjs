@@ -14,9 +14,25 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       level: integer(1, { max: CYPHER.limits.maxDifficulty }),
+      motive: new StringField({ required: true, blank: true }),
+      environment: new StringField({ required: true, blank: true }),
       health: new SchemaField({ value: integer(3), max: integer(3) }),
       armor: integer(0),
       movement: new StringField({ required: true, choices: CYPHER.ranges, initial: "short" }),
+      movementNotes: new StringField({ required: true, blank: true }),
+      // Offered as unticked rows in a PC's task dialog when this NPC is the only target.
+      modificationList: new ArrayField(
+        new SchemaField({
+          id: new StringField({ required: true, blank: false, initial: () => foundry.utils.randomID() }),
+          task: new StringField({
+            required: true,
+            choices: () => CYPHER.npcModificationTasks,
+            initial: "defense"
+          }),
+          level: integer(0, { max: CYPHER.limits.maxDifficulty }),
+          label: new StringField({ required: true, blank: true })
+        })
+      ),
       modifications: new StringField({ required: true, blank: true }),
       combat: new HTMLField(),
       attacks: new ArrayField(
@@ -30,6 +46,18 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
             choices: () => labelChoices(CYPHER.wounds),
             initial: "minor"
           }),
+          // Wounds the attack inflicts; one defense covers them all (GM p. 156).
+          count: integer(1, { min: 1, max: 5 }),
+          // A wound taken even on a successful dodge, once (INT-24). Blank means none.
+          onDodge: new StringField({
+            required: true,
+            blank: true,
+            choices: () => labelChoices(CYPHER.wounds),
+            initial: ""
+          }),
+          ignoreArmor: new BooleanField(),
+          // The attack's own level; 0 means the NPC's level.
+          level: integer(0, { max: CYPHER.limits.maxDifficulty }),
           area: new BooleanField(),
           // Blank means the target defends with Block or Dodge instead of rolling a stat.
           stat: new StringField({ required: true, blank: true, choices: () => CYPHER.stats, initial: "" }),
@@ -44,6 +72,10 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
       originalLevel: integer(1, { max: CYPHER.limits.maxDifficulty }),
       excess: integer(0),
       description: new HTMLField(),
+      interaction: new HTMLField(),
+      use: new HTMLField(),
+      loot: new HTMLField(),
+      intrusion: new HTMLField(),
       notes: new HTMLField()
     };
   }
