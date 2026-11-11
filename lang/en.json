@@ -515,6 +515,16 @@
           "level": {
             "label": "Level"
           },
+          "levelFormula": {
+            "label": "Level formula",
+            "hint": "A roll such as 1d6 + 2, used while Level is empty. The GM rolls it once to fix the level."
+          },
+          "form": {
+            "label": "Form"
+          },
+          "description": {
+            "label": "Effect"
+          },
           "depletion": {
             "label": "Depletion"
           },

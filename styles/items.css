@@ -539,6 +539,17 @@
       font-size: var(--font-size-11);
       color: var(--cy-muted);
     }
+    /* A level still to be rolled: the formula, set apart from a fixed level. */
+    .item-level.formula {
+      font-style: italic;
+    }
+    /* An artifact's Form, one line under the name in Play mode. */
+    .item-form {
+      flex-basis: 100%;
+      margin: 0;
+      font-style: italic;
+      color: var(--cy-muted);
+    }
     .item-details {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -7,6 +7,7 @@
   {{/if}}
   <span class="item-kind">
     <span class="item-type">{{kindText}}</span>
-    {{#if levelText}}<span class="item-level">{{levelText}}</span>{{/if}}
+    {{#if levelText}}<span class="item-level {{#if levelIsFormula}}formula{{/if}}">{{levelText}}</span>{{/if}}
   </span>
+  {{#if locked}}{{#if formText}}<p class="item-form">{{formText}}</p>{{/if}}{{/if}}
 </header>

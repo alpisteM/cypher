@@ -13,7 +13,7 @@ import {
   readPoolChoices,
   resolveCostPools
 } from "../../helpers/display.mjs";
-import { parseDepletion } from "../../rules/artifact.mjs";
+import { artifactLevelText, parseDepletion } from "../../rules/artifact.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -86,7 +86,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     ability: ["cost.value", "cost.pools", "cost.plus", "activation", "tier", "origin", "genreList"],
     skill: ["level", "stat", "defense", "assets"],
     cypher: ["kind", "powerLevel", "powerBoost", "nonstandard"],
-    artifact: ["level", "depletion", "depleted", "quantity", "price"],
+    artifact: ["level", "levelFormula", "form", "depletion", "depleted", "quantity", "price"],
     equipment: ["shield", "equipped", "quantity", "price"],
     weapon: ["weight", "families", "damage", "range", "equipped", "inabilityCancelled", "quantity", "price"],
     armor: ["weight", "equipped", "quantity", "price"]
@@ -96,7 +96,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   static SHOWN_ELSEWHERE = {
     ability: ["cost.value", "cost.pools", "cost.plus", "activation", "tier", "origin"],
     cypher: ["kind", "powerLevel", "powerBoost", "nonstandard"],
-    artifact: ["level"]
+    artifact: ["level", "levelFormula", "form"]
   };
 
   /**
@@ -208,6 +208,10 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       detailsHidden: locked && !facts.length && !warning && !header.abilityTags,
       descriptionHidden: locked && !item.system.description && !genreFacts.length,
       genreFacts,
+      descriptionLabel:
+        item.type === "artifact"
+          ? "CYPHER.Item.Artifact.FIELDS.description.label"
+          : "CYPHER.Item.Base.FIELDS.description.label",
       grants: this.#prepareGrants(locked),
       warning,
       ...header,
@@ -254,7 +258,14 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       };
     }
     if (item.type === "artifact") {
-      return { kindText: localize(CONFIG.Item.typeLabels.artifact), levelText: levelText(system.level) };
+      // Ruling: the item header formats a formula like a level ("Level 1d6 + 2"); the list column shows it bare.
+      const shown = artifactLevelText(system);
+      return {
+        kindText: localize(CONFIG.Item.typeLabels.artifact),
+        levelText: levelText(shown.text),
+        levelIsFormula: shown.formula,
+        formText: system.form.trim()
+      };
     }
     if (item.type !== "cypher") return {};
     const icon = powerIcon(system.powerLevel);
