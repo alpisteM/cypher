@@ -23,10 +23,13 @@ export function spendXP(xp, cost = CYPHER.xp.reroll) {
  * @param {object} [options]
  * @param {boolean} [options.free=false]          Whether the intrusion came from a roll of 1.
  * @param {boolean} [options.hasRecipient=true]   Whether there is another player to share with.
+ * @param {boolean} [options.group=false]        Whether the intrusion was on the whole group (1 XP each, GM p. 15).
  * @returns {{award: number, keep: number, share: number}}
  */
-export function gmIntrusionXP({ free = false, hasRecipient = true } = {}) {
+export function gmIntrusionXP({ free = false, hasRecipient = true, group = false } = {}) {
   if (free) return { award: 0, keep: 0, share: 0 };
+  // An intrusion on the whole group: each character gets 1 XP and shares none (GM p. 15).
+  if (group) return { award: CYPHER.xp.groupIntrusion, keep: CYPHER.xp.groupIntrusion, share: 0 };
   const award = CYPHER.xp.gmIntrusion;
   const share = hasRecipient ? CYPHER.xp.intrusionShare : 0;
   return { award, keep: award - share, share };

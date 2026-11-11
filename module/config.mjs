@@ -335,7 +335,15 @@ CYPHER.npcModificationTasks = Object.fromEntries(
   ])
 );
 
-CYPHER.xp = { gmIntrusion: 2, intrusionShare: 1, reroll: 1, playerIntrusion: 1, newArc: 1, luckyShot: 1 };
+CYPHER.xp = {
+  gmIntrusion: 2,
+  groupIntrusion: 1,
+  intrusionShare: 1,
+  reroll: 1,
+  playerIntrusion: 1,
+  newArc: 1,
+  luckyShot: 1
+};
 
 /** A lucky shot's attack is hindered by four steps (p. 315). */
 CYPHER.luckyShotHinder = 4;

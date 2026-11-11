@@ -78,3 +78,10 @@ describe("newArcCost", () => {
     expect(newArcCost({ first: false })).toBe(1);
   });
 });
+
+describe("gmIntrusionXP group", () => {
+  it("gives 1 XP to keep, nothing to share", () =>
+    expect(gmIntrusionXP({ group: true })).toEqual({ award: 1, keep: 1, share: 0 }));
+  it("free still wins", () =>
+    expect(gmIntrusionXP({ group: true, free: true })).toEqual({ award: 0, keep: 0, share: 0 }));
+});
