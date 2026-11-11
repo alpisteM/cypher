@@ -114,6 +114,16 @@ CYPHER.limits = {
   maxEffort: 6
 };
 
+/** Vehicle part kinds, in the book's order (used to group the parts on the sheet). */
+CYPHER.vehicleParts = {
+  body: "CYPHER.Vehicle.Part.body",
+  control: "CYPHER.Vehicle.Part.control",
+  power: "CYPHER.Vehicle.Part.power",
+  computer: "CYPHER.Vehicle.Part.computer",
+  weapon: "CYPHER.Vehicle.Part.weapon",
+  shields: "CYPHER.Vehicle.Part.shields"
+};
+
 /** Character tiers. There is no maximum: tier 6 tops focus and genre abilities, but advancement goes on. */
 CYPHER.tiers = { min: 1 };
 
