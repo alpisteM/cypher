@@ -1210,7 +1210,7 @@
         "RecoveryPoints": "Not applied yet: {points} points to place.",
         "RecoveryWounds": "Not applied yet: {points} points to place, and the rest removes {wounds}.",
         "NotApplied": "{text} · not applied yet",
-        "TakeWound": "Take {wound} wound",
+        "TakeWound": "Take {wound}",
         "ShieldTakes": "{shield} takes it",
         "TakePool": "Take {amount} {pool} damage",
         "Spend": "Spend {amount} {pool}",
@@ -1260,13 +1260,19 @@
         "Pending": "{name} is defending…",
         "Avoided": "{name}: avoided ({defense})",
         "Reduced": "{name}: reduced to {wound} ({defense})",
-        "Taken": "{name}: took a {wound} wound ({defense})",
+        "Taken": "{name}: took {wound} ({defense})",
         "Shield": "{name}: blocked, the shield took it",
         "Blocked": "{name}: blocked (no wound)",
-        "None": "{name}: didn't defend, took a {wound} wound",
+        "None": "{name}: didn't defend, took {wound}",
         "PoolTaken": "{name}: took {amount} {stat} damage ({defense})",
-        "PoolNone": "{name}: didn't defend, took {amount} {stat} damage"
-      }
+        "PoolNone": "{name}: didn't defend, took {amount} {stat} damage",
+        "DodgedWound": "{name}: dodged, but took {wound} ({defense})"
+      },
+      "WoundCount": "{count} × {wound} wounds",
+      "OnDodge": "even on a dodge: {wound} wound",
+      "IgnoresArmor": "Pool damage ignores Armor",
+      "WoundOne": "a {wound} wound",
+      "WoundMany": "{count} {wound} wounds"
     },
     "RollRequest": {
       "Steps": "Net steps eased: {steps}",

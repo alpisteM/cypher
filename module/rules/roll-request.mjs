@@ -2,8 +2,8 @@
  * Pure rules of a roll request: what stays concealed, when a consequence settles and how a deferred
  * defense turns out. No Foundry globals: covered by unit tests.
  */
-import { defenseOutcome, woundAfterDefense } from "./combat.mjs";
-import { getResult } from "./defense-card.mjs";
+import { defenseOutcome } from "./combat.mjs";
+import { attackWounds, getResult, poolDamageLands, shieldAllowed } from "./defense-card.mjs";
 import { clampDifficulty } from "./task.mjs";
 
 /** Difficulty a request starts at with no target; the GM changes it in the window. */
@@ -160,24 +160,33 @@ export function showRevealAll(deferred, { ready, missing }) {
  * @param {string|null} options.wound          Severity of the incoming wound.
  * @param {boolean} options.success            Whether the defense roll succeeded.
  * @param {boolean} [options.shieldUsable=false]
- * @returns {{wound: string|null, outcome: "avoided"|"reduced"|"taken", shield: boolean, poolDamage: boolean}}
+ * @param {number} [options.count=1]          Wounds the attack inflicts.
+ * @param {string|null} [options.onDodge=null]  Wound taken even on a successful dodge (INT-24).
+ * @param {boolean} [options.ignoreArmor=false]  Pool damage that ignores Armor (GM p. 156).
+ * @returns {{wound: string|null, wounds: string[], outcome: "avoided"|"reduced"|"taken", shield: boolean, poolDamage: boolean}}
  */
-export function deferredDefense({ defense, wound, success, shieldUsable = false }) {
+export function deferredDefense({
+  defense,
+  wound,
+  success,
+  shieldUsable = false,
+  count = 1,
+  onDodge = null,
+  ignoreArmor = false
+}) {
   const held = defense !== "none" && success;
-  let taken = wound ?? null;
-  if (wound && held)
-    taken = defense === "stat" ? null : woundAfterDefense(wound, blockOrDodge(defense), true);
-  const shield = defense === "shield" && held && !!taken && shieldUsable;
-  if (shield) taken = null;
+  const result = { defense, success: held };
+  let wounds = attackWounds({ wound, count, onDodge }, result);
+  // The outcome is the main wound's; an onDodge wound comes on top (INT-24).
+  let taken = attackWounds({ wound, count }, result)[0] ?? null;
+  const shield = defense === "shield" && held && !!taken && shieldUsable && shieldAllowed(count);
+  if (shield) {
+    taken = null;
+    wounds = [];
+  }
   const outcome = shield ? "avoided" : defenseOutcome(wound ?? null, taken, held);
-  // INT-20: Pool damage comes with any hit, i.e. unless the attack was avoided entirely.
-  return { wound: taken, outcome, shield, poolDamage: outcome !== "avoided" };
-}
-
-/**
- * @param {string} defense
- * @returns {"block"|"dodge"}
- */
-function blockOrDodge(defense) {
-  return defense === "shield" ? "block" : defense;
+  // INT-20: Pool damage comes with any hit, i.e. unless the attack was avoided entirely; Pool damage
+  // that ignores Armor lands through a block or dodge (GM p. 156).
+  const poolDamage = !shield && poolDamageLands({ outcome, ignoreArmor, defense, success: held });
+  return { wound: wounds[0] ?? null, wounds, outcome, shield, poolDamage };
 }

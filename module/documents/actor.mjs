@@ -18,15 +18,7 @@ import {
   shouldSnapshot
 } from "../rules/canvas.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
-import {
-  canShieldBlock,
-  damageNPC,
-  damageObject,
-  defenseOutcome,
-  defenseSkill,
-  shieldTakesWound,
-  woundAfterDefense
-} from "../rules/combat.mjs";
+import { canShieldBlock, damageNPC, damageObject, defenseSkill, shieldTakesWound } from "../rules/combat.mjs";
 import {
   nextRecovery,
   placeRecovery,
@@ -56,7 +48,8 @@ import {
   woundRule
 } from "../rules/attack.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
-import { hitTaken, undoHit } from "../rules/defense-card.mjs";
+import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
+import { attackDifficulty } from "../rules/npc.mjs";
 import { damagePool, desperateAction, healWounds, takeWounds } from "../rules/wounds.mjs";
 import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
 import { tierComplete } from "../rules/advancement.mjs";
@@ -522,6 +515,9 @@ export default class CypherActor extends Actor {
    * @param {string} [options.stat]           The stat rolled for a "stat" defense.
    * @param {string} [options.shieldId]       The shield item to offer on a successful block.
    * @param {{stat: string, amount: number}} [options.poolDamage]  Applied unless the attack is avoided.
+   * @param {number} [options.count=1]       Wounds the attack inflicts (one defense for all).
+   * @param {string|null} [options.onDodge]   Wound taken even on a successful dodge (INT-24).
+   * @param {boolean} [options.ignoreArmor=false]  Pool damage that ignores Armor (GM p. 156).
    * @param {TaskOptions} [options.task]      Extra task options.
    * @param {boolean} [options.defer=false]   Only roll: apply nothing and ask nothing about shields,
    *                                          so `settleDefense` can do it when the GM reveals the result.
@@ -541,6 +537,9 @@ export default class CypherActor extends Actor {
       stat,
       shieldId,
       poolDamage,
+      count = 1,
+      onDodge = null,
+      ignoreArmor = false,
       task = {},
       defer = false,
       pendingCard = true
@@ -577,26 +576,46 @@ export default class CypherActor extends Actor {
         wound: wound || null,
         poolDamage: poolDamage ?? null,
         shieldId: shieldId ?? null,
+        count,
+        onDodge: onDodge || null,
+        ignoreArmor,
         done: { wound: false, pool: false }
       };
       const shown = defenseApplication({ ...pending, success, shieldUsable: this.shieldUsable(shieldId) });
       if (pendingCard) await patchTask(game.messages.get(roll.messageId), { defensePending: pending });
-      return { roll, outcome: shown.outcome, wound: shown.wound, shield: false, hit: null, pending };
+      return {
+        roll,
+        outcome: shown.outcome,
+        wound: shown.wound,
+        wounds: shown.wounds,
+        shield: false,
+        hit: null,
+        pending
+      };
     }
 
-    let result = null;
-    if (wound) result = isStat ? (success ? null : wound) : woundAfterDefense(wound, defense, success);
-    let outcome = wound || poolDamage ? defenseOutcome(wound || null, result, success) : null;
+    const applied = defenseApplication({
+      defense,
+      wound: wound || null,
+      success,
+      poolDamage: poolDamage ?? null,
+      count,
+      onDodge: onDodge || null,
+      ignoreArmor
+    });
+    let wounds = applied.wounds;
+    let outcome = wound || poolDamage ? applied.outcome : null;
 
-    // A successful block that still lets a wound through may let an equipped, unbroken shield take it.
+    // A successful block that still lets a wound through may let an equipped, unbroken shield take it
+    // (only against a single wound).
     let shield = false;
-    if (wound && result && defense === "block" && success && shieldId) {
+    if (wound && wounds.length && defense === "block" && success && shieldId && shieldAllowed(count)) {
       const item = this.items.get(shieldId);
       if (item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds)) {
         shield = await this.#chooseShield(item, wound);
         if (shield) {
           await this.#shieldAbsorb(item, wound);
-          result = null;
+          wounds = [];
           outcome = "avoided";
         }
       }
@@ -604,27 +623,28 @@ export default class CypherActor extends Actor {
 
     // INT-20: Pool damage comes with any hit, i.e. unless the attack was avoided entirely (a dodge,
     // a stat defense, a block that left no wound, or the shield took it). A reduced wound still takes it.
+    // Pool damage that ignores Armor lands through a block or dodge (GM p. 156).
     const hit = await this.applyHit({
-      wound: result,
-      poolDamage: outcome !== "avoided" ? poolDamage : undefined
+      wounds,
+      poolDamage: !shield && applied.poolDamage ? poolDamage : undefined
     });
-    return { roll, outcome, wound: result, shield, hit };
+    return { roll, outcome, wound: wounds[0] ?? null, wounds, shield, hit };
   }
 
   /**
-   * Apply a hit's wound and Pool damage, and measure what they changed.
+   * Apply a hit's wounds and Pool damage, and measure what they changed.
    * @param {object} [options]
-   * @param {string|null} [options.wound]
+   * @param {string[]} [options.wounds]  Severities taken, one at a time so they roll over.
    * @param {{stat: string, amount: number}} [options.poolDamage]
    * @returns {Promise<{wounds: Record<string, number>, pool: number}>}
    */
-  async applyHit({ wound, poolDamage } = {}) {
+  async applyHit({ wounds = [], poolDamage } = {}) {
     const state = () => ({
       wounds: foundry.utils.deepClone(this.system.wounds),
       pool: poolDamage ? this.system.pools[poolDamage.stat].value : 0
     });
     const before = state();
-    if (wound) await this.takeWound(wound);
+    for (const wound of wounds) await this.takeWound(wound);
     if (poolDamage) await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
     return hitTaken(before, state());
   }
@@ -655,18 +675,30 @@ export default class CypherActor extends Actor {
    * @param {{stat: string, amount: number}} [options.poolDamage]
    * @param {string} [options.shieldId]        The shield chosen on the card.
    * @param {boolean} options.success          Whether the kept roll succeeded.
-   * @returns {Promise<{wound: string|null, outcome: "avoided"|"reduced"|"taken", shield: boolean}>}
+   * @param {number} [options.count=1]         Wounds the attack inflicts.
+   * @param {string|null} [options.onDodge]    Wound taken even on a successful dodge (INT-24).
+   * @param {boolean} [options.ignoreArmor=false]
+   * @returns {Promise<{wound: string|null, wounds: string[], outcome: "avoided"|"reduced"|"taken", shield: boolean}>}
    */
-  async settleDefense({ defense, wound = null, poolDamage, shieldId, success }) {
+  async settleDefense({
+    defense,
+    wound = null,
+    poolDamage,
+    shieldId,
+    success,
+    count = 1,
+    onDodge = null,
+    ignoreArmor = false
+  }) {
     const item = shieldId ? this.items.get(shieldId) : null;
     const shieldUsable = !!item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds);
-    const result = deferredDefense({ defense, wound, success, shieldUsable });
+    const result = deferredDefense({ defense, wound, success, shieldUsable, count, onDodge, ignoreArmor });
     if (result.shield) await this.#shieldAbsorb(item, wound);
-    if (result.wound) await this.takeWound(result.wound);
+    for (const taken of result.wounds) await this.takeWound(taken);
     if (poolDamage && result.poolDamage) {
       await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
     }
-    return { wound: result.wound, outcome: result.outcome, shield: result.shield };
+    return { wound: result.wound, wounds: result.wounds, outcome: result.outcome, shield: result.shield };
   }
 
   /**
@@ -695,7 +727,7 @@ export default class CypherActor extends Actor {
       await this.#shieldAbsorb(this.items.get(pending.shieldId), pending.wound);
       return this.applyHit({});
     }
-    if (choice === "wound" && result.wound) return this.applyHit({ wound: result.wound });
+    if (choice === "wound" && result.wound) return this.applyHit({ wounds: result.wounds });
     if (choice === "pool" && result.poolDamage) return this.applyHit({ poolDamage: result.poolDamage });
     throw new Error("CYPHER.Warning.notAllowed");
   }
@@ -777,11 +809,15 @@ export default class CypherActor extends Actor {
         id: attack.id,
         name: attack.name,
         wound: attack.wound,
+        count: attack.count,
+        onDodge: attack.onDodge || null,
+        ignoreArmor: attack.ignoreArmor,
+        level: attack.level,
         area: attack.area,
         stat: attack.stat,
         poolDamage: { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
       },
-      difficulty: this.system.level,
+      difficulty: attackDifficulty(attack, this.system.level),
       results: {}
     };
     const cards = characters.size

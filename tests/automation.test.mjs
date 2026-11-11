@@ -70,6 +70,24 @@ describe("pendingCost", () => {
 });
 
 describe("defenseApplication", () => {
+  it("lowers each of several wounds on a block, with no shield", () => {
+    expect(
+      defenseApplication({ defense: "block", wound: "major", count: 2, success: true, shieldUsable: true })
+    ).toMatchObject({ wound: "moderate", wounds: ["moderate", "moderate"], shield: false });
+  });
+
+  it("lands ignore-Armor Pool damage through a dodge", () => {
+    expect(
+      defenseApplication({
+        defense: "dodge",
+        wound: "minor",
+        success: true,
+        ignoreArmor: true,
+        poolDamage: { stat: "might", amount: 2 }
+      }).poolDamage
+    ).toBeTruthy();
+  });
+
   it("offers the shield on a block that lets a reduced wound through", () => {
     expect(
       defenseApplication({ defense: "block", wound: "moderate", success: true, shieldUsable: true })

@@ -3,7 +3,8 @@
  * write amounts to when its card button is clicked. No Foundry globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
-import { defenseOutcome, woundAfterDefense } from "./combat.mjs";
+import { defenseOutcome } from "./combat.mjs";
+import { attackWounds, poolDamageLands, shieldAllowed } from "./defense-card.mjs";
 
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 export const AUTOMATION_KEYS = Object.freeze([...CYPHER.automationKeys]);
@@ -55,17 +56,22 @@ export function defenseApplication({
   wound = null,
   success,
   poolDamage = null,
-  shieldUsable = false
+  shieldUsable = false,
+  count = 1,
+  onDodge = null,
+  ignoreArmor = false
 }) {
   const held = defense !== "none" && !!success;
   const isBlock = defense === "block" || defense === "shield";
-  let taken = wound ?? null;
-  if (wound && held)
-    taken = defense === "stat" ? null : woundAfterDefense(wound, isBlock ? "block" : "dodge", true);
+  const result = { defense, success: held };
+  const wounds = attackWounds({ wound, count, onDodge }, result);
+  // The outcome is the main wound's; an onDodge wound comes on top (INT-24).
+  const taken = attackWounds({ wound, count }, result)[0] ?? null;
   const outcome = defenseOutcome(wound ?? null, taken, held);
-  const shield = isBlock && held && !!taken && !!shieldUsable;
-  const pool = poolDamage?.amount > 0 && outcome !== "avoided" ? { ...poolDamage } : null;
-  return { wound: taken, shield, poolDamage: pool, outcome };
+  const shield = isBlock && held && !!taken && !!shieldUsable && shieldAllowed(count);
+  const lands = poolDamageLands({ outcome, ignoreArmor, defense, success: held });
+  const pool = poolDamage?.amount > 0 && lands ? { ...poolDamage } : null;
+  return { wound: wounds[0] ?? null, wounds, shield, poolDamage: pool, outcome };
 }
 
 /**

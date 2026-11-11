@@ -180,9 +180,32 @@ describe("deferredDefense", () => {
   it("not defending takes everything", () => {
     expect(deferredDefense({ defense: "none", wound: "major", success: false })).toEqual({
       wound: "major",
+      wounds: ["major"],
       outcome: "taken",
       shield: false,
       poolDamage: true
+    });
+  });
+  it("several wounds are each lowered by a block, with no shield", () => {
+    expect(
+      deferredDefense({ defense: "block", wound: "major", count: 2, success: true, shieldUsable: true })
+    ).toMatchObject({ wounds: ["moderate", "moderate"], shield: false });
+  });
+  it("ignore-Armor Pool damage lands through a dodge", () => {
+    expect(
+      deferredDefense({ defense: "dodge", wound: "minor", success: true, ignoreArmor: true })
+    ).toMatchObject({
+      wounds: [],
+      poolDamage: true
+    });
+  });
+  it("the onDodge wound is taken on a successful dodge, without Pool damage", () => {
+    expect(
+      deferredDefense({ defense: "dodge", wound: "major", onDodge: "minor", success: true })
+    ).toMatchObject({
+      wounds: ["minor"],
+      outcome: "avoided",
+      poolDamage: false
     });
   });
   it("a stat defense avoids on success", () => {
@@ -207,7 +230,7 @@ describe("deferredDefense", () => {
   it("a shield takes the wound on a success when usable, and otherwise reduces", () => {
     expect(
       deferredDefense({ defense: "shield", wound: "moderate", success: true, shieldUsable: true })
-    ).toEqual({ wound: null, outcome: "avoided", shield: true, poolDamage: false });
+    ).toEqual({ wound: null, wounds: [], outcome: "avoided", shield: true, poolDamage: false });
     expect(
       deferredDefense({ defense: "shield", wound: "moderate", success: true, shieldUsable: false })
     ).toMatchObject({ wound: "minor", outcome: "reduced", shield: false });

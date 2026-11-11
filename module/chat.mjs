@@ -17,6 +17,7 @@ import {
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
   addHits,
+  attackWounds,
   canTakeAttack,
   defenseChoices,
   getResult,
@@ -157,7 +158,7 @@ export function defenseButtons(pending, success, actor) {
     shieldUsable: actor.shieldUsable?.(pending.shieldId)
   });
   const labels = {
-    wound: () => game.i18n.format("CYPHER.Card.Apply.TakeWound", { wound: woundLabel(result.wound) }),
+    wound: () => game.i18n.format("CYPHER.Card.Apply.TakeWound", { wound: woundsLabel(result.wounds) }),
     shield: () =>
       game.i18n.format("CYPHER.Card.Apply.ShieldTakes", {
         shield: actor.items.get(pending.shieldId)?.name ?? ""
@@ -205,7 +206,7 @@ export function currentResult(result) {
   // Awaiting the GM's verdict: nothing to show (or take) yet.
   if (success === null) return { ...result, outcome: null, awaiting: true };
   const now = defenseApplication({ ...result.apply, success });
-  return { ...result, outcome: now.outcome, wound: now.wound };
+  return { ...result, outcome: now.outcome, wound: now.wound, wounds: now.wounds };
 }
 
 /**
@@ -257,6 +258,9 @@ export function pendingApply(defense, attack, { shieldId = null, messageId = nul
   return {
     defense,
     wound: attack.wound || null,
+    count: attack.count ?? 1,
+    onDodge: attack.onDodge || null,
+    ignoreArmor: !!attack.ignoreArmor,
     poolDamage: attackPoolDamage(attack) ?? null,
     shieldId: typeof shieldId === "string" ? shieldId : null,
     messageId: typeof messageId === "string" ? messageId : null,
@@ -298,6 +302,26 @@ export function woundLabel(severity) {
 }
 
 /**
+ * Localized wounds taken, for running text: "a moderate wound", "2 major wounds", or a list.
+ * @param {string[]} [wounds]
+ * @returns {string}
+ */
+export function woundsLabel(wounds = []) {
+  if (!wounds?.length) return "";
+  if (wounds.length === 1)
+    return game.i18n.format("CYPHER.NPCAttack.WoundOne", { wound: woundLabel(wounds[0]) });
+  if (wounds.every(wound => wound === wounds[0])) {
+    return game.i18n.format("CYPHER.NPCAttack.WoundMany", {
+      count: wounds.length,
+      wound: woundLabel(wounds[0])
+    });
+  }
+  return wounds
+    .map(wound => game.i18n.format("CYPHER.NPCAttack.WoundOne", { wound: woundLabel(wound) }))
+    .join(", ");
+}
+
+/**
  * Localized name of a defense on an attack card.
  * @param {string} defense
  * @param {object} attack
@@ -329,11 +353,16 @@ export function resultText(result, attack) {
   const data = {
     name: result.name,
     defense: defenseLabel(result.defense, attack),
-    wound: woundLabel(result.wound),
+    // Older results stored a single wound.
+    wound: woundsLabel(result.wounds ?? (result.wound ? [result.wound] : [])),
     amount: pool.amount ?? 0,
     stat: game.i18n.localize(CONFIG.CYPHER.stats[pool.stat] ?? "")
   };
   if (result.shield) return game.i18n.format("CYPHER.NPCAttack.Result.Shield", data);
+  // A dodge that still let the attack's dodge wound through (INT-24).
+  if (result.defense === "dodge" && result.outcome === "avoided" && result.wounds?.length) {
+    return game.i18n.format("CYPHER.NPCAttack.Result.DodgedWound", data);
+  }
   // An attack with no wound only deals Pool damage: say how much was taken.
   const poolOnly = !attack.wound && result.outcome !== "avoided";
   if (result.defense === "none") {
@@ -368,10 +397,18 @@ export function renderAttackCard(card) {
   const details = [
     attack.name || game.i18n.localize("CYPHER.Sheet.UnnamedAttack"),
     attack.wound
-      ? game.i18n.format("CYPHER.NPCAttack.Wound", { wound: woundLabel(attack.wound) })
+      ? attack.count > 1
+        ? game.i18n.format("CYPHER.NPCAttack.WoundCount", {
+            count: attack.count,
+            wound: woundLabel(attack.wound)
+          })
+        : game.i18n.format("CYPHER.NPCAttack.Wound", { wound: woundLabel(attack.wound) })
       : game.i18n.localize("CYPHER.NPCAttack.NoWound"),
     game.i18n.format("CYPHER.NPCAttack.Difficulty", { difficulty: card.difficulty })
   ];
+  if (attack.onDodge) {
+    details.push(game.i18n.format("CYPHER.NPCAttack.OnDodge", { wound: woundLabel(attack.onDodge) }));
+  }
   if (attack.area) details.push(game.i18n.localize("CYPHER.NPCAttack.Area"));
   if (attack.poolDamage?.stat && attack.poolDamage.amount > 0) {
     details.push(
@@ -380,6 +417,7 @@ export function renderAttackCard(card) {
         stat: game.i18n.localize(CONFIG.CYPHER.stats[attack.poolDamage.stat])
       })
     );
+    if (attack.ignoreArmor) details.push(game.i18n.localize("CYPHER.NPCAttack.IgnoresArmor"));
   }
   const done = card.target && getResult(card.results, card.target);
   // An untargeted card can't know who defends: Shield is offered and checked on the click.
@@ -581,6 +619,7 @@ async function onDefend(event, message) {
       defense,
       outcome: result.outcome,
       wound: result.wound || null,
+      wounds: result.wounds ?? (result.wound ? [result.wound] : []),
       shield: !!result.shield,
       hit: result.hit ?? null,
       apply: result.apply ?? null
@@ -624,15 +663,34 @@ export async function rollAttackDefense(defender, defense, card, shield, { task,
   const wound = attack.wound || null;
   if (defense === "none") {
     if (defer) return { deferred: true };
+    const wounds = attackWounds(attack, { defense: "none", success: false });
     // Apply defense results off: the card's row offers the hit as buttons.
     if (!automation("defenseResults") && (wound || poolDamage)) {
-      return { outcome: "taken", wound, shield: false, hit: null, apply: pendingApply("none", attack) };
+      return {
+        outcome: "taken",
+        wound,
+        wounds,
+        shield: false,
+        hit: null,
+        apply: pendingApply("none", attack)
+      };
     }
-    const hit = await defender.applyHit({ wound, poolDamage });
-    return { outcome: "taken", wound, shield: false, hit };
+    const hit = await defender.applyHit({ wounds, poolDamage });
+    return { outcome: "taken", wound, wounds, shield: false, hit };
   }
   // The apply buttons, if any, go on this card's row, not on the defense roll's card.
-  const options = { difficulty, wound, area: attack.area, poolDamage, task, defer, pendingCard: false };
+  const options = {
+    difficulty,
+    wound,
+    count: attack.count ?? 1,
+    onDodge: attack.onDodge || null,
+    ignoreArmor: !!attack.ignoreArmor,
+    area: attack.area,
+    poolDamage,
+    task,
+    defer,
+    pendingCard: false
+  };
   let result;
   if (defense === "stat") result = await defender.rollDefense("stat", { ...options, stat: attack.stat });
   else if (defense === "shield")
@@ -807,6 +865,7 @@ function applyResultDefense(message, { actor, choice }) {
       ...result,
       outcome: shield ? "avoided" : now.outcome,
       wound: shield ? null : now.wound,
+      wounds: shield ? [] : now.wounds,
       shield: shield || !!result.shield,
       hit: addHits(result.hit, hit),
       apply: { ...result.apply, done: defenseDone(result.apply.done, choice) }
@@ -1302,16 +1361,19 @@ const ACTIONS = {
         canDefend(message, user, data.actor) &&
         ["block", "dodge", "shield", "stat", "none"].includes(data.defense) &&
         ["avoided", "reduced", "taken"].includes(data.outcome) &&
-        (data.wound === null || data.wound in CONFIG.CYPHER.wounds)
+        (data.wound === null || data.wound in CONFIG.CYPHER.wounds) &&
+        (data.wounds === undefined ||
+          (Array.isArray(data.wounds) && data.wounds.every(wound => wound in CONFIG.CYPHER.wounds)))
       );
     },
     local: message => message.isOwner,
-    run: (message, { actor, defense, outcome, wound, shield, hit, apply }, user) =>
+    run: (message, { actor, defense, outcome, wound, wounds, shield, hit, apply }, user) =>
       writeCardResult(message, ATTACK_CARD, actor, {
         user: user.id,
         defense,
         outcome,
         wound,
+        ...(wounds ? { wounds } : {}),
         shield: !!shield,
         hit: hit ?? null,
         // Apply defense results off: what the row's buttons apply, from the card's own attack.
@@ -1355,7 +1417,10 @@ const ACTIONS = {
         const clean =
           unapplied || (hitActor ? await hitActor.restoreHit(result.hit, attack.poolDamage?.stat) : false);
         const stepper = fromUuidSync(taker);
-        await stepper.applyHit({ wound: attack.wound || null, poolDamage: attackPoolDamage(attack) });
+        await stepper.applyHit({
+          wounds: attackWounds(attack, { defense: "none", success: false }),
+          poolDamage: attackPoolDamage(attack)
+        });
         await stepper.takeWound("minor");
         const key = resultKey(actor);
         const changed = { ...result, takenBy: stepper.name };
