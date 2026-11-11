@@ -1261,11 +1261,12 @@ export default class CypherActor extends Actor {
    * Take a free focus or genre ability of a new tier.
    * @param {"focus"|"genre"} kind
    * @param {string} uuid  The ability to copy.
+   * @param {string|null} [focusId]  The active focus it comes from (default: the first).
    * @returns {Promise<ChatMessage|null>}
    */
-  async pickFreeAbility(kind, uuid) {
+  async pickFreeAbility(kind, uuid, focusId = null) {
     if (!this.#requireCharacter()) return null;
-    return progress.pickFreeAbility(this, kind, uuid);
+    return progress.pickFreeAbility(this, kind, uuid, focusId);
   }
 
   /**

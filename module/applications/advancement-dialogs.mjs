@@ -1,4 +1,6 @@
 import { canBuyAdvancement } from "../rules/advancement.mjs";
+import { focusPickSources } from "../rules/sentence-change.mjs";
+import { SYSTEM_ID } from "../settings.mjs";
 import CompendiumBrowser from "./compendium-browser.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -155,39 +157,62 @@ async function otherChoice(actor, input) {
     const name = await chooseGenreSkill();
     return name ? { option, name } : null;
   }
-  const uuid = await chooseAbility(actor, option);
-  return uuid ? { option, uuid } : null;
+  const picked = await chooseAbility(actor, option);
+  return picked ? { option, ...picked } : null;
 }
 
 /**
- * Choose a focus ability (of the character's tier or lower, not yet held) or a genre ability.
+ * Choose a focus ability (not yet held, from any active focus within its tier limit) or a genre
+ * ability. A former focus never offers; a switched-to focus offers tiers below the character's
+ * (INT-25); any other active focus up to the character's tier (p. 315).
  * @param {Actor} actor
  * @param {"focus"|"genre"} kind
- * @returns {Promise<string|null>}  The ability's UUID.
+ * @returns {Promise<{uuid: string, focusId: string|null}|null>}  The ability and the focus it is from.
  */
 export async function chooseAbility(actor, kind) {
   const owned = new Set(actor.itemTypes.ability.map(item => item.name));
   let narrow;
+  /** Focus by ability UUID: the first source listing it owns it. */
+  const owners = new Map();
   if (kind === "focus") {
-    const focus = actor.system.sentence.focus;
-    if (!focus) {
+    const foci = actor.itemTypes.focus;
+    const sources = actor.system.sentence.realWorld
+      ? []
+      : focusPickSources(
+          foci.map(focus => ({ id: focus.id, role: focus.getFlag(SYSTEM_ID, "focusRole") ?? null })),
+          actor.system.tier
+        );
+    if (!sources.length) {
       ui.notifications.warn(t("CYPHER.Warning.noFocus"));
       return null;
     }
-    const tiers = new Map(
-      focus.system.abilities
-        .filter(entry => entry.tier <= actor.system.tier)
-        .map(entry => [entry.uuid, entry.tier])
-    );
+    const tiers = new Map();
+    for (const { id, maxTier } of sources) {
+      const focus = actor.items.get(id);
+      for (const entry of focus.system.abilities) {
+        if (entry.tier > maxTier || owners.has(entry.uuid)) continue;
+        owners.set(entry.uuid, focus);
+        tiers.set(entry.uuid, entry.tier);
+      }
+    }
+    const several = sources.length > 1;
     narrow = {
       allow: new Set(tiers.keys()),
       deny: owned,
-      hint: raw => t("CYPHER.Choice.Tier", { tier: tiers.get(raw.uuid) })
+      hint: raw => {
+        const tier = t("CYPHER.Choice.Tier", { tier: tiers.get(raw.uuid) });
+        return several ? `${tier} · ${owners.get(raw.uuid)?.name ?? ""}` : tier;
+      }
     };
   } else {
     narrow = { filter: raw => foundry.utils.getProperty(raw, "system.origin") === "genre", deny: owned };
   }
-  return CompendiumBrowser.choose({ title: t(`CYPHER.Dialog.Choose.${kind}`), category: "ability", narrow });
+  const uuid = await CompendiumBrowser.choose({
+    title: t(`CYPHER.Dialog.Choose.${kind}`),
+    category: "ability",
+    narrow
+  });
+  return uuid ? { uuid, focusId: owners.get(uuid)?.id ?? null } : null;
 }
 
 /**

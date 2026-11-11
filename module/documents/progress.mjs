@@ -11,6 +11,7 @@ import {
   tierComplete
 } from "../rules/advancement.mjs";
 import { raiseSkillLevel } from "../rules/creation.mjs";
+import { focusTierLimit } from "../rules/sentence-change.mjs";
 import { arcReward, newArcCost, spendXP } from "../rules/xp.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
 import { grantedAbility, resolveItems } from "./sentence.mjs";
@@ -133,6 +134,7 @@ export async function startNewDay(actor) {
  * @property {boolean} [attack]                The ability trained in is an attack (tier warning only).
  * @property {string} [option]                 Other: a key of CYPHER.advancementOthers.
  * @property {string} [uuid]                   Other "focus"/"genre": the ability taken.
+ * @property {string} [focusId]                Other "focus": the active focus it comes from.
  */
 
 /**
@@ -251,7 +253,7 @@ async function skillAdvancement(actor, { variant, name, itemId }) {
  * @param {object} update
  * @returns {Promise<string|null>}
  */
-async function otherAdvancement(actor, { option, uuid, name }, update) {
+async function otherAdvancement(actor, { option, uuid, name, focusId }, update) {
   const { CYPHER } = CONFIG;
   switch (option) {
     case "recovery":
@@ -270,7 +272,7 @@ async function otherAdvancement(actor, { option, uuid, name }, update) {
       if (option === "genre" && actor.system.sentence.realWorld) {
         return skillAdvancement(actor, { variant: "train", name });
       }
-      const ability = await addAbility(actor, option, uuid);
+      const ability = await addAbility(actor, option, uuid, focusId);
       return ability ? t("CYPHER.Progress.AbilityGained", { ability: ability.name }) : null;
     }
     default:
@@ -279,21 +281,26 @@ async function otherAdvancement(actor, { option, uuid, name }, update) {
 }
 
 /**
- * Add a focus or genre ability to the character. Focus abilities are tied to the focus, so that
- * replacing the focus takes them away too.
+ * Add a focus or genre ability to the character. Focus abilities are tied to the focus they come
+ * from, so that replacing that focus takes them away too.
  * @param {Actor} actor
  * @param {"focus"|"genre"} kind
  * @param {string} uuid
+ * @param {string|null} [focusId]  The active focus the ability comes from (default: the first).
  * @returns {Promise<Item|null>}
  */
-async function addAbility(actor, kind, uuid) {
-  const { focus: hasFocus, realWorld } = actor.system.sentence;
-  if (kind === "focus" && (!hasFocus || realWorld)) return warn("CYPHER.Warning.noFocus");
+async function addAbility(actor, kind, uuid, focusId = null) {
+  const { foci, realWorld } = actor.system.sentence;
+  if (kind === "focus" && (!foci.length || realWorld)) return warn("CYPHER.Warning.noFocus");
   const [ability] = uuid ? await resolveItems([uuid]) : [];
   if (ability?.type !== "ability") return warn("CYPHER.Warning.chooseAbility");
-  // Focus abilities are of the character's tier or lower (p. 315).
-  if (kind === "focus" && ability.system.tier > actor.system.tier) return warn("CYPHER.Warning.abilityTier");
-  const focus = actor.system.sentence.focus;
+  const focus = kind === "focus" ? (foci.find(item => item.id === focusId) ?? foci[0]) : null;
+  // Focus abilities are of the character's tier or lower (p. 315); below it for a switched-to focus,
+  // "Other → Focus" included (INT-25).
+  const limit = focus
+    ? focusTierLimit(focus.getFlag(SYSTEM_ID, "focusRole") ?? null, actor.system.tier)
+    : null;
+  if (focus && ability.system.tier > limit) return warn("CYPHER.Warning.abilityTier");
   let data;
   if (kind === "focus" && focus) data = grantedAbility(ability, focus);
   else {
@@ -353,13 +360,14 @@ export function pendingAbilities(actor) {
  * @param {Actor} actor
  * @param {"focus"|"genre"} kind
  * @param {string} uuid
+ * @param {string|null} [focusId]  The active focus a focus ability comes from (default: the first).
  * @returns {Promise<ChatMessage|null>}
  */
-export async function pickFreeAbility(actor, kind, uuid) {
+export async function pickFreeAbility(actor, kind, uuid, focusId = null) {
   if (kind === "genre" && actor.system.sentence.realWorld) return warn("CYPHER.Warning.realWorldGenre");
   const pending = pendingAbilities(actor);
   if (!(pending[kind] > 0)) return warn("CYPHER.Warning.noPendingAbility");
-  const ability = await addAbility(actor, kind, uuid);
+  const ability = await addAbility(actor, kind, uuid, focusId);
   if (!ability) return null;
   await actor.setFlag(SYSTEM_ID, "pendingAbilities", { ...pending, [kind]: pending[kind] - 1 });
   return postProgress({
