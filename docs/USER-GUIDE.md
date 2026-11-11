@@ -134,7 +134,8 @@ Hiding is a courtesy: the data is in the message, so a curious player could read
 
 - **GM intrusion** from a task card, or from the bolt on a character's row in the Party tab: the player gains 2 XP and picks on the card who gets 1 of them. With no other player, the affected player keeps both. A free intrusion costs no XP. The player cannot refuse a GM intrusion.
 - **Group GM intrusion:** the button in the Party table's header picks the characters it affects (the marked ones, or everyone); each gets 1 XP and shares none, with the usual card.
-- An intrusion on a routine task (no roll) is posted by hand, from the character's row in the Party tab.
+- An intrusion on a routine task (no roll) is posted by hand, from the character's row in the Party tab. If it takes away the automatic success, ask for a normal roll from the sheet at the task's original difficulty, with a target number of at most 20. The system doesn't make this roll for you.
+- Small hazards that are part of the scene (debris, a crowd scattering) and give no XP need no card: describe them, then use a real GM intrusion when things escalate.
 - **Player intrusion** (Spend next to XP, or React on the GM intrusion card): posts a proposal; the player says by voice what it changes. The 1 XP is spent only when the GM clicks Accept; on Refuse nothing is spent. As a reaction it improves the situation and does not undo the GM intrusion.
 - XP and advancement are in the **Arc & Advancement** tab.
 
