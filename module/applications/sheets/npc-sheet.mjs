@@ -1,5 +1,6 @@
 import { labelChoices } from "../../data/fields.mjs";
 import { ringPercent } from "../../helpers/display.mjs";
+import { defaultHealth, defaultWound } from "../../rules/npc.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
 /**
@@ -16,6 +17,9 @@ export default class NPCSheet extends CypherActorSheet {
       toggleMode: NPCSheet.#onToggleMode,
       addAttack: NPCSheet.#onAddAttack,
       removeAttack: NPCSheet.#onRemoveAttack,
+      addModification: NPCSheet.#onAddModification,
+      removeModification: NPCSheet.#onRemoveModification,
+      resetHealth: NPCSheet.#onResetHealth,
       attack: NPCSheet.#onAttack
     }
   };
@@ -33,11 +37,17 @@ export default class NPCSheet extends CypherActorSheet {
   /** Whether the Notes fold is open, kept across re-renders. */
   #notesOpen = false;
 
+  /** Whether the GM fold is open, kept across re-renders. */
+  #gmOpen = false;
+
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this.element.querySelector(".npc-fold")?.addEventListener("toggle", event => {
+    this.element.querySelector(".npc-fold.notes")?.addEventListener("toggle", event => {
       this.#notesOpen = event.target.open;
+    });
+    this.element.querySelector(".npc-fold.gm")?.addEventListener("toggle", event => {
+      this.#gmOpen = event.target.open;
     });
     const amount = this.element.querySelector(".damage-amount");
     // Not part of the form: its value is only read when damage is applied.
@@ -64,8 +74,20 @@ export default class NPCSheet extends CypherActorSheet {
   /** @override */
   static PARTS = {
     header: { template: `${this.TEMPLATES}/actor/npc/header.hbs` },
-    body: { template: `${this.TEMPLATES}/actor/npc/body.hbs`, scrollable: [""] }
+    body: { template: `${this.TEMPLATES}/actor/npc/body.hbs`, scrollable: [""] },
+    limited: { template: `${this.TEMPLATES}/actor/npc/limited.hbs`, scrollable: [""] }
   };
+
+  /**
+   * A user with limited permission sees only the portrait, the name and the Description.
+   * @override
+   */
+  _configureRenderParts(options) {
+    const parts = super._configureRenderParts(options);
+    if (this.document.limited) return { limited: parts.limited };
+    delete parts.limited;
+    return parts;
+  }
 
   /** @override */
   async _prepareContext(options) {
@@ -77,16 +99,22 @@ export default class NPCSheet extends CypherActorSheet {
     const localize = key => game.i18n.localize(key);
     const attackRows = system.attacks.map(attack => {
       const { amount, stat } = attack.poolDamage;
+      const wound = attack.wound ? localize(CYPHER.wounds[attack.wound].label) : "";
       return {
         id: attack.id,
         name: attack.name,
         area: attack.area,
         wound: attack.wound,
         woundLabel: attack.wound
-          ? game.i18n.format("CYPHER.Sheet.WoundInflicted", {
-              wound: localize(CYPHER.wounds[attack.wound].label)
-            })
+          ? attack.count > 1
+            ? game.i18n.format("CYPHER.Sheet.WoundsInflicted", { count: attack.count, wound })
+            : game.i18n.format("CYPHER.Sheet.WoundInflicted", { wound })
           : "",
+        onDodgeLabel: attack.onDodge
+          ? game.i18n.format("CYPHER.Sheet.OnDodge", { wound: localize(CYPHER.wounds[attack.onDodge].label) })
+          : "",
+        ignoreArmor: attack.ignoreArmor,
+        levelLabel: attack.level ? game.i18n.format("CYPHER.Sheet.AttackLevel", { level: attack.level }) : "",
         poolLabel:
           amount && stat
             ? game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
@@ -100,8 +128,36 @@ export default class NPCSheet extends CypherActorSheet {
           : ""
       };
     });
+    const enriched = {
+      description: await this._enrich(system.description),
+      combat: await this._enrich(system.combat),
+      interaction: await this._enrich(system.interaction),
+      use: await this._enrich(system.use),
+      loot: await this._enrich(system.loot),
+      intrusion: await this._enrich(system.intrusion),
+      notes: await this._enrich(system.notes)
+    };
+    // The GM-only fold, in book order; each line hidden in Play mode when empty.
+    const gmFields = ["interaction", "use", "loot", "intrusion"].map(key => ({
+      key,
+      field: this.actor.system.schema.fields[key],
+      value: system[key],
+      source: this.actor._source.system[key],
+      enriched: enriched[key]
+    }));
+    const healthDefault = defaultHealth(system.level);
+    const modificationRows = system.modificationList.map(mod => ({
+      ...mod,
+      text: `${mod.task === "other" && mod.label ? mod.label : localize(CYPHER.npcModificationTasks[mod.task])} ${mod.level}`
+    }));
     return Object.assign(context, {
       target: system.level * 3,
+      healthDefault,
+      healthDiffers: system.health.max !== healthDefault,
+      modificationRows,
+      modificationTaskOptions: CYPHER.npcModificationTasks,
+      gmFold: game.user.isGM,
+      gmOpen: this.#gmOpen,
       healthPct: ringPercent(system.health.value, system.health.max),
       attackRows,
       locked: this.#mode === "play",
@@ -111,11 +167,8 @@ export default class NPCSheet extends CypherActorSheet {
       statOptions: CYPHER.stats,
       broken: atZero,
       destroyed: atZero && system.excess >= system.originalLevel,
-      enriched: {
-        description: await this._enrich(system.description),
-        combat: await this._enrich(system.combat),
-        notes: await this._enrich(system.notes)
-      }
+      enriched,
+      gmFields
     });
   }
 
@@ -155,7 +208,12 @@ export default class NPCSheet extends CypherActorSheet {
     attacks.push({
       id: foundry.utils.randomID(),
       name: "",
-      wound: "minor",
+      // The usual wound for the NPC's level (GM p. 156); the GM changes it if the entry says otherwise.
+      wound: defaultWound(this.actor.system.level),
+      count: 1,
+      onDodge: "",
+      ignoreArmor: false,
+      level: 0,
       area: false,
       stat: "",
       poolDamage: { stat: "", amount: 0 }
@@ -173,6 +231,37 @@ export default class NPCSheet extends CypherActorSheet {
     const { attackId } = target.closest("[data-attack-id]").dataset;
     const attacks = this.actor._source.system.attacks.filter(attack => attack.id !== attackId);
     await this.actor.update({ "system.attacks": attacks });
+  }
+
+  /**
+   * Append an empty modification row.
+   * @this {NPCSheet}
+   */
+  static async #onAddModification() {
+    const list = foundry.utils.deepClone(this.actor._source.system.modificationList);
+    list.push({ id: foundry.utils.randomID(), task: "defense", level: this.actor.system.level, label: "" });
+    await this.actor.update({ "system.modificationList": list });
+  }
+
+  /**
+   * Remove the modification row in the closest `data-modification-id`.
+   * @this {NPCSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onRemoveModification(_event, target) {
+    const { modificationId } = target.closest("[data-modification-id]").dataset;
+    const list = this.actor._source.system.modificationList.filter(mod => mod.id !== modificationId);
+    await this.actor.update({ "system.modificationList": list });
+  }
+
+  /**
+   * Set health back to level × 3 (GM p. 70). Only on the GM's click: never automatic.
+   * @this {NPCSheet}
+   */
+  static async #onResetHealth() {
+    const health = defaultHealth(this.actor.system.level);
+    await this.actor.update({ "system.health.value": health, "system.health.max": health });
   }
 
   /**

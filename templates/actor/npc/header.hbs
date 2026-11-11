@@ -63,6 +63,14 @@
         {{formInput systemFields.health.fields.max value=systemSource.health.max disabled=locked
           aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize systemFields.health.label) field=(localize "CYPHER.Sheet.Max")))}}
       </div>
+      {{#unless locked}}
+        <span class="hint health-default">{{localize "CYPHER.Sheet.HealthDefault" health=healthDefault}}</span>
+        {{#if healthDiffers}}
+          <button type="button" class="health-reset" data-action="resetHealth"
+            data-tooltip="CYPHER.Sheet.ResetHealth" aria-label="{{localize 'CYPHER.Sheet.ResetHealth'}}"
+          ><i class="fa-solid fa-rotate-left" inert></i></button>
+        {{/if}}
+      {{/unless}}
     {{/if}}
     {{#if editable}}
       <div class="npc-damage">

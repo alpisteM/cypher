@@ -329,7 +329,8 @@
               "label": "Level",
               "hint": "The attack's own level; 0 uses the NPC's level."
             }
-          }
+          },
+          "NoDodgeWound": "No wound on a dodge"
         },
         "Modification": {
           "attack": "Attack",
@@ -1177,7 +1178,15 @@
       "ArcAbandon": "Abandon",
       "NoArcs": "No character arcs yet.",
       "CreateCharacter": "Create Character",
-      "CreateCharacterHint": "Build this character step by step: sentence, Pools, skills and equipment."
+      "CreateCharacterHint": "Build this character step by step: sentence, Pools, skills and equipment.",
+      "WoundsInflicted": "{count} × {wound} wounds",
+      "OnDodge": "even on a dodge: {wound}",
+      "IgnoresArmor": "ignores Armor",
+      "AttackLevel": "level {level}",
+      "HealthDefault": "default {health}",
+      "ResetHealth": "Reset to level × 3",
+      "AddModification": "Add modification",
+      "GMFold": "GM only"
     },
     "RecoveryCard": {
       "Title": "Recovery: {recovery}",

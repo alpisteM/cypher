@@ -1,0 +1,11 @@
+<section class="npc-limited">
+  <header class="sheet-header">
+    <div class="npc-band">
+      <img class="profile" src="{{actor.img}}" alt="{{actor.name}}" />
+      <h2 class="name">{{actor.name}}</h2>
+    </div>
+  </header>
+  {{#if system.description}}
+    <div class="npc-prose npc-description">{{{enriched.description}}}</div>
+  {{/if}}
+</section>

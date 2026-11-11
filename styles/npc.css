@@ -395,4 +395,39 @@
       margin: 0;
     }
   }
+
+  .cypher.npc .modification-editor {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--cy-panel);
+    input[type="text"] {
+      flex: 1;
+      min-width: 6rem;
+    }
+    input[type="number"] {
+      width: 3rem;
+      text-align: center;
+    }
+  }
+
+  .cypher.npc .npc-modifications .chip {
+    padding: 0 0.4rem;
+    border-radius: 0.6rem;
+    background: var(--cy-panel);
+  }
+
+  .cypher.npc .health-default {
+    white-space: nowrap;
+  }
+
+  .cypher.npc .health-reset {
+    flex: none;
+    width: auto;
+  }
+
+  .cypher.npc .npc-limited .npc-description {
+    padding: 0.5rem;
+  }
 }
