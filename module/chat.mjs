@@ -10,6 +10,7 @@ import TaskRoll from "./rolls/task-roll.mjs";
 import {
   defenseApplication,
   defenseDone,
+  hitLanded,
   openDefenseChoices,
   pendingCost,
   refundAmount,
@@ -33,6 +34,7 @@ import { hitDamage } from "./rules/task.mjs";
 import { targetableParts } from "./rules/vehicle.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
+import { addUndo } from "./undo-card.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -1466,8 +1468,9 @@ const ACTIONS = {
       );
     },
     local: message => message.isOwner,
-    run: (message, { actor, defense, outcome, wound, wounds, shield, hit, apply }, user) =>
-      writeCardResult(message, ATTACK_CARD, actor, {
+    async run(message, { actor, defense, outcome, wound, wounds, shield, hit, apply }, user) {
+      const { attack } = message.getFlag(SYSTEM_ID, "npcAttack");
+      await writeCardResult(message, ATTACK_CARD, actor, {
         user: user.id,
         defense,
         outcome,
@@ -1476,10 +1479,22 @@ const ACTIONS = {
         shield: !!shield,
         hit: hit ?? null,
         // Apply defense results off: what the row's buttons apply, from the card's own attack.
-        ...(apply
-          ? { apply: pendingApply(defense, message.getFlag(SYSTEM_ID, "npcAttack").attack, apply) }
-          : {})
-      })
+        ...(apply ? { apply: pendingApply(defense, attack, apply) } : {})
+      });
+      // Apply defense results on: the hit landed with no click, so the card offers to undo it.
+      if (!apply && hitLanded(hit)) {
+        await addUndo(message, {
+          actor,
+          kind: "hit",
+          hit,
+          stat: attack.poolDamage?.stat,
+          shield: !!shield,
+          row: "npcAttack",
+          line: { key: "CYPHER.Undo.Line.Hit", data: { name: fromUuidSync(actor)?.name ?? "?" } }
+        });
+      }
+      return true;
+    }
   },
 
   /**

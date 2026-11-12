@@ -193,3 +193,49 @@ export function rowSuccess({ found, success, stored }) {
   if (!found) return !!stored;
   return typeof success === "boolean" ? success : null;
 }
+
+/**
+ * @typedef {object} UndoEntry  One write made with no click, kept on its card (`flags.cypher.undo`).
+ * @property {string} id
+ * @property {string} actor                  The UUID of the actor written to.
+ * @property {"hit"|"fields"} kind           A hit given back with `restoreHit`, or fields written back.
+ * @property {{wounds: Record<string, number>, pool: number}} [hit]
+ * @property {string} [stat]                 The Pool the hit damaged.
+ * @property {Record<string, unknown>} [fields]  The values before the write.
+ * @property {{key: string, data: object}} line  The card's past-tense line.
+ * @property {boolean} [shield]              A shield took the hit: its track is fixed by hand.
+ * @property {string} [row]                  The result card flag whose row holds the same hit.
+ * @property {boolean} undone
+ */
+
+/**
+ * The fields an automatic damage write changes on a target, with their values before it, so Undo can
+ * write them back: an NPC's health, or an object's level and excess damage.
+ * @param {"npc"|"object"} type
+ * @param {object} system  The target's system data before the write.
+ * @returns {Record<string, unknown>}
+ */
+export function undoFields(type, system) {
+  if (type === "object") return { "system.level": system.level, "system.excess": system.excess };
+  return { "system.health.value": system.health.value };
+}
+
+/**
+ * The entry an Undo button reverses: one that exists and was not undone yet.
+ * @param {UndoEntry[]|undefined} entries
+ * @param {string} id
+ * @returns {UndoEntry|null}
+ */
+export function openUndo(entries, id) {
+  return entries?.find(entry => entry.id === id && !entry.undone) ?? null;
+}
+
+/**
+ * Whether a measured hit changed anything (see `hitTaken`): only then does an automatic apply leave an
+ * Undo on its card.
+ * @param {{wounds: Record<string, number>, pool: number}|null} hit
+ * @returns {boolean}
+ */
+export function hitLanded(hit) {
+  return !!hit && (hit.pool > 0 || Object.values(hit.wounds ?? {}).some(value => value > 0));
+}

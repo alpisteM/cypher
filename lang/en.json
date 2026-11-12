@@ -1369,6 +1369,17 @@
       "DamagePart": "Damage to {name}",
       "DamagePartLabel": "Part hit"
     },
+    "Undo": {
+      "Button": "Undo",
+      "Hint": "Give back what was applied on its own.",
+      "Done": "Undone.",
+      "Taken": "Someone else took this attack: it was already given back.",
+      "ShieldByHand": "The shield's track isn't given back: fix it on the sheet.",
+      "Line": {
+        "Hit": "Applied to {name} on its own.",
+        "Damage": "{amount} damage → {name} {before} → {after}."
+      }
+    },
     "NPCAttack": {
       "Title": "{npc} (level {level}) attacks {target}",
       "TitleUntargeted": "{npc} (level {level}) attacks",

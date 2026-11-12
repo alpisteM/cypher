@@ -34,8 +34,9 @@ import {
   settlesOnRoll,
   showRevealAll
 } from "./rules/roll-request.mjs";
-import { defenseApplication } from "./rules/automation.mjs";
+import { defenseApplication, hitLanded } from "./rules/automation.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
+import { addUndo } from "./undo-card.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -390,6 +391,17 @@ async function revealActor(message, uuid) {
       success
     });
     await patchCardResult(message, CARD, uuid, { ...settled, success });
+    // Applied with no click: the card offers to undo it.
+    if (hitLanded(settled.hit)) {
+      await addUndo(message, {
+        actor: uuid,
+        kind: "hit",
+        hit: settled.hit,
+        stat: attackPoolDamage(hazard)?.stat,
+        shield: !!settled.shield,
+        line: { key: "CYPHER.Undo.Line.Hit", data: { name: actor.name } }
+      });
+    }
   } finally {
     revealing.delete(lock);
   }

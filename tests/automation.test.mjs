@@ -7,12 +7,15 @@ import {
   automationLevel,
   defenseApplication,
   defenseDone,
+  hitLanded,
   openDefenseChoices,
   levelPreset,
+  openUndo,
   pendingCost,
   refundAmount,
   rowSuccess,
-  spendPlan
+  spendPlan,
+  undoFields
 } from "../module/rules/automation.mjs";
 
 const KEYS = [
@@ -342,5 +345,44 @@ describe("rowSuccess", () => {
   it("falls back to the stored success with no card (not defending, or a deleted card)", () => {
     expect(rowSuccess({ found: false, success: undefined, stored: true })).toBe(true);
     expect(rowSuccess({ found: false, stored: undefined })).toBe(false);
+  });
+});
+
+describe("undoFields", () => {
+  it("keeps an NPC's health", () => {
+    expect(undoFields("npc", { health: { value: 6 } })).toEqual({ "system.health.value": 6 });
+  });
+
+  it("keeps an object's level and excess", () => {
+    expect(undoFields("object", { level: 4, excess: 1 })).toEqual({ "system.level": 4, "system.excess": 1 });
+  });
+});
+
+describe("openUndo", () => {
+  const entries = [
+    { id: "a", undone: false },
+    { id: "b", undone: true }
+  ];
+
+  it("finds an entry not undone yet", () => {
+    expect(openUndo(entries, "a")).toEqual(entries[0]);
+  });
+
+  it("is null for an undone or unknown entry", () => {
+    expect(openUndo(entries, "b")).toBeNull();
+    expect(openUndo(entries, "c")).toBeNull();
+    expect(openUndo(undefined, "a")).toBeNull();
+  });
+});
+
+describe("hitLanded", () => {
+  it("is true for a wound or Pool damage taken", () => {
+    expect(hitLanded({ wounds: { minor: 1, moderate: 0, major: 0 }, pool: 0 })).toBe(true);
+    expect(hitLanded({ wounds: { minor: 0, moderate: 0, major: 0 }, pool: 2 })).toBe(true);
+  });
+
+  it("is false for nothing taken, or no hit", () => {
+    expect(hitLanded({ wounds: { minor: 0, moderate: 0, major: 0 }, pool: 0 })).toBe(false);
+    expect(hitLanded(null)).toBe(false);
   });
 });

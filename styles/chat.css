@@ -335,4 +335,20 @@
       color: var(--color-level-error);
     }
   }
+
+  /* Lines of writes made with no click, with their Undo (module/undo-card.mjs). */
+  .cypher-undo {
+    margin-top: 0.25rem;
+    .hint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      margin: 0.15rem 0;
+    }
+    .cypher-undo-button {
+      margin-left: auto;
+      flex: 0 0 auto;
+    }
+  }
 }

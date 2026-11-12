@@ -731,7 +731,8 @@ export default class CypherActor extends Actor {
    * @param {number} [options.count=1]         Wounds the attack inflicts.
    * @param {string|null} [options.onDodge]    Wound taken even on a successful dodge (INT-24).
    * @param {boolean} [options.ignoreArmor=false]
-   * @returns {Promise<{wound: string|null, wounds: string[], outcome: "avoided"|"reduced"|"taken", shield: boolean}>}
+   * @returns {Promise<{wound: string|null, wounds: string[], outcome: "avoided"|"reduced"|"taken", shield: boolean,
+   *   hit: {wounds: Record<string, number>, pool: number}}>}  `hit` is what it changed, for an Undo.
    */
   async settleDefense({
     defense,
@@ -747,11 +748,23 @@ export default class CypherActor extends Actor {
     const shieldUsable = !!item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds);
     const result = deferredDefense({ defense, wound, success, shieldUsable, count, onDodge, ignoreArmor });
     if (result.shield) await this.#shieldAbsorb(item, wound);
+    // Measured as `applyHit` does, so an Undo can give it back.
+    const state = () => ({
+      wounds: foundry.utils.deepClone(this.system.wounds),
+      pool: poolDamage ? this.system.pools[poolDamage.stat].value : 0
+    });
+    const before = state();
     for (const taken of result.wounds) await this.takeWound(taken);
     if (poolDamage && result.poolDamage) {
       await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
     }
-    return { wound: result.wound, wounds: result.wounds, outcome: result.outcome, shield: result.shield };
+    return {
+      wound: result.wound,
+      wounds: result.wounds,
+      outcome: result.outcome,
+      shield: result.shield,
+      hit: hitTaken(before, state())
+    };
   }
 
   /**
