@@ -9,22 +9,69 @@ import { attackWounds, poolDamageLands, shieldAllowed } from "./defense-card.mjs
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 export const AUTOMATION_KEYS = Object.freeze([...CYPHER.automationKeys]);
 
+/** The groups the Assisted level turns on: a click of yours carries its consequences to your own sheet. */
+const ASSISTED_ON = new Set([
+  "spendCosts",
+  "recoveryResults",
+  "characterOptions",
+  "advanceTier",
+  "useCyphers"
+]);
+
 /**
- * Every group's flag from stored values: on only for a stored `true` (a new world is manual).
+ * Each level's value for every group. Assisted (the default) applies your own actions and leaves die
+ * results on card buttons; Automated turns every group on. Manual is not a level: every value can always
+ * be edited by hand and no button is ever required.
+ */
+export const AUTOMATION_PRESETS = Object.freeze({
+  assisted: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, ASSISTED_ON.has(key)]))),
+  automated: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, true])))
+});
+
+/** The Automation menu's sections, each with its groups in menu order. */
+export const AUTOMATION_SECTIONS = Object.freeze({
+  own: ["spendCosts", "recoveryResults", "characterOptions", "advanceTier", "useCyphers"],
+  results: ["defenseResults", "treatmentResults", "ruleRows", "depletion", "markDefeated"],
+  chained: ["damageOnHit", "promptDefense", "openRollRequests"]
+});
+
+/**
+ * Every group's flag from stored values: a stored boolean wins, a missing one takes its Assisted value.
+ * Keys that are no longer groups (the old `cypherUpkeep`) are ignored.
  * @param {Record<string, unknown>} stored
  * @returns {Record<string, boolean>}
  */
 export function automationFlags(stored = {}) {
-  return Object.fromEntries(AUTOMATION_KEYS.map(key => [key, stored?.[key] === true]));
+  return Object.fromEntries(
+    AUTOMATION_KEYS.map(key => {
+      const value = stored?.[key];
+      return [
+        key,
+        typeof value === "boolean" ? value : value === undefined ? AUTOMATION_PRESETS.assisted[key] : false
+      ];
+    })
+  );
 }
 
 /**
- * The values of Turn all on / Turn all off.
- * @param {boolean} on
+ * A level's value for every group.
+ * @param {"assisted"|"automated"} level
  * @returns {Record<string, boolean>}
  */
-export function allAutomation(on) {
-  return Object.fromEntries(AUTOMATION_KEYS.map(key => [key, !!on]));
+export function levelPreset(level) {
+  return { ...(AUTOMATION_PRESETS[level] ?? AUTOMATION_PRESETS.assisted) };
+}
+
+/**
+ * The level the groups make up: derived, never stored. Custom when they match neither preset.
+ * @param {Record<string, boolean>} flags
+ * @returns {"assisted"|"automated"|"custom"}
+ */
+export function automationLevel(flags = {}) {
+  for (const level of ["assisted", "automated"]) {
+    if (AUTOMATION_KEYS.every(key => !!flags[key] === AUTOMATION_PRESETS[level][key])) return level;
+  }
+  return "custom";
 }
 
 /**

@@ -2,7 +2,7 @@ import AutomationConfig from "./applications/automation-config.mjs";
 import ContentSourcesConfig from "./applications/content-sources.mjs";
 import { CYPHER } from "./config.mjs";
 import { labelChoices } from "./data/fields.mjs";
-import { AUTOMATION_KEYS } from "./rules/automation.mjs";
+import { AUTOMATION_KEYS, AUTOMATION_PRESETS } from "./rules/automation.mjs";
 import { migrateGenre } from "./rules/content.mjs";
 
 /** Namespace for this system's settings. */
@@ -47,14 +47,14 @@ export function registerSettings() {
     restricted: true
   });
 
-  // Automation: each group brings back one kind of side effect. Off by default, so a new world is manual.
+  // Automation: each group is one kind of side effect. Each starts at its Assisted value (the default level).
   for (const key of AUTOMATION_KEYS) {
     game.settings.register(SYSTEM_ID, `automation.${key}`, {
       name: CYPHER.automation[key].label,
       hint: CYPHER.automation[key].hint,
       scope: "world",
       config: false,
-      type: new foundry.data.fields.BooleanField({ initial: false })
+      type: new foundry.data.fields.BooleanField({ initial: AUTOMATION_PRESETS.assisted[key] })
     });
   }
 
@@ -200,6 +200,7 @@ export function getSetting(key) {
  */
 export function automation(key) {
   if (!AUTOMATION_KEYS.includes(key)) throw new Error(`Unknown automation group: ${key}`);
+  // The registration's initial value is the Assisted default for a world that never stored the group.
   return game.settings.get(SYSTEM_ID, `automation.${key}`) === true;
 }
 

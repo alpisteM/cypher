@@ -903,7 +903,7 @@
         },
         "RecoveryResults": {
           "Name": "Apply recovery results",
-          "Hint": "Put recovered points in the Pools and remove the wounds a rest or a successful treatment heals. Off: the card shows an Apply recovery or Heal button."
+          "Hint": "Put recovered points in the Pools (opening the distribution window when more than one Pool has room) and remove the wounds a rest heals. Off: the card shows an Apply recovery button."
         },
         "CharacterOptions": {
           "Name": "Apply character options",
@@ -913,17 +913,37 @@
           "Name": "Advance tier",
           "Hint": "The fourth advancement of a tier raises the tier. Off: the card and the sheet show an Advance to tier button."
         },
+        "UseCyphers": {
+          "Name": "Remove used cyphers",
+          "Hint": "Using a cypher (after its confirmation) removes it from the sheet. Off: the card shows a Remove cypher button."
+        },
+        "TreatmentResults": {
+          "Name": "Apply treatment results",
+          "Hint": "A successful Treat heals the patient's wound. Off: the card shows a Heal button."
+        },
         "RuleRows": {
           "Name": "Pre-check rule rows",
           "Hint": "The roll dialog's rule rows (weapon weight, armor, wounds and others) arrive checked. Off: they arrive unchecked with their reason, and the player checks what applies."
         },
-        "CypherUpkeep": {
-          "Name": "Cypher and artifact upkeep",
-          "Hint": "Using a cypher removes it, and using an artifact rolls its depletion. Off: the card shows a Remove cypher or Roll depletion button."
+        "Depletion": {
+          "Name": "Roll artifact depletion",
+          "Hint": "Using an artifact rolls its depletion and marks it depleted on a hit. Off: the card shows a Roll depletion button."
         },
         "MarkDefeated": {
           "Name": "Mark dead characters defeated",
           "Hint": "When a character's last major wound is filled, its combatants are marked defeated, and unmarked if it stops being dead. Off: the tracker's defeated toggle stays manual."
+        },
+        "DamageOnHit": {
+          "Name": "Apply damage on a hit",
+          "Hint": "A character's successful attack applies its damage to targeted NPCs and objects, with an Undo on the card. Characters, vehicles and a 19 or 20 with an effect choice keep the Apply damage button."
+        },
+        "PromptDefense": {
+          "Name": "Prompt for defense",
+          "Hint": "An NPC attack on a targeted character opens the defense choice for that character's player. Off: the card shows Block, Dodge and Don't defend buttons."
+        },
+        "OpenRollRequests": {
+          "Name": "Open requested rolls",
+          "Hint": "A roll request that names characters opens each one's roll dialog for its player. Off: the card shows a button for each character."
         }
       }
     },

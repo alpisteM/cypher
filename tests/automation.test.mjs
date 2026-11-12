@@ -2,27 +2,36 @@ import { describe, expect, it } from "vitest";
 import { CYPHER } from "../module/config.mjs";
 import {
   AUTOMATION_KEYS,
-  allAutomation,
+  AUTOMATION_SECTIONS,
   automationFlags,
+  automationLevel,
   defenseApplication,
   defenseDone,
   openDefenseChoices,
+  levelPreset,
   pendingCost,
   rowSuccess
 } from "../module/rules/automation.mjs";
 
+const KEYS = [
+  "spendCosts",
+  "recoveryResults",
+  "characterOptions",
+  "advanceTier",
+  "useCyphers",
+  "defenseResults",
+  "treatmentResults",
+  "ruleRows",
+  "depletion",
+  "markDefeated",
+  "damageOnHit",
+  "promptDefense",
+  "openRollRequests"
+];
+
 describe("automation keys", () => {
-  it("lists the eight groups in menu order", () => {
-    expect(AUTOMATION_KEYS).toEqual([
-      "spendCosts",
-      "defenseResults",
-      "recoveryResults",
-      "characterOptions",
-      "advanceTier",
-      "ruleRows",
-      "cypherUpkeep",
-      "markDefeated"
-    ]);
+  it("lists the thirteen groups in menu order", () => {
+    expect(AUTOMATION_KEYS).toEqual(KEYS);
   });
 
   it("has a label and hint for every key in CYPHER.automation", () => {
@@ -31,27 +40,52 @@ describe("automation keys", () => {
       expect(CYPHER.automation[key].hint).toMatch(/^CYPHER\.Setting\.Automation\..+\.Hint$/);
     }
   });
+
+  it("puts every key in exactly one menu section", () => {
+    const listed = Object.values(AUTOMATION_SECTIONS).flat();
+    expect([...listed].sort()).toEqual([...KEYS].sort());
+    expect(new Set(listed).size).toBe(listed.length);
+  });
+});
+
+describe("automation presets", () => {
+  it("turns on only your own actions for Assisted", () => {
+    const on = Object.entries(levelPreset("assisted"))
+      .filter(([, v]) => v)
+      .map(([k]) => k);
+    expect(on).toEqual(["spendCosts", "recoveryResults", "characterOptions", "advanceTier", "useCyphers"]);
+  });
+
+  it("turns every group on for Automated", () => {
+    expect(Object.values(levelPreset("automated")).every(v => v === true)).toBe(true);
+    expect(Object.keys(levelPreset("automated"))).toEqual(KEYS);
+  });
 });
 
 describe("automationFlags", () => {
-  it("is all off for nothing stored", () => {
-    const flags = automationFlags({});
-    expect(Object.keys(flags)).toEqual(AUTOMATION_KEYS);
-    expect(Object.values(flags).every(v => v === false)).toBe(true);
+  it("is the Assisted preset for nothing stored", () => {
+    expect(automationFlags({})).toEqual(levelPreset("assisted"));
   });
 
-  it("is on only for a stored true", () => {
-    const flags = automationFlags({ spendCosts: true, ruleRows: "yes" });
-    expect(flags.spendCosts).toBe(true);
+  it("keeps stored values, ignores the old cypherUpkeep and defaults the new keys", () => {
+    const flags = automationFlags({ cypherUpkeep: true, spendCosts: false, ruleRows: "yes" });
+    expect(flags.spendCosts).toBe(false);
+    expect(flags.useCyphers).toBe(true);
+    expect(flags.depletion).toBe(false);
     expect(flags.ruleRows).toBe(false);
+    expect(flags).not.toHaveProperty("cypherUpkeep");
   });
 });
 
-describe("allAutomation", () => {
-  it("turns every group on or off", () => {
-    expect(Object.values(allAutomation(true)).every(v => v === true)).toBe(true);
-    expect(Object.values(allAutomation(false)).every(v => v === false)).toBe(true);
-    expect(Object.keys(allAutomation(true))).toEqual(AUTOMATION_KEYS);
+describe("automationLevel", () => {
+  it("names each preset", () => {
+    expect(automationLevel(levelPreset("assisted"))).toBe("assisted");
+    expect(automationLevel(levelPreset("automated"))).toBe("automated");
+  });
+
+  it("is custom when the groups match neither preset", () => {
+    expect(automationLevel({ ...levelPreset("assisted"), ruleRows: true })).toBe("custom");
+    expect(automationLevel({ ...levelPreset("automated"), spendCosts: false })).toBe("custom");
   });
 });
 

@@ -1,4 +1,4 @@
-import { AUTOMATION_KEYS, allAutomation } from "../rules/automation.mjs";
+import { AUTOMATION_KEYS, levelPreset } from "../rules/automation.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -50,7 +50,7 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
    * @param {HTMLElement} target
    */
   static #onAll(_event, target) {
-    const values = allAutomation(target.dataset.action === "allOn");
+    const values = levelPreset(target.dataset.action === "allOn" ? "automated" : "assisted");
     for (const input of this.element.querySelectorAll("input[data-group]")) {
       input.checked = values[input.dataset.group];
     }

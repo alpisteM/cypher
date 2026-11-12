@@ -95,8 +95,8 @@ export default class CypherItem extends Item {
       ui.notifications.warn(game.i18n.localize("CYPHER.Warning.notUsable"));
       return null;
     }
-    // Cypher and artifact upkeep off: the cypher stays until the card's Remove cypher button.
-    const upkeep = automation("cypherUpkeep");
+    // Use cyphers off: the cypher stays until the card's Remove cypher button.
+    const upkeep = automation("useCyphers");
     const message = await ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
       content: await this.cypherCard("CYPHER.Card.UsedCypher", { remove: !upkeep }),
@@ -115,7 +115,7 @@ export default class CypherItem extends Item {
       window: { title: "CYPHER.Sheet.UseCypher", icon: "fa-solid fa-wand-sparkles" },
       classes: ["cypher", "themed", "theme-dark"],
       content: `<p>${game.i18n.format(
-        automation("cypherUpkeep") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
+        automation("useCyphers") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
         { name: this.name }
       )}</p>`
     });
@@ -179,8 +179,8 @@ export default class CypherItem extends Item {
           rerolls: [],
           pending: true
         };
-    // Cypher and artifact upkeep off: the card offers the depletion roll as a button.
-    const rolled = pending && automation("cypherUpkeep") ? await this.rollDepletion(pending) : null;
+    // Depletion off: the card offers the depletion roll as a button.
+    const rolled = pending && automation("depletion") ? await this.rollDepletion(pending) : null;
     const card = rolled?.card ?? pending;
     return ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),

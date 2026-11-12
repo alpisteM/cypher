@@ -462,13 +462,18 @@ CYPHER.statDefenses = {
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 CYPHER.automationKeys = [
   "spendCosts",
-  "defenseResults",
   "recoveryResults",
   "characterOptions",
   "advanceTier",
+  "useCyphers",
+  "defenseResults",
+  "treatmentResults",
   "ruleRows",
-  "cypherUpkeep",
-  "markDefeated"
+  "depletion",
+  "markDefeated",
+  "damageOnHit",
+  "promptDefense",
+  "openRollRequests"
 ];
 
 /** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */

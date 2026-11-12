@@ -1058,15 +1058,15 @@ export default class CypherActor extends Actor {
       ...task
     });
     if (!roll) return roll;
-    if (automation("recoveryResults")) {
+    if (automation("treatmentResults")) {
       if (roll.outcome.success) {
         await patient.healWound(severity);
-        // The card says so, as the Heal button's line does in manual mode.
+        // The card says so, as the Heal button's line does with Treatment results off.
         const message = game.messages.get(roll.messageId);
         if (message) await patchTask(message, { treated: { patientName: patient.name, severity } });
       }
     } else {
-      // Manual mode: the card gets a Heal button, also after a failure (a reroll can still succeed).
+      // With Treatment results off: the card gets a Heal button, also after a failure (a reroll can still succeed).
       const message = game.messages.get(roll.messageId);
       if (message) {
         await patchTask(message, {
