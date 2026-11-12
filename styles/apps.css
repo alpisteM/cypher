@@ -886,9 +886,29 @@
       flex-direction: column;
       gap: 0.5rem;
     }
-    .automation-all {
+    .automation-level {
       display: flex;
+      align-items: center;
       gap: 0.5rem;
+      .cy-choices {
+        flex: 1;
+      }
+    }
+    .automation-level-label,
+    .automation-custom {
+      color: var(--cy-muted);
+      white-space: nowrap;
+    }
+    .automation-custom {
+      border: 1px dashed var(--cy-line);
+      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+    }
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0;
     }
     .form-group {
       display: block;
