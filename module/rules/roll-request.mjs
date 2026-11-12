@@ -70,10 +70,11 @@ export function poolChanged(request, stat) {
 /**
  * Starting difficulty of a request: the target's level (p. 291), or an average task.
  * @param {number} [level]
+ * @param {import("./task.mjs").TaskLimits} [limits]  Up to 15 with really impossible tasks.
  * @returns {number}
  */
-export function requestDifficulty(level) {
-  return Number.isFinite(level) ? clampDifficulty(level) : DEFAULT_DIFFICULTY;
+export function requestDifficulty(level, limits) {
+  return Number.isFinite(level) ? clampDifficulty(level, limits) : DEFAULT_DIFFICULTY;
 }
 
 /**

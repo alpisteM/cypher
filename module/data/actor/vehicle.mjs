@@ -14,7 +14,7 @@ export default class VehicleData extends foundry.abstract.TypeDataModel {
   /** @override */
   static defineSchema() {
     return {
-      level: integer(1, { min: 1, max: CYPHER.limits.maxDifficulty }),
+      level: integer(1, { min: 1, max: CYPHER.limits.maxLevelSchema }),
       armor: integer(0),
       parts: new ArrayField(
         new SchemaField({

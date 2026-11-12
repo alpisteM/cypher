@@ -185,6 +185,7 @@ describe("applyRules", () => {
       hinder: 0,
       assets: 0,
       xp: 0,
+      damage: 0,
       area: true,
       ignoreArmor: false,
       difficulty: null

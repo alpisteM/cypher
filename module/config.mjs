@@ -23,7 +23,13 @@ CYPHER.difficulties = {
   7: "CYPHER.Difficulty.Formidable",
   8: "CYPHER.Difficulty.Heroic",
   9: "CYPHER.Difficulty.Immortal",
-  10: "CYPHER.Difficulty.Impossible"
+  10: "CYPHER.Difficulty.Impossible",
+  // Really impossible tasks (superhero genre, p. 137): one more step beyond impossible each.
+  11: "CYPHER.Difficulty.Beyond1",
+  12: "CYPHER.Difficulty.Beyond2",
+  13: "CYPHER.Difficulty.Beyond3",
+  14: "CYPHER.Difficulty.Beyond4",
+  15: "CYPHER.Difficulty.Beyond5"
 };
 
 /** Skill levels and how many steps each one eases a task. */
@@ -111,7 +117,47 @@ CYPHER.limits = {
   maxDifficulty: 10,
   maxSkillSteps: 3,
   maxAssetSteps: 2,
-  maxEffort: 6
+  maxEffort: 6,
+  // Really impossible tasks (p. 137): the maximum difficulty and NPC level when the rule is on.
+  reallyImpossible: 15,
+  // Data model maxima for levels, valid whether the rule is on or off.
+  maxLevelSchema: 15
+};
+
+/**
+ * Power shift categories (p. 127–128). `special` ones have their own rules, not free Effort: they never
+ * become task rows and show a reference hint only.
+ */
+CYPHER.powerShifts = Object.fromEntries(
+  [
+    ["accuracy"],
+    ["dexterity"],
+    ["flight", true],
+    ["healing", true],
+    ["increasedRange", true],
+    ["intelligence"],
+    ["power"],
+    ["prodigy", true],
+    ["resilience"],
+    ["savant"],
+    ["singleAttack"],
+    ["strength"]
+  ].map(([key, special = false]) => {
+    const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+    return [key, { label: `CYPHER.PowerShift.${name}.Name`, hint: `CYPHER.PowerShift.${name}.Hint`, special }];
+  })
+);
+
+/** Superhero numbers (p. 126–132). */
+CYPHER.superhero = {
+  maxRank: 5,
+  // Power shifts at creation, by rank (p. 128 table); the GM may change the number.
+  shiftsByRank: { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6 },
+  maxShiftsPerCategory: 3,
+  // Superheroics push: free levels of Effort for a moderate wound (p. 130).
+  pushLevels: 2,
+  // Damage per power shift on damage (p. 127).
+  shiftDamage: 3
 };
 
 /** Vehicle part kinds, in the book's order (used to group the parts on the sheet). */

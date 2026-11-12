@@ -39,7 +39,9 @@ export class SentenceItemData extends ItemBaseData {
       poolChoices: new ArrayField(
         new SchemaField({
           points: integerField(2, { min: 1 }),
-          stats: new SetField(new StringField({ choices: CYPHER.stats }))
+          stats: new SetField(new StringField({ choices: CYPHER.stats })),
+          // Superhero types: these points go to the Pool chosen for Superheroics (p. 130).
+          superheroics: new BooleanField()
         })
       ),
       // "+1 to the Edge of your choice": how many such points; the player picks the stat.
@@ -88,7 +90,9 @@ export class TypeData extends SentenceItemData {
       bundleWeapons: new ArrayField(itemGrant()),
       bundle: new ArrayField(itemGrant()),
       bundleNotes: new StringField({ required: true, blank: true }),
-      backgrounds: new ArrayField(new StringField({ required: true, blank: false }))
+      backgrounds: new ArrayField(new StringField({ required: true, blank: false })),
+      // Superhero rank (p. 126); 0 for a type that is not a superhero type.
+      rank: integerField(0, { min: 0, max: CYPHER.superhero.maxRank })
     };
   }
 }

@@ -13,7 +13,7 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
   /** @override */
   static defineSchema() {
     return {
-      level: integer(1, { max: CYPHER.limits.maxDifficulty }),
+      level: integer(1, { max: CYPHER.limits.maxLevelSchema }),
       motive: new StringField({ required: true, blank: true }),
       environment: new StringField({ required: true, blank: true }),
       health: new SchemaField({ value: integer(3), max: integer(3) }),
@@ -29,7 +29,7 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
             choices: () => CYPHER.npcModificationTasks,
             initial: "defense"
           }),
-          level: integer(0, { max: CYPHER.limits.maxDifficulty }),
+          level: integer(0, { max: CYPHER.limits.maxLevelSchema }),
           label: new StringField({ required: true, blank: true })
         })
       ),
@@ -57,7 +57,7 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
           }),
           ignoreArmor: new BooleanField(),
           // The attack's own level; 0 means the NPC's level.
-          level: integer(0, { max: CYPHER.limits.maxDifficulty }),
+          level: integer(0, { max: CYPHER.limits.maxLevelSchema }),
           area: new BooleanField(),
           // Blank means the target defends with Block or Dodge instead of rolling a stat.
           stat: new StringField({ required: true, blank: true, choices: () => CYPHER.stats, initial: "" }),
@@ -69,7 +69,7 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
       ),
       // Object mode: the level is both Armor and health; health and attacks are ignored (kept in the data).
       object: new BooleanField(),
-      originalLevel: integer(1, { max: CYPHER.limits.maxDifficulty }),
+      originalLevel: integer(1, { max: CYPHER.limits.maxLevelSchema }),
       excess: integer(0),
       description: new HTMLField(),
       interaction: new HTMLField(),
