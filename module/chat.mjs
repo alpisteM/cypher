@@ -14,6 +14,7 @@ import {
   hitLanded,
   openDefenseChoices,
   pendingCost,
+  promptUserId,
   refundAmount,
   rowSuccess,
   undoFields
@@ -37,6 +38,7 @@ import { targetableParts } from "./rules/vehicle.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
 import { addUndo } from "./undo-card.mjs";
+import { chooseDefense } from "./applications/defense-chooser.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -67,6 +69,7 @@ export const CHAT_TEMPLATES = {
 export function registerChat() {
   CONFIG.queries[QUERY] = onQuery;
   Hooks.on("renderChatMessageHTML", onRenderMessage);
+  Hooks.on("createChatMessage", onCreateAttack);
   foundry.applications.handlebars.loadTemplates(CHAT_TEMPLATES.partials);
 }
 
@@ -640,6 +643,48 @@ function wireDefenseButtons(message, html, card) {
   }
 }
 
+/**
+ * The one user who rolls on their own for a character (see `promptUserId`).
+ * @param {Actor} actor
+ * @returns {string|null}
+ */
+export function promptUser(actor) {
+  return promptUserId({
+    actorId: actor.id,
+    owners: game.users.filter(user => owns(actor, user)).map(user => user.id),
+    users: game.users.map(user => ({
+      id: user.id,
+      active: user.active,
+      isGM: user.isGM,
+      characterId: user.character?.id ?? null
+    }))
+  });
+}
+
+/**
+ * Prompt for defense (Automated): an NPC attack card with a targeted character opens the defense choice
+ * on one client, its player's. Closing it leaves the card's buttons.
+ * @param {ChatMessage} message
+ */
+async function onCreateAttack(message) {
+  const card = message.getFlag(SYSTEM_ID, "npcAttack");
+  if (!card?.prompt || !card.target) return;
+  const defender = fromUuidSync(card.target);
+  if (defender?.type !== "character" || promptUser(defender) !== game.user.id) return;
+  const choices = defenseChoices(card.attack, { shield: !!usableShield(defender) }).map(key => ({
+    key,
+    icon: DEFENSE_ICONS[key],
+    label: defenseLabel(key, card.attack)
+  }));
+  const title = game.i18n.format("CYPHER.Defense.PromptTitle", {
+    npc: card.npcName,
+    attack: card.attack.name
+  });
+  const content = game.i18n.format("CYPHER.Defense.Prompt", { name: defender.name });
+  const choice = await chooseDefense(choices, title, content);
+  if (choice) await defend(message, choice);
+}
+
 /** Defenses being rolled on this client, so a double click can't defend twice. */
 const defending = new Set();
 
@@ -659,9 +704,24 @@ function defenseLock(message, actor) {
  * @param {PointerEvent} event
  * @param {ChatMessage} message
  */
-async function onDefend(event, message) {
+function onDefend(event, message) {
   event.preventDefault();
-  const defense = event.currentTarget.dataset.defense;
+  const buttons = [
+    ...(event.currentTarget.closest(".cypher-card")?.querySelectorAll("[data-defense]") ?? [])
+  ];
+  return defend(message, event.currentTarget.dataset.defense, buttons);
+}
+
+/**
+ * Defend against an NPC attack card: claim the defense on the card (one per character, checked by the
+ * GM), roll it here with the attack pre-filled, then record what happened. Shared by the card's buttons
+ * and Prompt for defense.
+ * @param {ChatMessage} message
+ * @param {string} defense
+ * @param {HTMLButtonElement[]} [buttons]  The card's defense buttons, disabled while it rolls.
+ * @returns {Promise<void>}
+ */
+export async function defend(message, defense, buttons = []) {
   const card = message.getFlag(SYSTEM_ID, "npcAttack");
   const defender = attackDefender(card);
   const warn = key => ui.notifications.warn(key, { localize: true });
@@ -675,9 +735,6 @@ async function onDefend(event, message) {
   const lock = defenseLock(message, defender);
   if (defending.has(lock)) return;
   defending.add(lock);
-  const buttons = [
-    ...(event.currentTarget.closest(".cypher-card")?.querySelectorAll("[data-defense]") ?? [])
-  ];
   for (const button of buttons) button.disabled = true;
   try {
     await runAction("claimDefense", message, { actor: defender.uuid });

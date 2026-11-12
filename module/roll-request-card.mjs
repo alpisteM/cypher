@@ -14,6 +14,7 @@ import {
   patchCardResult,
   pendingApply,
   pendingResultText,
+  promptUser,
   registerCardActions,
   registerResultCard,
   removeCardResult,
@@ -37,6 +38,7 @@ import {
 import { defenseApplication, hitLanded } from "./rules/automation.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
 import { addUndo } from "./undo-card.mjs";
+import { chooseDefense } from "./applications/defense-chooser.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -55,6 +57,34 @@ export function registerRollRequestCard() {
   registerCardActions(ACTIONS);
   registerResultCard(CARD);
   Hooks.on("renderChatMessageHTML", onRenderMessage);
+  Hooks.on("createChatMessage", onCreateRequest);
+}
+
+/**
+ * Open requested rolls (Automated): a request that names characters opens each one's roll on one client,
+ * its player's, one after another. A hazard asks for the defense first; closing a dialog leaves that
+ * row's buttons. An open request (nobody named) is unchanged.
+ * @param {ChatMessage} message
+ */
+async function onCreateRequest(message) {
+  const card = message.getFlag(SYSTEM_ID, FLAG);
+  if (!card?.openRolls || !card.actors?.length) return;
+  for (const uuid of card.actors) {
+    const actor = fromUuidSync(uuid);
+    if (actor?.type !== "character" || promptUser(actor) !== game.user.id) continue;
+    let defense = null;
+    if (card.hazard) {
+      const title = card.label || game.i18n.localize("CYPHER.RollRequest.Title");
+      const content = game.i18n.format("CYPHER.Defense.Prompt", { name: actor.name });
+      defense = await chooseDefense(
+        defenseButtons(card.hazard, { shield: !!usableShield(actor) }),
+        title,
+        content
+      );
+      if (!defense) continue;
+    }
+    await answer(message, uuid, defense);
+  }
 }
 
 /**
@@ -63,7 +93,8 @@ export function registerRollRequestCard() {
  * @returns {Promise<ChatMessage>}
  */
 export async function createRequest(request) {
-  const card = { ...request, results: {} };
+  // Open requested rolls, read at the post: each named character's player gets the roll on their own.
+  const card = { ...request, openRolls: automation("openRollRequests"), results: {} };
   return ChatMessage.implementation.create({
     content: await renderRequestCard(card),
     flags: { [SYSTEM_ID]: { [FLAG]: card } }
@@ -127,6 +158,20 @@ function answerText(card, result, name) {
 }
 
 /**
+ * A hazard's defense buttons.
+ * @param {object} attack
+ * @param {{shield?: boolean}} options
+ * @returns {{key: string, icon: string, label: string}[]}
+ */
+function defenseButtons(attack, options) {
+  return defenseChoices(attack, options).map(key => ({
+    key,
+    icon: DEFENSE_ICONS[key],
+    label: defenseLabel(key, attack)
+  }));
+}
+
+/**
  * Content of a request card from its flag.
  * @param {object} card  The `rollRequest` flag.
  * @returns {Promise<string>}
@@ -134,12 +179,6 @@ function answerText(card, result, name) {
 export function renderRequestCard(card) {
   const { hazard } = card;
   const deferred = !settlesOnRoll(card.visibility);
-  const defenseButtons = (attack, options) =>
-    defenseChoices(attack, options).map(key => ({
-      key,
-      icon: DEFENSE_ICONS[key],
-      label: defenseLabel(key, attack)
-    }));
   const rows = requestRows(card).map(uuid => {
     const actor = fromUuidSync(uuid);
     const name = actor?.name ?? "?";
@@ -223,12 +262,27 @@ function answerLock(message, uuid) {
  * @param {PointerEvent} event
  * @param {ChatMessage} message
  */
-async function onAnswer(event, message) {
+function onAnswer(event, message) {
   event.preventDefault();
   const button = event.currentTarget;
   // An open card's buttons name no character: the user answers with their own.
   const uuid = button.dataset.requestActor ?? attackDefender({})?.uuid;
   const defense = button.dataset.requestDefense ?? null;
+  const group = button.closest("li, .cypher-request-open");
+  const buttons = [...(group?.querySelectorAll("[data-request-actor], [data-request-open]") ?? [])];
+  return answer(message, uuid, defense, buttons);
+}
+
+/**
+ * Answer a request for a character: claim its row, roll, and record the answer. Shared by the card's
+ * buttons and Open requested rolls.
+ * @param {ChatMessage} message
+ * @param {string|undefined} uuid
+ * @param {string|null} defense         The chosen defense, on a hazard.
+ * @param {HTMLButtonElement[]} [buttons]  The row's buttons, disabled while it rolls.
+ * @returns {Promise<void>}
+ */
+export async function answer(message, uuid, defense, buttons = []) {
   const card = message.getFlag(SYSTEM_ID, FLAG);
   const actor = fromUuidSync(uuid);
   const warn = key => ui.notifications.warn(key, { localize: true });
@@ -241,8 +295,6 @@ async function onAnswer(event, message) {
   const lock = answerLock(message, uuid);
   if (answering.has(lock)) return;
   answering.add(lock);
-  const group = button.closest("li, .cypher-request-open");
-  const buttons = [...(group?.querySelectorAll("[data-request-actor], [data-request-open]") ?? [])];
   for (const element of buttons) element.disabled = true;
   try {
     await runAction("requestClaim", message, { actor: uuid });

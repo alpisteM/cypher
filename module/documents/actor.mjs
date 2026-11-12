@@ -888,6 +888,8 @@ export default class CypherActor extends Actor {
         poolDamage: { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
       },
       difficulty: attackDifficulty(attack, this.system.level),
+      // Prompt for defense, read at the post: a targeted character's player gets the choice on their own.
+      prompt: automation("promptDefense"),
       results: {}
     };
     const cards = characters.size

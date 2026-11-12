@@ -271,3 +271,24 @@ export function applyButtonsShown({ applied, choice, targets = [] }) {
   if (!applied || choice) return true;
   return targets.some(target => target.type === "character" || target.type === "vehicle");
 }
+
+/**
+ * The one user whose client opens a roll on its own for a character (Prompt for defense, Open requested
+ * rolls): the active player it is assigned to; else the first active non-GM owner, by id; else nobody,
+ * and the card's buttons stay. A GM is never prompted: the GM watching is not the one acting.
+ * @param {object} options
+ * @param {string} options.actorId   The character's id.
+ * @param {string[]} options.owners  Ids of the users who own it.
+ * @param {{id: string, active: boolean, isGM: boolean, characterId: string|null}[]} options.users
+ * @returns {string|null}
+ */
+export function promptUserId({ actorId, owners = [], users = [] }) {
+  const players = users.filter(user => user.active && !user.isGM);
+  const assigned = players.find(user => user.characterId === actorId);
+  if (assigned) return assigned.id;
+  const owner = players
+    .filter(user => owners.includes(user.id))
+    .map(user => user.id)
+    .sort()[0];
+  return owner ?? null;
+}

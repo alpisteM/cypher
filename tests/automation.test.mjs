@@ -14,6 +14,7 @@ import {
   levelPreset,
   openUndo,
   pendingCost,
+  promptUserId,
   refundAmount,
   rowSuccess,
   spendPlan,
@@ -443,5 +444,39 @@ describe("applyButtonsShown", () => {
     );
     expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "vehicle" }] })).toBe(true);
     expect(applyButtonsShown({ applied: true, choice: true, targets: [npc] })).toBe(true);
+  });
+});
+
+describe("promptUserId", () => {
+  const user = (id, { active = true, isGM = false, characterId = null } = {}) => ({
+    id,
+    active,
+    isGM,
+    characterId
+  });
+
+  it("picks the active player whose assigned character it is", () => {
+    const users = [user("a"), user("b", { characterId: "pc" })];
+    expect(promptUserId({ actorId: "pc", owners: ["a", "b"], users })).toBe("b");
+  });
+
+  it("falls back to another active owner when the assigned player is away", () => {
+    const users = [user("b", { characterId: "pc", active: false }), user("c")];
+    expect(promptUserId({ actorId: "pc", owners: ["b", "c"], users })).toBe("c");
+  });
+
+  it("picks the lower id of two owners", () => {
+    const users = [user("z"), user("m")];
+    expect(promptUserId({ actorId: "pc", owners: ["z", "m"], users })).toBe("m");
+  });
+
+  it("is null when only the GM owns it", () => {
+    const users = [user("gm", { isGM: true })];
+    expect(promptUserId({ actorId: "pc", owners: ["gm"], users })).toBeNull();
+  });
+
+  it("skips a GM even when the character is assigned to them", () => {
+    const users = [user("gm", { isGM: true, characterId: "pc" }), user("p")];
+    expect(promptUserId({ actorId: "pc", owners: ["gm", "p"], users })).toBe("p");
   });
 });

@@ -822,6 +822,8 @@
       "name": "Welcome"
     },
     "Defense": {
+      "PromptTitle": "{npc}: {attack}",
+      "Prompt": "{name} is attacked. Choose a defense, or close this to use the card's buttons.",
       "Block": "Block",
       "Dodge": "Dodge",
       "Might": "Might Defense",
