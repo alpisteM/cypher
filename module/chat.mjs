@@ -1196,9 +1196,11 @@ const ACTIONS = {
   applyDamage: {
     once: true,
     async collect(button, message) {
-      const stored = messageTask(message)?.task.targets;
+      const task = messageTask(message)?.task;
       const selected = [...game.user.targets].map(token => token.document.uuid);
-      const targets = resolveTargets(stored, selected);
+      // Targets Damage on hit already hit are left out, so the button never hits them twice.
+      const hit = task?.damageAppliedTo ?? [];
+      const targets = resolveTargets(task?.targets, selected).filter(uuid => !hit.includes(uuid));
       if (!targets.length) {
         ui.notifications.warn("CYPHER.Warning.noTargets", { localize: true });
         return null;
@@ -1237,8 +1239,8 @@ const ACTIONS = {
       // Damage on hit: marked first, so a second trigger (a verdict clicked again) finds it applied.
       if (auto) {
         if (task.damageApplied) return [];
-        await patchTask(message, { damageApplied: true });
-      }
+        await patchTask(message, { damageApplied: true, damageAppliedTo: targets });
+      } else targets = targets.filter(uuid => !(task.damageAppliedTo ?? []).includes(uuid));
       const results = [];
       const undo = [];
       for (const uuid of targets) {
