@@ -28,6 +28,7 @@ Open **Game Settings → Configure Settings → Cypher**:
 | Rally Major Wounds      | Allows rallying a major wound (a superhero genre rule), costing 10 Might                                             |
 | Really Impossible Tasks | Difficulties and NPC levels up to 15 (superhero games). Registered now; the rolls use it in a later version          |
 | Magic                   | Genre add-on: the pickers also offer the fantasy genre abilities, the magic foci and fantasy artifacts, in any genre |
+| Horror                  | Genre add-on: the Horror Mode banner above the chat, read by task cards                                              |
 
 Saving a new genre offers the rules that genre suggests (Superhero: Rally Major Wounds and Really Impossible Tasks; Real World: Action Wounds and Action Wound Treatment) in a small window listing each rule's current and suggested value. **Apply** sets them, **Keep current** changes nothing; no window opens when the rules already match. Every rule can still be changed by hand afterwards.
 
@@ -37,6 +38,15 @@ By hand, with no setting:
 
 - **Fantasy cypher limit:** the GM's Guide suggests a fantasy character's cypher limit go up by 1 at tiers 1, 3 and 5. Raise **Cypher Limit** in Edit mode when the character reaches those tiers.
 - **Magic that doesn't count toward the cypher limit:** when the GM rules that some magic items are exempt, raise the character's Cypher Limit by as many in Edit mode, and lower it again when they go.
+
+### Horror
+
+With the **Horror** add-on on, a banner sits at the top of the chat log.
+
+- **Horror Mode.** The GM sees **Start** while it is off. Start sets the GM intrusion range to 1–2; **+1** raises it (there is no maximum), **−1** lowers it but never under 2, and **End** turns it off. Each change posts a short line in the chat so everyone knows. Players see the banner only while Horror Mode is on. Raising the range is always the GM's call: the system never escalates by itself.
+- **Task cards.** A character's roll (a task or a defense) stores the range in force when it is rolled. A d20 at or under that range is a GM intrusion just like a 1: the card says "GM intrusion! (Horror Mode, 1–N)", there is no GM intrusion button and no XP, and the task still succeeds or fails as usual. A reroll is read against the same stored range, so a die above it takes the intrusion away. NPC rolls and initiative are not affected.
+- **Shock**, by hand: send a **Roll request** for an Intellect defense with the difficulty set to the shock level and **Pool damage** set to the same level. If the GM prefers the "lose control for a round" result instead, leave Pool damage at 0 and narrate it.
+- **Madness**, by hand: when shock damage empties the Intellect Pool, lower the Intellect maximum by 1 in Edit mode, then roll 1d6 + tier and add it to Intellect. A partially insane character's changes (Pool, Edge, skill) are also made in Edit mode.
 
 ## Your own content
 

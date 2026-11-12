@@ -5,15 +5,17 @@ import {
   OPTIONAL_RULE_KEYS,
   addOnContent,
   genrePreset,
+  horrorStep,
   ruleLabel,
-  ruleSections
+  ruleSections,
+  taskHorrorRange
 } from "../module/rules/rule-variants.mjs";
 
 const lang = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
 const localized = key => key.split(".").reduce((node, part) => node?.[part], lang);
 
 describe("optional rules registry", () => {
-  it("holds the genre, the moved settings, really impossible tasks and the Magic add-on", () => {
+  it("holds the genre, the moved settings, really impossible tasks and the genre add-ons", () => {
     expect(OPTIONAL_RULE_KEYS).toEqual([
       "genre",
       "showAllGenres",
@@ -23,7 +25,8 @@ describe("optional rules registry", () => {
       "xpSplit",
       "majorRally",
       "reallyImpossible",
-      "magic"
+      "magic",
+      "horror"
     ]);
   });
   it("gives every rule a known type, group, default, page and localized name and hint", () => {
@@ -41,6 +44,7 @@ describe("optional rules registry", () => {
   it("is off by default for every new rule", () => {
     expect(CYPHER.optionalRules.reallyImpossible.default).toBe(false);
     expect(CYPHER.optionalRules.magic.default).toBe(false);
+    expect(CYPHER.optionalRules.horror.default).toBe(false);
   });
 });
 
@@ -59,7 +63,7 @@ describe("ruleSections", () => {
           "reallyImpossible"
         ]
       },
-      { group: "addOns", keys: ["magic"] }
+      { group: "addOns", keys: ["magic", "horror"] }
     ]);
   });
 });
@@ -122,5 +126,37 @@ describe("addOnContent", () => {
       abilities: ["fantasy"],
       artifactGenres: ["g"]
     });
+  });
+});
+
+describe("horrorStep", () => {
+  it("starts at 2 and ends at 0", () => {
+    expect(horrorStep(0, "start")).toBe(2);
+    expect(horrorStep(5, "end")).toBe(0);
+  });
+  it("raises the range with no maximum", () => {
+    expect(horrorStep(2, "up")).toBe(3);
+    expect(horrorStep(19, "up")).toBe(20);
+    expect(horrorStep(25, "up")).toBe(26);
+    expect(horrorStep(0, "up")).toBe(2);
+  });
+  it("never lowers the range under 2, and leaves it off when off", () => {
+    expect(horrorStep(4, "down")).toBe(3);
+    expect(horrorStep(2, "down")).toBe(2);
+    expect(horrorStep(0, "down")).toBe(0);
+  });
+  it("reads a broken value as off", () => {
+    expect(horrorStep(Number.NaN, "down")).toBe(0);
+    expect(horrorStep(-4, "up")).toBe(2);
+    expect(horrorStep(3, "unknown")).toBe(3);
+  });
+});
+
+describe("taskHorrorRange", () => {
+  it("stores the range only while the add-on is on and the range is 2 or more", () => {
+    expect(taskHorrorRange(true, 4)).toBe(4);
+    expect(taskHorrorRange(true, 0)).toBe(0);
+    expect(taskHorrorRange(true, 1)).toBe(0);
+    expect(taskHorrorRange(false, 4)).toBe(0);
   });
 });

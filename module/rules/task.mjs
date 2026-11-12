@@ -152,20 +152,37 @@ export function specialRoll(die) {
 }
 
 /**
+ * Whether a d20 result is a die-roll GM intrusion. A natural 1 always is; in Horror Mode (GM's Guide p. 127)
+ * every die up to the range is too, treated exactly like a 1 (INT-28: no XP, no Intrusion button).
+ * @param {number} die
+ * @param {number} [range=0]  The Horror Mode range the task was rolled under; under 2 means off.
+ * @returns {boolean}
+ */
+export function horrorIntrusion(die, range = 0) {
+  if (specialRoll(die).intrusion) return true;
+  return range >= 2 && die >= 1 && die <= range;
+}
+
+/**
  * Outcome of a d20 roll against a target number. A routine task always succeeds;
  * a target above 20 is impossible even on a 20. With no announced difficulty there is no target: the
  * GM's verdict decides, and until then success is null. Special results depend only on the die.
  * @param {number} die
  * @param {number|null} target
  * @param {"success"|"failure"|null} [verdict=null]
- * @returns {{success: boolean|null, margin: number|null} & ReturnType<typeof specialRoll>}
+ * @param {number} [horrorRange=0]  The Horror Mode range stored on the task (INT-28); 0 when off.
+ * @returns {{success: boolean|null, margin: number|null, horror: boolean} & ReturnType<typeof specialRoll>}
+ *   `horror` marks an intrusion that only the Horror Mode range makes (the die is not a 1).
  */
-export function rollOutcome(die, target, verdict = null) {
+export function rollOutcome(die, target, verdict = null, horrorRange = 0) {
+  const special = specialRoll(die);
+  const intrusion = horrorIntrusion(die, horrorRange);
+  const specials = { ...special, intrusion, horror: intrusion && !special.intrusion };
   if (target === null) {
-    return { success: verdict ? verdict === "success" : null, margin: null, ...specialRoll(die) };
+    return { success: verdict ? verdict === "success" : null, margin: null, ...specials };
   }
   const success = target <= 0 || die >= target;
-  return { success, margin: die - target, ...specialRoll(die) };
+  return { success, margin: die - target, ...specials };
 }
 
 /**

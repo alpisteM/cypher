@@ -5,6 +5,7 @@ import {
   clampDifficulty,
   effortCost,
   hitDamage,
+  horrorIntrusion,
   initiativeFormula,
   initiativeSteps,
   npcInitiative,
@@ -166,6 +167,48 @@ describe("rollOutcome", () => {
   it("keeps the special results when no difficulty was announced", () => {
     expect(rollOutcome(20, null)).toMatchObject({ success: null, free: true, effect: "major" });
     expect(rollOutcome(1, null)).toMatchObject({ success: null, intrusion: true });
+  });
+});
+
+describe("horrorIntrusion (Horror Mode, INT-28)", () => {
+  it("is a natural 1 when Horror Mode is off", () => {
+    expect(horrorIntrusion(1, 0)).toBe(true);
+    expect(horrorIntrusion(2, 0)).toBe(false);
+    expect(horrorIntrusion(1)).toBe(true);
+  });
+
+  it("covers every die up to the range when it is 2 or more", () => {
+    expect(horrorIntrusion(1, 2)).toBe(true);
+    expect(horrorIntrusion(2, 2)).toBe(true);
+    expect(horrorIntrusion(3, 2)).toBe(false);
+    expect(horrorIntrusion(5, 5)).toBe(true);
+    expect(horrorIntrusion(6, 5)).toBe(false);
+  });
+
+  it("reads a range under 2 as off", () => {
+    expect(horrorIntrusion(1, 1)).toBe(true);
+    expect(horrorIntrusion(2, 1)).toBe(false);
+    expect(horrorIntrusion(2, -3)).toBe(false);
+  });
+});
+
+describe("rollOutcome in Horror Mode", () => {
+  it("makes a die in the range a GM intrusion and keeps the success", () => {
+    expect(rollOutcome(2, 3, null, 2)).toMatchObject({ success: false, intrusion: true, horror: true });
+    expect(rollOutcome(4, 3, null, 4)).toMatchObject({ success: true, intrusion: true, horror: true });
+  });
+
+  it("leaves a natural 1 as an ordinary intrusion", () => {
+    expect(rollOutcome(1, 3, null, 5)).toMatchObject({ intrusion: true, horror: false });
+  });
+
+  it("ignores dice above the range and a range of 0", () => {
+    expect(rollOutcome(3, 3, null, 2)).toMatchObject({ intrusion: false, horror: false });
+    expect(rollOutcome(2, 3)).toMatchObject({ intrusion: false, horror: false });
+  });
+
+  it("works with no announced difficulty", () => {
+    expect(rollOutcome(3, null, null, 3)).toMatchObject({ success: null, intrusion: true, horror: true });
   });
 });
 

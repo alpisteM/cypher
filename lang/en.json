@@ -1000,6 +1000,7 @@
       "Success": "Success",
       "Failure": "Failure",
       "Intrusion": "GM intrusion!",
+      "HorrorIntrusion": "GM intrusion! (Horror Mode, 1–{range})",
       "MinorEffect": "Minor effect (or +3 damage)",
       "MajorEffect": "Major effect (or +4 damage)",
       "Refunded": "The action is free: {cost} points not spent.",
@@ -1898,6 +1899,23 @@
         "ItemHint": "Offered in any genre while the Magic add-on is on (GM's Guide p. 123).",
         "Name": "Magic",
         "Hint": "Add magic to any genre: the pickers also offer the fantasy genre abilities, the magic foci and fantasy artifacts."
+      },
+      "Horror": {
+        "Name": "Horror",
+        "Hint": "Add horror to any genre: a Horror Mode banner above the chat lets the GM start, raise and end Horror Mode, and task cards read its intrusion range.",
+        "Banner": {
+          "Label": "Horror Mode",
+          "Off": "Horror Mode is off",
+          "Range": "Horror Mode — intrusions on 1–{range}",
+          "Start": "Start",
+          "Up": "Raise the range by 1",
+          "Down": "Lower the range by 1",
+          "End": "End"
+        },
+        "Chat": {
+          "Range": "Horror Mode: intrusions now on 1–{range}.",
+          "End": "Horror Mode ends: intrusions on a 1 again."
+        }
       },
       "Genre": {
         "Name": "Genre",

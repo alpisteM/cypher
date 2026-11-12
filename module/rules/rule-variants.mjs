@@ -61,3 +61,37 @@ export function addOnContent(enabled = {}, table = CYPHER.addOns) {
   }
   return Object.fromEntries(Object.entries(merged).map(([field, values]) => [field, [...values]]));
 }
+
+/**
+ * The Horror Mode range after one of the GM's banner buttons (GM's Guide p. 127). 0 is off; Start sets 2;
+ * +1 has no maximum (the book gives none); −1 never goes under 2 (End turns it off).
+ * @param {number} range  The current range.
+ * @param {"start"|"up"|"down"|"end"|"keep"} action  "keep" only cleans the value (a broken one reads as 0).
+ * @returns {number}
+ */
+export function horrorStep(range, action) {
+  const current = Number.isInteger(range) && range >= 2 ? range : 0;
+  switch (action) {
+    case "start":
+      return 2;
+    case "up":
+      return current ? current + 1 : 2;
+    case "down":
+      return current ? Math.max(current - 1, 2) : 0;
+    case "end":
+      return 0;
+    default:
+      return current;
+  }
+}
+
+/**
+ * The Horror Mode range a task stores when it is rolled (INT-28): the range while the Horror add-on is on
+ * and Horror Mode has started, else 0.
+ * @param {boolean} enabled  Whether the Horror add-on is on.
+ * @param {number} range     The `horrorRange` setting.
+ * @returns {number}
+ */
+export function taskHorrorRange(enabled, range) {
+  return enabled === true && Number.isInteger(range) && range >= 2 ? range : 0;
+}

@@ -9,6 +9,7 @@
 - **Magic** add-on: the pickers, the wizard and the Compendium Browser also offer the fantasy genre abilities, items tagged `magic` (the magic foci) and fantasy artifacts, in any genre.
 - A **Magic** label on abilities and items tagged Magic in the Compendium Browser and the pickers.
 - Setting **Really Impossible Tasks** (registered; the rolls use it in a later version).
+- **Horror** add-on with **Horror Mode**: a banner above the chat log where the GM starts, raises, lowers (never under 2) and ends the GM intrusion range, each change announced in the chat; players see it while Horror Mode is on. A character's d20 at or under the range stored on the task is a GM intrusion like a 1 (no XP, no intrusion button); a reroll is read against the same range.
 
 - Automation levels: the Automation menu picks **Assisted** (the default) or **Automated** and shows **Custom** when the groups match neither; Turn all on / off are gone. Assisted applies your own clicks to your own sheet and leaves die results on card buttons; Automated turns every group on. Any value can still be edited by hand and no button is required.
 - The task dialog has a **Spend from Pool** box beside the cost; a cost spent at the roll shows on the card with **Refund**, used once.
