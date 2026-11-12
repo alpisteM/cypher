@@ -7,7 +7,7 @@ import {
   renderIntrusionCard,
   renderRoutineCard
 } from "../chat.mjs";
-import { defenseApplication } from "../rules/automation.mjs";
+import { defenseApplication, spendPlan } from "../rules/automation.mjs";
 import { showScrollingChanges } from "../canvas/scrolling-text.mjs";
 import {
   defeatedChange,
@@ -218,6 +218,8 @@ export default class CypherActor extends Actor {
       attack: false,
       damage: null,
       label: "",
+      // The dialog's Spend from Pool box starts from the Spend costs setting.
+      spend: automation("spendCosts"),
       ...options,
       effort: { ease: 0, damage: 0, free: 0, ...options.effort }
     };
@@ -234,13 +236,12 @@ export default class CypherActor extends Actor {
     const effort = validateEffort(config.effort, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
-    // With Spend costs off nothing is subtracted: the card offers to spend it, and the GM may allow a
-    // roll the Pool can't pay for (a warning only).
-    const spend = automation("spendCosts");
-    if (cost > pool.value) {
-      this.#warn("CYPHER.Warning.notEnoughPoints");
-      if (spend) return null;
-    }
+    // Spend from Pool unchecked: nothing is subtracted, the card offers to spend it, and the GM may allow
+    // a roll the Pool can't pay for (a warning only). With no dialog, the Spend costs setting decides.
+    const spend = config.spend !== false;
+    const plan = spendPlan({ cost, value: pool.value, spend });
+    if (plan.warn) this.#warn("CYPHER.Warning.notEnoughPoints");
+    if (plan.refuse) return null;
 
     const skill = this.items.get(config.skill);
     // Suggested rules the player left checked (and that fit the final stat) add to the manual modifiers.
@@ -294,8 +295,10 @@ export default class CypherActor extends Actor {
       cost,
       xpSpent: applied.xp,
       refunded: false,
-      // Absent on cards posted with Spend costs on (or before it existed): the cost was spent.
-      ...(spend ? {} : { costPending: cost > 0 }),
+      // Spend from Pool at the roll; Refund gives it back once (`costRefunded`).
+      spend: !!spend,
+      // Absent when the cost was spent at the roll (or on cards from before): the cost was spent.
+      ...(plan.pending ? { costPending: true } : {}),
       damage,
       ignoreArmor: applied.ignoreArmor,
       area: applied.area,
@@ -315,9 +318,9 @@ export default class CypherActor extends Actor {
     await roll.evaluate();
 
     // A 20 makes the action free, so the points are never spent. A pending cost is never spent either.
-    const refunded = spend && roll.outcome.free && cost > 0;
+    const refunded = plan.subtract && roll.outcome.free;
     roll.options.task.refunded = refunded;
-    if (spend && cost > 0 && !refunded)
+    if (plan.subtract && !refunded)
       await this.update({ [`system.pools.${config.stat}.value`]: pool.value - cost });
 
     // The card already names the Pool, so only a label goes in the flavor.
@@ -492,6 +495,7 @@ export default class CypherActor extends Actor {
       ease: 0,
       hinder: 0,
       effort: { ease: 0, free: 0 },
+      spend: automation("spendCosts"),
       // Initiative is a Speed task, so armor not freely used hinders it too (INT-18).
       rules: this.rulesFor({ stat: "speed" })
     };
@@ -507,14 +511,12 @@ export default class CypherActor extends Actor {
     const effort = validateEffort({ ...config.effort, damage: 0 }, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
-    const spend = automation("spendCosts");
-    if (cost > pool.value) {
-      this.#warn("CYPHER.Warning.notEnoughPoints");
-      if (spend) return null;
-    }
-    if (cost > 0 && spend) await this.update({ "system.pools.speed.value": pool.value - cost });
-    // With Spend costs off, a card shows the Effort's cost with a button to spend it.
-    else if (cost > 0) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
+    const plan = spendPlan({ cost, value: pool.value, spend: config.spend !== false });
+    if (plan.warn) this.#warn("CYPHER.Warning.notEnoughPoints");
+    if (plan.refuse) return null;
+    if (plan.subtract) await this.update({ "system.pools.speed.value": pool.value - cost });
+    // Spend from Pool unchecked: a card shows the Effort's cost with a button to spend it.
+    else if (plan.pending) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
     const applied = applyRules(config.rules, "speed");
     const steps = initiativeSteps({
       ...config,

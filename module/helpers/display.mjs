@@ -386,14 +386,18 @@ export function untickedLine(task, t) {
 }
 
 /**
- * What a card says was spent once its pending cost was paid by hand.
+ * What a card says was spent: a pending cost paid by its Spend button, or a cost spent at the roll with
+ * Spend from Pool (cards from before the box say nothing).
  * @param {object} task
  * @param {{free?: boolean}} outcome
- * @returns {{amount: number, stat: string}|null}  Null when the cost was spent at the roll, is still
- *   pending, is free or nil.
+ * @returns {{amount: number, stat: string}|null}  Null when the cost is still pending, was refunded, is
+ *   free or nil.
  */
 export function spentLine(task, outcome) {
-  if (task.costPending !== false || !(task.cost > 0) || outcome?.free) return null;
+  if (!(task.cost > 0) || outcome?.free) return null;
+  // Spent by the card's Spend button, or at the roll with Spend from Pool (until a Refund).
+  const atRoll = task.spend === true && !task.costPending && !task.refunded && !task.costRefunded;
+  if (task.costPending !== false && !atRoll) return null;
   return { amount: task.cost, stat: task.stat };
 }
 

@@ -1135,6 +1135,16 @@
     .cypher-task-card[data-stat="intellect"] {
       --cy-pool: var(--cy-intellect);
     }
+    .cypher-task-spend {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-top: 0.2rem;
+      font-size: var(--font-size-12);
+      input {
+        margin: 0;
+      }
+    }
     .cypher-task-bar {
       display: flex;
       height: 0.45rem;

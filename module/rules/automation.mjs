@@ -85,6 +85,36 @@ export function pendingCost({ cost = 0, pending = false, free = false }) {
 }
 
 /**
+ * What a roll does with its cost, from the dialog's Spend from Pool box. Checked: the cost is subtracted
+ * at the roll, and a Pool that can't pay refuses the roll. Unchecked: nothing is subtracted, the cost
+ * waits for the card's Spend button, and a Pool that can't pay only warns (the GM may allow it).
+ * @param {{cost: number, value: number, spend: boolean}} options
+ * @returns {{subtract: boolean, refuse: boolean, warn: boolean, pending: boolean}}
+ */
+export function spendPlan({ cost = 0, value = 0, spend }) {
+  if (!(cost > 0)) return { subtract: false, refuse: false, warn: false, pending: false };
+  const short = cost > value;
+  if (spend) return { subtract: !short, refuse: short, warn: short, pending: false };
+  return { subtract: false, refuse: false, warn: short, pending: true };
+}
+
+/**
+ * What a card's Refund button gives back now: the cost spent at the roll, unless a 20 or an earlier
+ * Refund already gave it back, or it was never spent.
+ * @param {{cost: number, pending: boolean, free: boolean, refunded?: boolean, costRefunded?: boolean}} task
+ * @returns {number}
+ */
+export function refundAmount({
+  cost = 0,
+  pending = false,
+  free = false,
+  refunded = false,
+  costRefunded = false
+}) {
+  return !pending && !free && !refunded && !costRefunded ? Math.max(cost, 0) : 0;
+}
+
+/**
  * What a defense left to apply by hand: the wound that gets through, whether a shield may take it
  * instead, and the Pool damage. The same answer `rollDefense` and `deferredDefense` give: a successful
  * block reduces the wound one step (and an equipped, unbroken shield may take it), a dodge or a stat

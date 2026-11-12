@@ -12,6 +12,7 @@ import {
   defenseDone,
   openDefenseChoices,
   pendingCost,
+  refundAmount,
   rowSuccess
 } from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
@@ -138,6 +139,20 @@ export function messageCost(message) {
   if (!found) return null;
   const { task, outcome } = found;
   const amount = pendingCost({ cost: task.cost, pending: !!task.costPending, free: !!outcome?.free });
+  return amount > 0 ? { stat: task.stat, amount } : null;
+}
+
+/**
+ * What a task card's Refund button gives back now (see `refundAmount`). Only cards rolled with the Spend
+ * from Pool box have one.
+ * @param {ChatMessage} message
+ * @returns {{stat: string, amount: number}|null}
+ */
+export function messageRefund(message) {
+  const found = messageTask(message);
+  if (!found || found.task.spend !== true) return null;
+  const { task, outcome } = found;
+  const amount = refundAmount({ ...task, pending: !!task.costPending, free: !!outcome?.free });
   return amount > 0 ? { stat: task.stat, amount } : null;
 }
 
@@ -1181,7 +1196,8 @@ const ACTIONS = {
         target: task.target,
         // A cost left pending was never spent: a 20 only hides its Spend button.
         cost: task.costPending ? 0 : task.cost,
-        refunded: task.refunded
+        // A cost the Refund button gave back is not given back again by a 20.
+        refunded: task.refunded || !!task.costRefunded
       });
       data.terms[0].results = results.map((r, index) => ({
         result: r.result,
@@ -1268,6 +1284,30 @@ const ACTIONS = {
         if (!card) return patchTask(message, { costPending: false });
         const spent = { ...card, pending: false };
         await message.update({ content: await renderCostCard(spent), [`flags.${SYSTEM_ID}.cost`]: spent });
+      })
+  },
+
+  /**
+   * Give back a cost spent at the roll with Spend from Pool, once. Recomputed from the card's current
+   * outcome, so a 20 (even after a reroll) that already refunded it leaves nothing to give back.
+   */
+  refundCost: {
+    once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed: (message, user) => !!messageRefund(message) && (user.isGM || owns(cardActor(message), user)),
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const refund = messageRefund(message);
+        if (!refund) throw new Error("CYPHER.Warning.notAllowed");
+        const actor = cardActor(message);
+        const pool = actor.system.pools[refund.stat];
+        await actor.update({
+          [`system.pools.${refund.stat}.value`]: Math.min(pool.value + refund.amount, pool.max)
+        });
+        await patchTask(message, { costRefunded: true });
       })
   },
 

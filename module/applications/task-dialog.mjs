@@ -199,6 +199,8 @@ export default class TaskDialog {
       },
       ease: number(data.ease),
       hinder: number(data.hinder),
+      // The Spend from Pool box (absent from a form without a cost card).
+      spend: data.spend === undefined ? defaults.spend !== false : !!data.spend,
       // Checkboxes are named `rule.<key>`; the form data may arrive expanded or flat.
       rules: (defaults.rules ?? []).map(rule => ({
         ...rule,
@@ -341,6 +343,7 @@ export default class TaskDialog {
     let note = game.i18n.format("CYPHER.Task.PoolLeft", { left });
     if (!effort.valid) note = t(`CYPHER.Warning.${effort.reason}`);
     else if (cost > pool.value) note = t("CYPHER.Warning.notEnoughPoints");
+    else if (cost > 0 && !config.spend) note = t("CYPHER.Task.NotSpent");
     fill(costCard, {
       key: game.i18n.format("CYPHER.Task.StatCost", { stat: t(CONFIG.CYPHER.stats[config.stat]) }),
       value: cost,

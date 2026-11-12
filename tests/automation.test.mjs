@@ -10,7 +10,9 @@ import {
   openDefenseChoices,
   levelPreset,
   pendingCost,
-  rowSuccess
+  refundAmount,
+  rowSuccess,
+  spendPlan
 } from "../module/rules/automation.mjs";
 
 const KEYS = [
@@ -100,6 +102,57 @@ describe("pendingCost", () => {
 
   it("spends nothing once spent", () => {
     expect(pendingCost({ cost: 3, pending: false, free: false })).toBe(0);
+  });
+});
+
+describe("spendPlan", () => {
+  it("subtracts a cost the Pool can pay", () => {
+    expect(spendPlan({ cost: 3, value: 5, spend: true })).toEqual({
+      subtract: true,
+      refuse: false,
+      warn: false,
+      pending: false
+    });
+  });
+
+  it("refuses a cost the Pool can't pay", () => {
+    expect(spendPlan({ cost: 3, value: 2, spend: true })).toMatchObject({ subtract: false, refuse: true });
+  });
+
+  it("rolls anyway with Spend from Pool unchecked, with a warning and the cost left pending", () => {
+    expect(spendPlan({ cost: 3, value: 2, spend: false })).toEqual({
+      subtract: false,
+      refuse: false,
+      warn: true,
+      pending: true
+    });
+  });
+
+  it("leaves a payable cost pending with no warning when unchecked", () => {
+    expect(spendPlan({ cost: 3, value: 5, spend: false })).toMatchObject({ warn: false, pending: true });
+  });
+
+  it("has nothing to do for no cost", () => {
+    expect(spendPlan({ cost: 0, value: 0, spend: true })).toEqual({
+      subtract: false,
+      refuse: false,
+      warn: false,
+      pending: false
+    });
+  });
+});
+
+describe("refundAmount", () => {
+  it("gives back a cost spent at the roll", () => {
+    expect(refundAmount({ cost: 3, pending: false, free: false })).toBe(3);
+  });
+
+  it("gives back nothing a second time, after a 20, or for a cost never spent", () => {
+    expect(refundAmount({ cost: 3, pending: false, free: false, costRefunded: true })).toBe(0);
+    expect(refundAmount({ cost: 3, pending: false, free: true })).toBe(0);
+    expect(refundAmount({ cost: 3, pending: false, free: false, refunded: true })).toBe(0);
+    expect(refundAmount({ cost: 3, pending: true, free: false })).toBe(0);
+    expect(refundAmount({ cost: 0, pending: false, free: false })).toBe(0);
   });
 });
 
