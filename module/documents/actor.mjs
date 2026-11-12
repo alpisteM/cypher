@@ -1,6 +1,7 @@
 import TaskDialog from "../applications/task-dialog.mjs";
 import { PARTY_ICON } from "../rules/item-icons.mjs";
 import {
+  autoApplyDamage,
   patchTask,
   renderAttackCard,
   renderCostCard,
@@ -305,6 +306,8 @@ export default class CypherActor extends Actor {
       // Only attacks keep their targets, for Apply damage on the card.
       targets:
         config.attack || damage !== null ? [...game.user.targets].map(token => token.document.uuid) : [],
+      // Damage on hit, read at the roll: the card applies its damage once the success is known.
+      autoDamage: damage !== null && automation("damageOnHit"),
       actor: this.uuid,
       request: config.request ?? null,
       // Desperate Actions (p. 35): a hint on the card, decided at roll time. Defenses don't use an action
@@ -326,6 +329,7 @@ export default class CypherActor extends Actor {
     // The card already names the Pool, so only a label goes in the flavor.
     const message = await roll.toMessage({ speaker, flavor: config.label });
     roll.messageId = message.id;
+    await autoApplyDamage(message);
     return roll;
   }
 

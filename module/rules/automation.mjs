@@ -239,3 +239,35 @@ export function openUndo(entries, id) {
 export function hitLanded(hit) {
   return !!hit && (hit.pool > 0 || Object.values(hit.wounds ?? {}).some(value => value > 0));
 }
+
+/**
+ * The targets an attack's damage lands on with no click (Damage on hit): only once the success is known,
+ * only once per card, never when the card offers a choice (a 19 or 20 with an effect alternative), and
+ * only on NPCs and objects. A character chooses its Pool and a vehicle's part is the attacker's choice,
+ * so they keep the Apply damage button.
+ * @param {object} options
+ * @param {boolean} options.enabled   The setting, stored on the card at the roll.
+ * @param {boolean|null} options.success
+ * @param {boolean} options.choice    Whether the card offers the effect alternative.
+ * @param {boolean} options.applied   Whether it was already applied on its own.
+ * @param {{uuid: string, type: "character"|"npc"|"object"|"vehicle"}[]} options.targets
+ * @returns {string[]}  The UUIDs to apply to now.
+ */
+export function autoDamage({ enabled, success, choice, applied, targets = [] }) {
+  if (!enabled || success !== true || choice || applied) return [];
+  return targets
+    .filter(target => target.type === "npc" || target.type === "object")
+    .map(target => target.uuid);
+}
+
+/**
+ * Whether an attack card still shows its Apply damage buttons after the damage was applied on its own:
+ * yes while a target is left for them (a character or a vehicle), or when the card now offers the effect
+ * alternative (a reroll into a 19 or 20).
+ * @param {{applied: boolean, choice: boolean, targets: {type: string}[]}} options
+ * @returns {boolean}
+ */
+export function applyButtonsShown({ applied, choice, targets = [] }) {
+  if (!applied || choice) return true;
+  return targets.some(target => target.type === "character" || target.type === "vehicle");
+}

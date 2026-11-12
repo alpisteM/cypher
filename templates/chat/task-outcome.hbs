@@ -85,7 +85,7 @@
   {{/if}}
   {{#if refundedLine}}<p class="hint">{{refundedLine}}</p>{{/if}}
   {{#if poolTakenLine}}<p class="hint">{{poolTakenLine}}</p>{{/if}}
-  {{#if (ne damage null)}}
+  {{#if (and applyShown (ne damage null))}}
     <button type="button" class="cy-button" data-card-action="applyDamage" data-visible="player">
       <i class="fa-solid fa-burst" inert></i>
       {{localize "CYPHER.Card.ApplyDamage" damage=damage}}

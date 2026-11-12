@@ -10,11 +10,13 @@ import TaskRoll from "./rolls/task-roll.mjs";
 import {
   defenseApplication,
   defenseDone,
+  autoDamage,
   hitLanded,
   openDefenseChoices,
   pendingCost,
   refundAmount,
-  rowSuccess
+  rowSuccess,
+  undoFields
 } from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
@@ -156,6 +158,63 @@ export function messageRefund(message) {
   const { task, outcome } = found;
   const amount = refundAmount({ ...task, pending: !!task.costPending, free: !!outcome?.free });
   return amount > 0 ? { stat: task.stat, amount } : null;
+}
+
+/**
+ * What a damage target is, for Damage on hit: an object is an NPC in object mode.
+ * @param {Actor|null} actor
+ * @returns {"character"|"npc"|"object"|"vehicle"|null}
+ */
+export function targetType(actor) {
+  if (!actor) return null;
+  if (actor.type === "npc") return actor.system.object ? "object" : "npc";
+  return ["character", "vehicle"].includes(actor.type) ? actor.type : null;
+}
+
+/**
+ * A task card's stored targets with their type.
+ * @param {object} task
+ * @returns {{uuid: string, type: string|null}[]}
+ */
+export function typedTargets(task) {
+  return (task.targets ?? []).map(uuid => ({ uuid, type: targetType(fromUuidSync(uuid)?.actor ?? null) }));
+}
+
+/**
+ * Damage on hit (Automated): apply a character's attack damage to its targeted NPCs and objects once the
+ * card has a known success, with an Undo line per target. Called on the one client that wrote the card
+ * (the attacker at the roll, the GM at a verdict, whoever rerolled); the card's `damageApplied` keeps it
+ * to once. The Apply damage button stays for everything this leaves out.
+ * @param {ChatMessage} message
+ * @returns {Promise<void>}
+ */
+export async function autoApplyDamage(message) {
+  const found = messageTask(message);
+  if (!found?.roll || !found.task.autoDamage) return;
+  const { task, outcome, die } = found;
+  const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
+  if (damage === null) return;
+  const uuids = autoDamage({
+    enabled: true,
+    success: outcome.success,
+    choice: !!outcome.effect,
+    applied: !!task.damageApplied,
+    targets: typedTargets(task)
+  });
+  if (!uuids.length) return;
+  try {
+    const results = await runAction("applyDamage", message, {
+      targets: uuids,
+      stats: {},
+      parts: {},
+      effect: false,
+      auto: true
+    });
+    ACTIONS.applyDamage.notify(results);
+  } catch (error) {
+    // No GM to write to the NPCs: the Apply damage button stays.
+    ui.notifications.warn(error.message, { localize: true });
+  }
 }
 
 /** The choices of a pending defense's buttons. */
@@ -1114,22 +1173,49 @@ const ACTIONS = {
     },
     allowed: (message, user) => user.isGM || message.author?.id === user.id,
     local: (_message, user, { targets }) => targets.every(uuid => owns(fromUuidSync(uuid)?.actor, user)),
-    async run(message, { targets, stats = {}, parts = {}, effect }) {
+    async run(message, { targets, stats = {}, parts = {}, effect, auto = false }) {
       const { task, outcome, die } = messageTask(message);
       const amount = hitDamage({ damage: task.damage, success: outcome.success, die, useEffect: effect });
       if (amount === null) return [];
+      // Damage on hit: marked first, so a second trigger (a verdict clicked again) finds it applied.
+      if (auto) {
+        if (task.damageApplied) return [];
+        await patchTask(message, { damageApplied: true });
+      }
       const results = [];
+      const undo = [];
       for (const uuid of targets) {
         const actor = (await fromUuid(uuid))?.actor;
         if (!actor) {
           results.push({ name: "?", missing: true });
           continue;
         }
+        const type = targetType(actor);
+        // Only NPCs and objects are applied to on their own (see `autoDamage`).
+        if (auto && type !== "npc" && type !== "object") continue;
+        const fields = auto ? undoFields(type, actor.system) : null;
         const result =
           actor.type === "character"
             ? await actor.applyDamage(amount, { stat: stats[uuid] ?? "might" })
             : await actor.applyDamage(amount, { ignoreArmor: !!task.ignoreArmor, partId: parts[uuid] });
         if (!result) continue;
+        if (auto) {
+          const shown = type === "object" ? "system.level" : "system.health.value";
+          undo.push({
+            actor: actor.uuid,
+            kind: "fields",
+            fields,
+            line: {
+              key: "CYPHER.Undo.Line.Damage",
+              data: {
+                amount,
+                name: actor.name,
+                before: fields[shown],
+                after: foundry.utils.getProperty(actor, shown)
+              }
+            }
+          });
+        }
         results.push({
           name: actor.name,
           character: actor.type === "character",
@@ -1138,6 +1224,7 @@ const ACTIONS = {
           ...result
         });
       }
+      for (const entry of undo) await addUndo(message, entry);
       return results;
     },
     notify(results) {
@@ -1225,6 +1312,8 @@ const ACTIONS = {
       }
       animateRoll(reroll, message);
       await message.update({ rolls: [TaskRoll.fromData(data)] });
+      // A reroll that turns a miss into a hit applies the damage, once per card.
+      await autoApplyDamage(message);
       return { die: reroll.total, kept: best.die };
     },
     notify({ die, kept }) {
@@ -1396,6 +1485,8 @@ const ACTIONS = {
       const data = roll.toJSON();
       data.options.task = { ...task, verdict };
       await message.update({ rolls: [TaskRoll.fromData(data)] });
+      // Damage on hit waits for this verdict when the difficulty wasn't announced.
+      if (verdict === "success") await autoApplyDamage(message);
     }
   },
 

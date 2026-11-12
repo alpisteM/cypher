@@ -1,6 +1,6 @@
-import { defenseButtons, poolTakenText, woundLabel } from "../chat.mjs";
+import { defenseButtons, poolTakenText, typedTargets, woundLabel } from "../chat.mjs";
 import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
-import { refundAmount } from "../rules/automation.mjs";
+import { applyButtonsShown, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
 import { hitDamage, rollOutcome } from "../rules/task.mjs";
@@ -139,6 +139,12 @@ export default class TaskRoll extends Roll {
           })
         : null,
       damage,
+      // Damage on hit applied it already: the buttons stay only for what it left out.
+      applyShown: applyButtonsShown({
+        applied: !!task.damageApplied,
+        choice: damage !== null && !!outcome.effect,
+        targets: task.damageApplied ? typedTargets(task) : []
+      }),
       effectDamage:
         damage !== null && outcome.effect
           ? hitDamage({ damage: task.damage, success: true, die, useEffect: true })

@@ -3,6 +3,8 @@ import { CYPHER } from "../module/config.mjs";
 import {
   AUTOMATION_KEYS,
   AUTOMATION_SECTIONS,
+  applyButtonsShown,
+  autoDamage,
   automationFlags,
   automationLevel,
   defenseApplication,
@@ -384,5 +386,62 @@ describe("hitLanded", () => {
   it("is false for nothing taken, or no hit", () => {
     expect(hitLanded({ wounds: { minor: 0, moderate: 0, major: 0 }, pool: 0 })).toBe(false);
     expect(hitLanded(null)).toBe(false);
+  });
+});
+
+describe("autoDamage", () => {
+  const targets = [
+    { uuid: "npc", type: "npc" },
+    { uuid: "pc", type: "character" },
+    { uuid: "box", type: "object" },
+    { uuid: "car", type: "vehicle" }
+  ];
+  const base = { enabled: true, success: true, choice: false, applied: false, targets };
+
+  it("applies to NPCs and objects on a known success, never to characters or vehicles", () => {
+    expect(autoDamage(base)).toEqual(["npc", "box"]);
+  });
+
+  it("waits while the success isn't known", () => {
+    expect(autoDamage({ ...base, success: null })).toEqual([]);
+  });
+
+  it("applies nothing on a failure", () => {
+    expect(autoDamage({ ...base, success: false })).toEqual([]);
+  });
+
+  it("leaves a 19 or 20 with an effect choice to the button", () => {
+    expect(autoDamage({ ...base, choice: true })).toEqual([]);
+  });
+
+  it("applies once: nothing after a reroll of a card already applied", () => {
+    expect(autoDamage({ ...base, applied: true })).toEqual([]);
+  });
+
+  it("does nothing with the setting off", () => {
+    expect(autoDamage({ ...base, enabled: false })).toEqual([]);
+  });
+
+  it("does nothing for a vehicle alone", () => {
+    expect(autoDamage({ ...base, targets: [{ uuid: "car", type: "vehicle" }] })).toEqual([]);
+  });
+});
+
+describe("applyButtonsShown", () => {
+  it("shows them until the damage was applied on its own", () => {
+    expect(applyButtonsShown({ applied: false, choice: false, targets: [{ type: "npc" }] })).toBe(true);
+  });
+
+  it("hides them once applied to every target", () => {
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "npc" }] })).toBe(false);
+  });
+
+  it("keeps them for a character or vehicle target, or a new effect choice", () => {
+    const npc = { type: "npc" };
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [npc, { type: "character" }] })).toBe(
+      true
+    );
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "vehicle" }] })).toBe(true);
+    expect(applyButtonsShown({ applied: true, choice: true, targets: [npc] })).toBe(true);
   });
 });
