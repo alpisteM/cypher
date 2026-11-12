@@ -23,7 +23,12 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
 
   /** @override */
   static PARTS = {
-    form: { template: "systems/cypher/templates/apps/automation.hbs", scrollable: [""] },
+    form: {
+      template: "systems/cypher/templates/apps/automation.hbs",
+      // The level picker uses the shared choice buttons.
+      templates: ["systems/cypher/templates/dialog/choice.hbs"],
+      scrollable: [""]
+    },
     footer: { template: "templates/generic/form-footer.hbs" }
   };
 
