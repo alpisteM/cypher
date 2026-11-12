@@ -23,6 +23,8 @@
       </div>
     {{else if (eq share "done")}}
       <p>{{localize "CYPHER.Intrusion.Shared" name=actorName recipient=recipientName}}</p>
+    {{else if (eq share "group")}}
+      <p>{{localize "CYPHER.Intrusion.Group"}}</p>
     {{else}}
       <p>{{localize "CYPHER.Intrusion.NoRecipient" name=actorName}}</p>
     {{/if}}

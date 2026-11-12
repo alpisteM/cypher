@@ -1,4 +1,5 @@
 import { bindKeyboardClicks } from "../../helpers/a11y.mjs";
+import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import {
   ANY_POOL,
   equipmentLayout,
@@ -512,34 +513,14 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   /** @inheritDoc */
   async _renderFrame(options) {
     const frame = await super._renderFrame(options);
-    if (!this.isEditable) return frame;
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "header-control icon item-mode-toggle";
-    toggle.dataset.action = "toggleMode";
-    frame.querySelector(".window-header .header-control")?.before(toggle);
-    return frame;
-  }
-
-  /** The title bar's toggle shows the current mode; the frame doesn't render again with the parts. */
-  #updateModeToggle() {
-    const toggle = this.element.querySelector(".item-mode-toggle");
-    if (!toggle) return;
-    const locked = this.#locked;
-    const label = game.i18n.localize(locked ? "CYPHER.Sheet.PlayMode" : "CYPHER.Sheet.EditMode");
-    toggle.classList.toggle("fa-lock", locked);
-    toggle.classList.toggle("fa-pen-to-square", !locked);
-    toggle.classList.add("fa-solid");
-    toggle.setAttribute("aria-label", label);
-    toggle.setAttribute("aria-pressed", String(!locked));
-    toggle.dataset.tooltip = label;
+    return this.isEditable ? addModeToggle(frame) : frame;
   }
 
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
     bindKeyboardClicks(this.element);
-    this.#updateModeToggle();
+    updateModeToggle(this.element, this.#locked);
     if (this.#locked) return;
     for (const list of this.element.querySelectorAll("[data-grant-list]")) {
       list.addEventListener("dragover", event => event.preventDefault());

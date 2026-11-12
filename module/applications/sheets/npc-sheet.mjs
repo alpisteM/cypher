@@ -1,11 +1,13 @@
 import { labelChoices } from "../../data/fields.mjs";
 import { ringPercent } from "../../helpers/display.mjs";
 import { defaultHealth, defaultWound } from "../../rules/npc.mjs";
+import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
 /**
  * NPC sheet laid out as a creature card: a band with the name and "level (target number)", health
- * and quick damage pinned under it, then the stat block's fields in book order.
+ * pinned under it, then the stat block's fields in book order. Damage comes from the attack card, the
+ * token's Health bar or the combat tracker, not from here.
  */
 export default class NPCSheet extends CypherActorSheet {
   /** @override */
@@ -13,7 +15,6 @@ export default class NPCSheet extends CypherActorSheet {
     classes: ["npc"],
     position: { width: 480, height: 560 },
     actions: {
-      applyDamage: NPCSheet.#onApplyDamage,
       toggleMode: NPCSheet.#onToggleMode,
       addAttack: NPCSheet.#onAddAttack,
       removeAttack: NPCSheet.#onRemoveAttack,
@@ -43,19 +44,12 @@ export default class NPCSheet extends CypherActorSheet {
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    updateModeToggle(this.element, this.#locked);
     this.element.querySelector(".npc-fold.notes")?.addEventListener("toggle", event => {
       this.#notesOpen = event.target.open;
     });
     this.element.querySelector(".npc-fold.gm")?.addEventListener("toggle", event => {
       this.#gmOpen = event.target.open;
-    });
-    const amount = this.element.querySelector(".damage-amount");
-    // Not part of the form: its value is only read when damage is applied.
-    amount?.addEventListener("change", event => event.stopPropagation());
-    amount?.addEventListener("keydown", event => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      this.#applyTypedDamage();
     });
     // A re-render replaces the bar, so start it from the previous fill and let the CSS transition run.
     const fill = this.element.querySelector(".health-bar i");
@@ -69,6 +63,17 @@ export default class NPCSheet extends CypherActorSheet {
     fill.getBoundingClientRect();
     fill.style.removeProperty("transition");
     fill.style.setProperty("--cy-pct", target);
+  }
+
+  /** Play mode, or a user who can't edit this NPC. */
+  get #locked() {
+    return !this.isEditable || this.#mode === "play";
+  }
+
+  /** @inheritDoc */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    return this.isEditable ? addModeToggle(frame) : frame;
   }
 
   /** @override */
@@ -160,7 +165,7 @@ export default class NPCSheet extends CypherActorSheet {
       gmOpen: this.#gmOpen,
       healthPct: ringPercent(system.health.value, system.health.max),
       attackRows,
-      locked: this.#mode === "play",
+      locked: this.#locked,
       movementLabel: localize(CYPHER.ranges[system.movement]),
       notesOpen: this.#notesOpen,
       woundOptions: labelChoices(CYPHER.wounds),
@@ -170,20 +175,6 @@ export default class NPCSheet extends CypherActorSheet {
       enriched,
       gmFields
     });
-  }
-
-  /**
-   * Apply the amount typed in the quick damage box through CypherActor#applyDamage (Armor reduces it
-   * unless ignored), then clear the box for the next hit.
-   * @param {object} [options]
-   * @param {boolean} [options.ignoreArmor]
-   */
-  async #applyTypedDamage({ ignoreArmor = false } = {}) {
-    const input = this.element.querySelector(".damage-amount");
-    const amount = Number.parseInt(input?.value);
-    if (!(amount > 0)) return;
-    input.value = "";
-    await this.actor.applyDamage(amount, { ignoreArmor });
   }
 
   /* -------------------------------------------- */
@@ -273,15 +264,5 @@ export default class NPCSheet extends CypherActorSheet {
    */
   static async #onAttack(_event, target) {
     await this.actor.attack(target.closest("[data-attack-id]").dataset.attackId);
-  }
-
-  /**
-   * Apply the typed damage; `data-ignore-armor` skips the NPC's Armor.
-   * @this {NPCSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
-  static async #onApplyDamage(_event, target) {
-    await this.#applyTypedDamage({ ignoreArmor: target.dataset.ignoreArmor === "true" });
   }
 }

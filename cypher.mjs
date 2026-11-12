@@ -8,6 +8,7 @@ import CharacterCreator from "./module/applications/character-creator.mjs";
 import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
+import { registerCombatDamage } from "./module/combat-damage.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
 import { registerKeybindings } from "./module/keybindings.mjs";
 import { registerMacros, rollItem, rollPool } from "./module/macros.mjs";
@@ -61,6 +62,7 @@ Hooks.once("init", () => {
   registerSettings();
   registerCanvas();
   registerChat();
+  registerCombatDamage();
   registerRollRequestCard();
   registerVehicleCard();
   registerPartyAwards();

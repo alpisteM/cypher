@@ -97,5 +97,6 @@
     "distance": 5,
     "units": "ft"
   },
-  "socket": true
+  "socket": true,
+  "primaryTokenAttribute": "health"
 }

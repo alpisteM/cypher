@@ -32,17 +32,6 @@
       {{/if}}
       <small data-tooltip="CYPHER.Sheet.TargetNumber">({{target}})</small>
     </div>
-    {{#if editable}}
-      <button
-        type="button"
-        class="mode-toggle {{#unless locked}}editing{{/unless}}"
-        data-action="toggleMode"
-        aria-pressed="{{not locked}}"
-      >
-        <i class="fa-solid {{#if locked}}fa-lock{{else}}fa-pen-to-square{{/if}}" inert></i>
-        {{#if locked}}{{localize "CYPHER.Sheet.PlayMode"}}{{else}}{{localize "CYPHER.Sheet.EditMode"}}{{/if}}
-      </button>
-    {{/if}}
   </div>
 
   <div class="npc-status">
@@ -71,35 +60,6 @@
           ><i class="fa-solid fa-rotate-left" inert></i></button>
         {{/if}}
       {{/unless}}
-    {{/if}}
-    {{#if editable}}
-      <div class="npc-damage">
-        {{! No name: the amount is an action's argument, never part of the form. The id keeps focus across renders. }}
-        <input
-          id="{{rootId}}-damage"
-          class="damage-amount"
-          type="number"
-          min="0"
-          step="1"
-          placeholder="{{localize 'CYPHER.Sheet.DamageAmount'}}"
-          aria-label="{{localize 'CYPHER.Sheet.DamageAmount'}}"
-        />
-        <button
-          type="button"
-          data-action="applyDamage"
-          data-tooltip="CYPHER.Sheet.ApplyDamage"
-          aria-label="{{localize 'CYPHER.Sheet.ApplyDamage'}}"
-        ><i class="fa-solid fa-burst" inert></i></button>
-        {{#unless system.object}}
-          <button
-            type="button"
-            data-action="applyDamage"
-            data-ignore-armor="true"
-            data-tooltip="CYPHER.Sheet.ApplyDamageIgnoreArmor"
-            aria-label="{{localize 'CYPHER.Sheet.ApplyDamageIgnoreArmor'}}"
-          ><i class="fa-solid fa-shield-slash" inert></i></button>
-        {{/unless}}
-      </div>
     {{/if}}
   </div>
 </header>

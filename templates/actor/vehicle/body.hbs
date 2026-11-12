@@ -16,7 +16,7 @@
               value="{{part.source.name}}"
               placeholder="{{part.kindLabel}}"
               aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.name.label'}}"
-              {{disabled (not @root.editable)}}
+              {{disabled @root.locked}}
             />
             <span class="part-level" data-tooltip="{{localize 'CYPHER.Vehicle.CurrentLevel'}}">
               {{#if @root.editable}}
@@ -33,7 +33,7 @@
                 placeholder="{{@root.system.level}}"
                 data-tooltip="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.level.hint'}}"
                 aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.level.label'}}"
-                {{disabled (not @root.editable)}}
+                {{disabled @root.locked}}
               />
               {{#if @root.editable}}
                 <button type="button" class="cy-step" data-action="stepLost" data-delta="1"
@@ -54,11 +54,11 @@
               </span>
             {{/if}}
             <span class="part-state">{{part.stateLabel}}</span>
-            {{#if @root.editable}}
+            {{#unless @root.locked}}
               <button type="button" class="part-remove" data-action="removePart"
                 data-tooltip="CYPHER.Vehicle.RemovePart" aria-label="{{localize 'CYPHER.Vehicle.RemovePart'}}"
               ><i class="fa-solid fa-trash" inert></i></button>
-            {{/if}}
+            {{/unless}}
           </div>
           {{#if part.hint}}
             <p class="hint part-hint">{{part.hint}}</p>
@@ -75,7 +75,7 @@
     <p class="hint">{{localize "CYPHER.Vehicle.NoParts"}}</p>
   {{/each}}
 
-  {{#if editable}}
+  {{#unless locked}}
     <div class="vehicle-add">
       <select class="add-kind" aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.kind.label'}}">
         {{#each kinds as |kind|}}<option value="{{kind.key}}">{{kind.label}}</option>{{/each}}
@@ -84,7 +84,7 @@
         <i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Vehicle.AddPart"}}
       </button>
     </div>
-  {{/if}}
+  {{/unless}}
 
   {{#if status.length}}
     <ul class="vehicle-status">

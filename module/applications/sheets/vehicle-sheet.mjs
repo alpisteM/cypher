@@ -1,5 +1,6 @@
 import { partHint, requestMightRoll } from "../../vehicle-card.mjs";
 import { targetableParts } from "../../rules/vehicle.mjs";
+import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
 /** Part kinds whose broken state calls for the occupants' Might roll. */
@@ -33,7 +34,8 @@ export default class VehicleSheet extends CypherActorSheet {
       removePart: VehicleSheet.#onRemovePart,
       stepLost: VehicleSheet.#onStepLost,
       stepExcess: VehicleSheet.#onStepExcess,
-      requestMight: VehicleSheet.#onRequestMight
+      requestMight: VehicleSheet.#onRequestMight,
+      toggleMode: VehicleSheet.#onToggleMode
     }
   };
 
@@ -43,6 +45,24 @@ export default class VehicleSheet extends CypherActorSheet {
     body: { template: `${this.TEMPLATES}/actor/vehicle/body.hbs`, scrollable: [""] },
     limited: { template: `${this.TEMPLATES}/actor/npc/limited.hbs`, scrollable: [""] }
   };
+
+  /**
+   * Edit mode unlocks the name, level, Armor and the part list; Play mode keeps the damage controls.
+   * Opens in Edit mode until the vehicle has parts.
+   * @type {"play"|"edit"|null}
+   */
+  #mode = null;
+
+  /** Play mode, or a user who can't edit this vehicle. */
+  get #locked() {
+    return !this.isEditable || this.#mode === "play";
+  }
+
+  /** @inheritDoc */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    return this.isEditable ? addModeToggle(frame) : frame;
+  }
 
   /** Which folds are open, kept across re-renders. */
   #open = new Set();
@@ -61,6 +81,7 @@ export default class VehicleSheet extends CypherActorSheet {
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    updateModeToggle(this.element, this.#locked);
     for (const fold of this.element.querySelectorAll("details[data-fold]")) {
       fold.addEventListener("toggle", event => {
         if (event.target.open) this.#open.add(fold.dataset.fold);
@@ -83,6 +104,7 @@ export default class VehicleSheet extends CypherActorSheet {
     const context = await super._prepareContext(options);
     const { system } = this.actor;
     const { CYPHER } = CONFIG;
+    this.#mode ??= system.parts.length ? "play" : "edit";
     const t = key => game.i18n.localize(key);
     const source = this.actor._source.system.parts;
     const kindLabel = kind => t(CYPHER.vehicleParts[kind]);
@@ -105,6 +127,7 @@ export default class VehicleSheet extends CypherActorSheet {
     const open = targetableParts(system.parts);
     const preferred = (open.find(part => part.kind === "body") ?? open[0])?.id;
     return Object.assign(context, {
+      locked: this.#locked,
       groups,
       targets: open.map(part => ({
         id: part.id,
@@ -173,6 +196,15 @@ export default class VehicleSheet extends CypherActorSheet {
    */
   static async #onApplyDamage() {
     await this.#applyTypedDamage();
+  }
+
+  /**
+   * Switch between Play and Edit mode.
+   * @this {VehicleSheet}
+   */
+  static async #onToggleMode() {
+    this.#mode = this.#mode === "play" ? "edit" : "play";
+    await this.render();
   }
 
   /**

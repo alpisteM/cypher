@@ -439,7 +439,8 @@ export default class CypherActor extends Actor {
       actorName: this.name,
       free,
       award: xp.award,
-      share: xp.share ? "pending" : "none",
+      // A group intrusion has nothing to pass on, so its card says so instead of "keeps both".
+      share: group ? "group" : xp.share ? "pending" : "none",
       recipients
     };
     return ChatMessage.implementation.create({

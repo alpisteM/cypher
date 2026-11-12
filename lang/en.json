@@ -248,7 +248,8 @@
             "label": "Movement"
           },
           "modifications": {
-            "label": "Modifications"
+            "label": "Other modifications",
+            "hint": "Free text shown as written on the sheet; never offered on rolls."
           },
           "combat": {
             "label": "Combat"
@@ -273,7 +274,8 @@
             "label": "Environment"
           },
           "movementNotes": {
-            "label": "Movement notes"
+            "label": "Other movement",
+            "hint": "A second way of moving, shown after the movement (flying, swimming, burrowing)."
           },
           "modificationList": {
             "label": "Modifications"
@@ -313,7 +315,8 @@
               "label": "Pool damage",
               "amount": {
                 "label": "Pool damage amount"
-              }
+              },
+              "hint": "Points the target loses from a Pool, on top of any wound (poison, psychic attacks)."
             },
             "count": {
               "label": "Wounds",
@@ -327,7 +330,7 @@
               "label": "Ignores Armor"
             },
             "level": {
-              "label": "Level",
+              "label": "Attack level",
               "hint": "The attack's own level; 0 uses the NPC's level."
             }
           },
@@ -1263,7 +1266,15 @@
       "HealthDefault": "default {health}",
       "ResetHealth": "Reset to level × 3",
       "AddModification": "Add modification",
-      "GMFold": "GM only"
+      "GMFold": "GM only",
+      "AttacksHint": "Each attack becomes a button in Play mode that attacks the targeted characters.",
+      "AttackNamePlaceholder": "Attack name (bite, claw, blaster)",
+      "ModificationsHint": "Tasks this NPC makes or resists at a different level. A player targeting it can tick the one that applies in the task dialog.",
+      "ModificationTask": "Task",
+      "ModificationOtherPlaceholder": "Which task?",
+      "AsLevel": "as level",
+      "ModificationsTextPlaceholder": "Anything the list above can't hold",
+      "MovementNotesPlaceholder": "e.g. long when flying"
     },
     "RecoveryCard": {
       "Title": "Recovery: {recovery}",
@@ -1411,6 +1422,7 @@
       "SharePrompt": "Choose who gets 1 of those XP:",
       "Shared": "{name} gave 1 XP to {recipient}.",
       "NoRecipient": "No other player has a character, so {name} keeps both.",
+      "Group": "A group intrusion: each character gains 1 XP, with nothing to pass on.",
       "React": "React: player intrusion (1 XP)",
       "Proposed": "{name} proposes a player intrusion for {xp} XP. Awaiting the GM.",
       "Accepted": "The GM accepted the intrusion; {name} spends {xp} XP.",
@@ -1831,6 +1843,12 @@
         "Collision": "Avoid a collision",
         "CollisionValue": "As an obstacle; hindered if out of control; two steps against a moving vehicle, three if it means to hit"
       }
+    },
+    "Combat": {
+      "Damage": "Apply damage",
+      "DamageTitle": "Damage to {name}",
+      "IgnoreArmor": "Ignore Armor",
+      "Apply": "Apply"
     }
   }
 }

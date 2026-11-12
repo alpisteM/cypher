@@ -16,16 +16,17 @@
       value="{{actor.name}}"
       placeholder="{{localize 'Name'}}"
       aria-label="{{localize 'Name'}}"
+      {{disabled locked}}
     />
     <label class="npc-level" data-tooltip="{{localize systemFields.level.label}}">
-      {{formInput systemFields.level value=systemSource.level type="number" aria=(object label=(localize systemFields.level.label))}}
+      {{formInput systemFields.level value=systemSource.level type="number" aria=(object label=(localize systemFields.level.label)) disabled=locked}}
     </label>
   </div>
 
   <div class="npc-status">
     <label class="vehicle-armor" data-tooltip="{{localize systemFields.armor.hint}}">
       <span class="npc-label">{{localize systemFields.armor.label}}:</span>
-      {{formInput systemFields.armor value=systemSource.armor type="number"}}
+      {{formInput systemFields.armor value=systemSource.armor type="number" disabled=locked}}
     </label>
     {{#if system.destroyed}}
       <span class="object-state destroyed">{{localize "CYPHER.Vehicle.Status.destroyed"}}</span>
