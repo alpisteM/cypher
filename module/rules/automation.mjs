@@ -198,6 +198,7 @@ export function rowSuccess({ found, success, stored }) {
  * @typedef {object} UndoEntry  One write made with no click, kept on its card (`flags.cypher.undo`).
  * @property {string} id
  * @property {string} actor                  The UUID of the actor written to.
+ * @property {string} [target]               The card target it came from (Damage on hit).
  * @property {"hit"|"fields"} kind           A hit given back with `restoreHit`, or fields written back.
  * @property {{wounds: Record<string, number>, pool: number}} [hit]
  * @property {string} [stat]                 The Pool the hit damaged.
@@ -205,6 +206,7 @@ export function rowSuccess({ found, success, stored }) {
  * @property {{key: string, data: object}} line  The card's past-tense line.
  * @property {boolean} [shield]              A shield took the hit: its track is fixed by hand.
  * @property {string} [row]                  The result card flag whose row holds the same hit.
+ * @property {string} [rowId]                That row's id: a row reset and answered again is another one.
  * @property {boolean} undone
  */
 
@@ -261,15 +263,55 @@ export function autoDamage({ enabled, success, choice, applied, targets = [] }) 
 }
 
 /**
+ * What a manual Apply damage click deals to one target. A target Damage on hit already hit takes only
+ * what the damage grew by since (a reroll that raised it, or the 19/20 effect's extra), so the button
+ * never hits it twice. Cards from before the applied amount was stored leave such a target out.
+ * @param {object} options
+ * @param {number} options.amount            The damage the button deals now.
+ * @param {string} options.uuid              The target.
+ * @param {string[]} [options.appliedTo]     Targets Damage on hit wrote to.
+ * @param {number|null} [options.appliedAmount]  The damage it wrote.
+ * @returns {number}
+ */
+export function manualDamageAmount({ amount, uuid, appliedTo = [], appliedAmount = null }) {
+  if (!appliedTo.includes(uuid)) return amount;
+  if (typeof appliedAmount !== "number") return 0;
+  return Math.max(amount - appliedAmount, 0);
+}
+
+/**
+ * How much an attack's damage grew since Damage on hit wrote it (a reroll into a higher die): what the
+ * Apply damage button still adds to the targets it hit. 0 when nothing was written, or on cards from
+ * before the written amount was stored.
+ * @param {{task: {damageApplied?: boolean, damageAppliedAmount?: number}, damage: number|null}} options
+ * @returns {number}
+ */
+export function damageRaised({ task, damage }) {
+  if (!task?.damageApplied || typeof task.damageAppliedAmount !== "number" || damage === null) return 0;
+  return Math.max(damage - task.damageAppliedAmount, 0);
+}
+
+/**
  * Whether an attack card still shows its Apply damage buttons after the damage was applied on its own:
- * yes while a target is left for them (a character or a vehicle), or when the card now offers the effect
+ * yes while a target is left for them (a character, a vehicle, or an NPC or object the automatic write
+ * didn't reach), when the damage grew since (a reroll), or when the card now offers the effect
  * alternative (a reroll into a 19 or 20).
- * @param {{applied: boolean, choice: boolean, targets: {type: string}[]}} options
+ * @param {object} options
+ * @param {boolean} options.applied
+ * @param {boolean} options.choice
+ * @param {{uuid?: string, type: string}[]} [options.targets]
+ * @param {string[]} [options.appliedTo]  Targets the automatic write reached.
+ * @param {number} [options.raised=0]     How much the damage grew since it was written.
  * @returns {boolean}
  */
-export function applyButtonsShown({ applied, choice, targets = [] }) {
-  if (!applied || choice) return true;
-  return targets.some(target => target.type === "character" || target.type === "vehicle");
+export function applyButtonsShown({ applied, choice, targets = [], appliedTo = null, raised = 0 }) {
+  if (!applied || choice || raised > 0) return true;
+  return targets.some(
+    target =>
+      target.type === "character" ||
+      target.type === "vehicle" ||
+      (!!appliedTo && !!target.uuid && !appliedTo.includes(target.uuid))
+  );
 }
 
 /**

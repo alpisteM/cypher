@@ -11,6 +11,7 @@ import {
   defenseApplication,
   defenseDone,
   autoDamage,
+  manualDamageAmount,
   hitLanded,
   openDefenseChoices,
   pendingCost,
@@ -37,7 +38,7 @@ import { hitDamage } from "./rules/task.mjs";
 import { targetableParts } from "./rules/vehicle.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
-import { addUndo } from "./undo-card.mjs";
+import { addUndo, updateUndoLine } from "./undo-card.mjs";
 import { chooseDefense } from "./applications/defense-chooser.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -218,6 +219,17 @@ export async function autoApplyDamage(message) {
     // No GM to write to the NPCs: the Apply damage button stays.
     ui.notifications.warn(error.message, { localize: true });
   }
+}
+
+/**
+ * The open Undo entry of an automatic damage write to one target on a card, if any.
+ * @param {ChatMessage} message
+ * @param {string} actorUuid
+ * @returns {object|null}
+ */
+function openDamageUndo(message, actorUuid) {
+  const entries = message.getFlag(SYSTEM_ID, "undo") ?? [];
+  return entries.find(entry => entry.actor === actorUuid && entry.kind === "fields" && !entry.undone) ?? null;
 }
 
 /** The choices of a pending defense's buttons. */
@@ -429,6 +441,7 @@ export function resultText(result, attack) {
   if (result.takenBy) {
     return game.i18n.format("CYPHER.NPCAttack.Result.TakenBy", { name: result.name, taker: result.takenBy });
   }
+  if (result.undone) return game.i18n.format("CYPHER.NPCAttack.Result.Undone", { name: result.name });
   const pool = attack.poolDamage ?? {};
   const data = {
     name: result.name,
@@ -661,16 +674,34 @@ export function promptUser(actor) {
   });
 }
 
+/** The defense choosers of this client, one after another. */
+let defensePrompts = Promise.resolve();
+
 /**
  * Prompt for defense (Automated): an NPC attack card with a targeted character opens the defense choice
  * on one client, its player's. Closing it leaves the card's buttons.
  * @param {ChatMessage} message
  */
-async function onCreateAttack(message) {
+function onCreateAttack(message) {
   const card = message.getFlag(SYSTEM_ID, "npcAttack");
   if (!card?.prompt || !card.target) return;
   const defender = fromUuidSync(card.target);
   if (defender?.type !== "character" || promptUser(defender) !== game.user.id) return;
+  // One chooser at a time: an attack on several of this player's characters asks for each in turn.
+  const next = () => promptDefense(message, card, defender).catch(console.error);
+  defensePrompts = defensePrompts.then(next, next);
+}
+
+/**
+ * Open the defense choice for one prompted attack, then defend with what the player picked.
+ * @param {ChatMessage} message
+ * @param {object} card        The `npcAttack` flag.
+ * @param {Actor} defender
+ * @returns {Promise<void>}
+ */
+async function promptDefense(message, card, defender) {
+  // Defended with the card's buttons while an earlier chooser was open.
+  if (getResult(message.getFlag(SYSTEM_ID, "npcAttack")?.results, defender.uuid)) return;
   const choices = defenseChoices(card.attack, { shield: !!usableShield(defender) }).map(key => ({
     key,
     icon: DEFENSE_ICONS[key],
@@ -1196,11 +1227,28 @@ const ACTIONS = {
   applyDamage: {
     once: true,
     async collect(button, message) {
-      const task = messageTask(message)?.task;
+      const found = messageTask(message);
+      const task = found?.task;
       const selected = [...game.user.targets].map(token => token.document.uuid);
-      // Targets Damage on hit already hit are left out, so the button never hits them twice.
-      const hit = task?.damageAppliedTo ?? [];
-      const targets = resolveTargets(task?.targets, selected).filter(uuid => !hit.includes(uuid));
+      // Targets Damage on hit already hit only take what the damage grew by since, if anything.
+      const effect = button.dataset.effect === "true";
+      const amount = found
+        ? hitDamage({
+            damage: task.damage,
+            success: found.outcome.success,
+            die: found.die,
+            useEffect: effect
+          })
+        : null;
+      const targets = resolveTargets(task?.targets, selected).filter(
+        uuid =>
+          manualDamageAmount({
+            amount: amount ?? 0,
+            uuid,
+            appliedTo: task?.damageAppliedTo ?? [],
+            appliedAmount: task?.damageAppliedAmount ?? null
+          }) > 0
+      );
       if (!targets.length) {
         ui.notifications.warn("CYPHER.Warning.noTargets", { localize: true });
         return null;
@@ -1228,7 +1276,7 @@ const ACTIONS = {
         stats[uuid] = stat;
       }
       if (!targets.length) return null;
-      return { targets, stats, parts, effect: button.dataset.effect === "true" };
+      return { targets, stats, parts, effect };
     },
     allowed: (message, user) => user.isGM || message.author?.id === user.id,
     local: (_message, user, { targets }) => targets.every(uuid => owns(fromUuidSync(uuid)?.actor, user)),
@@ -1236,54 +1284,106 @@ const ACTIONS = {
       const { task, outcome, die } = messageTask(message);
       const amount = hitDamage({ damage: task.damage, success: outcome.success, die, useEffect: effect });
       if (amount === null) return [];
-      // Damage on hit: marked first, so a second trigger (a verdict clicked again) finds it applied.
+      // Damage on hit: marked first, through the card's write queue, so a second trigger (a verdict
+      // clicked again) finds it applied and no other queued patch of the task drops the mark.
       if (auto) {
-        if (task.damageApplied) return [];
-        await patchTask(message, { damageApplied: true, damageAppliedTo: targets });
-      } else targets = targets.filter(uuid => !(task.damageAppliedTo ?? []).includes(uuid));
+        const marked = await queueCardWrite(message, async () => {
+          if (messageTask(message).task.damageApplied) return false;
+          await patchTask(message, {
+            damageApplied: true,
+            damageAppliedTo: targets,
+            damageAppliedAmount: amount
+          });
+          return true;
+        });
+        if (!marked) return [];
+      }
       const results = [];
       const undo = [];
-      for (const uuid of targets) {
-        const actor = (await fromUuid(uuid))?.actor;
-        if (!actor) {
-          results.push({ name: "?", missing: true });
-          continue;
-        }
-        const type = targetType(actor);
-        // Only NPCs and objects are applied to on their own (see `autoDamage`).
-        if (auto && type !== "npc" && type !== "object") continue;
-        const fields = auto ? undoFields(type, actor.system) : null;
-        const result =
-          actor.type === "character"
-            ? await actor.applyDamage(amount, { stat: stats[uuid] ?? "might" })
-            : await actor.applyDamage(amount, { ignoreArmor: !!task.ignoreArmor, partId: parts[uuid] });
-        if (!result) continue;
-        if (auto) {
-          const shown = type === "object" ? "system.level" : "system.health.value";
-          undo.push({
-            actor: actor.uuid,
-            kind: "fields",
-            fields,
-            line: {
-              key: "CYPHER.Undo.Line.Damage",
-              data: {
+      const raised = [];
+      const written = [];
+      try {
+        for (const uuid of targets) {
+          const actor = (await fromUuid(uuid))?.actor;
+          if (!actor) {
+            results.push({ name: "?", missing: true });
+            continue;
+          }
+          const type = targetType(actor);
+          // Only NPCs and objects are applied to on their own (see `autoDamage`).
+          if (auto && type !== "npc" && type !== "object") continue;
+          // A target Damage on hit already hit is owed only what the damage grew by since.
+          let dealt = auto
+            ? amount
+            : manualDamageAmount({
                 amount,
-                name: actor.name,
-                before: fields[shown],
-                after: foundry.utils.getProperty(actor, shown)
+                uuid,
+                appliedTo: task.damageAppliedTo ?? [],
+                appliedAmount: task.damageAppliedAmount ?? null
+              });
+          if (!(dealt > 0)) continue;
+          // It goes back to before that hit and takes the whole damage once, so its Armor counts once;
+          // its Undo line then covers the whole hit.
+          const entry = auto ? null : openDamageUndo(message, actor.uuid);
+          if (entry) {
+            await actor.update(entry.fields);
+            dealt = amount;
+          }
+          const fields = auto ? undoFields(type, actor.system) : null;
+          const result =
+            actor.type === "character"
+              ? await actor.applyDamage(dealt, { stat: stats[uuid] ?? "might" })
+              : await actor.applyDamage(dealt, { ignoreArmor: !!task.ignoreArmor, partId: parts[uuid] });
+          if (!result) continue;
+          written.push(uuid);
+          if (entry) {
+            const shown = type === "object" ? "system.level" : "system.health.value";
+            raised.push({
+              id: entry.id,
+              data: { ...entry.line.data, amount, after: foundry.utils.getProperty(actor, shown) }
+            });
+          }
+          if (auto) {
+            const shown = type === "object" ? "system.level" : "system.health.value";
+            undo.push({
+              actor: actor.uuid,
+              // The card's target (a token for an unlinked NPC), so Undo frees it for Apply damage.
+              target: uuid,
+              kind: "fields",
+              fields,
+              line: {
+                key: "CYPHER.Undo.Line.Damage",
+                data: {
+                  amount,
+                  name: actor.name,
+                  before: fields[shown],
+                  after: foundry.utils.getProperty(actor, shown)
+                }
               }
-            }
+            });
+          }
+          results.push({
+            name: actor.name,
+            character: actor.type === "character",
+            vehicle: actor.type === "vehicle",
+            stat: stats[uuid],
+            ...result
           });
         }
-        results.push({
-          name: actor.name,
-          character: actor.type === "character",
-          vehicle: actor.type === "vehicle",
-          stat: stats[uuid],
-          ...result
-        });
+      } finally {
+        for (const entry of undo) await addUndo(message, entry);
+        for (const { id, data } of raised) await updateUndoLine(message, id, data);
+        // The raised damage is applied now: the card stops offering the difference.
+        if (raised.length)
+          await queueCardWrite(message, () => patchTask(message, { damageAppliedAmount: amount }));
+        // A write that failed or reached fewer targets: the mark keeps only those it reached, so the
+        // button stays for the rest (and for all of them when it reached none).
+        if (auto && written.length < targets.length) {
+          await queueCardWrite(message, () =>
+            patchTask(message, { damageApplied: written.length > 0, damageAppliedTo: written })
+          );
+        }
       }
-      for (const entry of undo) await addUndo(message, entry);
       return results;
     },
     notify(results) {
@@ -1620,7 +1720,10 @@ const ACTIONS = {
     local: message => message.isOwner,
     async run(message, { actor, defense, outcome, wound, wounds, shield, hit, apply }, user) {
       const { attack } = message.getFlag(SYSTEM_ID, "npcAttack");
+      // A row reset and answered again gets a new id, so an older Undo can't clear the new row.
+      const rowId = foundry.utils.randomID();
       await writeCardResult(message, ATTACK_CARD, actor, {
+        rowId,
         user: user.id,
         defense,
         outcome,
@@ -1640,6 +1743,7 @@ const ACTIONS = {
           stat: attack.poolDamage?.stat,
           shield: !!shield,
           row: "npcAttack",
+          rowId,
           line: { key: "CYPHER.Undo.Line.Hit", data: { name: fromUuidSync(actor)?.name ?? "?" } }
         });
       }

@@ -906,7 +906,7 @@
         },
         "SpendCosts": {
           "Name": "Spend costs on rolls",
-          "Hint": "Subtract a roll's cost (ability plus Effort, minus Edge) from the Pool, and give it back on a 20. Off: the card shows the cost with a Spend button."
+          "Hint": "The roll dialog's Spend from Pool box starts checked: the cost (ability plus Effort, minus Edge) is subtracted at the roll, the card offers a Refund, and a 20 gives it back. Off: the box starts unchecked and the card shows the cost with a Spend button."
         },
         "DefenseResults": {
           "Name": "Apply defense results",
@@ -1338,6 +1338,7 @@
         "Refund": "Refund",
         "RefundHint": "Give back the {amount} {pool} this roll spent.",
         "Refunded": "Refunded {amount} {pool}.",
+        "DamageRaised": "Damage is now {damage}; {applied} was applied on its own. Apply damage adds the difference.",
         "Heal": "Heal {patient}'s {wound} wound",
         "Healed": "Healed {patient}'s {wound} wound.",
         "RecoveryPoints": "Not applied yet: {points} points to place.",
@@ -1403,6 +1404,7 @@
       "TakeNotUndone": "Part of the hit on {name} couldn't be given back: fix it on the sheet.",
       "Result": {
         "TakenBy": "{taker} took the attack for {name}, with one more minor wound",
+        "Undone": "{name}: the hit was undone",
         "Pending": "{name} is defending…",
         "Avoided": "{name}: avoided ({defense})",
         "Reduced": "{name}: reduced to {wound} ({defense})",

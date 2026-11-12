@@ -1,6 +1,6 @@
 import { defenseButtons, poolTakenText, typedTargets, woundLabel } from "../chat.mjs";
 import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
-import { applyButtonsShown, refundAmount } from "../rules/automation.mjs";
+import { applyButtonsShown, damageRaised, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
 import { hitDamage, rollOutcome } from "../rules/task.mjs";
@@ -82,6 +82,7 @@ export default class TaskRoll extends Roll {
     const awaitingVerdict = outcome.success === null;
     const spent = spentLine(task, outcome);
     const heal = healChoice(task, outcome.success);
+    const raised = damageRaised({ task, damage });
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     return {
       task,
@@ -143,8 +144,14 @@ export default class TaskRoll extends Roll {
       applyShown: applyButtonsShown({
         applied: !!task.damageApplied,
         choice: damage !== null && !!outcome.effect,
-        targets: task.damageApplied ? typedTargets(task) : []
+        targets: task.damageApplied ? typedTargets(task) : [],
+        appliedTo: task.damageAppliedTo ?? null,
+        raised
       }),
+      // A reroll raised the damage after it was applied on its own: the button adds the difference.
+      raisedLine: raised
+        ? game.i18n.format("CYPHER.Card.Apply.DamageRaised", { damage, applied: task.damageAppliedAmount })
+        : null,
       effectDamage:
         damage !== null && outcome.effect
           ? hitDamage({ damage: task.damage, success: true, die, useEffect: true })
