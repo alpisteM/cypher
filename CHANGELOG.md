@@ -4,6 +4,11 @@
 
 ### Added
 
+- Automation levels: the Automation menu picks **Assisted** (the default) or **Automated** and shows **Custom** when the groups match neither; Turn all on / off are gone. Assisted applies your own clicks to your own sheet and leaves die results on card buttons; Automated turns every group on. Any value can still be edited by hand and no button is required.
+- The task dialog has a **Spend from Pool** box beside the cost; a cost spent at the roll shows on the card with **Refund**, used once.
+- Automation groups **Apply damage on a hit** (a character's successful attack damages targeted NPCs and objects), **Prompt for defense** (an NPC attack opens the defense choice for the targeted character's player) and **Open requested rolls** (a request naming characters opens their roll dialogs), off in Assisted.
+- **Undo** on the card for damage applied on a hit and defense results applied on their own.
+
 - Hold Shift while clicking a Pool, skill, ability, weapon or defense on a character sheet, or a hotbar macro, to roll without the task dialog (no Effort, no assets). Shift+E switches the sheet in front between Play and Edit. Both keys can be changed in Configure Controls.
 - Dragging a character's usable ability, weapon, skill, cypher or artifact, or a Pool's roll button, to the hotbar makes a macro that does what the sheet click does; dropping it again reuses the macro.
 - Character tokens show Might, Speed and Intellect as a ring around the token, with an icon for the worst wound and the skull overlay when dead. The ring follows the token's Display Bars option; NPC tokens keep the core bars. A client setting turns it off.
@@ -23,6 +28,8 @@
 - A new world opens on a Cypher welcome Scene (the system's own background, without the core logo and lights) instead of core's.
 
 ### Changed
+
+- Automation groups start at the Assisted level: spending costs, recovery results, character options, tier advance and removing used cyphers are on in a new world. **Cypher and artifact upkeep** is split into **Remove used cyphers** and **Roll artifact depletion**, and **Apply treatment results** is split from Apply recovery results; a world's stored upkeep value is ignored.
 
 - The wizard, advancement picks and Item Awards choose through the Compendium Browser; the old item picker is gone.
 - Verified on Foundry VTT 14.370.

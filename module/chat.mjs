@@ -1460,7 +1460,7 @@ const ACTIONS = {
   },
 
   /**
-   * Heal the wound a successful treatment earned (Apply recovery results off). Recomputed from the
+   * Heal the wound a successful treatment earned (Apply treatment results off). Recomputed from the
    * card's current outcome, so a reroll shows or hides the button.
    */
   healTreatment: {

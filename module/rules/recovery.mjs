@@ -8,7 +8,7 @@ import { CYPHER } from "../config.mjs";
 import { healWounds, SEVERITIES } from "./wounds.mjs";
 
 /**
- * The wound a treatment card can heal (Apply recovery results off): the pending treatment, once the
+ * The wound a treatment card can heal (Apply treatment results off): the pending treatment, once the
  * task's current outcome is a success.
  * @param {{treatPending?: {severity: string, patientName: string}|null}} task
  * @param {boolean|null} success

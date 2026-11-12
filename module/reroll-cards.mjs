@@ -52,7 +52,7 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @property {number[]} dice    Every roll so far.
  * @property {boolean} depleted
  * @property {{die: number, by: string}[]} rerolls
- * @property {boolean} [pending]  Cypher and artifact upkeep off: not rolled yet, waiting for its button.
+ * @property {boolean} [pending]  Roll artifact depletion off: not rolled yet, waiting for its button.
  */
 
 /**
@@ -320,7 +320,7 @@ const ACTIONS = {
     }
   },
 
-  /** Roll a depletion left to its button (Cypher and artifact upkeep off). */
+  /** Roll a depletion left to its button (Roll artifact depletion off). */
   rollDepletion: {
     once: true,
     // On the active GM only: every click on any client goes through one queue, so it writes once.
@@ -348,7 +348,7 @@ const ACTIONS = {
     }
   },
 
-  /** Remove a used cypher (Cypher and artifact upkeep off). One already gone only marks the card. */
+  /** Remove a used cypher (Remove used cyphers off). One already gone only marks the card. */
   removeCypher: {
     once: true,
     // On the active GM only: every click on any client goes through one queue, so it writes once.
