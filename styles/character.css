@@ -1433,4 +1433,47 @@
       background: var(--cy-heading-bg, var(--cy-bg));
     }
   }
+
+  /* Superhero panel (step 4c): rank, Superheroics Pool and power shifts. */
+  .cypher.sheet .superhero-panel {
+    margin-bottom: 0.75rem;
+    .superhero-summary {
+      display: flex;
+      gap: 0.4rem;
+      align-items: baseline;
+      margin: 0.25rem 0;
+    }
+    .power-shift-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 1rem;
+      margin: 0.25rem 0;
+      padding: 0;
+      list-style: none;
+    }
+    .power-shift {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: baseline;
+      .name {
+        flex: 1 1 auto;
+      }
+      input {
+        width: 3.5rem;
+        flex: 0 0 auto;
+      }
+      small {
+        flex: 1 1 100%;
+        color: var(--cy-muted);
+      }
+    }
+    .power-shift.special .name {
+      font-style: italic;
+    }
+    .warning {
+      color: var(--cy-red);
+      margin: 0.25rem 0;
+    }
+  }
 }

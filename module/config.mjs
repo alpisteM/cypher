@@ -144,7 +144,10 @@ CYPHER.powerShifts = Object.fromEntries(
     ["strength"]
   ].map(([key, special = false]) => {
     const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
-    return [key, { label: `CYPHER.PowerShift.${name}.Name`, hint: `CYPHER.PowerShift.${name}.Hint`, special }];
+    return [
+      key,
+      { label: `CYPHER.PowerShift.${name}.Name`, hint: `CYPHER.PowerShift.${name}.Hint`, special }
+    ];
   })
 );
 

@@ -67,8 +67,19 @@ export async function sentenceChoices(actor, item, mode = item.getFlag(SYSTEM_ID
     .map(([key, label]) => `<option value="${key}">${game.i18n.localize(label)}</option>`)
     .join("");
   const groups = [];
+  // A superhero type asks the Superheroics Pool once (p. 130); its Pool points go there.
+  const superhero = item.type === "type" && system.rank > 0;
+  if (superhero) {
+    groups.push(
+      field(
+        game.i18n.localize("CYPHER.Choice.SuperheroicsPool"),
+        `<select name="superheroics">${statOptions}</select>`
+      )
+    );
+  }
 
-  (system.poolChoices ?? []).forEach(({ points, stats: offered }, index) => {
+  (system.poolChoices ?? []).forEach(({ points, stats: offered, superheroics }, index) => {
+    if (superhero && superheroics) return;
     const options = [...offered]
       .map(key => `<option value="${key}">${game.i18n.localize(stats[key])}</option>`)
       .join("");
@@ -135,7 +146,8 @@ export async function sentenceChoices(actor, item, mode = item.getFlag(SYSTEM_ID
       list[index] = name;
       return list;
     }, []),
-    focusPicks: picks.filter((_, index) => data.pick?.[index]).map(ability => ability.uuid)
+    focusPicks: picks.filter((_, index) => data.pick?.[index]).map(ability => ability.uuid),
+    ...(superhero ? { superheroics: data.superheroics } : {})
   };
 }
 

@@ -1209,7 +1209,12 @@ export default class CypherActor extends Actor {
         majorTried,
         choice: choice ?? null,
         allocation: allocation ?? null,
-        superheroics: superheroics && { stat: superheroics.stat, points: superheroics.points, restored: 0, lost: 0 }
+        superheroics: superheroics && {
+          stat: superheroics.stat,
+          points: superheroics.points,
+          restored: 0,
+          lost: 0
+        }
       };
       await ChatMessage.implementation.create({
         speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
@@ -1269,9 +1274,17 @@ export default class CypherActor extends Actor {
   async applyRecoveryCard(card) {
     // The Superheroics bonus is worked out against the Pools now, like the rest.
     const bonus = card.superheroics
-      ? superheroicsRecovery(this.system.pools, { ...this.system.superhero, pool: card.superheroics.stat, rank: card.superheroics.points })
+      ? superheroicsRecovery(this.system.pools, {
+          ...this.system.superhero,
+          pool: card.superheroics.stat,
+          rank: card.superheroics.points
+        })
       : null;
-    const placed = placeRecovery(bonus?.pools ?? this.system.pools, card.points, card.allocation ?? undefined);
+    const placed = placeRecovery(
+      bonus?.pools ?? this.system.pools,
+      card.points,
+      card.allocation ?? undefined
+    );
     const wounds = restWounds(card.key, this.system.wounds, {
       choice: card.choice ?? undefined,
       majorSuccess: !!card.majorSuccess

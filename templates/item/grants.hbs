@@ -30,6 +30,12 @@
                 <input type="number" name="{{row.names.points}}" value="{{row.points}}" min="1" step="1" />
               </label>
               {{formInput ../grants.poolChoiceField name=row.names.stats value=row.stats type="checkboxes" localize=true}}
+              {{#if ../grants.type}}
+                <label class="checkbox" data-tooltip="{{localize 'CYPHER.Item.Sentence.SuperheroicsHint'}}">
+                  <input type="checkbox" name="{{row.names.superheroics}}" {{checked row.superheroics}} />
+                  {{localize "CYPHER.Item.Sentence.Superheroics"}}
+                </label>
+              {{/if}}
               <button type="button" class="icon remove-grant" data-action="removePoolChoice" data-index="{{row.index}}"
                 aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}" data-tooltip="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
             </li>
@@ -59,6 +65,7 @@
         {{formGroup systemFields.weaponFamilies value=system._source.weaponFamilies localize=true}}
         {{formGroup systemFields.armor value=system._source.armor localize=true}}
         {{formGroup systemFields.weaponChoices value=system._source.weaponChoices localize=true}}
+        {{formGroup systemFields.rank value=system._source.rank localize=true}}
       {{/if}}
       {{#if grants.species}}
         {{formGroup systemFields.secondDescriptor value=system._source.secondDescriptor localize=true}}

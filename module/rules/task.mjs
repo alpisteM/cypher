@@ -113,7 +113,10 @@ export function validateEffort({ ease = 0, damage = 0, free = 0, push = 0 } = {}
  * @param {TaskInput} input
  * @returns {{base: number|null, steps: number, difficulty: number|null, target: number|null, routine: boolean, impossible: boolean}}
  */
-export function resolveTask({ difficulty, skill = 0, assets = 0, effort = {}, ease = 0, hinder = 0 }, taskLimits) {
+export function resolveTask(
+  { difficulty, skill = 0, assets = 0, effort = {}, ease = 0, hinder = 0 },
+  taskLimits
+) {
   const limits = { ...CYPHER.limits, ...limitsOf(taskLimits) };
   const base = difficulty === null ? null : clampDifficulty(difficulty, limits);
   const effortSteps = clamp(effort.ease ?? 0, 0, limits.maxEffort);

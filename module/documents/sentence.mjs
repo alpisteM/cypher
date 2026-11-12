@@ -5,6 +5,7 @@
  */
 import { lowerSkillLevel, poolChoiceBonuses, raiseSkillLevel } from "../rules/creation.mjs";
 import { FOCUS_ROLES } from "../rules/sentence-change.mjs";
+import { superheroicsChoices } from "../rules/superhero.mjs";
 import { SYSTEM_ID } from "../settings.mjs";
 
 /** Item types that make up the character sentence. */
@@ -16,6 +17,7 @@ export const SENTENCE_TYPES = ["descriptor", "species", "type", "focus"];
  * @property {string[]} [pools]       Stat for each Pool bonus of the player's choice.
  * @property {string[]} [skills]      Skill chosen for each training entry with several choices.
  * @property {string[]} [focusPicks]  UUIDs of the focus abilities chosen.
+ * @property {string} [superheroics]  The Superheroics Pool, for a type with a rank (p. 130).
  */
 
 /**
@@ -32,6 +34,8 @@ export const SENTENCE_TYPES = ["descriptor", "species", "type", "focus"];
  * @property {Record<string, number>} edge    Added to each Edge.
  * @property {{weapons: string[], armor: string[]}} proficiencies  Weights the item added.
  * @property {string[]} raised                Ids of skills the item raised one level.
+ * @property {{rank: number, pool: string, before: {rank: number, pool: string}}} [superhero]
+ *   A type with a rank: what it wrote, and the values it replaced (restored on removal).
  */
 
 /**
@@ -110,7 +114,13 @@ async function applyOnce(actor, item, choices) {
     proficiencies: { weapons: [], armor: [] },
     raised: []
   };
-  const chosenPools = poolChoiceBonuses(system.poolChoices, choices.pools);
+  // A type with a rank makes a superhero (p. 126): rank and Superheroics Pool, written with its benefits.
+  const rank = item.type === "type" ? (system.rank ?? 0) : 0;
+  const heroPool = rank > 0 && CONFIG.CYPHER.stats[choices.superheroics] ? choices.superheroics : "";
+  const chosenPools = poolChoiceBonuses(
+    system.poolChoices,
+    superheroicsChoices(system.poolChoices, choices.pools, heroPool)
+  );
   for (const stat of stats) applied.pools[stat] += chosenPools[stat];
   for (const stat of (choices.edge ?? []).slice(0, system.edge))
     applied.edge[stat] = (applied.edge[stat] ?? 0) + 1;
@@ -128,6 +138,12 @@ async function applyOnce(actor, item, choices) {
   }
   for (const [key, bonus] of Object.entries(applied.wounds)) {
     if (bonus) update[`system.wounds.${key}.max`] = actor._source.system.wounds[key].max + bonus;
+  }
+  if (rank > 0) {
+    const { rank: oldRank, pool: oldPool } = actor._source.system.superhero;
+    applied.superhero = { rank, pool: heroPool, before: { rank: oldRank, pool: oldPool } };
+    update["system.superhero.rank"] = rank;
+    update["system.superhero.pool"] = heroPool;
   }
   for (const kind of ["weapons", "armor"]) {
     const have = actor.system.proficiencies[kind];
@@ -221,6 +237,11 @@ async function removeOnce(actor, item) {
     }
     for (const [key, bonus] of Object.entries(applied.wounds ?? {})) {
       if (bonus) update[`system.wounds.${key}.max`] = Math.max(source.wounds[key].max - bonus, 0);
+    }
+    // The rank and Superheroics Pool the type wrote go back to what they were before it.
+    if (applied.superhero) {
+      update["system.superhero.rank"] = applied.superhero.before?.rank ?? 0;
+      update["system.superhero.pool"] = applied.superhero.before?.pool ?? "";
     }
     for (const kind of ["weapons", "armor"]) {
       const added = applied.proficiencies?.[kind] ?? [];

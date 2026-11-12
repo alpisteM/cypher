@@ -178,19 +178,21 @@ export function poolChoiceChips(poolChoices = [], statLabel) {
 /**
  * The Pool choice rows of the item sheet's form as stored data. A row with every Pool unticked keeps
  * the Pools it had, or goes if it had none, so a stored row always offers at least one.
- * @param {Record<number, {points: *, stats?: string[]}>} rows
+ * A ticked `superheroics` box marks a superhero type's Superheroics points (p. 130).
+ * @param {Record<number, {points: *, stats?: string[], superheroics?: boolean}>} rows
  * @param {Array<{points: number, stats: Iterable<string>}>} previous  The stored rows.
- * @returns {Array<{points: number, stats: string[]}>}
+ * @returns {Array<{points: number, stats: string[], superheroics?: boolean}>}
  */
 export function readPoolChoices(rows, previous = []) {
   return Object.keys(rows)
     .map(Number)
     .sort((a, b) => a - b)
     .map(index => {
-      const { points, stats } = rows[index];
+      const { points, stats, superheroics } = rows[index];
       return {
         points: Math.max(Number(points) || 1, 1),
-        stats: stats?.length ? [...stats] : [...(previous[index]?.stats ?? [])]
+        stats: stats?.length ? [...stats] : [...(previous[index]?.stats ?? [])],
+        ...(superheroics ? { superheroics: true } : {})
       };
     })
     .filter(row => row.stats.length);

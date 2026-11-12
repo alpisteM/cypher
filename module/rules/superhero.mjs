@@ -94,7 +94,8 @@ export function shiftWarnings(shifts = {}, rank = 0) {
   const warnings = [];
   const count = shiftTotal(shifts);
   const expected = shiftsByRank[rank];
-  if (expected !== undefined && count !== expected) warnings.push({ key: "count", data: { count, expected } });
+  if (expected !== undefined && count !== expected)
+    warnings.push({ key: "count", data: { count, expected } });
   for (const [category, value] of Object.entries(shifts)) {
     if (value > maxShiftsPerCategory) warnings.push({ key: "category", data: { category } });
   }
@@ -196,7 +197,8 @@ export function shiftRules(superhero, context = {}) {
   }
   if (attack) add("strength", { damage: true, checked: melee }, true);
   else if (kind !== "ability" && kind !== "defense") add("strength", { ease: true, stats: ["might"] });
-  if (kind === "ability") add("power", { damage: true, checked: matchesTarget(itemName, targets.power) }, true);
+  if (kind === "ability")
+    add("power", { damage: true, checked: matchesTarget(itemName, targets.power) }, true);
   if (attackLike) {
     add("singleAttack", { ease: true, damage: true, checked: matchesTarget(itemName, targets.singleAttack) });
   }

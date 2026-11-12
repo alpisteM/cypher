@@ -33,4 +33,40 @@
   <p class="points-left {{#unless (eq pointsLeft 0)}}warning{{/unless}}">
     {{localize "CYPHER.Creator.PointsLeft" points=pointsLeft}}
   </p>
+  {{#if powerShifts}}
+    <fieldset class="power-shifts">
+      <legend>{{localize "CYPHER.Superhero.PowerShifts"}}</legend>
+      <p class="hint">{{powerShifts.count}}</p>
+      <ul class="power-shift-list">
+        {{#each powerShifts.rows as |row|}}
+          <li class="power-shift{{#if row.special}} special{{/if}}">
+            <span class="name" data-tooltip="{{localize row.hint}}">{{localize row.label}}</span>
+            <span class="extra">
+              <button type="button" class="icon" data-action="shift" data-category="{{row.key}}" data-delta="-1"
+                aria-label="{{localize 'CYPHER.Creator.PointLess'}}" {{disabled (eq row.value 0)}}><i class="fa-solid fa-minus" inert></i></button>
+              <span class="{{#if row.atMax}}at-max{{/if}}">{{row.value}}</span>
+              <button type="button" class="icon" data-action="shift" data-category="{{row.key}}" data-delta="1"
+                aria-label="{{localize 'CYPHER.Creator.PointMore'}}"><i class="fa-solid fa-plus" inert></i></button>
+            </span>
+          </li>
+        {{/each}}
+      </ul>
+      <div class="form-group">
+        <label>{{localize "CYPHER.Superhero.Target.SingleAttack"}}</label>
+        <input type="text" data-bind="superhero.targets.singleAttack" value="{{powerShifts.targets.singleAttack}}" />
+      </div>
+      <div class="form-group">
+        <label>{{localize "CYPHER.Superhero.Target.Savant"}}</label>
+        <div class="form-fields">
+          <input type="text" data-bind="superhero.targets.savant.0" value="{{lookup powerShifts.targets.savant 0}}" />
+          <input type="text" data-bind="superhero.targets.savant.1" value="{{lookup powerShifts.targets.savant 1}}" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{localize "CYPHER.Superhero.Target.Power"}}</label>
+        <input type="text" data-bind="superhero.targets.power" value="{{powerShifts.targets.power}}" />
+      </div>
+      {{#each powerShifts.warnings as |warning|}}<p class="warning">{{warning}}</p>{{/each}}
+    </fieldset>
+  {{/if}}
 </section>

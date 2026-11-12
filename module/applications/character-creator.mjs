@@ -9,6 +9,7 @@ import {
   withoutSlotChoices
 } from "../rules/creation.mjs";
 import { getSetting } from "../settings.mjs";
+import { shiftTotal, shiftWarnings, superheroicsChoices } from "../rules/superhero.mjs";
 import { categoryFor } from "../rules/browser-categories.mjs";
 import { browserEntries, realWorldData } from "./browser-data.mjs";
 import CompendiumBrowser from "./compendium-browser.mjs";
@@ -97,7 +98,9 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     // Real World: descriptor + profession, with no type or focus.
     realWorld: false,
     profession: "",
-    professionSkill: ""
+    professionSkill: "",
+    // Superhero types (p. 127): power shifts and their targets.
+    superhero: { shifts: {}, targets: { singleAttack: "", savant: ["", ""], power: "" } }
   };
 
   /** @override */
@@ -111,6 +114,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       clearSlot: CharacterCreator.#onClearSlot,
       extraPoint: CharacterCreator.#onExtraPoint,
       removeEquipment: CharacterCreator.#onRemoveEquipment,
+      shift: CharacterCreator.#onShift,
       step: CharacterCreator.#onStep,
       create: CharacterCreator.#onCreate
     }
@@ -197,8 +201,14 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const stored = this.#plan.choices[slot] ?? {};
     const edge = Array.from({ length: item?.system.edge ?? 0 }, (_, i) => stored.edge?.[i] ?? "might");
     const skills = (item?.system.skills ?? []).map(({ choices }, i) => stored.skills?.[i] ?? choices[0]);
-    const pools = (item?.system.poolChoices ?? []).map(({ stats }, i) => stored.pools?.[i] ?? [...stats][0]);
+    let pools = (item?.system.poolChoices ?? []).map(({ stats }, i) => stored.pools?.[i] ?? [...stats][0]);
     const choices = { edge, skills, pools };
+    // A superhero type: one Superheroics Pool, where its Superheroics points go (p. 130).
+    if (slot === "type" && item?.system.rank > 0) {
+      choices.superheroics = stored.superheroics ?? "might";
+      pools = superheroicsChoices(item.system.poolChoices, pools, choices.superheroics);
+      choices.pools = pools.map((stat, i) => stat ?? [...item.system.poolChoices[i].stats][0]);
+    }
     if (slot === "focus") choices.focusPicks = this.#plan.focusPicks;
     return choices;
   }
@@ -351,12 +361,16 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
         optional: slot === "species",
         item,
         edge: stored.edge.map((stat, index) => ({ index, stat })),
-        poolChoices: (item?.system.poolChoices ?? []).map(({ points, stats }, index) => ({
-          index,
-          label: t("CYPHER.Choice.Pool", { points }),
-          options: Object.fromEntries([...stats].map(stat => [stat, t(CYPHER.stats[stat])])),
-          stat: stored.pools[index]
-        })),
+        poolChoices: (item?.system.poolChoices ?? [])
+          .map(({ points, stats, superheroics }, index) => ({
+            index,
+            superheroics: !!superheroics && stored.superheroics !== undefined,
+            label: t("CYPHER.Choice.Pool", { points }),
+            options: Object.fromEntries([...stats].map(stat => [stat, t(CYPHER.stats[stat])])),
+            stat: stored.pools[index]
+          }))
+          .filter(entry => !entry.superheroics),
+        superheroics: stored.superheroics,
         skills: (item?.system.skills ?? [])
           .map(({ choices }, index) => ({ index, choices, chosen: stored.skills[index] }))
           .filter(entry => entry.choices.length > 1),
@@ -397,6 +411,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     }
 
     const warningTexts = warnings.map(key => t(`CYPHER.Creation.Warning.${key}`));
+    const powerShifts = this.#powerShiftsContext();
+    if (powerShifts) warningTexts.push(...powerShifts.warnings);
 
     return Object.assign(context, {
       config: CYPHER,
@@ -416,6 +432,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
         edge: bonuses.edge[stat]
       })),
       pointsLeft: extraPointsLeft(this.#plan.extra),
+      powerShifts,
       grantedSkills: this.#grantedSkills,
       skillNames: (await browserEntries("skill")).map(entry => entry.name),
       equipment,
@@ -440,6 +457,60 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       warnings: warningTexts,
       warningsTooltip: `<ul>${warningTexts.map(text => `<li>${foundry.utils.escapeHTML(text)}</li>`).join("")}</ul><p>${t("CYPHER.Creator.WarningsHint")}</p>`
     });
+  }
+
+  /** The rank of the chosen type; 0 when it is not a superhero type (or in Real World mode). */
+  get #rank() {
+    return this.#plan.realWorld ? 0 : (this.#item("type")?.system.rank ?? 0);
+  }
+
+  /**
+   * The Power shifts block of the Pools step, for a superhero type (p. 127–128): a stepper per category,
+   * the targets, and warnings (never blocks) about the count and categories above 3.
+   * @returns {object|null}
+   */
+  #powerShiftsContext() {
+    const rank = this.#rank;
+    if (!rank) return null;
+    const { powerShifts, superhero } = CONFIG.CYPHER;
+    const { shifts, targets } = this.#plan.superhero;
+    const values = Object.fromEntries(Object.keys(powerShifts).map(key => [key, shifts[key] ?? 0]));
+    const warnings = shiftWarnings(values, rank).map(({ key, data }) =>
+      t(`CYPHER.Superhero.Warning.${key}`, {
+        ...data,
+        category: data.category ? t(powerShifts[data.category].label) : ""
+      })
+    );
+    return {
+      rank,
+      count: t("CYPHER.Superhero.ShiftCount", {
+        count: shiftTotal(values),
+        expected: superhero.shiftsByRank[rank]
+      }),
+      rows: Object.entries(powerShifts).map(([key, { label, hint, special }]) => ({
+        key,
+        label,
+        hint,
+        special,
+        value: values[key],
+        atMax: values[key] >= superhero.maxShiftsPerCategory
+      })),
+      targets,
+      warnings
+    };
+  }
+
+  /**
+   * Add or take away a power shift in the wizard. More than 3 in a category is allowed with a warning.
+   * @this {CharacterCreator}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onShift(_event, target) {
+    const { category, delta } = target.dataset;
+    const shifts = this.#plan.superhero.shifts;
+    shifts[category] = Math.max((shifts[category] ?? 0) + Number(delta), 0);
+    await this.render();
   }
 
   /**
@@ -662,7 +733,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       equipment: [...this.#equipment, ...this.#typeWeapons]
         .filter(entry => entry.uuid)
         .map(({ uuid, quantity }) => ({ uuid, quantity })),
-      background: this.#plan.background
+      background: this.#plan.background,
+      superhero: this.#rank ? this.#plan.superhero : null
     });
     await this.close();
     this.actor.sheet.render({ force: true });

@@ -41,7 +41,9 @@ export default class TaskDialog {
   static async prompt(actor, defaults) {
     const { CYPHER } = CONFIG;
     // Limits per Pool (spec §6.7): the stat can change in the dialog, and Superheroics raises one Pool's.
-    const limits = Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, currentLimits(actor, stat)]));
+    const limits = Object.fromEntries(
+      Object.keys(CYPHER.stats).map(stat => [stat, currentLimits(actor, stat)])
+    );
     const maxEffort = Math.max(...Object.values(limits).map(limit => limit.maxEffort));
     const { maxDifficulty } = limits[defaults.stat] ?? currentLimits(actor, defaults.stat);
     const superhero = actor.system.superhero;
@@ -62,11 +64,11 @@ export default class TaskDialog {
     const difficulties = Object.entries(CYPHER.difficulties)
       .filter(([level]) => Number(level) <= maxDifficulty)
       .map(([level, label]) => ({
-      level,
-      text: level,
-      label: game.i18n.localize(label),
-      checked: !openDifficulty && Number(level) === Number(defaults.difficulty)
-    }));
+        level,
+        text: level,
+        label: game.i18n.localize(label),
+        checked: !openDifficulty && Number(level) === Number(defaults.difficulty)
+      }));
     if (openDifficulty) {
       difficulties.unshift({
         level: "",
@@ -256,7 +258,8 @@ export default class TaskDialog {
     // The push box shows only on its Pool; on another stat it counts for nothing.
     const pushRow = form.querySelector(".cypher-task-push");
     if (pushRow) pushRow.hidden = pushRow.dataset.stat !== config.stat;
-    const push = config.push && pushRow?.dataset.stat === config.stat ? CONFIG.CYPHER.superhero.pushLevels : 0;
+    const push =
+      config.push && pushRow?.dataset.stat === config.stat ? CONFIG.CYPHER.superhero.pushLevels : 0;
     config.effort.push = push;
     // Rows tied to another stat drop out of the list (and the sum) when the stat changes.
     for (const row of form.querySelectorAll(".cypher-task-rules [data-stats]")) {
@@ -290,7 +293,9 @@ export default class TaskDialog {
       const input = row.querySelector("input");
       const value = Number(input.value) || 0;
       const effort = input.name.startsWith("effort");
-      const shown = effort ? Math.min(limits.maxEffort, score + config.effort.free + (config.effort.push ?? 0)) : Infinity;
+      const shown = effort
+        ? Math.min(limits.maxEffort, score + config.effort.free + (config.effort.push ?? 0))
+        : Infinity;
       const freeHere = effort ? Math.min(free, value) : 0;
       free -= freeHere;
       for (const dot of row.querySelectorAll("[data-pip]")) {

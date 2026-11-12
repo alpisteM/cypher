@@ -92,7 +92,9 @@ describe("push", () => {
 describe("shiftWarnings", () => {
   it("warns about a count that differs from the rank and categories above 3", () => {
     expect(shiftWarnings(shifts({ strength: 3 }), 2)).toEqual([]);
-    expect(shiftWarnings(shifts({ strength: 2 }), 2)).toEqual([{ key: "count", data: { count: 2, expected: 3 } }]);
+    expect(shiftWarnings(shifts({ strength: 2 }), 2)).toEqual([
+      { key: "count", data: { count: 2, expected: 3 } }
+    ]);
     expect(shiftWarnings(shifts({ strength: 4, power: 1 }), 4)).toEqual([
       { key: "category", data: { category: "strength" } }
     ]);
@@ -151,7 +153,9 @@ describe("shiftRules", () => {
     expect(attack).toMatchObject({ key: "powerShift", ease: 2, checked: true, stats: null });
     const ability = byId(shiftRules(hero({ accuracy: 2 }), { kind: "ability", stat: "speed" }), "accuracy");
     expect(ability.checked).toBe(false);
-    expect(byId(shiftRules(hero({ accuracy: 2 }), { kind: "skill", stat: "speed" }), "accuracy")).toBeUndefined();
+    expect(
+      byId(shiftRules(hero({ accuracy: 2 }), { kind: "skill", stat: "speed" }), "accuracy")
+    ).toBeUndefined();
   });
 
   it("ties defense shifts to their stat and pre-checks them on the matching defense", () => {
