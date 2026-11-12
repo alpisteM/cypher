@@ -8,7 +8,8 @@
 {{#if desperate}}
   <div class="cypher-task-special hint">{{localize "CYPHER.Task.Desperate"}}</div>
 {{/if}}
-{{#if outcome.intrusion}}<div class="cypher-task-special intrusion">{{localize
+{{#if horrorLine}}<div class="cypher-task-special intrusion">{{horrorLine}}</div>
+{{else if outcome.intrusion}}<div class="cypher-task-special intrusion">{{localize
       "CYPHER.Task.Intrusion"
     }}</div>{{/if}}
 {{#if task.intruded}}<div class="cypher-task-special intrusion">{{localize

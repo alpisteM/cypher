@@ -24,6 +24,7 @@ import { hitDamage, rollOutcome } from "../rules/task.mjs";
  * @property {boolean} [routine]        Whether the task was routine, so no die was rolled.
  * @property {{die: number, by: string}[]} [rerolls]  Rerolls bought with XP, in order.
  * @property {boolean} [intruded]       Whether the GM has intruded on this task.
+ * @property {number} [horrorRange]     Horror Mode range when rolled (INT-28); 0 or absent when off.
  * @property {object} [choices]         What the player chose in the dialog, for the card.
  * @property {object|null} [request]    The GM's roll request this task answers.
  */
@@ -59,7 +60,8 @@ export default class TaskRoll extends Roll {
   /** Success, margin and special results, once evaluated. */
   get outcome() {
     if (!this._evaluated) return null;
-    return rollOutcome(this.die, this.task.target, this.task.verdict);
+    // The Horror Mode range stored at roll time (INT-28): a reroll is read against it too.
+    return rollOutcome(this.die, this.task.target, this.task.verdict, this.task.horrorRange ?? 0);
   }
 
   /** @override */
@@ -166,6 +168,9 @@ export default class TaskRoll extends Roll {
             requested: game.i18n.localize(CONFIG.CYPHER.stats[task.request.requestedStat]),
             rolled: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
           })
+        : null,
+      horrorLine: outcome.horror
+        ? game.i18n.format("CYPHER.Task.HorrorIntrusion", { range: task.horrorRange })
         : null,
       canIntrude: !task.intruded && !outcome.intrusion
     };

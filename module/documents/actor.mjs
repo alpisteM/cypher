@@ -66,7 +66,7 @@ import {
   applySentenceItem,
   removeSentenceItem
 } from "./sentence.mjs";
-import { SYSTEM_ID, automation, getSetting } from "../settings.mjs";
+import { SYSTEM_ID, automation, getSetting, horrorRange } from "../settings.mjs";
 
 /** Characters advancing a tier right now, so two clicks can't advance twice. */
 const ADVANCING = new Set();
@@ -312,7 +312,9 @@ export default class CypherActor extends Actor {
       request: config.request ?? null,
       // Desperate Actions (p. 35): a hint on the card, decided at roll time. Defenses don't use an action
       // (p. 291), so they never qualify. Read from the options, not from what the dialog returns.
-      desperate: getSetting("desperateActions") && !options.isDefense && desperateAction(this.system.wounds)
+      desperate: getSetting("desperateActions") && !options.isDefense && desperateAction(this.system.wounds),
+      // Horror Mode (INT-28): the range in force now; the card and any reroll read the die against it.
+      horrorRange: horrorRange()
     };
     const speaker = ChatMessage.implementation.getSpeaker({ actor: this });
     if (resolved.routine) return this.#routineTask({ ...task, routine: true }, speaker);

@@ -195,6 +195,43 @@
     color: var(--card-failure);
   }
 
+  /* Horror Mode banner at the top of the sidebar chat log (module/horror-mode.mjs): core sidebar colours. */
+  .cypher-horror-banner {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.25rem 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-border, rgb(255 255 255 / 25%));
+    border-radius: 4px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13, 0.8125rem);
+
+    &.active {
+      border-color: #9c1f1f;
+      background: rgb(156 31 31 / 25%);
+      color: var(--color-text-primary);
+      font-weight: bold;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    button {
+      flex: none;
+      width: auto;
+      min-width: 1.75rem;
+      height: 1.75rem;
+      padding: 0 0.4rem;
+      font-size: inherit;
+    }
+  }
+
   /*
    * Buttons: core's look on parchment. Text buttons share the row, two where they fit; secondary
    * actions are square icon buttons (.cy-icon-button, with a tooltip and an aria-label) at the end.

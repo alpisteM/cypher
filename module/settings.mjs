@@ -5,7 +5,7 @@ import { CYPHER } from "./config.mjs";
 import { labelChoices } from "./data/fields.mjs";
 import { AUTOMATION_KEYS, AUTOMATION_PRESETS, automationFlags } from "./rules/automation.mjs";
 import { migrateGenre } from "./rules/content.mjs";
-import { OPTIONAL_RULE_KEYS, addOnContent, ruleLabel } from "./rules/rule-variants.mjs";
+import { OPTIONAL_RULE_KEYS, addOnContent, ruleLabel, taskHorrorRange } from "./rules/rule-variants.mjs";
 
 /** Namespace for this system's settings. */
 export const SYSTEM_ID = "cypher";
@@ -34,6 +34,14 @@ export function registerSettings() {
           : new foundry.data.fields.BooleanField({ initial: rule.default })
     });
   }
+
+  // Horror Mode (GM's Guide p. 127): 0 is off, otherwise the top of the die-roll intrusion range. Moved only
+  // by the GM's banner buttons (`module/horror-mode.mjs`).
+  game.settings.register(SYSTEM_ID, "horrorRange", {
+    scope: "world",
+    config: false,
+    type: new foundry.data.fields.NumberField({ required: true, integer: true, min: 0, initial: 0 })
+  });
 
   game.settings.registerMenu(SYSTEM_ID, "rules", {
     name: "CYPHER.Rules.Name",
@@ -180,6 +188,15 @@ export function activeAddOns() {
       Object.keys(CYPHER.addOns).map(key => [key, game.settings.get(SYSTEM_ID, key) === true])
     )
   );
+}
+
+/**
+ * The Horror Mode range a task stores when it is rolled (INT-28): 0 unless the Horror add-on is on and the
+ * GM started Horror Mode.
+ * @returns {number}
+ */
+export function horrorRange() {
+  return taskHorrorRange(game.settings.get(SYSTEM_ID, "horror"), game.settings.get(SYSTEM_ID, "horrorRange"));
 }
 
 /**
