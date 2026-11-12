@@ -1,9 +1,11 @@
 import AutomationConfig from "./applications/automation-config.mjs";
 import ContentSourcesConfig from "./applications/content-sources.mjs";
+import RulesConfig from "./applications/rules-config.mjs";
 import { CYPHER } from "./config.mjs";
 import { labelChoices } from "./data/fields.mjs";
 import { AUTOMATION_KEYS, AUTOMATION_PRESETS, automationFlags } from "./rules/automation.mjs";
 import { migrateGenre } from "./rules/content.mjs";
+import { OPTIONAL_RULE_KEYS, addOnContent, ruleLabel } from "./rules/rule-variants.mjs";
 
 /** Namespace for this system's settings. */
 export const SYSTEM_ID = "cypher";
@@ -12,24 +14,34 @@ export const SYSTEM_ID = "cypher";
  * Register world settings. Called during init.
  */
 export function registerSettings() {
-  game.settings.register(SYSTEM_ID, "genre", {
-    name: "CYPHER.Setting.Genre.Name",
-    hint: "CYPHER.Setting.Genre.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.StringField({
-      required: true,
-      choices: () => labelChoices(CYPHER.genres),
-      initial: "standard"
-    })
-  });
+  // The Rules menu: genre, optional rules and add-ons, from one registry. Same keys as before the menu,
+  // so stored values need no migration.
+  for (const key of OPTIONAL_RULE_KEYS) {
+    const rule = CYPHER.optionalRules[key];
+    const label = ruleLabel(key);
+    game.settings.register(SYSTEM_ID, key, {
+      name: label.name,
+      hint: label.hint,
+      scope: "world",
+      config: false,
+      type:
+        rule.type === "choice"
+          ? new foundry.data.fields.StringField({
+              required: true,
+              choices: () => labelChoices(CYPHER[rule.choices]),
+              initial: rule.default
+            })
+          : new foundry.data.fields.BooleanField({ initial: rule.default })
+    });
+  }
 
-  game.settings.register(SYSTEM_ID, "showAllGenres", {
-    name: "CYPHER.Setting.ShowAllGenres.Name",
-    hint: "CYPHER.Setting.ShowAllGenres.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.BooleanField({ initial: false })
+  game.settings.registerMenu(SYSTEM_ID, "rules", {
+    name: "CYPHER.Rules.Name",
+    label: "CYPHER.Rules.Label",
+    hint: "CYPHER.Rules.Hint",
+    icon: "fa-solid fa-scroll",
+    type: RulesConfig,
+    restricted: true
   });
 
   game.settings.register(SYSTEM_ID, "disabledSources", {
@@ -103,53 +115,6 @@ export function registerSettings() {
     type: new foundry.data.fields.BooleanField({ initial: true })
   });
 
-  // Optional Action rule (p. 35), apart from the genre: the GM may use it in any game or one encounter.
-  game.settings.register(SYSTEM_ID, "desperateActions", {
-    name: "CYPHER.Setting.DesperateActions.Name",
-    hint: "CYPHER.Setting.DesperateActions.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.BooleanField({ initial: false })
-  });
-
-  // Optional Action rules (p. 35), apart from the genre like Desperate Actions.
-  game.settings.register(SYSTEM_ID, "actionWounds", {
-    name: "CYPHER.Setting.ActionWounds.Name",
-    hint: "CYPHER.Setting.ActionWounds.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.BooleanField({ initial: false })
-  });
-
-  game.settings.register(SYSTEM_ID, "actionTreatment", {
-    name: "CYPHER.Setting.ActionTreatment.Name",
-    hint: "CYPHER.Setting.ActionTreatment.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.BooleanField({ initial: false })
-  });
-
-  // Optional rule: Splitting XP (p. 314). Only a reminder on the sheet.
-  game.settings.register(SYSTEM_ID, "xpSplit", {
-    name: "CYPHER.Setting.XPSplit.Name",
-    hint: "CYPHER.Setting.XPSplit.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.StringField({
-      required: true,
-      choices: () => labelChoices(CYPHER.xpSplit),
-      initial: "off"
-    })
-  });
-
-  game.settings.register(SYSTEM_ID, "majorRally", {
-    name: "CYPHER.Setting.MajorRally.Name",
-    hint: "CYPHER.Setting.MajorRally.Hint",
-    scope: "world",
-    config: true,
-    type: new foundry.data.fields.BooleanField({ initial: false })
-  });
-
   game.settings.register(SYSTEM_ID, "cypherTable", {
     name: "CYPHER.Setting.CypherTable.Name",
     hint: "CYPHER.Setting.CypherTable.Hint",
@@ -203,6 +168,18 @@ export function automation(key) {
   // The registration's initial value is the Assisted default for a world that never stored the group;
   // `automationFlags` reads anything that isn't a boolean as off.
   return automationFlags({ [key]: game.settings.get(SYSTEM_ID, `automation.${key}`) })[key];
+}
+
+/**
+ * What the genre add-ons switched on open in the pickers (see `addOnContent`).
+ * @returns {{flagTags: string[], abilities: string[], artifactGenres: string[]}}
+ */
+export function activeAddOns() {
+  return addOnContent(
+    Object.fromEntries(
+      Object.keys(CYPHER.addOns).map(key => [key, game.settings.get(SYSTEM_ID, key) === true])
+    )
+  );
 }
 
 /**

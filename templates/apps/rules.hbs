@@ -1,0 +1,28 @@
+<section class="rules-list">
+  <p class="hint">{{localize "CYPHER.Rules.Hint"}}</p>
+  {{#each sections as |section|}}
+    <fieldset>
+      <legend>{{localize section.legend}}</legend>
+      {{#each section.rules as |rule|}}
+        <div class="form-group">
+          {{#if rule.boolean}}
+            <label class="checkbox">
+              <input type="checkbox" name="{{rule.key}}" {{checked rule.checked}} />
+              {{localize rule.name}}
+            </label>
+          {{else}}
+            <label class="rules-choice">
+              <span>{{localize rule.name}}</span>
+              <select name="{{rule.key}}">
+                {{#each rule.options as |option|}}
+                  <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{localize option.label}}</option>
+                {{/each}}
+              </select>
+            </label>
+          {{/if}}
+          <p class="hint">{{localize rule.hint}}{{#if rule.source}} {{rule.source}}{{/if}}</p>
+        </div>
+      {{/each}}
+    </fieldset>
+  {{/each}}
+</section>

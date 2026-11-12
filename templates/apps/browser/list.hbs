@@ -7,6 +7,7 @@
           <img src="{{entry.img}}" alt="" />
           <span class="name">{{entry.name}}</span>
           {{#if entry.hint}}<span class="hint">{{entry.hint}}</span>{{/if}}
+          {{#if entry.magic}}<span class="cy-magic-tag" data-tooltip="{{entry.magic}}">{{localize "CYPHER.Rules.Magic.Badge"}}</span>{{/if}}
           <i class="source fa-solid {{#if (eq entry.facets.source 'world')}}fa-earth-americas{{else}}fa-book{{/if}}" data-tooltip="{{entry.sourceTooltip}}" aria-label="{{entry.sourceTooltip}}"></i>
         </button>
       </li>

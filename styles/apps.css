@@ -250,6 +250,16 @@
         font-size: var(--font-size-11);
         opacity: 0.6;
       }
+      .cy-magic-tag {
+        flex: none;
+        border: 1px solid currentColor;
+        border-radius: 3px;
+        padding: 0 0.3rem;
+        font-size: var(--font-size-10);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.8;
+      }
       > .hint {
         margin: 0;
       }
@@ -916,6 +926,47 @@
     }
     .form-group .hint {
       margin: 0.1rem 0 0 1.6rem;
+    }
+  }
+
+  /* ---- Rules menu ---- */
+  .application.cypher.rules-config {
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0;
+    }
+    .form-group {
+      display: block;
+      margin: 0;
+    }
+    .form-group .hint {
+      margin: 0.1rem 0 0 1.6rem;
+    }
+    .rules-choice {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      select {
+        flex: 1;
+      }
+    }
+    .rules-choice + .hint {
+      margin-left: 0;
+    }
+  }
+
+  .application.cypher .cy-rules-preset {
+    width: 100%;
+    th {
+      text-align: left;
+      color: var(--cy-muted);
     }
   }
 

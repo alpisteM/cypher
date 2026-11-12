@@ -1,7 +1,7 @@
-import { BROWSER_CATEGORIES, outOfGenre } from "../rules/browser-categories.mjs";
+import { BROWSER_CATEGORIES, isMagicTagged, outOfGenre } from "../rules/browser-categories.mjs";
 import { visibleSources } from "../rules/browser-narrow.mjs";
 import { entryFacets } from "../rules/picker-filters.mjs";
-import { getSetting } from "../settings.mjs";
+import { activeAddOns, getSetting } from "../settings.mjs";
 
 /**
  * @typedef {object} BrowserEntry
@@ -12,6 +12,7 @@ import { getSetting } from "../settings.mjs";
  * @property {string} sourceLabel      Name of the world or compendium in the Source filter.
  * @property {string} sourceTooltip    Tooltip of the world or compendium icon after the name.
  * @property {boolean} outOfGenre      Outside the world's genre (hidden unless the GM shows every genre).
+ * @property {string|null} magic       Tooltip of the Magic tag, for an entry tagged Magic; else null.
  * @property {Record<string, string|boolean|string[]>} facets  Values the filters read.
  * @property {object} raw              The index entry or world Item the entry was built from.
  */
@@ -35,8 +36,22 @@ export const INDEX_FIELDS = [
   "system.powerLevel",
   "system.powerBoost",
   "system.nonstandard",
-  "flags.cypher.realWorldData"
+  "flags.cypher.realWorldData",
+  "flags.cypher.tags"
 ];
+
+/**
+ * The tooltip of an entry's Magic tag: the GM's veto for a genre ability, the add-on for anything else.
+ * Null for an entry with no magic tag.
+ * @param {{type: string, flags?: object}} entry
+ * @returns {string|null}
+ */
+function magicTag(entry) {
+  if (!isMagicTagged(entry)) return null;
+  return game.i18n.localize(
+    entry.type === "ability" ? "CYPHER.Rules.Magic.AbilityHint" : "CYPHER.Rules.Magic.ItemHint"
+  );
+}
 
 /** Whether an index entry or Item is the Real-World Character data document, not a real type. */
 export const isRealWorldData = entry => !!foundry.utils.getProperty(entry, "flags.cypher.realWorldData");
@@ -72,6 +87,7 @@ export async function realWorldData() {
  */
 export async function entriesFromUuids(uuids) {
   const genre = getSetting("genre");
+  const addOns = activeAddOns();
   const items = await Promise.all(uuids.map(uuid => fromUuid(uuid).catch(() => null)));
   return items
     .filter(item => item instanceof Item)
@@ -85,7 +101,8 @@ export async function entriesFromUuids(uuids) {
         img: item.img,
         sourceLabel: label,
         sourceTooltip: item.pack ? game.i18n.format("CYPHER.Picker.FromCompendium", { name: label }) : label,
-        outOfGenre: outOfGenre(item, genre, CONFIG.CYPHER),
+        outOfGenre: outOfGenre(item, genre, CONFIG.CYPHER, addOns),
+        magic: magicTag(item),
         facets: entryFacets(item, item.pack ?? "world"),
         raw: item
       };
@@ -101,6 +118,7 @@ export async function entriesFromUuids(uuids) {
 export async function browserEntries(categoryKey) {
   const types = BROWSER_CATEGORIES.find(category => category.key === categoryKey)?.types ?? [];
   const genre = getSetting("genre");
+  const addOns = activeAddOns();
   const { CYPHER } = CONFIG;
   const worldLabel = game.i18n.localize("CYPHER.Picker.WorldItems");
   const entries = game.items
@@ -111,7 +129,8 @@ export async function browserEntries(categoryKey) {
       img: item.img,
       sourceLabel: worldLabel,
       sourceTooltip: worldLabel,
-      outOfGenre: outOfGenre(item, genre, CYPHER),
+      outOfGenre: outOfGenre(item, genre, CYPHER, addOns),
+      magic: magicTag(item),
       facets: entryFacets(item, "world"),
       raw: item
     }));
@@ -126,7 +145,8 @@ export async function browserEntries(categoryKey) {
         img: entry.img,
         sourceLabel: pack.title,
         sourceTooltip: tooltip,
-        outOfGenre: outOfGenre(entry, genre, CYPHER),
+        outOfGenre: outOfGenre(entry, genre, CYPHER, addOns),
+        magic: magicTag(entry),
         facets: entryFacets(entry, pack.collection),
         raw: entry
       });
