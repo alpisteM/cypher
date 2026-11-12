@@ -46,7 +46,7 @@ With the **Horror** add-on on, a banner sits at the top of the chat log.
 - **Horror Mode.** The GM sees **Start** while it is off. Start sets the GM intrusion range to 1–2; **+1** raises it (there is no maximum), **−1** lowers it but never under 2, and **End** turns it off. Each change posts a short line in the chat so everyone knows. Players see the banner only while Horror Mode is on. Raising the range is always the GM's call: the system never escalates by itself.
 - **Task cards.** A character's roll (a task or a defense) stores the range in force when it is rolled. A d20 at or under that range is a GM intrusion just like a 1: the card says "GM intrusion! (Horror Mode, 1–N)", there is no GM intrusion button and no XP, and the task still succeeds or fails as usual. A reroll is read against the same stored range, so a die above it takes the intrusion away. NPC rolls and initiative are not affected.
 - **Shock**, by hand: send a **Roll request** for an Intellect defense with the difficulty set to the shock level and **Pool damage** set to the same level. If the GM prefers the "lose control for a round" result instead, leave Pool damage at 0 and narrate it.
-- **Madness**, by hand: when shock damage empties the Intellect Pool, lower the Intellect maximum by 1 in Edit mode, then roll 1d6 + tier and add it to Intellect. A partially insane character's changes (Pool, Edge, skill) are also made in Edit mode.
+- **Madness**, by hand: when shock damage empties the Intellect Pool, lower the Intellect maximum by 1 in Edit mode, then the character recovers 1d6 + tier Intellect points (roll it and add them). A partially insane character's changes (Pool, Edge, skill) are also made in Edit mode.
 
 ## Your own content
 
