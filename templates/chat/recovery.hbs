@@ -4,6 +4,7 @@
   {{#each rerolls}}
     <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=die name=by}}</div>
   {{/each}}
+  {{#if superheroics}}<p class="cypher-recovery-superheroics">{{superheroics}}</p>{{/if}}
   {{#if applyText}}<p>{{applyText}}</p>{{/if}}
   {{#if restored}}<p>{{restored}}</p>{{/if}}
   {{#if removed}}<p>{{removed}}</p>{{/if}}

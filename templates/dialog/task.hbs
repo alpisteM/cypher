@@ -61,6 +61,12 @@
     label=(localize "CYPHER.Task.EffortEase")
     withFree=true
   }}
+  {{#if push}}
+    <label class="checkbox cypher-task-push" data-stat="{{push.stat}}" data-tooltip="{{push.hint}}">
+      <input type="checkbox" name="push" {{checked push.checked}} />
+      {{localize "CYPHER.Task.Push"}}
+    </label>
+  {{/if}}
   {{#if attack}}
     {{> "systems/cypher/templates/dialog/pips.hbs"
       name="effortDamage"

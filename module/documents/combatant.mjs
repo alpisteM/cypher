@@ -1,5 +1,5 @@
 import { initiativeFormula, npcInitiative } from "../rules/task.mjs";
-import { automation } from "../settings.mjs";
+import { automation, currentLimits } from "../settings.mjs";
 
 /**
  * Combatant for Cypher. PCs roll Speed for initiative, each step eased or hindered counting as ±3;
@@ -11,7 +11,7 @@ export default class CypherCombatant extends Combatant {
   /** @override */
   _getInitiativeFormula() {
     const actor = this.actor;
-    if (actor?.type === "npc") return String(npcInitiative(actor.system.level));
+    if (actor?.type === "npc") return String(npcInitiative(actor.system.level, currentLimits()));
     return initiativeFormula(automation("ruleRows") ? -(actor?.system.hindrance ?? 0) : 0);
   }
 }

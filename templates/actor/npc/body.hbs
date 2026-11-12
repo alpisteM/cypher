@@ -106,7 +106,7 @@
               </label>
               <label data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.level.hint">
                 <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.level.label"}}</span>
-                <input type="number" min="0" max="10" step="1" name="system.attacks.{{i}}.level" value="{{attack.level}}" />
+                <input type="number" min="0" max="{{@root.maxLevel}}" step="1" name="system.attacks.{{i}}.level" value="{{attack.level}}" />
               </label>
               <div class="npc-grid-cell" data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.hint">
                 <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.label"}}</span>
@@ -228,7 +228,7 @@
           <input
             type="number"
             min="0"
-            max="10"
+            max="{{@root.maxLevel}}"
             step="1"
             name="system.modificationList.{{i}}.level"
             value="{{mod.level}}"

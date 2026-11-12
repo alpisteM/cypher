@@ -135,6 +135,9 @@ export default class TaskRoll extends Roll {
         : null,
       poolTakenLine: poolTakenText(task.defensePending) || null,
       xpLine: task.xpSpent > 0 ? game.i18n.format("CYPHER.Card.XPSpent", { xp: task.xpSpent }) : null,
+      // Superheroics push (p. 130): its wound stays on a 20 (INT-29); left on the card, it waits for a button.
+      pushLine: task.push && !task.pushPending ? game.i18n.localize("CYPHER.Card.Pushed") : null,
+      pushWound: !!(task.push && task.pushPending),
       treatedLine: task.treated
         ? game.i18n.format("CYPHER.Card.Apply.Healed", {
             patient: task.treated.patientName,

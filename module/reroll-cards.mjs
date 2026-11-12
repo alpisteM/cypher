@@ -101,6 +101,22 @@ export function renderRecoveryCard(card) {
       }),
     pending: card.pending,
     lost: card.lost,
+    // Superheroics (p. 130): a fixed line of rank points into its Pool, apart from the roll.
+    superheroics: card.superheroics
+      ? game.i18n.format(
+          card.applyPending
+            ? "CYPHER.RecoveryCard.SuperheroicsPending"
+            : card.superheroics.lost
+              ? "CYPHER.RecoveryCard.SuperheroicsLost"
+              : "CYPHER.RecoveryCard.Superheroics",
+          {
+            points: card.superheroics.points,
+            restored: card.superheroics.restored,
+            lost: card.superheroics.lost,
+            pool: game.i18n.localize(CONFIG.CYPHER.stats[card.superheroics.stat])
+          }
+        )
+      : null,
     canReroll: canRerollRecovery(card.dice)
   });
 }
