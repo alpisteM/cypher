@@ -9,22 +9,69 @@ import { attackWounds, poolDamageLands, shieldAllowed } from "./defense-card.mjs
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 export const AUTOMATION_KEYS = Object.freeze([...CYPHER.automationKeys]);
 
+/** The groups the Assisted level turns on: a click of yours carries its consequences to your own sheet. */
+const ASSISTED_ON = new Set([
+  "spendCosts",
+  "recoveryResults",
+  "characterOptions",
+  "advanceTier",
+  "useCyphers"
+]);
+
 /**
- * Every group's flag from stored values: on only for a stored `true` (a new world is manual).
+ * Each level's value for every group. Assisted (the default) applies your own actions and leaves die
+ * results on card buttons; Automated turns every group on. Manual is not a level: every value can always
+ * be edited by hand and no button is ever required.
+ */
+export const AUTOMATION_PRESETS = Object.freeze({
+  assisted: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, ASSISTED_ON.has(key)]))),
+  automated: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, true])))
+});
+
+/** The Automation menu's sections, each with its groups in menu order. */
+export const AUTOMATION_SECTIONS = Object.freeze({
+  own: ["spendCosts", "recoveryResults", "characterOptions", "advanceTier", "useCyphers"],
+  results: ["defenseResults", "treatmentResults", "ruleRows", "depletion", "markDefeated"],
+  chained: ["damageOnHit", "promptDefense", "openRollRequests"]
+});
+
+/**
+ * Every group's flag from stored values: a stored boolean wins, a missing one takes its Assisted value.
+ * Keys that are no longer groups (the old `cypherUpkeep`) are ignored.
  * @param {Record<string, unknown>} stored
  * @returns {Record<string, boolean>}
  */
 export function automationFlags(stored = {}) {
-  return Object.fromEntries(AUTOMATION_KEYS.map(key => [key, stored?.[key] === true]));
+  return Object.fromEntries(
+    AUTOMATION_KEYS.map(key => {
+      const value = stored?.[key];
+      return [
+        key,
+        typeof value === "boolean" ? value : value === undefined ? AUTOMATION_PRESETS.assisted[key] : false
+      ];
+    })
+  );
 }
 
 /**
- * The values of Turn all on / Turn all off.
- * @param {boolean} on
+ * A level's value for every group.
+ * @param {"assisted"|"automated"} level
  * @returns {Record<string, boolean>}
  */
-export function allAutomation(on) {
-  return Object.fromEntries(AUTOMATION_KEYS.map(key => [key, !!on]));
+export function levelPreset(level) {
+  return { ...(AUTOMATION_PRESETS[level] ?? AUTOMATION_PRESETS.assisted) };
+}
+
+/**
+ * The level the groups make up: derived, never stored. Custom when they match neither preset.
+ * @param {Record<string, boolean>} flags
+ * @returns {"assisted"|"automated"|"custom"}
+ */
+export function automationLevel(flags = {}) {
+  for (const level of ["assisted", "automated"]) {
+    if (AUTOMATION_KEYS.every(key => !!flags[key] === AUTOMATION_PRESETS[level][key])) return level;
+  }
+  return "custom";
 }
 
 /**
@@ -35,6 +82,36 @@ export function allAutomation(on) {
  */
 export function pendingCost({ cost = 0, pending = false, free = false }) {
   return pending && !free ? Math.max(cost, 0) : 0;
+}
+
+/**
+ * What a roll does with its cost, from the dialog's Spend from Pool box. Checked: the cost is subtracted
+ * at the roll, and a Pool that can't pay refuses the roll. Unchecked: nothing is subtracted, the cost
+ * waits for the card's Spend button, and a Pool that can't pay only warns (the GM may allow it).
+ * @param {{cost: number, value: number, spend: boolean}} options
+ * @returns {{subtract: boolean, refuse: boolean, warn: boolean, pending: boolean}}
+ */
+export function spendPlan({ cost = 0, value = 0, spend }) {
+  if (!(cost > 0)) return { subtract: false, refuse: false, warn: false, pending: false };
+  const short = cost > value;
+  if (spend) return { subtract: !short, refuse: short, warn: short, pending: false };
+  return { subtract: false, refuse: false, warn: short, pending: true };
+}
+
+/**
+ * What a card's Refund button gives back now: the cost spent at the roll, unless a 20 or an earlier
+ * Refund already gave it back, or it was never spent.
+ * @param {{cost: number, pending: boolean, free: boolean, refunded?: boolean, costRefunded?: boolean}} task
+ * @returns {number}
+ */
+export function refundAmount({
+  cost = 0,
+  pending = false,
+  free = false,
+  refunded = false,
+  costRefunded = false
+}) {
+  return !pending && !free && !refunded && !costRefunded ? Math.max(cost, 0) : 0;
 }
 
 /**
@@ -115,4 +192,103 @@ export function defenseDone(done = {}, choice) {
 export function rowSuccess({ found, success, stored }) {
   if (!found) return !!stored;
   return typeof success === "boolean" ? success : null;
+}
+
+/**
+ * @typedef {object} UndoEntry  One write made with no click, kept on its card (`flags.cypher.undo`).
+ * @property {string} id
+ * @property {string} actor                  The UUID of the actor written to.
+ * @property {"hit"|"fields"} kind           A hit given back with `restoreHit`, or fields written back.
+ * @property {{wounds: Record<string, number>, pool: number}} [hit]
+ * @property {string} [stat]                 The Pool the hit damaged.
+ * @property {Record<string, unknown>} [fields]  The values before the write.
+ * @property {{key: string, data: object}} line  The card's past-tense line.
+ * @property {boolean} [shield]              A shield took the hit: its track is fixed by hand.
+ * @property {string} [row]                  The result card flag whose row holds the same hit.
+ * @property {boolean} undone
+ */
+
+/**
+ * The fields an automatic damage write changes on a target, with their values before it, so Undo can
+ * write them back: an NPC's health, or an object's level and excess damage.
+ * @param {"npc"|"object"} type
+ * @param {object} system  The target's system data before the write.
+ * @returns {Record<string, unknown>}
+ */
+export function undoFields(type, system) {
+  if (type === "object") return { "system.level": system.level, "system.excess": system.excess };
+  return { "system.health.value": system.health.value };
+}
+
+/**
+ * The entry an Undo button reverses: one that exists and was not undone yet.
+ * @param {UndoEntry[]|undefined} entries
+ * @param {string} id
+ * @returns {UndoEntry|null}
+ */
+export function openUndo(entries, id) {
+  return entries?.find(entry => entry.id === id && !entry.undone) ?? null;
+}
+
+/**
+ * Whether a measured hit changed anything (see `hitTaken`): only then does an automatic apply leave an
+ * Undo on its card.
+ * @param {{wounds: Record<string, number>, pool: number}|null} hit
+ * @returns {boolean}
+ */
+export function hitLanded(hit) {
+  return !!hit && (hit.pool > 0 || Object.values(hit.wounds ?? {}).some(value => value > 0));
+}
+
+/**
+ * The targets an attack's damage lands on with no click (Damage on hit): only once the success is known,
+ * only once per card, never when the card offers a choice (a 19 or 20 with an effect alternative), and
+ * only on NPCs and objects. A character chooses its Pool and a vehicle's part is the attacker's choice,
+ * so they keep the Apply damage button.
+ * @param {object} options
+ * @param {boolean} options.enabled   The setting, stored on the card at the roll.
+ * @param {boolean|null} options.success
+ * @param {boolean} options.choice    Whether the card offers the effect alternative.
+ * @param {boolean} options.applied   Whether it was already applied on its own.
+ * @param {{uuid: string, type: "character"|"npc"|"object"|"vehicle"}[]} options.targets
+ * @returns {string[]}  The UUIDs to apply to now.
+ */
+export function autoDamage({ enabled, success, choice, applied, targets = [] }) {
+  if (!enabled || success !== true || choice || applied) return [];
+  return targets
+    .filter(target => target.type === "npc" || target.type === "object")
+    .map(target => target.uuid);
+}
+
+/**
+ * Whether an attack card still shows its Apply damage buttons after the damage was applied on its own:
+ * yes while a target is left for them (a character or a vehicle), or when the card now offers the effect
+ * alternative (a reroll into a 19 or 20).
+ * @param {{applied: boolean, choice: boolean, targets: {type: string}[]}} options
+ * @returns {boolean}
+ */
+export function applyButtonsShown({ applied, choice, targets = [] }) {
+  if (!applied || choice) return true;
+  return targets.some(target => target.type === "character" || target.type === "vehicle");
+}
+
+/**
+ * The one user whose client opens a roll on its own for a character (Prompt for defense, Open requested
+ * rolls): the active player it is assigned to; else the first active non-GM owner, by id; else nobody,
+ * and the card's buttons stay. A GM is never prompted: the GM watching is not the one acting.
+ * @param {object} options
+ * @param {string} options.actorId   The character's id.
+ * @param {string[]} options.owners  Ids of the users who own it.
+ * @param {{id: string, active: boolean, isGM: boolean, characterId: string|null}[]} options.users
+ * @returns {string|null}
+ */
+export function promptUserId({ actorId, owners = [], users = [] }) {
+  const players = users.filter(user => user.active && !user.isGM);
+  const assigned = players.find(user => user.characterId === actorId);
+  if (assigned) return assigned.id;
+  const owner = players
+    .filter(user => owners.includes(user.id))
+    .map(user => user.id)
+    .sort()[0];
+  return owner ?? null;
 }

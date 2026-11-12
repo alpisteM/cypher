@@ -1,5 +1,6 @@
-import { defenseButtons, poolTakenText, woundLabel } from "../chat.mjs";
+import { defenseButtons, poolTakenText, typedTargets, woundLabel } from "../chat.mjs";
 import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
+import { applyButtonsShown, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
 import { hitDamage, rollOutcome } from "../rules/task.mjs";
@@ -111,6 +112,18 @@ export default class TaskRoll extends Roll {
             wound: woundLabel(heal.severity)
           })
         : null,
+      // Spent at the roll with Spend from Pool: Refund gives it back once (not on cards from before).
+      refundCost:
+        task.spend === true
+          ? refundAmount({ ...task, pending: !!task.costPending, free: !!outcome.free })
+          : 0,
+      refundedLine:
+        task.costRefunded && task.cost > 0
+          ? game.i18n.format("CYPHER.Card.Apply.Refunded", {
+              amount: task.cost,
+              pool: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
+            })
+          : null,
       spentLine: spent
         ? game.i18n.format("CYPHER.Card.Apply.SpentCost", {
             amount: spent.amount,
@@ -126,6 +139,12 @@ export default class TaskRoll extends Roll {
           })
         : null,
       damage,
+      // Damage on hit applied it already: the buttons stay only for what it left out.
+      applyShown: applyButtonsShown({
+        applied: !!task.damageApplied,
+        choice: damage !== null && !!outcome.effect,
+        targets: task.damageApplied ? typedTargets(task) : []
+      }),
       effectDamage:
         damage !== null && outcome.effect
           ? hitDamage({ damage: task.damage, success: true, die, useEffect: true })

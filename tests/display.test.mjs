@@ -577,6 +577,15 @@ describe("spentLine", () => {
     expect(spentLine({ stat: "might", cost: 3, costPending: true }, {})).toBeNull();
   });
 
+  it("gives the amount for a cost spent at the roll with Spend from Pool", () => {
+    expect(spentLine({ stat: "might", cost: 3, spend: true }, {})).toEqual({ amount: 3, stat: "might" });
+  });
+
+  it("is null once that cost was refunded, or on a 20", () => {
+    expect(spentLine({ stat: "might", cost: 3, spend: true, costRefunded: true }, {})).toBeNull();
+    expect(spentLine({ stat: "might", cost: 3, spend: true }, { free: true })).toBeNull();
+  });
+
   it("gives the amount once the pending cost was spent", () => {
     expect(spentLine({ stat: "might", cost: 3, costPending: false }, {})).toEqual({
       amount: 3,

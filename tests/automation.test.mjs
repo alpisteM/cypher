@@ -2,27 +2,44 @@ import { describe, expect, it } from "vitest";
 import { CYPHER } from "../module/config.mjs";
 import {
   AUTOMATION_KEYS,
-  allAutomation,
+  AUTOMATION_SECTIONS,
+  applyButtonsShown,
+  autoDamage,
   automationFlags,
+  automationLevel,
   defenseApplication,
   defenseDone,
+  hitLanded,
   openDefenseChoices,
+  levelPreset,
+  openUndo,
   pendingCost,
-  rowSuccess
+  promptUserId,
+  refundAmount,
+  rowSuccess,
+  spendPlan,
+  undoFields
 } from "../module/rules/automation.mjs";
 
+const KEYS = [
+  "spendCosts",
+  "recoveryResults",
+  "characterOptions",
+  "advanceTier",
+  "useCyphers",
+  "defenseResults",
+  "treatmentResults",
+  "ruleRows",
+  "depletion",
+  "markDefeated",
+  "damageOnHit",
+  "promptDefense",
+  "openRollRequests"
+];
+
 describe("automation keys", () => {
-  it("lists the eight groups in menu order", () => {
-    expect(AUTOMATION_KEYS).toEqual([
-      "spendCosts",
-      "defenseResults",
-      "recoveryResults",
-      "characterOptions",
-      "advanceTier",
-      "ruleRows",
-      "cypherUpkeep",
-      "markDefeated"
-    ]);
+  it("lists the thirteen groups in menu order", () => {
+    expect(AUTOMATION_KEYS).toEqual(KEYS);
   });
 
   it("has a label and hint for every key in CYPHER.automation", () => {
@@ -31,27 +48,52 @@ describe("automation keys", () => {
       expect(CYPHER.automation[key].hint).toMatch(/^CYPHER\.Setting\.Automation\..+\.Hint$/);
     }
   });
+
+  it("puts every key in exactly one menu section", () => {
+    const listed = Object.values(AUTOMATION_SECTIONS).flat();
+    expect([...listed].sort()).toEqual([...KEYS].sort());
+    expect(new Set(listed).size).toBe(listed.length);
+  });
+});
+
+describe("automation presets", () => {
+  it("turns on only your own actions for Assisted", () => {
+    const on = Object.entries(levelPreset("assisted"))
+      .filter(([, v]) => v)
+      .map(([k]) => k);
+    expect(on).toEqual(["spendCosts", "recoveryResults", "characterOptions", "advanceTier", "useCyphers"]);
+  });
+
+  it("turns every group on for Automated", () => {
+    expect(Object.values(levelPreset("automated")).every(v => v === true)).toBe(true);
+    expect(Object.keys(levelPreset("automated"))).toEqual(KEYS);
+  });
 });
 
 describe("automationFlags", () => {
-  it("is all off for nothing stored", () => {
-    const flags = automationFlags({});
-    expect(Object.keys(flags)).toEqual(AUTOMATION_KEYS);
-    expect(Object.values(flags).every(v => v === false)).toBe(true);
+  it("is the Assisted preset for nothing stored", () => {
+    expect(automationFlags({})).toEqual(levelPreset("assisted"));
   });
 
-  it("is on only for a stored true", () => {
-    const flags = automationFlags({ spendCosts: true, ruleRows: "yes" });
-    expect(flags.spendCosts).toBe(true);
+  it("keeps stored values, ignores the old cypherUpkeep and defaults the new keys", () => {
+    const flags = automationFlags({ cypherUpkeep: true, spendCosts: false, ruleRows: "yes" });
+    expect(flags.spendCosts).toBe(false);
+    expect(flags.useCyphers).toBe(true);
+    expect(flags.depletion).toBe(false);
     expect(flags.ruleRows).toBe(false);
+    expect(flags).not.toHaveProperty("cypherUpkeep");
   });
 });
 
-describe("allAutomation", () => {
-  it("turns every group on or off", () => {
-    expect(Object.values(allAutomation(true)).every(v => v === true)).toBe(true);
-    expect(Object.values(allAutomation(false)).every(v => v === false)).toBe(true);
-    expect(Object.keys(allAutomation(true))).toEqual(AUTOMATION_KEYS);
+describe("automationLevel", () => {
+  it("names each preset", () => {
+    expect(automationLevel(levelPreset("assisted"))).toBe("assisted");
+    expect(automationLevel(levelPreset("automated"))).toBe("automated");
+  });
+
+  it("is custom when the groups match neither preset", () => {
+    expect(automationLevel({ ...levelPreset("assisted"), ruleRows: true })).toBe("custom");
+    expect(automationLevel({ ...levelPreset("automated"), spendCosts: false })).toBe("custom");
   });
 });
 
@@ -66,6 +108,57 @@ describe("pendingCost", () => {
 
   it("spends nothing once spent", () => {
     expect(pendingCost({ cost: 3, pending: false, free: false })).toBe(0);
+  });
+});
+
+describe("spendPlan", () => {
+  it("subtracts a cost the Pool can pay", () => {
+    expect(spendPlan({ cost: 3, value: 5, spend: true })).toEqual({
+      subtract: true,
+      refuse: false,
+      warn: false,
+      pending: false
+    });
+  });
+
+  it("refuses a cost the Pool can't pay", () => {
+    expect(spendPlan({ cost: 3, value: 2, spend: true })).toMatchObject({ subtract: false, refuse: true });
+  });
+
+  it("rolls anyway with Spend from Pool unchecked, with a warning and the cost left pending", () => {
+    expect(spendPlan({ cost: 3, value: 2, spend: false })).toEqual({
+      subtract: false,
+      refuse: false,
+      warn: true,
+      pending: true
+    });
+  });
+
+  it("leaves a payable cost pending with no warning when unchecked", () => {
+    expect(spendPlan({ cost: 3, value: 5, spend: false })).toMatchObject({ warn: false, pending: true });
+  });
+
+  it("has nothing to do for no cost", () => {
+    expect(spendPlan({ cost: 0, value: 0, spend: true })).toEqual({
+      subtract: false,
+      refuse: false,
+      warn: false,
+      pending: false
+    });
+  });
+});
+
+describe("refundAmount", () => {
+  it("gives back a cost spent at the roll", () => {
+    expect(refundAmount({ cost: 3, pending: false, free: false })).toBe(3);
+  });
+
+  it("gives back nothing a second time, after a 20, or for a cost never spent", () => {
+    expect(refundAmount({ cost: 3, pending: false, free: false, costRefunded: true })).toBe(0);
+    expect(refundAmount({ cost: 3, pending: false, free: true })).toBe(0);
+    expect(refundAmount({ cost: 3, pending: false, free: false, refunded: true })).toBe(0);
+    expect(refundAmount({ cost: 3, pending: true, free: false })).toBe(0);
+    expect(refundAmount({ cost: 0, pending: false, free: false })).toBe(0);
   });
 });
 
@@ -255,5 +348,135 @@ describe("rowSuccess", () => {
   it("falls back to the stored success with no card (not defending, or a deleted card)", () => {
     expect(rowSuccess({ found: false, success: undefined, stored: true })).toBe(true);
     expect(rowSuccess({ found: false, stored: undefined })).toBe(false);
+  });
+});
+
+describe("undoFields", () => {
+  it("keeps an NPC's health", () => {
+    expect(undoFields("npc", { health: { value: 6 } })).toEqual({ "system.health.value": 6 });
+  });
+
+  it("keeps an object's level and excess", () => {
+    expect(undoFields("object", { level: 4, excess: 1 })).toEqual({ "system.level": 4, "system.excess": 1 });
+  });
+});
+
+describe("openUndo", () => {
+  const entries = [
+    { id: "a", undone: false },
+    { id: "b", undone: true }
+  ];
+
+  it("finds an entry not undone yet", () => {
+    expect(openUndo(entries, "a")).toEqual(entries[0]);
+  });
+
+  it("is null for an undone or unknown entry", () => {
+    expect(openUndo(entries, "b")).toBeNull();
+    expect(openUndo(entries, "c")).toBeNull();
+    expect(openUndo(undefined, "a")).toBeNull();
+  });
+});
+
+describe("hitLanded", () => {
+  it("is true for a wound or Pool damage taken", () => {
+    expect(hitLanded({ wounds: { minor: 1, moderate: 0, major: 0 }, pool: 0 })).toBe(true);
+    expect(hitLanded({ wounds: { minor: 0, moderate: 0, major: 0 }, pool: 2 })).toBe(true);
+  });
+
+  it("is false for nothing taken, or no hit", () => {
+    expect(hitLanded({ wounds: { minor: 0, moderate: 0, major: 0 }, pool: 0 })).toBe(false);
+    expect(hitLanded(null)).toBe(false);
+  });
+});
+
+describe("autoDamage", () => {
+  const targets = [
+    { uuid: "npc", type: "npc" },
+    { uuid: "pc", type: "character" },
+    { uuid: "box", type: "object" },
+    { uuid: "car", type: "vehicle" }
+  ];
+  const base = { enabled: true, success: true, choice: false, applied: false, targets };
+
+  it("applies to NPCs and objects on a known success, never to characters or vehicles", () => {
+    expect(autoDamage(base)).toEqual(["npc", "box"]);
+  });
+
+  it("waits while the success isn't known", () => {
+    expect(autoDamage({ ...base, success: null })).toEqual([]);
+  });
+
+  it("applies nothing on a failure", () => {
+    expect(autoDamage({ ...base, success: false })).toEqual([]);
+  });
+
+  it("leaves a 19 or 20 with an effect choice to the button", () => {
+    expect(autoDamage({ ...base, choice: true })).toEqual([]);
+  });
+
+  it("applies once: nothing after a reroll of a card already applied", () => {
+    expect(autoDamage({ ...base, applied: true })).toEqual([]);
+  });
+
+  it("does nothing with the setting off", () => {
+    expect(autoDamage({ ...base, enabled: false })).toEqual([]);
+  });
+
+  it("does nothing for a vehicle alone", () => {
+    expect(autoDamage({ ...base, targets: [{ uuid: "car", type: "vehicle" }] })).toEqual([]);
+  });
+});
+
+describe("applyButtonsShown", () => {
+  it("shows them until the damage was applied on its own", () => {
+    expect(applyButtonsShown({ applied: false, choice: false, targets: [{ type: "npc" }] })).toBe(true);
+  });
+
+  it("hides them once applied to every target", () => {
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "npc" }] })).toBe(false);
+  });
+
+  it("keeps them for a character or vehicle target, or a new effect choice", () => {
+    const npc = { type: "npc" };
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [npc, { type: "character" }] })).toBe(
+      true
+    );
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "vehicle" }] })).toBe(true);
+    expect(applyButtonsShown({ applied: true, choice: true, targets: [npc] })).toBe(true);
+  });
+});
+
+describe("promptUserId", () => {
+  const user = (id, { active = true, isGM = false, characterId = null } = {}) => ({
+    id,
+    active,
+    isGM,
+    characterId
+  });
+
+  it("picks the active player whose assigned character it is", () => {
+    const users = [user("a"), user("b", { characterId: "pc" })];
+    expect(promptUserId({ actorId: "pc", owners: ["a", "b"], users })).toBe("b");
+  });
+
+  it("falls back to another active owner when the assigned player is away", () => {
+    const users = [user("b", { characterId: "pc", active: false }), user("c")];
+    expect(promptUserId({ actorId: "pc", owners: ["b", "c"], users })).toBe("c");
+  });
+
+  it("picks the lower id of two owners", () => {
+    const users = [user("z"), user("m")];
+    expect(promptUserId({ actorId: "pc", owners: ["z", "m"], users })).toBe("m");
+  });
+
+  it("is null when only the GM owns it", () => {
+    const users = [user("gm", { isGM: true })];
+    expect(promptUserId({ actorId: "pc", owners: ["gm"], users })).toBeNull();
+  });
+
+  it("skips a GM even when the character is assigned to them", () => {
+    const users = [user("gm", { isGM: true, characterId: "pc" }), user("p")];
+    expect(promptUserId({ actorId: "pc", owners: ["gm", "p"], users })).toBe("p");
   });
 });

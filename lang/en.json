@@ -822,6 +822,8 @@
       "name": "Welcome"
     },
     "Defense": {
+      "PromptTitle": "{npc}: {attack}",
+      "Prompt": "{name} is attacked. Choose a defense, or close this to use the card's buttons.",
       "Block": "Block",
       "Dodge": "Dodge",
       "Might": "Might Defense",
@@ -890,9 +892,18 @@
       "Automation": {
         "Name": "Automation",
         "Label": "Configure Automation",
-        "Hint": "What the system writes to sheets on its own. Every group starts off: the system still shows every sum, cost and rule, and a button on the card or sheet applies it.",
-        "AllOn": "Turn all on",
-        "AllOff": "Turn all off",
+        "Hint": "What the system writes to sheets on its own. You can always edit any value by hand; buttons are never required. Assisted applies your own actions to your own sheet and leaves die results on card buttons. Automated also applies those results on its own, with a line on the card.",
+        "Level": "Level",
+        "Assisted": "Assisted",
+        "Automated": "Automated",
+        "Custom": "Custom",
+        "AssistedHint": "Your own clicks carry their costs and choices to your sheet; results of rolls wait for a button on the card.",
+        "AutomatedHint": "Every group on: results of rolls apply on their own, and attacks and requests open the next roll.",
+        "Section": {
+          "Own": "Your own actions",
+          "Results": "Results of rolls",
+          "Chained": "Chained"
+        },
         "SpendCosts": {
           "Name": "Spend costs on rolls",
           "Hint": "Subtract a roll's cost (ability plus Effort, minus Edge) from the Pool, and give it back on a 20. Off: the card shows the cost with a Spend button."
@@ -903,7 +914,7 @@
         },
         "RecoveryResults": {
           "Name": "Apply recovery results",
-          "Hint": "Put recovered points in the Pools and remove the wounds a rest or a successful treatment heals. Off: the card shows an Apply recovery or Heal button."
+          "Hint": "Put recovered points in the Pools (opening the distribution window when more than one Pool has room) and remove the wounds a rest heals. Off: the card shows an Apply recovery button."
         },
         "CharacterOptions": {
           "Name": "Apply character options",
@@ -913,17 +924,37 @@
           "Name": "Advance tier",
           "Hint": "The fourth advancement of a tier raises the tier. Off: the card and the sheet show an Advance to tier button."
         },
+        "UseCyphers": {
+          "Name": "Remove used cyphers",
+          "Hint": "Using a cypher (after its confirmation) removes it from the sheet. Off: the card shows a Remove cypher button."
+        },
+        "TreatmentResults": {
+          "Name": "Apply treatment results",
+          "Hint": "A successful Treat heals the patient's wound. Off: the card shows a Heal button."
+        },
         "RuleRows": {
           "Name": "Pre-check rule rows",
           "Hint": "The roll dialog's rule rows (weapon weight, armor, wounds and others) arrive checked. Off: they arrive unchecked with their reason, and the player checks what applies."
         },
-        "CypherUpkeep": {
-          "Name": "Cypher and artifact upkeep",
-          "Hint": "Using a cypher removes it, and using an artifact rolls its depletion. Off: the card shows a Remove cypher or Roll depletion button."
+        "Depletion": {
+          "Name": "Roll artifact depletion",
+          "Hint": "Using an artifact rolls its depletion and marks it depleted on a hit. Off: the card shows a Roll depletion button."
         },
         "MarkDefeated": {
           "Name": "Mark dead characters defeated",
           "Hint": "When a character's last major wound is filled, its combatants are marked defeated, and unmarked if it stops being dead. Off: the tracker's defeated toggle stays manual."
+        },
+        "DamageOnHit": {
+          "Name": "Apply damage on a hit",
+          "Hint": "A character's successful attack applies its damage to targeted NPCs and objects, with an Undo on the card. Characters, vehicles and a 19 or 20 with an effect choice keep the Apply damage button."
+        },
+        "PromptDefense": {
+          "Name": "Prompt for defense",
+          "Hint": "An NPC attack on a targeted character opens the defense choice for that character's player. Off: the card shows Block, Dodge and Don't defend buttons."
+        },
+        "OpenRollRequests": {
+          "Name": "Open requested rolls",
+          "Hint": "A roll request that names characters opens each one's roll dialog for its player. Off: the card shows a button for each character."
         }
       }
     },
@@ -978,6 +1009,8 @@
       "TargetNumber": "Target number",
       "StatCost": "{stat} cost",
       "PoolLeft": "{left} left in the Pool",
+      "SpendFromPool": "Spend from Pool",
+      "NotSpent": "Not spent: the card offers a Spend button",
       "Ease": "Other easing steps",
       "Hinder": "Other hindering steps",
       "Eased": "Eased {steps}",
@@ -1302,6 +1335,9 @@
         "Recovery": "Apply recovery",
         "PoolTaken": "{amount} {pool} damage taken",
         "SpentCost": "Spent {amount} {pool}.",
+        "Refund": "Refund",
+        "RefundHint": "Give back the {amount} {pool} this roll spent.",
+        "Refunded": "Refunded {amount} {pool}.",
         "Heal": "Heal {patient}'s {wound} wound",
         "Healed": "Healed {patient}'s {wound} wound.",
         "RecoveryPoints": "Not applied yet: {points} points to place.",
@@ -1334,6 +1370,17 @@
       "CostsAction": "Costs your action",
       "DamagePart": "Damage to {name}",
       "DamagePartLabel": "Part hit"
+    },
+    "Undo": {
+      "Button": "Undo",
+      "Hint": "Give back what was applied on its own.",
+      "Done": "Undone.",
+      "Taken": "Someone else took this attack: it was already given back.",
+      "ShieldByHand": "The shield's track isn't given back: fix it on the sheet.",
+      "Line": {
+        "Hit": "Applied to {name} on its own.",
+        "Damage": "{amount} damage → {name} {before} → {after}."
+      }
     },
     "NPCAttack": {
       "Title": "{npc} (level {level}) attacks {target}",

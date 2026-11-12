@@ -10,9 +10,14 @@ import TaskRoll from "./rolls/task-roll.mjs";
 import {
   defenseApplication,
   defenseDone,
+  autoDamage,
+  hitLanded,
   openDefenseChoices,
   pendingCost,
-  rowSuccess
+  promptUserId,
+  refundAmount,
+  rowSuccess,
+  undoFields
 } from "./rules/automation.mjs";
 import { defenseOutcome, resolveTargets } from "./rules/combat.mjs";
 import {
@@ -32,6 +37,8 @@ import { hitDamage } from "./rules/task.mjs";
 import { targetableParts } from "./rules/vehicle.mjs";
 import { rerollTask, spendXP } from "./rules/xp.mjs";
 import { SYSTEM_ID, automation } from "./settings.mjs";
+import { addUndo } from "./undo-card.mjs";
+import { chooseDefense } from "./applications/defense-chooser.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -62,6 +69,7 @@ export const CHAT_TEMPLATES = {
 export function registerChat() {
   CONFIG.queries[QUERY] = onQuery;
   Hooks.on("renderChatMessageHTML", onRenderMessage);
+  Hooks.on("createChatMessage", onCreateAttack);
   foundry.applications.handlebars.loadTemplates(CHAT_TEMPLATES.partials);
 }
 
@@ -139,6 +147,77 @@ export function messageCost(message) {
   const { task, outcome } = found;
   const amount = pendingCost({ cost: task.cost, pending: !!task.costPending, free: !!outcome?.free });
   return amount > 0 ? { stat: task.stat, amount } : null;
+}
+
+/**
+ * What a task card's Refund button gives back now (see `refundAmount`). Only cards rolled with the Spend
+ * from Pool box have one.
+ * @param {ChatMessage} message
+ * @returns {{stat: string, amount: number}|null}
+ */
+export function messageRefund(message) {
+  const found = messageTask(message);
+  if (!found || found.task.spend !== true) return null;
+  const { task, outcome } = found;
+  const amount = refundAmount({ ...task, pending: !!task.costPending, free: !!outcome?.free });
+  return amount > 0 ? { stat: task.stat, amount } : null;
+}
+
+/**
+ * What a damage target is, for Damage on hit: an object is an NPC in object mode.
+ * @param {Actor|null} actor
+ * @returns {"character"|"npc"|"object"|"vehicle"|null}
+ */
+export function targetType(actor) {
+  if (!actor) return null;
+  if (actor.type === "npc") return actor.system.object ? "object" : "npc";
+  return ["character", "vehicle"].includes(actor.type) ? actor.type : null;
+}
+
+/**
+ * A task card's stored targets with their type.
+ * @param {object} task
+ * @returns {{uuid: string, type: string|null}[]}
+ */
+export function typedTargets(task) {
+  return (task.targets ?? []).map(uuid => ({ uuid, type: targetType(fromUuidSync(uuid)?.actor ?? null) }));
+}
+
+/**
+ * Damage on hit (Automated): apply a character's attack damage to its targeted NPCs and objects once the
+ * card has a known success, with an Undo line per target. Called on the one client that wrote the card
+ * (the attacker at the roll, the GM at a verdict, whoever rerolled); the card's `damageApplied` keeps it
+ * to once. The Apply damage button stays for everything this leaves out.
+ * @param {ChatMessage} message
+ * @returns {Promise<void>}
+ */
+export async function autoApplyDamage(message) {
+  const found = messageTask(message);
+  if (!found?.task.autoDamage) return;
+  const { task, outcome, die } = found;
+  const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
+  if (damage === null) return;
+  const uuids = autoDamage({
+    enabled: true,
+    success: outcome.success,
+    choice: !!outcome.effect,
+    applied: !!task.damageApplied,
+    targets: typedTargets(task)
+  });
+  if (!uuids.length) return;
+  try {
+    const results = await runAction("applyDamage", message, {
+      targets: uuids,
+      stats: {},
+      parts: {},
+      effect: false,
+      auto: true
+    });
+    ACTIONS.applyDamage.notify(results);
+  } catch (error) {
+    // No GM to write to the NPCs: the Apply damage button stays.
+    ui.notifications.warn(error.message, { localize: true });
+  }
 }
 
 /** The choices of a pending defense's buttons. */
@@ -564,6 +643,48 @@ function wireDefenseButtons(message, html, card) {
   }
 }
 
+/**
+ * The one user who rolls on their own for a character (see `promptUserId`).
+ * @param {Actor} actor
+ * @returns {string|null}
+ */
+export function promptUser(actor) {
+  return promptUserId({
+    actorId: actor.id,
+    owners: game.users.filter(user => owns(actor, user)).map(user => user.id),
+    users: game.users.map(user => ({
+      id: user.id,
+      active: user.active,
+      isGM: user.isGM,
+      characterId: user.character?.id ?? null
+    }))
+  });
+}
+
+/**
+ * Prompt for defense (Automated): an NPC attack card with a targeted character opens the defense choice
+ * on one client, its player's. Closing it leaves the card's buttons.
+ * @param {ChatMessage} message
+ */
+async function onCreateAttack(message) {
+  const card = message.getFlag(SYSTEM_ID, "npcAttack");
+  if (!card?.prompt || !card.target) return;
+  const defender = fromUuidSync(card.target);
+  if (defender?.type !== "character" || promptUser(defender) !== game.user.id) return;
+  const choices = defenseChoices(card.attack, { shield: !!usableShield(defender) }).map(key => ({
+    key,
+    icon: DEFENSE_ICONS[key],
+    label: defenseLabel(key, card.attack)
+  }));
+  const title = game.i18n.format("CYPHER.Defense.PromptTitle", {
+    npc: card.npcName,
+    attack: card.attack.name
+  });
+  const content = game.i18n.format("CYPHER.Defense.Prompt", { name: defender.name });
+  const choice = await chooseDefense(choices, title, content);
+  if (choice) await defend(message, choice);
+}
+
 /** Defenses being rolled on this client, so a double click can't defend twice. */
 const defending = new Set();
 
@@ -583,9 +704,24 @@ function defenseLock(message, actor) {
  * @param {PointerEvent} event
  * @param {ChatMessage} message
  */
-async function onDefend(event, message) {
+function onDefend(event, message) {
   event.preventDefault();
-  const defense = event.currentTarget.dataset.defense;
+  const buttons = [
+    ...(event.currentTarget.closest(".cypher-card")?.querySelectorAll("[data-defense]") ?? [])
+  ];
+  return defend(message, event.currentTarget.dataset.defense, buttons);
+}
+
+/**
+ * Defend against an NPC attack card: claim the defense on the card (one per character, checked by the
+ * GM), roll it here with the attack pre-filled, then record what happened. Shared by the card's buttons
+ * and Prompt for defense.
+ * @param {ChatMessage} message
+ * @param {string} defense
+ * @param {HTMLButtonElement[]} [buttons]  The card's defense buttons, disabled while it rolls.
+ * @returns {Promise<void>}
+ */
+export async function defend(message, defense, buttons = []) {
   const card = message.getFlag(SYSTEM_ID, "npcAttack");
   const defender = attackDefender(card);
   const warn = key => ui.notifications.warn(key, { localize: true });
@@ -599,9 +735,6 @@ async function onDefend(event, message) {
   const lock = defenseLock(message, defender);
   if (defending.has(lock)) return;
   defending.add(lock);
-  const buttons = [
-    ...(event.currentTarget.closest(".cypher-card")?.querySelectorAll("[data-defense]") ?? [])
-  ];
   for (const button of buttons) button.disabled = true;
   try {
     await runAction("claimDefense", message, { actor: defender.uuid });
@@ -1063,9 +1196,11 @@ const ACTIONS = {
   applyDamage: {
     once: true,
     async collect(button, message) {
-      const stored = messageTask(message)?.task.targets;
+      const task = messageTask(message)?.task;
       const selected = [...game.user.targets].map(token => token.document.uuid);
-      const targets = resolveTargets(stored, selected);
+      // Targets Damage on hit already hit are left out, so the button never hits them twice.
+      const hit = task?.damageAppliedTo ?? [];
+      const targets = resolveTargets(task?.targets, selected).filter(uuid => !hit.includes(uuid));
       if (!targets.length) {
         ui.notifications.warn("CYPHER.Warning.noTargets", { localize: true });
         return null;
@@ -1097,22 +1232,49 @@ const ACTIONS = {
     },
     allowed: (message, user) => user.isGM || message.author?.id === user.id,
     local: (_message, user, { targets }) => targets.every(uuid => owns(fromUuidSync(uuid)?.actor, user)),
-    async run(message, { targets, stats = {}, parts = {}, effect }) {
+    async run(message, { targets, stats = {}, parts = {}, effect, auto = false }) {
       const { task, outcome, die } = messageTask(message);
       const amount = hitDamage({ damage: task.damage, success: outcome.success, die, useEffect: effect });
       if (amount === null) return [];
+      // Damage on hit: marked first, so a second trigger (a verdict clicked again) finds it applied.
+      if (auto) {
+        if (task.damageApplied) return [];
+        await patchTask(message, { damageApplied: true, damageAppliedTo: targets });
+      } else targets = targets.filter(uuid => !(task.damageAppliedTo ?? []).includes(uuid));
       const results = [];
+      const undo = [];
       for (const uuid of targets) {
         const actor = (await fromUuid(uuid))?.actor;
         if (!actor) {
           results.push({ name: "?", missing: true });
           continue;
         }
+        const type = targetType(actor);
+        // Only NPCs and objects are applied to on their own (see `autoDamage`).
+        if (auto && type !== "npc" && type !== "object") continue;
+        const fields = auto ? undoFields(type, actor.system) : null;
         const result =
           actor.type === "character"
             ? await actor.applyDamage(amount, { stat: stats[uuid] ?? "might" })
             : await actor.applyDamage(amount, { ignoreArmor: !!task.ignoreArmor, partId: parts[uuid] });
         if (!result) continue;
+        if (auto) {
+          const shown = type === "object" ? "system.level" : "system.health.value";
+          undo.push({
+            actor: actor.uuid,
+            kind: "fields",
+            fields,
+            line: {
+              key: "CYPHER.Undo.Line.Damage",
+              data: {
+                amount,
+                name: actor.name,
+                before: fields[shown],
+                after: foundry.utils.getProperty(actor, shown)
+              }
+            }
+          });
+        }
         results.push({
           name: actor.name,
           character: actor.type === "character",
@@ -1121,6 +1283,7 @@ const ACTIONS = {
           ...result
         });
       }
+      for (const entry of undo) await addUndo(message, entry);
       return results;
     },
     notify(results) {
@@ -1181,7 +1344,8 @@ const ACTIONS = {
         target: task.target,
         // A cost left pending was never spent: a 20 only hides its Spend button.
         cost: task.costPending ? 0 : task.cost,
-        refunded: task.refunded
+        // A cost the Refund button gave back is not given back again by a 20.
+        refunded: task.refunded || !!task.costRefunded
       });
       data.terms[0].results = results.map((r, index) => ({
         result: r.result,
@@ -1207,6 +1371,8 @@ const ACTIONS = {
       }
       animateRoll(reroll, message);
       await message.update({ rolls: [TaskRoll.fromData(data)] });
+      // A reroll that turns a miss into a hit applies the damage, once per card.
+      await autoApplyDamage(message);
       return { die: reroll.total, kept: best.die };
     },
     notify({ die, kept }) {
@@ -1272,7 +1438,31 @@ const ACTIONS = {
   },
 
   /**
-   * Heal the wound a successful treatment earned (Apply recovery results off). Recomputed from the
+   * Give back a cost spent at the roll with Spend from Pool, once. Recomputed from the card's current
+   * outcome, so a 20 (even after a reroll) that already refunded it leaves nothing to give back.
+   */
+  refundCost: {
+    once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed: (message, user) => !!messageRefund(message) && (user.isGM || owns(cardActor(message), user)),
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        const refund = messageRefund(message);
+        if (!refund) throw new Error("CYPHER.Warning.notAllowed");
+        const actor = cardActor(message);
+        const pool = actor.system.pools[refund.stat];
+        await actor.update({
+          [`system.pools.${refund.stat}.value`]: Math.min(pool.value + refund.amount, pool.max)
+        });
+        await patchTask(message, { costRefunded: true });
+      })
+  },
+
+  /**
+   * Heal the wound a successful treatment earned (Apply treatment results off). Recomputed from the
    * card's current outcome, so a reroll shows or hides the button.
    */
   healTreatment: {
@@ -1354,6 +1544,8 @@ const ACTIONS = {
       const data = roll.toJSON();
       data.options.task = { ...task, verdict };
       await message.update({ rolls: [TaskRoll.fromData(data)] });
+      // Damage on hit waits for this verdict when the difficulty wasn't announced.
+      if (verdict === "success") await autoApplyDamage(message);
     }
   },
 
@@ -1426,8 +1618,9 @@ const ACTIONS = {
       );
     },
     local: message => message.isOwner,
-    run: (message, { actor, defense, outcome, wound, wounds, shield, hit, apply }, user) =>
-      writeCardResult(message, ATTACK_CARD, actor, {
+    async run(message, { actor, defense, outcome, wound, wounds, shield, hit, apply }, user) {
+      const { attack } = message.getFlag(SYSTEM_ID, "npcAttack");
+      await writeCardResult(message, ATTACK_CARD, actor, {
         user: user.id,
         defense,
         outcome,
@@ -1436,10 +1629,22 @@ const ACTIONS = {
         shield: !!shield,
         hit: hit ?? null,
         // Apply defense results off: what the row's buttons apply, from the card's own attack.
-        ...(apply
-          ? { apply: pendingApply(defense, message.getFlag(SYSTEM_ID, "npcAttack").attack, apply) }
-          : {})
-      })
+        ...(apply ? { apply: pendingApply(defense, attack, apply) } : {})
+      });
+      // Apply defense results on: the hit landed with no click, so the card offers to undo it.
+      if (!apply && hitLanded(hit)) {
+        await addUndo(message, {
+          actor,
+          kind: "hit",
+          hit,
+          stat: attack.poolDamage?.stat,
+          shield: !!shield,
+          row: "npcAttack",
+          line: { key: "CYPHER.Undo.Line.Hit", data: { name: fromUuidSync(actor)?.name ?? "?" } }
+        });
+      }
+      return true;
+    }
   },
 
   /**

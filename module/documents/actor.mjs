@@ -1,13 +1,14 @@
 import TaskDialog from "../applications/task-dialog.mjs";
 import { PARTY_ICON } from "../rules/item-icons.mjs";
 import {
+  autoApplyDamage,
   patchTask,
   renderAttackCard,
   renderCostCard,
   renderIntrusionCard,
   renderRoutineCard
 } from "../chat.mjs";
-import { defenseApplication } from "../rules/automation.mjs";
+import { defenseApplication, spendPlan } from "../rules/automation.mjs";
 import { showScrollingChanges } from "../canvas/scrolling-text.mjs";
 import {
   defeatedChange,
@@ -218,6 +219,8 @@ export default class CypherActor extends Actor {
       attack: false,
       damage: null,
       label: "",
+      // The dialog's Spend from Pool box starts from the Spend costs setting.
+      spend: automation("spendCosts"),
       ...options,
       effort: { ease: 0, damage: 0, free: 0, ...options.effort }
     };
@@ -234,13 +237,12 @@ export default class CypherActor extends Actor {
     const effort = validateEffort(config.effort, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
-    // With Spend costs off nothing is subtracted: the card offers to spend it, and the GM may allow a
-    // roll the Pool can't pay for (a warning only).
-    const spend = automation("spendCosts");
-    if (cost > pool.value) {
-      this.#warn("CYPHER.Warning.notEnoughPoints");
-      if (spend) return null;
-    }
+    // Spend from Pool unchecked: nothing is subtracted, the card offers to spend it, and the GM may allow
+    // a roll the Pool can't pay for (a warning only). With no dialog, the Spend costs setting decides.
+    const spend = config.spend !== false;
+    const plan = spendPlan({ cost, value: pool.value, spend });
+    if (plan.warn) this.#warn("CYPHER.Warning.notEnoughPoints");
+    if (plan.refuse) return null;
 
     const skill = this.items.get(config.skill);
     // Suggested rules the player left checked (and that fit the final stat) add to the manual modifiers.
@@ -294,14 +296,18 @@ export default class CypherActor extends Actor {
       cost,
       xpSpent: applied.xp,
       refunded: false,
-      // Absent on cards posted with Spend costs on (or before it existed): the cost was spent.
-      ...(spend ? {} : { costPending: cost > 0 }),
+      // Spend from Pool at the roll; Refund gives it back once (`costRefunded`).
+      spend: !!spend,
+      // Absent when the cost was spent at the roll (or on cards from before): the cost was spent.
+      ...(plan.pending ? { costPending: true } : {}),
       damage,
       ignoreArmor: applied.ignoreArmor,
       area: applied.area,
       // Only attacks keep their targets, for Apply damage on the card.
       targets:
         config.attack || damage !== null ? [...game.user.targets].map(token => token.document.uuid) : [],
+      // Damage on hit, read at the roll: the card applies its damage once the success is known.
+      autoDamage: damage !== null && automation("damageOnHit"),
       actor: this.uuid,
       request: config.request ?? null,
       // Desperate Actions (p. 35): a hint on the card, decided at roll time. Defenses don't use an action
@@ -315,14 +321,15 @@ export default class CypherActor extends Actor {
     await roll.evaluate();
 
     // A 20 makes the action free, so the points are never spent. A pending cost is never spent either.
-    const refunded = spend && roll.outcome.free && cost > 0;
+    const refunded = plan.subtract && roll.outcome.free;
     roll.options.task.refunded = refunded;
-    if (spend && cost > 0 && !refunded)
+    if (plan.subtract && !refunded)
       await this.update({ [`system.pools.${config.stat}.value`]: pool.value - cost });
 
     // The card already names the Pool, so only a label goes in the flavor.
     const message = await roll.toMessage({ speaker, flavor: config.label });
     roll.messageId = message.id;
+    await autoApplyDamage(message);
     return roll;
   }
 
@@ -392,6 +399,8 @@ export default class CypherActor extends Actor {
       content: await renderRoutineCard(task),
       flags: { [SYSTEM_ID]: { task } }
     });
+    // A routine attack is a known success: Damage on hit applies it as for a rolled one.
+    await autoApplyDamage(message);
     return { routine: true, task, outcome: { success: true }, messageId: message.id };
   }
 
@@ -492,6 +501,7 @@ export default class CypherActor extends Actor {
       ease: 0,
       hinder: 0,
       effort: { ease: 0, free: 0 },
+      spend: automation("spendCosts"),
       // Initiative is a Speed task, so armor not freely used hinders it too (INT-18).
       rules: this.rulesFor({ stat: "speed" })
     };
@@ -507,14 +517,12 @@ export default class CypherActor extends Actor {
     const effort = validateEffort({ ...config.effort, damage: 0 }, this.system.effort);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
-    const spend = automation("spendCosts");
-    if (cost > pool.value) {
-      this.#warn("CYPHER.Warning.notEnoughPoints");
-      if (spend) return null;
-    }
-    if (cost > 0 && spend) await this.update({ "system.pools.speed.value": pool.value - cost });
-    // With Spend costs off, a card shows the Effort's cost with a button to spend it.
-    else if (cost > 0) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
+    const plan = spendPlan({ cost, value: pool.value, spend: config.spend !== false });
+    if (plan.warn) this.#warn("CYPHER.Warning.notEnoughPoints");
+    if (plan.refuse) return null;
+    if (plan.subtract) await this.update({ "system.pools.speed.value": pool.value - cost });
+    // Spend from Pool unchecked: a card shows the Effort's cost with a button to spend it.
+    else if (plan.pending) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
     const applied = applyRules(config.rules, "speed");
     const steps = initiativeSteps({
       ...config,
@@ -729,7 +737,8 @@ export default class CypherActor extends Actor {
    * @param {number} [options.count=1]         Wounds the attack inflicts.
    * @param {string|null} [options.onDodge]    Wound taken even on a successful dodge (INT-24).
    * @param {boolean} [options.ignoreArmor=false]
-   * @returns {Promise<{wound: string|null, wounds: string[], outcome: "avoided"|"reduced"|"taken", shield: boolean}>}
+   * @returns {Promise<{wound: string|null, wounds: string[], outcome: "avoided"|"reduced"|"taken", shield: boolean,
+   *   hit: {wounds: Record<string, number>, pool: number}}>}  `hit` is what it changed, for an Undo.
    */
   async settleDefense({
     defense,
@@ -745,11 +754,23 @@ export default class CypherActor extends Actor {
     const shieldUsable = !!item?.system.shield && item.system.equipped && canShieldBlock(item.system.wounds);
     const result = deferredDefense({ defense, wound, success, shieldUsable, count, onDodge, ignoreArmor });
     if (result.shield) await this.#shieldAbsorb(item, wound);
+    // Measured as `applyHit` does, so an Undo can give it back.
+    const state = () => ({
+      wounds: foundry.utils.deepClone(this.system.wounds),
+      pool: poolDamage ? this.system.pools[poolDamage.stat].value : 0
+    });
+    const before = state();
     for (const taken of result.wounds) await this.takeWound(taken);
     if (poolDamage && result.poolDamage) {
       await this.applyDamage(poolDamage.amount, { stat: poolDamage.stat });
     }
-    return { wound: result.wound, wounds: result.wounds, outcome: result.outcome, shield: result.shield };
+    return {
+      wound: result.wound,
+      wounds: result.wounds,
+      outcome: result.outcome,
+      shield: result.shield,
+      hit: hitTaken(before, state())
+    };
   }
 
   /**
@@ -869,6 +890,8 @@ export default class CypherActor extends Actor {
         poolDamage: { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
       },
       difficulty: attackDifficulty(attack, this.system.level),
+      // Prompt for defense, read at the post: a targeted character's player gets the choice on their own.
+      prompt: automation("promptDefense"),
       results: {}
     };
     const cards = characters.size
@@ -1058,15 +1081,15 @@ export default class CypherActor extends Actor {
       ...task
     });
     if (!roll) return roll;
-    if (automation("recoveryResults")) {
+    if (automation("treatmentResults")) {
       if (roll.outcome.success) {
         await patient.healWound(severity);
-        // The card says so, as the Heal button's line does in manual mode.
+        // The card says so, as the Heal button's line does with Treatment results off.
         const message = game.messages.get(roll.messageId);
         if (message) await patchTask(message, { treated: { patientName: patient.name, severity } });
       }
     } else {
-      // Manual mode: the card gets a Heal button, also after a failure (a reroll can still succeed).
+      // With Treatment results off: the card gets a Heal button, also after a failure (a reroll can still succeed).
       const message = game.messages.get(roll.messageId);
       if (message) {
         await patchTask(message, {

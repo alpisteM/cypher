@@ -21,20 +21,38 @@ Open **Game Settings → Configure Settings → Cypher**:
 
 ### Automation
 
-A new world is **manual**: rolls, defenses and recoveries show their result, and a button on the card or the sheet applies it. Buttons whose only job is to change the sheet (wound boxes, Rally, Treat, Buy, Apply damage, Reroll, Take the attack…) always work. Each button applies once.
+**You can always do it by hand.** Every value a card or button changes (Pools, wounds, XP, tier, items, the depleted box, token status) can be edited on the sheet, and no button is ever required: ignoring a button and editing by hand is always fine. Sums, costs, rule hints and warnings always show.
 
-**Game Settings → Configure Settings → Cypher → Automation** (GM only) has one checkbox per group, all off by default, plus **Turn all on** and **Turn all off**. Changes count from the next action; a card already posted keeps what it was posted with.
+**Game Settings → Configure Settings → Cypher → Automation** (GM only) picks a level, then lets you change each group. Changes count from the next action; a card already posted keeps what it was posted with.
 
-| Group                         | On                                                                                          | Off: what the card or sheet offers                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Spend costs on rolls          | The roll subtracts its cost from the Pool; a 20 gives it back                               | **Spend N Pool** on the card (gone on a 20). A roll the Pool can't pay only warns                 |
-| Apply defense results         | The wound, the shield and the Pool damage that get through apply                            | **Take wound**, **Shield takes it** and **Take N Pool damage** on the card                        |
-| Apply recovery results        | The points go to the Pools; the rest and a successful Treat remove wounds                   | The recovery is marked as used; **Apply recovery** on the card. A successful Treat shows **Heal** |
-| Apply character options       | Dropping a descriptor, type, focus or species applies its benefits                          | The item is only added; **Apply benefits** under the sentence on the sheet                        |
-| Advance tier                  | The fourth advancement of a tier raises the tier                                            | **Advance to tier N** on the card and on the Advancement tab                                      |
-| Pre-check rule rows           | The dialog's rule rows (weapon, armor, wounds) arrive checked                               | The rows arrive unchecked; tick what applies. The card lists those left unticked                  |
-| Cypher and artifact upkeep    | Using a cypher removes it; using an artifact rolls its depletion                            | **Remove cypher** or **Roll depletion** on the card                                               |
-| Mark dead characters defeated | A character that dies is marked defeated in every combat it is in, and unmarked when healed | The tracker's defeated toggle, by hand                                                            |
+- **Assisted** (the default): a click of yours carries its consequences to your own sheet (the roll spends its cost, a used cypher is removed, a dropped descriptor applies its benefits, the fourth advancement raises the tier). A die result that changes a sheet waits for a button on the card.
+- **Automated**: every group on. Those buttons apply themselves, with a line on the card, and attacks and requests open the next roll.
+- **Custom** shows when the groups match neither level.
+
+Some buttons stay at every level, since they are a choice rather than a result: GM intrusion, Share XP, player intrusion, Take the attack, Reroll, Buy, the GM's Success/Failure verdict and the 19/20 choice of extra damage or an effect.
+
+| Group                         | Assisted | Automated | When it is off                                                                                 |
+| ----------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------- |
+| Spend costs on rolls          | on       | on        | The dialog's **Spend from Pool** box starts unchecked: **Spend N Pool** on the card            |
+| Apply recovery results        | on       | on        | **Apply recovery** on the recovery card                                                        |
+| Apply character options       | on       | on        | The item is only added; **Apply benefits** under the sentence on the sheet                     |
+| Advance tier                  | on       | on        | **Advance to tier N** on the card and on the Advancement tab                                   |
+| Remove used cyphers           | on       | on        | **Remove cypher** on the card                                                                  |
+| Apply defense results         | off      | on        | **Take wound**, **Shield takes it** and **Take N Pool damage** on the card                     |
+| Apply treatment results       | off      | on        | **Heal** on the Treat card                                                                     |
+| Pre-check rule rows           | off      | on        | The dialog's rule rows arrive unchecked; tick what applies. The card lists those left unticked |
+| Roll artifact depletion       | off      | on        | **Roll depletion** on the artifact card                                                        |
+| Mark dead characters defeated | off      | on        | The tracker's defeated toggle, by hand                                                         |
+| Apply damage on a hit         | off      | on        | **Apply damage** on the attack card                                                            |
+| Prompt for defense            | off      | on        | **Block**, **Dodge** and **Don't defend** on the NPC attack card                               |
+| Open requested rolls          | off      | on        | A button per character on the request card                                                     |
+
+- **Spend from Pool**: the task dialog's box beside the cost. Checked, the roll subtracts the cost (a Pool that can't pay refuses the roll) and the card says "Spent N Pool" with **Refund**, which gives it back once. A 20 gives it back on its own. Unchecked, nothing is subtracted, a Pool that can't pay only warns, and the card offers **Spend N Pool**.
+- **Apply recovery results** opens the window that splits the points at once (with room in a single Pool, they go there on their own); closing it leaves **Distribute** on the card.
+- **Apply damage on a hit**: a character's attack with a known success (a set difficulty, or the GM's **Success**) applies its damage to targeted NPCs and objects, Armor counted. **Apply damage** stays for a character target (its player picks the Pool), a vehicle (the attacker picks the part), and a 19 or 20 that offers an effect instead. A miss applies nothing; a reroll never applies it twice.
+- **Prompt for defense**: an NPC attack on a targeted character opens the defense choice for that character's player (the one it is assigned to, otherwise another active player who owns it). With no such player, or when the choice is closed, the card's buttons stay.
+- **Open requested rolls**: a request that names characters opens each one's roll dialog for its player, in the same way. A hazard asks for the defense first. An open request is unchanged.
+- **Undo**: damage applied on a hit and defense results applied on their own leave a line on the card with **Undo**, for the GM and the owners of who was hit, used once. Undo of a defense gives back the wound and Pool damage (as Take the attack does); a shield's track is fixed by hand. The other automatic writes are one toggle away on the sheet or tracker.
 
 ## Your own content
 
@@ -95,7 +113,7 @@ Any roll opens the **task dialog**: stat, difficulty, skill, assets, Effort (to 
 - A roll made from the sheet starts with its difficulty **not announced** (the **?** choice), since the GM doesn't have to tell it. The card shows the die and the steps eased and waits: the GM clicks **Success** or **Failure**, and an attack's damage appears after a success. **Change verdict** clears the ruling, and a reroll asks for a new one. If the GM says the difficulty, pick its number and the card shows the outcome at once. Treatment and the rest roll for a major wound keep their set difficulty.
 - Final difficulty 0 is a routine task: no d20, the card says "Routine: automatic success", and the GM can still intrude.
 - Effort above your Effort score is refused. Edge is applied once to the total cost.
-- A natural 1 and 17–20 trigger the special roll results; a 20 makes the action free and refunds the cost (or, with Spend costs off, removes the card's Spend button).
+- A natural 1 and 17–20 trigger the special roll results; a 20 makes the action free and refunds the cost (or, with Spend from Pool unchecked, removes the card's Spend button).
 
 ### Hotbar macros
 

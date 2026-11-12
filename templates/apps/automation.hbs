@@ -1,22 +1,26 @@
 <section class="automation-list">
   <p class="hint">{{localize "CYPHER.Setting.Automation.Hint"}}</p>
-  <div class="automation-all">
-    <button type="button" class="cy-button" data-action="allOn">
-      <i class="fa-solid fa-toggle-on" inert></i>
-      {{localize "CYPHER.Setting.Automation.AllOn"}}
-    </button>
-    <button type="button" class="cy-button" data-action="allOff">
-      <i class="fa-solid fa-toggle-off" inert></i>
-      {{localize "CYPHER.Setting.Automation.AllOff"}}
-    </button>
-  </div>
-  {{#each groups as |group|}}
-    <div class="form-group">
-      <label class="checkbox">
-        <input type="checkbox" data-group="{{group.key}}" {{checked group.enabled}} />
-        {{localize group.label}}
-      </label>
-      <p class="hint">{{localize group.hint}}</p>
+  <div class="automation-level">
+    <span class="automation-level-label">{{localize "CYPHER.Setting.Automation.Level"}}</span>
+    <div class="cy-choices even">
+      {{#each levels as |level|}}
+        {{> "systems/cypher/templates/dialog/choice.hbs" name="level" value=level.key on=level.checked text=level.label tip=level.hint}}
+      {{/each}}
     </div>
+    <span class="automation-custom" {{#unless custom}}hidden{{/unless}}>{{localize "CYPHER.Setting.Automation.Custom"}}</span>
+  </div>
+  {{#each sections as |section|}}
+    <fieldset>
+      <legend>{{localize section.legend}}</legend>
+      {{#each section.groups as |group|}}
+        <div class="form-group">
+          <label class="checkbox">
+            <input type="checkbox" data-group="{{group.key}}" {{checked group.enabled}} />
+            {{localize group.label}}
+          </label>
+          <p class="hint">{{localize group.hint}}</p>
+        </div>
+      {{/each}}
+    </fieldset>
   {{/each}}
 </section>
