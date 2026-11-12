@@ -278,6 +278,7 @@ export default class CypherActor extends Actor {
       config.damage === null
         ? null
         : config.damage + config.effort.damage * effortDamagePerLevel(applied.area) + applied.damage;
+    // INT-30: the push costs its wound whenever Effort is applied with it.
     const pushed = push > 0 && effort.levels > 0;
 
     const task = {

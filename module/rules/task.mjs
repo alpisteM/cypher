@@ -90,6 +90,7 @@ export function validateEffort({ ease = 0, damage = 0, free = 0, push = 0 } = {}
   const paid = levels - freeLevels;
   let reason = null;
   if (levels > limitsOf(limits).maxEffort) reason = "maxEffort";
+  // INT-30: with a push, every level of the task counts against the Pool's Effort limit.
   else if (pushed > 0 && levels > score) reason = "pushLimit";
   else if (paid > score) reason = "effortScore";
   return { levels, paid, free: freeLevels, valid: !reason, reason };

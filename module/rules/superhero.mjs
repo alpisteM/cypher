@@ -45,6 +45,7 @@ function hasSuperheroics(superhero) {
  * @returns {{maxDifficulty: number, maxEffort: number, effort: number, superheroics: boolean}}
  */
 export function taskLimits({ reallyImpossible = false, effort, superhero, stat }) {
+  // INT-30: the ceiling is the larger of 6 and Effort + rank.
   const { limits } = CYPHER;
   const maxDifficulty = reallyImpossible ? limits.reallyImpossible : limits.maxDifficulty;
   const superheroics = hasSuperheroics(superhero) && superhero.pool === stat;
@@ -122,6 +123,7 @@ export function superheroicsChoices(poolChoices = [], chosen = [], pool = "") {
  * @returns {{stat: string, points: number, restored: number, lost: number, pools: object}|null}
  */
 export function superheroicsRecovery(pools, superhero) {
+  // INT-31: placed before the roll's points.
   if (!hasSuperheroics(superhero) || !pools[superhero.pool]) return null;
   const stat = superhero.pool;
   const points = superhero.rank;
