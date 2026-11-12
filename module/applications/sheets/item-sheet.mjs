@@ -414,7 +414,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         source.skills.map(skill => ({ text: skill.choices.join(" / ") }))
       ),
       ...this.#facts(extras[this.item.type] ?? []),
-      ...(this.item.type === "type" && source.weaponChoices ? this.#facts(["weaponChoices"]) : [])
+      ...(this.item.type === "type" && source.weaponChoices ? this.#facts(["weaponChoices"]) : []),
+      ...(this.item.type === "type" && source.rank ? this.#facts(["rank"]) : [])
     ];
   }
 
@@ -436,10 +437,15 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         label,
         value: source.wounds[key]
       })),
-      poolChoices: source.poolChoices.map(({ points, stats }, index) => ({
+      poolChoices: source.poolChoices.map(({ points, stats, superheroics }, index) => ({
         points,
         stats,
-        names: { points: `poolChoiceRows.${index}.points`, stats: `poolChoiceRows.${index}.stats` },
+        superheroics,
+        names: {
+          points: `poolChoiceRows.${index}.points`,
+          stats: `poolChoiceRows.${index}.stats`,
+          superheroics: `poolChoiceRows.${index}.superheroics`
+        },
         index
       })),
       poolChoiceField: this.item.system.schema.fields.poolChoices.element.fields.stats,

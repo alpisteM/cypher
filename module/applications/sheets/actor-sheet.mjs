@@ -2,6 +2,7 @@ import { SENTENCE_TYPES, grantedItems } from "../../documents/sentence.mjs";
 import { bindKeyboardClicks } from "../../helpers/a11y.mjs";
 import { stepValue } from "../../helpers/display.mjs";
 import { skipRollDialog } from "../../keybindings.mjs";
+import { currentLimits } from "../../settings.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -45,7 +46,9 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
       system,
       systemSource: this.actor._source.system,
       systemFields: system.schema.fields,
-      config: CONFIG.CYPHER
+      config: CONFIG.CYPHER,
+      // NPC and vehicle levels: up to 15 with really impossible tasks (p. 137).
+      maxLevel: currentLimits().maxDifficulty
     });
   }
 

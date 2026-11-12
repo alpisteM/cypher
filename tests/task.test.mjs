@@ -316,3 +316,30 @@ describe("woundedInitiative", () => {
     ]);
   });
 });
+
+describe("limits (really impossible tasks and Superheroics)", () => {
+  const raised = { maxDifficulty: 15, maxEffort: 8 };
+  it("clamps difficulty and target number at 10 by default and 15 when raised", () => {
+    expect(clampDifficulty(13)).toBe(10);
+    expect(clampDifficulty(13, raised)).toBe(13);
+    expect(clampDifficulty(19, raised)).toBe(15);
+    expect(targetNumber(12)).toBe(30);
+    expect(targetNumber(12, raised)).toBe(36);
+    expect(npcInitiative(12, raised)).toBe(36);
+    expect(npcInitiative(12)).toBe(30);
+  });
+  it("resolves difficulties above 10 and Effort above 6 with raised limits", () => {
+    const task = resolveTask({ difficulty: 14, effort: { ease: 8 } }, raised);
+    expect(task).toMatchObject({ base: 14, difficulty: 6, target: 18 });
+    expect(resolveTask({ difficulty: 14, effort: { ease: 8 } })).toMatchObject({ base: 10, difficulty: 4 });
+  });
+  it("validates Effort against the raised ceiling", () => {
+    expect(validateEffort({ ease: 7 }, 7, raised)).toMatchObject({ valid: true, paid: 7 });
+    expect(validateEffort({ ease: 9 }, 9, raised)).toMatchObject({ valid: false, reason: "maxEffort" });
+  });
+  it("counts push levels as free, within the Pool's Effort limit", () => {
+    expect(validateEffort({ ease: 2, push: 2 }, 2)).toMatchObject({ valid: true, paid: 0, free: 2 });
+    expect(validateEffort({ ease: 3, push: 2 }, 2)).toMatchObject({ valid: false, reason: "pushLimit" });
+    expect(validateEffort({ ease: 3, free: 1, push: 2 }, 3)).toMatchObject({ valid: true, paid: 0, free: 3 });
+  });
+});

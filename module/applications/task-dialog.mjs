@@ -1,4 +1,6 @@
 import { stepParts } from "../helpers/display.mjs";
+import { currentLimits } from "../settings.mjs";
+import { canPush, pushRollsOver } from "../rules/superhero.mjs";
 import { activeRules, applyRules, ruleEffect } from "../rules/attack.mjs";
 import {
   initiativeFormula,
@@ -38,6 +40,14 @@ export default class TaskDialog {
    */
   static async prompt(actor, defaults) {
     const { CYPHER } = CONFIG;
+    // Limits per Pool (spec §6.7): the stat can change in the dialog, and Superheroics raises one Pool's.
+    const limits = Object.fromEntries(
+      Object.keys(CYPHER.stats).map(stat => [stat, currentLimits(actor, stat)])
+    );
+    const maxEffort = Math.max(...Object.values(limits).map(limit => limit.maxEffort));
+    const { maxDifficulty } = limits[defaults.stat] ?? currentLimits(actor, defaults.stat);
+    const superhero = actor.system.superhero;
+    const pushStat = Object.keys(CYPHER.stats).find(stat => canPush(superhero, stat)) ?? null;
     const skills = Object.fromEntries(
       actor.itemTypes.skill.map(skill => [
         skill.id,
@@ -51,12 +61,14 @@ export default class TaskDialog {
     }));
     // Only a free roll can leave it unannounced: a task with a set difficulty keeps its number.
     const openDifficulty = defaults.difficulty === null;
-    const difficulties = Object.entries(CYPHER.difficulties).map(([level, label]) => ({
-      level,
-      text: level,
-      label: game.i18n.localize(label),
-      checked: !openDifficulty && Number(level) === Number(defaults.difficulty)
-    }));
+    const difficulties = Object.entries(CYPHER.difficulties)
+      .filter(([level]) => Number(level) <= maxDifficulty)
+      .map(([level, label]) => ({
+        level,
+        text: level,
+        label: game.i18n.localize(label),
+        checked: !openDifficulty && Number(level) === Number(defaults.difficulty)
+      }));
     if (openDifficulty) {
       difficulties.unshift({
         level: "",
@@ -82,16 +94,26 @@ export default class TaskDialog {
           ? game.i18n.format("CYPHER.Task.DifficultyTarget", {
               difficulty: defaults.difficulty,
               label: game.i18n.localize(CYPHER.difficulties[defaults.difficulty]),
-              target: targetNumber(defaults.difficulty)
+              target: targetNumber(defaults.difficulty, { maxDifficulty })
             })
           : null,
       skills,
       limits: CYPHER.limits,
       dots: {
         assets: Array.from({ length: CYPHER.limits.maxAssetSteps }, (_, index) => index + 1),
-        effort: Array.from({ length: CYPHER.limits.maxEffort }, (_, index) => index + 1)
+        effort: Array.from({ length: maxEffort }, (_, index) => index + 1)
       },
-      free: { value: defaults.effort?.free ?? 0, max: CYPHER.limits.maxEffort },
+      free: { value: defaults.effort?.free ?? 0, max: maxEffort },
+      // Superheroics push (p. 130): only on the Superheroics Pool's stat.
+      push: pushStat
+        ? {
+            stat: pushStat,
+            checked: !!defaults.push,
+            hint: game.i18n.localize(
+              pushRollsOver(actor.system.wounds) ? "CYPHER.Task.PushMajor" : "CYPHER.Task.PushHint"
+            )
+          }
+        : null,
       rules: (defaults.rules ?? []).map(rule => ({
         // Rows that share a key (a target's modifications) are told apart by their id.
         key: rule.id ?? rule.key,
@@ -122,7 +144,7 @@ export default class TaskDialog {
             assets.value = swapSkillAssets(Number(assets.value) || 0, currentAssets, next);
             currentAssets = next;
           }
-          this.#preview(actor, defaults, form);
+          this.#preview(actor, defaults, form, limits);
           this.syncSteppers(form);
         };
         form.addEventListener("input", update);
@@ -199,6 +221,7 @@ export default class TaskDialog {
       },
       ease: number(data.ease),
       hinder: number(data.hinder),
+      push: !!data.push,
       // The Spend from Pool box (absent from a form without a cost card).
       spend: data.spend === undefined ? defaults.spend !== false : !!data.spend,
       // Checkboxes are named `rule.<key>`; the form data may arrive expanded or flat.
@@ -215,19 +238,29 @@ export default class TaskDialog {
    * @param {object} defaults
    * @param {HTMLFormElement} form
    */
-  static #preview(actor, defaults, form) {
+  static #preview(actor, defaults, form, limitsByStat) {
     const data = new foundry.applications.ux.FormDataExtended(form).object;
     const config = this.#parse(actor, defaults, data);
+    const limits = limitsByStat[config.stat];
     const skill = actor.items.get(config.skill)?.system.steps ?? 0;
     const applied = applyRules(config.rules, config.stat);
-    const task = resolveTask({
-      ...config,
-      difficulty: applied.difficulty ?? config.difficulty,
-      skill,
-      assets: config.assets + applied.assets,
-      ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder
-    });
+    const task = resolveTask(
+      {
+        ...config,
+        difficulty: applied.difficulty ?? config.difficulty,
+        skill,
+        assets: config.assets + applied.assets,
+        ease: config.ease + applied.ease,
+        hinder: config.hinder + applied.hinder
+      },
+      limits
+    );
+    // The push box shows only on its Pool; on another stat it counts for nothing.
+    const pushRow = form.querySelector(".cypher-task-push");
+    if (pushRow) pushRow.hidden = pushRow.dataset.stat !== config.stat;
+    const push =
+      config.push && pushRow?.dataset.stat === config.stat ? CONFIG.CYPHER.superhero.pushLevels : 0;
+    config.effort.push = push;
     // Rows tied to another stat drop out of the list (and the sum) when the stat changes.
     for (const row of form.querySelectorAll(".cypher-task-rules [data-stats]")) {
       const stats = row.dataset.stats.split(" ").filter(Boolean);
@@ -235,10 +268,10 @@ export default class TaskDialog {
     }
     const rules = form.querySelector(".cypher-task-rules");
     if (rules) rules.hidden = !rules.querySelector("[data-stats]:not([hidden])");
-    const effort = validateEffort(config.effort, actor.system.effort);
+    const effort = validateEffort(config.effort, limits.effort, limits);
     const pool = actor.system.pools[config.stat];
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
-    this.#paintPips(form, config, actor.system.effort);
+    this.#paintPips(form, config, limits, effort.free);
     this.#paintTrack(form, task, defaults);
     this.#paintCards(form, { task, defaults, config, effort, pool, cost });
     form.querySelector(".cypher-task-chips").replaceChildren(...this.#chips(actor, config));
@@ -246,18 +279,23 @@ export default class TaskDialog {
 
   /**
    * Fill the dots of each row up to its value. Effort shows as many dots as the Effort score and the
-   * free levels allow, up to 6, and its first free levels (ease, then damage) look different.
+   * free levels allow, up to the stat's ceiling (6, more for the Superheroics Pool), and its first free
+   * levels (ease, then damage) look different.
    * @param {HTMLFormElement} form
    * @param {object} config  The parsed task configuration.
-   * @param {number} score   The character's Effort score.
+   * @param {{effort: number, maxEffort: number}} limits  The stat's Effort score and ceiling.
+   * @param {number} freeLevels  Free levels in use, the push's included.
    */
-  static #paintPips(form, config, score) {
-    let free = config.effort.free;
+  static #paintPips(form, config, limits, freeLevels) {
+    const score = limits.effort;
+    let free = freeLevels;
     for (const row of form.querySelectorAll(".cypher-pips")) {
       const input = row.querySelector("input");
       const value = Number(input.value) || 0;
       const effort = input.name.startsWith("effort");
-      const shown = effort ? Math.min(CONFIG.CYPHER.limits.maxEffort, score + config.effort.free) : Infinity;
+      const shown = effort
+        ? Math.min(limits.maxEffort, score + config.effort.free + (config.effort.push ?? 0))
+        : Infinity;
       const freeHere = effort ? Math.min(free, value) : 0;
       free -= freeHere;
       for (const dot of row.querySelectorAll("[data-pip]")) {

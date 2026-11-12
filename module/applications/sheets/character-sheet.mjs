@@ -1,4 +1,5 @@
 import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
+import { shiftWarnings } from "../../rules/superhero.mjs";
 import { artifactLevelText } from "../../rules/artifact.mjs";
 import { armorEffects } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
@@ -216,8 +217,53 @@ export default class CharacterSheet extends CypherActorSheet {
         label,
         hint: CYPHER.recoveryHints[key],
         used: system.recoveries[key]
-      }))
+      })),
+      superhero: this.#prepareSuperhero(this.#mode === "play")
     });
+  }
+
+  /**
+   * The Superhero panel (p. 126–130): shown with a rank, or in Edit mode where every value can be set by
+   * hand (adapting a type, a shift count the GM changed). Play shows only the categories with shifts.
+   * @param {boolean} locked  Play mode.
+   * @returns {object|null}
+   */
+  #prepareSuperhero(locked) {
+    const { CYPHER } = CONFIG;
+    const { superhero } = this.actor.system;
+    if (locked && !(superhero.rank > 0)) return null;
+    const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+    const { targets } = superhero;
+    const targetText = {
+      singleAttack: targets.singleAttack,
+      savant: targets.savant.filter(Boolean).join(", "),
+      power: targets.power
+    };
+    const rows = Object.entries(CYPHER.powerShifts)
+      .map(([key, { label, hint, special }]) => ({
+        key,
+        label,
+        hint,
+        special,
+        value: superhero.shifts[key],
+        target: targetText[key] ?? "",
+        hasTarget: key in targetText
+      }))
+      .filter(row => !locked || row.value > 0);
+    return {
+      rank: superhero.rank,
+      pool: superhero.pool,
+      poolLabel: superhero.pool ? CYPHER.stats[superhero.pool] : "",
+      poolOptions: Object.fromEntries(Object.entries(CYPHER.stats).map(([key, label]) => [key, t(label)])),
+      rows,
+      targets,
+      warnings: shiftWarnings(superhero.shifts, superhero.rank).map(({ key, data }) =>
+        t(`CYPHER.Superhero.Warning.${key}`, {
+          ...data,
+          category: data.category ? t(CYPHER.powerShifts[data.category].label) : ""
+        })
+      )
+    };
   }
 
   /** Ring fill of each Pool as last drawn, so a re-render can animate from it. */

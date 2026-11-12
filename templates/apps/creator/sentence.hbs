@@ -40,6 +40,16 @@
             <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.Choose"}}</button>
         {{/if}}
       </div>
+      {{#if slot.superheroics}}
+        <div class="form-group">
+          <label>{{localize "CYPHER.Choice.SuperheroicsPool"}}</label>
+          <div class="form-fields">
+            <select data-bind="choices.{{slot.slot}}.superheroics">
+              {{selectOptions @root.statOptions selected=slot.superheroics}}
+            </select>
+          </div>
+        </div>
+      {{/if}}
       {{#each slot.poolChoices as |choice|}}
         <div class="form-group">
           <label>{{choice.label}}</label>

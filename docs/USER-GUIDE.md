@@ -17,18 +17,18 @@ Open **Game Settings → Configure Settings → Cypher**:
 
 **Configure Rules** (GM only) holds three sections. Each row's hint names the page of the book it comes from.
 
-| Rule                    | Effect                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Genre                   | Sets the suggested time to treat wounds and which compendium content is offered in the browser and wizard            |
-| Offer Every Genre       | Shows items from every genre instead of only the world's genre                                                       |
-| Desperate Actions       | Optional Action rule: one reroll per round without XP for a badly wounded character (a reminder on the card)         |
-| Action Wounds           | Optional Action rule: two more minor wounds and one more moderate wound, added by the character creator              |
-| Action Wound Treatment  | Optional Action rule: treatment takes a Last action, one minute or ten minutes, whatever the genre                   |
-| Splitting XP            | Optional rule: half and half, or by where the XP came from. Only a reminder on the XP label and the Advancement tab  |
-| Rally Major Wounds      | Allows rallying a major wound (a superhero genre rule), costing 10 Might                                             |
-| Really Impossible Tasks | Difficulties and NPC levels up to 15 (superhero games). Registered now; the rolls use it in a later version          |
-| Magic                   | Genre add-on: the pickers also offer the fantasy genre abilities, the magic foci and fantasy artifacts, in any genre |
-| Horror                  | Genre add-on: the Horror Mode banner above the chat, read by task cards                                              |
+| Rule                    | Effect                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Genre                   | Sets the suggested time to treat wounds and which compendium content is offered in the browser and wizard             |
+| Offer Every Genre       | Shows items from every genre instead of only the world's genre                                                        |
+| Desperate Actions       | Optional Action rule: one reroll per round without XP for a badly wounded character (a reminder on the card)          |
+| Action Wounds           | Optional Action rule: two more minor wounds and one more moderate wound, added by the character creator               |
+| Action Wound Treatment  | Optional Action rule: treatment takes a Last action, one minute or ten minutes, whatever the genre                    |
+| Splitting XP            | Optional rule: half and half, or by where the XP came from. Only a reminder on the XP label and the Advancement tab   |
+| Rally Major Wounds      | Allows rallying a major wound (a superhero genre rule), costing 10 Might                                              |
+| Really Impossible Tasks | Difficulties and NPC levels up to 15 (superhero games): the task dialog, Roll Request and NPC/vehicle sheets go to 15 |
+| Magic                   | Genre add-on: the pickers also offer the fantasy genre abilities, the magic foci and fantasy artifacts, in any genre  |
+| Horror                  | Genre add-on: the Horror Mode banner above the chat, read by task cards                                               |
 
 Saving a new genre offers the rules that genre suggests (Superhero: Rally Major Wounds and Really Impossible Tasks; Real World: Action Wounds and Action Wound Treatment) in a small window listing each rule's current and suggested value. **Apply** sets them, **Keep current** changes nothing; no window opens when the rules already match. Every rule can still be changed by hand afterwards.
 
@@ -38,6 +38,23 @@ By hand, with no setting:
 
 - **Fantasy cypher limit:** the GM's Guide suggests a fantasy character's cypher limit go up by 1 at tiers 1, 3 and 5. Raise **Cypher Limit** in Edit mode when the character reaches those tiers.
 - **Magic that doesn't count toward the cypher limit:** when the GM rules that some magic items are exempt, raise the character's Cypher Limit by as many in Edit mode, and lower it again when they go.
+
+### Superheroes
+
+A **type with a rank** (rank 1–5, set on the type's sheet in Edit mode) makes a superhero.
+
+- **Applying the type** asks the **Superheroics Pool** (Might, Speed or Intellect), for every rank; the type's Superheroics points go to that Pool. The character's rank and Superheroics Pool are written with the type's other benefits and go back to what they were when the type is removed.
+- **Creation wizard.** With a superhero type, the Sentence step asks the Superheroics Pool and the Pools step shows a **Power shifts** block: a counter per category, the targets (Single Attack's kind of attack, Savant's two skills, Power's ability) and warnings when the total differs from the rank's number (2 at rank 1 up to 6 at rank 5) or a category has more than 3. Warnings never block: the GM may change the number.
+- **Superhero panel** at the top of the Abilities tab: rank, Superheroics Pool and the power shifts above 0 with their targets. In Edit mode every value can be changed by hand, with the same warnings.
+- **Power shifts in rolls.** Each category with shifts that can apply shows as a row in the task dialog: Accuracy (attacks), Dexterity (Speed tasks, dodge, initiative), Intelligence (Intellect tasks and defense), Resilience (Might tasks, block), Strength (Might tasks; +3 damage per shift on attacks), Power (+3 damage per shift on an ability), Single Attack (eased and +3 damage per shift), Savant (two skills). A row is ticked when the system knows it fits (Accuracy on a weapon attack, Dexterity on a dodge, Speed defense or initiative, Intelligence on an Intellect defense, Resilience on a block or Might defense, Strength damage on a melee weapon, Power, Single Attack and Savant when the ability, weapon or skill name contains the target), with the **Pre-check rule rows** automation on; the others are left for the player to tick. Damage rows add to the attack's damage; an ability carries no damage on the card, so the row is listed there for the player to add. Defenses rolled from card buttons use the ticked rows too.
+- **Superheroics.** On the Superheroics Pool the Effort you can apply is Effort + rank, and a task may take more than 6 levels up to that number. **Push yourself** (a checkbox next to Effort, on that Pool only) gives two free levels of Effort, within that Pool's limit, for a moderate wound. The wound is a cost: taken at the roll with **Spend from Pool**, otherwise the card has a **Take the push wound** button (and spending the cost from the card takes it too). A 20 gives the points back but not the wound. When the moderate wounds are full the box's tooltip says the wound becomes major. Each recovery adds rank points to the Superheroics Pool only (shown on the recovery card; points that don't fit are lost).
+
+By hand, with no setting:
+
+- **Flight, Healing, Increased Range and Prodigy** shifts have their own rules and make no rows; the panel shows a reference line. Healing's extra one-action recovery: untick the used box by hand.
+- **Adapting another genre's type** into a superhero: in Edit mode, set rank, Superheroics Pool and power shifts, and replace the Pool points by hand.
+- **Armored Body** needs rank 2 or more: nothing checks it.
+- **Power boost cyphers** (one more shift for a round): tick the row or add the steps by hand for that roll.
 
 ### Horror
 

@@ -6,6 +6,7 @@ import { CYPHER } from "../config.mjs";
  * `stats` null = applies to any stat; `reason` is an i18n key; `data` is format data for it.
  * `xp`, on a row that has it, is what the roll costs when the row is checked.
  * `source` names where the steps come from in a breakdown: an i18n key or an item's name.
+ * `damage`, on a row that has it, is added to an attack's damage when the row is checked (power shifts).
  */
 
 const has = (collection, value) => (collection ? new Set(collection).has(value) : false);
@@ -27,7 +28,7 @@ export function freelyUsesArmor(weight, armorWeights = []) {
   return has(armorWeights, weight);
 }
 
-const row = (key, fields) => {
+export const ruleRow = (key, fields) => {
   const name = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
   return {
     key,
@@ -46,13 +47,13 @@ const row = (key, fields) => {
 export function weaponRules(weapon, proficiency) {
   const rules = [];
   const free = freelyUsesWeapon(weapon, proficiency);
-  if (weapon.weight === "light") rules.push(row("light", { ease: 1, checked: true }));
-  else if (weapon.weight === "heavy") rules.push(row("heavy", { checked: true }));
-  if (!free) rules.push(row("notFreelyUsed", { hinder: 1, checked: true }));
+  if (weapon.weight === "light") rules.push(ruleRow("light", { ease: 1, checked: true }));
+  else if (weapon.weight === "heavy") rules.push(ruleRow("heavy", { checked: true }));
+  if (!free) rules.push(ruleRow("notFreelyUsed", { hinder: 1, checked: true }));
   rules.push(
-    row("area"),
-    row("ignoreArmor"),
-    row("luckyShot", { hinder: CYPHER.luckyShotHinder, xp: CYPHER.xp.luckyShot })
+    ruleRow("area"),
+    ruleRow("ignoreArmor"),
+    ruleRow("luckyShot", { hinder: CYPHER.luckyShotHinder, xp: CYPHER.xp.luckyShot })
   );
   return rules;
 }
@@ -64,7 +65,7 @@ export function weaponRules(weapon, proficiency) {
 export function armorSpeedRule(armor, armorWeights, { defense } = {}) {
   if (!armor || defense === "dodge") return null;
   if (freelyUsesArmor(armor.weight, armorWeights)) return null;
-  return row("armorNotFreelyUsed", { hinder: armor.steps, stats: ["speed"], checked: true });
+  return ruleRow("armorNotFreelyUsed", { hinder: armor.steps, stats: ["speed"], checked: true });
 }
 
 /**
@@ -84,7 +85,7 @@ export function defenseRules(defense, { armor, armorName, area = false } = {}) {
   const rules = [];
   if (armor) {
     rules.push(
-      row(isBlock ? "armorBlock" : "armorDodge", {
+      ruleRow(isBlock ? "armorBlock" : "armorDodge", {
         [isBlock ? "ease" : "hinder"]: armor.steps,
         stats,
         checked: true,
@@ -93,7 +94,7 @@ export function defenseRules(defense, { armor, armorName, area = false } = {}) {
       })
     );
   }
-  if (area && !isBlock) rules.push(row("areaDodge", { hinder: 1, stats, checked: true }));
+  if (area && !isBlock) rules.push(ruleRow("areaDodge", { hinder: 1, stats, checked: true }));
   return rules;
 }
 
@@ -105,7 +106,7 @@ export function defenseRules(defense, { armor, armorName, area = false } = {}) {
  */
 export function cooperativeDefenseRules(stat) {
   const stats = [stat];
-  return [row("guarding", { ease: 1, stats })];
+  return [ruleRow("guarding", { ease: 1, stats })];
 }
 
 /**
@@ -136,7 +137,7 @@ export function ruleEffect({ ease = 0, hinder = 0, assets = 0 }) {
  */
 export function woundRule(hindrance) {
   if (!(hindrance > 0)) return null;
-  return row("wounds", { hinder: hindrance, checked: true, data: { steps: hindrance } });
+  return ruleRow("wounds", { hinder: hindrance, checked: true, data: { steps: hindrance } });
 }
 
 /**
@@ -168,12 +169,22 @@ export function activeRules(rules, stat) {
 
 /** Sums the checked rows that apply to `stat`. */
 export function applyRules(rules, stat) {
-  const total = { ease: 0, hinder: 0, assets: 0, xp: 0, area: false, ignoreArmor: false, difficulty: null };
+  const total = {
+    ease: 0,
+    hinder: 0,
+    assets: 0,
+    xp: 0,
+    damage: 0,
+    area: false,
+    ignoreArmor: false,
+    difficulty: null
+  };
   for (const rule of activeRules(rules, stat)) {
     total.ease += rule.ease;
     total.hinder += rule.hinder;
     total.assets += rule.assets;
     total.xp += rule.xp ?? 0;
+    total.damage += rule.damage ?? 0;
     if (rule.key === "area") total.area = true;
     if (rule.key === "ignoreArmor") total.ignoreArmor = true;
     // A target's modification replaces the difficulty; the highest ticked one wins.
@@ -201,7 +212,7 @@ export function modificationRules(list = [], { attack }) {
   return list
     .filter(mod => tasks.includes(mod.task))
     .map(({ id, task, level, label }) =>
-      row("targetModification", {
+      ruleRow("targetModification", {
         id: `mod-${id}`,
         difficulty: level,
         checked: false,

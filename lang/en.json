@@ -218,6 +218,14 @@
                 "label": "Intellect"
               }
             }
+          },
+          "superhero": {
+            "rank": {
+              "label": "Rank"
+            },
+            "pool": {
+              "label": "Superheroics Pool"
+            }
           }
         }
       },
@@ -626,7 +634,9 @@
         "ChoiceType": "Item type",
         "AddChoice": "Add a choice",
         "AddPoolChoice": "Add Pool choice",
-        "PoolChoicePoints": "Points"
+        "PoolChoicePoints": "Points",
+        "Superheroics": "Superheroics",
+        "SuperheroicsHint": "These points go to the Pool chosen for Superheroics, asked once with the type."
       },
       "Type": {
         "FIELDS": {
@@ -656,6 +666,10 @@
           },
           "weaponFamilies": {
             "label": "Weapon Families Used Freely"
+          },
+          "rank": {
+            "label": "Superhero Rank",
+            "hint": "0 for a type that is not a superhero type. Applying the type sets the character's rank."
           }
         }
       },
@@ -692,7 +706,12 @@
       "Formidable": "Formidable",
       "Heroic": "Heroic",
       "Immortal": "Immortal",
-      "Impossible": "Impossible"
+      "Impossible": "Impossible",
+      "Beyond1": "Beyond impossible +1",
+      "Beyond2": "Beyond impossible +2",
+      "Beyond3": "Beyond impossible +3",
+      "Beyond4": "Beyond impossible +4",
+      "Beyond5": "Beyond impossible +5"
     },
     "Skill": {
       "Inability": "Inability",
@@ -944,7 +963,18 @@
       "LuckyShot": "Lucky shot at an unseen foe (1 XP): hindered by 4.",
       "Guarding": "Guarding: eased by 1.",
       "Wounds": "Wounds: hindered by {steps}.",
-      "TargetModification": "Target: {task} as level {level}"
+      "TargetModification": "Target: {task} as level {level}",
+      "Shift": {
+        "Accuracy": "Accuracy power shift: eased by {count}.",
+        "Dexterity": "Dexterity power shift: eased by {count}.",
+        "Intelligence": "Intelligence power shift: eased by {count}.",
+        "Resilience": "Resilience power shift: eased by {count}.",
+        "Strength": "Strength power shift: eased by {count}.",
+        "StrengthDamage": "Strength power shift: +{damage} damage (melee or thrown).",
+        "PowerDamage": "Power power shift: +{damage} damage to this ability.",
+        "SingleAttack": "Single Attack power shift: eased by {count}, +{damage} damage.",
+        "Savant": "Savant power shift: eased by {count}."
+      }
     },
     "RuleSource": {
       "Light": "Light weapon",
@@ -1012,7 +1042,10 @@
       "Desperate": "Desperate action: one reroll this round costs no XP (GM gives it back).",
       "Rerolled": "Rerolled for 1 XP by {name}: {die}",
       "Initiative": "Initiative",
-      "InitiativeFormula": "Initiative {formula}"
+      "InitiativeFormula": "Initiative {formula}",
+      "Push": "Push yourself (take a moderate wound)",
+      "PushHint": "Superheroics: two free levels of Effort for a moderate wound, within this Pool's Effort limit.",
+      "PushMajor": "Superheroics: two free levels of Effort. Your moderate wounds are full, so the wound becomes major."
     },
     "Initiative": {
       "WoundsNotCounted": "Wounds not counted in initiative: {names}",
@@ -1095,7 +1128,8 @@
       "alreadyAnswered": "This character has already answered.",
       "taskCardMissing": "The task card of {name} was deleted. Reset the row to ask again.",
       "noShield": "Your character has no equipped, unbroken shield.",
-      "vehicleNoPart": "{name} has no part that can take this damage."
+      "vehicleNoPart": "{name} has no part that can take this damage.",
+      "pushLimit": "Pushing can't take the task past this Pool's Effort limit."
     },
     "Notify": {
       "Dead": "{name} has taken their last major wound.",
@@ -1292,7 +1326,10 @@
       "Lost": "Points lost, no room in the Pools: {points}",
       "Distribute": "Distribute",
       "Left": "Points left to distribute: {points}",
-      "Apply": "Apply"
+      "Apply": "Apply",
+      "Superheroics": "Superheroics: {pool} +{restored}.",
+      "SuperheroicsLost": "Superheroics: {pool} +{restored} ({lost} lost, the Pool is full).",
+      "SuperheroicsPending": "Superheroics: +{points} to {pool}, with the recovery."
     },
     "Card": {
       "XPSpent": "Spent {xp} XP: lucky shot.",
@@ -1323,7 +1360,8 @@
         "Spend": "Spend {amount} {pool}",
         "CostOf": "Cost: {amount} {pool}",
         "Spent": "Spent.",
-        "CostFree": "A 20: the action is free, so its cost ({cost}) is not spent."
+        "CostFree": "A 20: the action is free, so its cost ({cost}) is not spent.",
+        "PushWound": "Take the push wound (moderate)"
       },
       "ApplyDamage": "Apply {damage} damage",
       "ApplyDamageShort": "Apply",
@@ -1343,7 +1381,8 @@
       "Level": "Level {level}",
       "CostsAction": "Costs your action",
       "DamagePart": "Damage to {name}",
-      "DamagePartLabel": "Part hit"
+      "DamagePartLabel": "Part hit",
+      "Pushed": "Pushed: moderate wound taken."
     },
     "Undo": {
       "Button": "Undo",
@@ -1466,7 +1505,8 @@
       "Picked": "{count}/{needed} chosen",
       "NoAbilities": "This focus has no abilities for your tier yet.",
       "Apply": "Apply",
-      "Pool": "+{points} to the Pool"
+      "Pool": "+{points} to the Pool",
+      "SuperheroicsPool": "Superheroics Pool"
     },
     "Progress": {
       "XPSpent": "−{xp} XP ({total} left)",
@@ -1948,6 +1988,72 @@
       "ReallyImpossible": {
         "Name": "Really Impossible Tasks",
         "Hint": "Difficulties and NPC levels go up to 15 instead of 10, for superheroic games."
+      }
+    },
+    "PowerShift": {
+      "Accuracy": {
+        "Name": "Accuracy",
+        "Hint": "Eases every attack roll by one step per shift."
+      },
+      "Dexterity": {
+        "Name": "Dexterity",
+        "Hint": "Eases dodging, Speed defense, movement, acrobatics and initiative by one step per shift."
+      },
+      "Flight": {
+        "Name": "Flight",
+        "Hint": "Special: lets you fly. Not a task row; play it by hand."
+      },
+      "Healing": {
+        "Name": "Healing",
+        "Hint": "Special: one extra one-action recovery each day. Untick the used box on the sheet by hand."
+      },
+      "IncreasedRange": {
+        "Name": "Increased Range",
+        "Hint": "Special: one ability reaches one range category farther. Play it by hand."
+      },
+      "Intelligence": {
+        "Name": "Intelligence",
+        "Hint": "Eases Intellect defense and knowledge, science and crafting tasks by one step per shift."
+      },
+      "Power": {
+        "Name": "Power",
+        "Hint": "Adds 3 damage per shift to one chosen ability (its effects too, not its attack roll)."
+      },
+      "Prodigy": {
+        "Name": "Prodigy",
+        "Hint": "Special: trades tier 1 abilities for a higher-tier focus ability, agreed with the GM. Done by hand."
+      },
+      "Resilience": {
+        "Name": "Resilience",
+        "Hint": "Eases blocking, Might defense and endurance tasks by one step per shift."
+      },
+      "Savant": {
+        "Name": "Savant",
+        "Hint": "Eases two chosen skills by one step per shift (not attacks or defenses)."
+      },
+      "SingleAttack": {
+        "Name": "Single Attack",
+        "Hint": "Eases one kind of attack by one step and adds 3 damage to it, per shift."
+      },
+      "Strength": {
+        "Name": "Strength",
+        "Hint": "Eases athletics and noncombat strength tasks by one step, and adds 3 melee or thrown damage, per shift."
+      }
+    },
+    "Superhero": {
+      "Title": "Superhero",
+      "RankPool": "Rank {rank} · Superheroics Pool:",
+      "NoPool": "None chosen",
+      "PowerShifts": "Power shifts",
+      "ShiftCount": "{count} of {expected} power shifts for this rank (the GM may change the number).",
+      "Warning": {
+        "count": "Power shifts: {count}, the rank gives {expected}.",
+        "category": "More than 3 power shifts in {category}."
+      },
+      "Target": {
+        "SingleAttack": "Single Attack: kind of attack",
+        "Savant": "Savant: skills",
+        "Power": "Power: ability"
       }
     }
   }

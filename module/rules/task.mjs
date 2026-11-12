@@ -7,21 +7,43 @@
 import { CYPHER } from "../config.mjs";
 
 /**
- * Target number for a task difficulty.
- * @param {number} difficulty
- * @returns {number}
+ * @typedef {object} TaskLimits
+ * The limits a roll is made under (see `currentLimits` in settings.mjs): really impossible tasks raise the
+ * maximum difficulty to 15, Superheroics raises the Effort ceiling for its Pool. Missing values read
+ * `CYPHER.limits`.
+ * @property {number} [maxDifficulty]
+ * @property {number} [maxEffort]
  */
-export function targetNumber(difficulty) {
-  return clampDifficulty(difficulty) * 3;
+
+/**
+ * @param {TaskLimits} [limits]
+ * @returns {{maxDifficulty: number, maxEffort: number}}
+ */
+function limitsOf(limits = {}) {
+  return {
+    maxDifficulty: limits.maxDifficulty ?? CYPHER.limits.maxDifficulty,
+    maxEffort: limits.maxEffort ?? CYPHER.limits.maxEffort
+  };
 }
 
 /**
- * Clamp a difficulty to the 0–10 range.
+ * Target number for a task difficulty.
  * @param {number} difficulty
+ * @param {TaskLimits} [limits]
  * @returns {number}
  */
-export function clampDifficulty(difficulty) {
-  return clamp(Math.trunc(difficulty), 0, CYPHER.limits.maxDifficulty);
+export function targetNumber(difficulty, limits) {
+  return clampDifficulty(difficulty, limits) * 3;
+}
+
+/**
+ * Clamp a difficulty to the 0–10 range (0–15 with really impossible tasks).
+ * @param {number} difficulty
+ * @param {TaskLimits} [limits]
+ * @returns {number}
+ */
+export function clampDifficulty(difficulty, limits) {
+  return clamp(Math.trunc(difficulty), 0, limitsOf(limits).maxDifficulty);
 }
 
 /**
@@ -53,17 +75,23 @@ export function applyEdge(baseCost, edge) {
 
 /**
  * Check a choice of Effort against the character's Effort score.
- * Free levels cost nothing and don't count toward the score, but no task takes more than 6 levels.
- * @param {EffortChoice} effort
- * @param {number} score   The character's Effort score.
+ * Free levels cost nothing and don't count toward the score, but no task takes more than 6 levels
+ * (`limits.maxEffort`; Superheroics lifts it for its Pool). A Superheroics push (`push`, p. 130) adds
+ * free levels, as long as the task's levels stay within the Pool's Effort limit (`score`).
+ * @param {EffortChoice & {push?: number}} effort
+ * @param {number} score   The character's Effort score (Effort + rank for the Superheroics Pool).
+ * @param {TaskLimits} [limits]
  * @returns {{levels: number, paid: number, free: number, valid: boolean, reason: string|null}}
  */
-export function validateEffort({ ease = 0, damage = 0, free = 0 } = {}, score) {
+export function validateEffort({ ease = 0, damage = 0, free = 0, push = 0 } = {}, score, limits) {
   const levels = Math.max(ease, 0) + Math.max(damage, 0);
-  const freeLevels = Math.min(Math.max(free, 0), levels);
+  const pushed = Math.max(push, 0);
+  const freeLevels = Math.min(Math.max(free, 0) + pushed, levels);
   const paid = levels - freeLevels;
   let reason = null;
-  if (levels > CYPHER.limits.maxEffort) reason = "maxEffort";
+  if (levels > limitsOf(limits).maxEffort) reason = "maxEffort";
+  // INT-30: with a push, every level of the task counts against the Pool's Effort limit.
+  else if (pushed > 0 && levels > score) reason = "pushLimit";
   else if (paid > score) reason = "effortScore";
   return { levels, paid, free: freeLevels, valid: !reason, reason };
 }
@@ -86,9 +114,12 @@ export function validateEffort({ ease = 0, damage = 0, free = 0 } = {}, score) {
  * @param {TaskInput} input
  * @returns {{base: number|null, steps: number, difficulty: number|null, target: number|null, routine: boolean, impossible: boolean}}
  */
-export function resolveTask({ difficulty, skill = 0, assets = 0, effort = {}, ease = 0, hinder = 0 }) {
-  const { limits } = CYPHER;
-  const base = difficulty === null ? null : clampDifficulty(difficulty);
+export function resolveTask(
+  { difficulty, skill = 0, assets = 0, effort = {}, ease = 0, hinder = 0 },
+  taskLimits
+) {
+  const limits = { ...CYPHER.limits, ...limitsOf(taskLimits) };
+  const base = difficulty === null ? null : clampDifficulty(difficulty, limits);
   const effortSteps = clamp(effort.ease ?? 0, 0, limits.maxEffort);
   const steps =
     clamp(skill, -1, limits.maxSkillSteps) +
@@ -98,8 +129,8 @@ export function resolveTask({ difficulty, skill = 0, assets = 0, effort = {}, ea
     Math.max(hinder, 0);
   if (base === null)
     return { base, steps, difficulty: null, target: null, routine: false, impossible: false };
-  const final = clampDifficulty(base - steps);
-  const target = targetNumber(final);
+  const final = clampDifficulty(base - steps, limits);
+  const target = targetNumber(final, limits);
   return { base, steps, difficulty: final, target, routine: final === 0, impossible: target > 20 };
 }
 
@@ -232,10 +263,11 @@ export function pcInitiative(die, steps = 0) {
  * Net steps an initiative roll is eased: skill, assets and Speed Effort ease it like any task,
  * and hindrances (such as wounds) count against it.
  * @param {Omit<TaskInput, "difficulty">} [input]
+ * @param {TaskLimits} [limits]
  * @returns {number}
  */
-export function initiativeSteps({ skill = 0, assets = 0, effort = {}, ease = 0, hinder = 0 } = {}) {
-  return resolveTask({ difficulty: 0, skill, assets, effort, ease, hinder }).steps;
+export function initiativeSteps({ skill = 0, assets = 0, effort = {}, ease = 0, hinder = 0 } = {}, limits) {
+  return resolveTask({ difficulty: 0, skill, assets, effort, ease, hinder }, limits).steps;
 }
 
 /**
@@ -261,10 +293,11 @@ export function woundedInitiative(entries) {
 /**
  * NPC initiative: their target number.
  * @param {number} level
+ * @param {TaskLimits} [limits]
  * @returns {number}
  */
-export function npcInitiative(level) {
-  return targetNumber(level);
+export function npcInitiative(level, limits) {
+  return targetNumber(level, limits);
 }
 
 /**

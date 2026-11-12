@@ -18,6 +18,61 @@
     </ul>
   {{/if}}
 
+  {{#if superhero}}
+    <section class="superhero-panel">
+      <h4 class="cy-heading">{{localize "CYPHER.Superhero.Title"}}</h4>
+      {{#if locked}}
+        <p class="superhero-summary">
+          {{localize "CYPHER.Superhero.RankPool" rank=superhero.rank}}
+          {{#if superhero.pool}}<strong class="stat-{{superhero.pool}}">{{localize superhero.poolLabel}}</strong>{{else}}<em>{{localize "CYPHER.Superhero.NoPool"}}</em>{{/if}}
+        </p>
+      {{else}}
+        <div class="form-group">
+          <label>{{localize "CYPHER.Actor.Character.FIELDS.superhero.rank.label"}}</label>
+          <input type="number" name="system.superhero.rank" value="{{superhero.rank}}" min="0" max="{{config.superhero.maxRank}}" step="1" />
+        </div>
+        <div class="form-group">
+          <label>{{localize "CYPHER.Choice.SuperheroicsPool"}}</label>
+          <select name="system.superhero.pool">
+            {{selectOptions superhero.poolOptions selected=superhero.pool blank=(localize "CYPHER.Superhero.NoPool")}}
+          </select>
+        </div>
+      {{/if}}
+      <ul class="plain power-shift-list">
+        {{#each superhero.rows as |row|}}
+          <li class="power-shift{{#if row.special}} special{{/if}}">
+            <span class="name" data-tooltip="{{localize row.hint}}">{{localize row.label}}</span>
+            {{#if @root.locked}}
+              <strong>{{row.value}}</strong>
+              {{#if row.target}}<small>{{row.target}}</small>{{/if}}
+              {{#if row.special}}<small class="hint">{{localize row.hint}}</small>{{/if}}
+            {{else}}
+              <input type="number" name="system.superhero.shifts.{{row.key}}" value="{{row.value}}" min="0" max="9" step="1" />
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+      {{#unless locked}}
+        <div class="form-group">
+          <label>{{localize "CYPHER.Superhero.Target.SingleAttack"}}</label>
+          <input type="text" name="system.superhero.targets.singleAttack" value="{{superhero.targets.singleAttack}}" />
+        </div>
+        <div class="form-group">
+          <label>{{localize "CYPHER.Superhero.Target.Savant"}}</label>
+          <div class="form-fields">
+            <input type="text" name="system.superhero.targets.savant" value="{{lookup superhero.targets.savant 0}}" />
+            <input type="text" name="system.superhero.targets.savant" value="{{lookup superhero.targets.savant 1}}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>{{localize "CYPHER.Superhero.Target.Power"}}</label>
+          <input type="text" name="system.superhero.targets.power" value="{{superhero.targets.power}}" />
+        </div>
+      {{/unless}}
+      {{#each superhero.warnings as |warning|}}<p class="warning">{{warning}}</p>{{/each}}
+    </section>
+  {{/if}}
+
   <ul class="item-list ability-list">
     {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
       label="CYPHER.Sheet.Abilities"

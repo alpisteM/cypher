@@ -506,6 +506,11 @@ describe("readPoolChoices", () => {
       { points: 3, stats: ["speed"] }
     ]);
   });
+  it("keeps the Superheroics mark of a ticked row", () => {
+    expect(readPoolChoices({ 0: { points: 4, stats: ["speed"], superheroics: true } }, before)).toEqual([
+      { points: 4, stats: ["speed"], superheroics: true }
+    ]);
+  });
   it("keeps points at 1 or more", () => {
     expect(readPoolChoices({ 0: { points: "0", stats: ["speed"] } }, before)[0].points).toBe(1);
   });

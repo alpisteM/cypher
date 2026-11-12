@@ -71,6 +71,22 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
           Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, integer(0)]))
         )
       }),
+      // Superhero genre (p. 126–130): rank 0 is not a superhero. Written when a type with a rank is
+      // applied or removed, and editable in Edit mode.
+      superhero: new SchemaField({
+        rank: integer(0, { max: CYPHER.superhero.maxRank }),
+        pool: new StringField({ required: true, blank: true, choices: CYPHER.stats }),
+        shifts: new SchemaField(
+          Object.fromEntries(Object.keys(CYPHER.powerShifts).map(key => [key, integer(0, { max: 9 })]))
+        ),
+        targets: new SchemaField({
+          singleAttack: new StringField({ required: true, blank: true }),
+          savant: new ArrayField(new StringField({ required: true, blank: true }), {
+            initial: ["", ""]
+          }),
+          power: new StringField({ required: true, blank: true })
+        })
+      }),
       // Free text: the unit depends on the genre and on whether the GM uses exact currency at all.
       currency: new StringField({ required: true, blank: true }),
       showCurrency: new BooleanField(),

@@ -66,7 +66,8 @@ import {
   applySentenceItem,
   removeSentenceItem
 } from "./sentence.mjs";
-import { SYSTEM_ID, automation, getSetting, horrorRange } from "../settings.mjs";
+import { SYSTEM_ID, automation, currentLimits, getSetting, horrorRange } from "../settings.mjs";
+import { canPush, shiftRules, superheroicsRecovery } from "../rules/superhero.mjs";
 
 /** Characters advancing a tier right now, so two clicks can't advance twice. */
 const ADVANCING = new Set();
@@ -224,7 +225,11 @@ export default class CypherActor extends Actor {
       ...options,
       effort: { ease: 0, damage: 0, free: 0, ...options.effort }
     };
-    config.rules ??= this.rulesFor({ stat: config.stat, defense: config.defense });
+    config.rules ??= this.rulesFor({
+      stat: config.stat,
+      defense: config.defense,
+      context: config.context ?? { kind: "stat", stat: config.stat }
+    });
     if (!options.isDefense) config.rules = [...config.rules, ...this.#targetModificationRules(config)];
     if (options.dialog !== false) {
       config = await TaskDialog.prompt(this, config);
@@ -234,7 +239,12 @@ export default class CypherActor extends Actor {
 
     const pool = this.system.pools[config.stat];
     if (!pool) throw new Error(`Unknown stat: ${config.stat}`);
-    const effort = validateEffort(config.effort, this.system.effort);
+    // Really impossible tasks and Superheroics (spec §6.7): the limits of this roll, read now.
+    const limits = currentLimits(this, config.stat);
+    // A push (p. 130) gives two free levels on the Superheroics Pool only, and only when Effort is applied.
+    const push =
+      config.push && canPush(this.system.superhero, config.stat) ? CONFIG.CYPHER.superhero.pushLevels : 0;
+    const effort = validateEffort({ ...config.effort, push }, limits.effort, limits);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
     // Spend from Pool unchecked: nothing is subtracted, the card offers to spend it, and the GM may allow
@@ -251,26 +261,32 @@ export default class CypherActor extends Actor {
     const spent = spendXP(this.system.xp, applied.xp);
     if (!spent.ok) return this.#warn(`CYPHER.Warning.${spent.reason}`);
     if (applied.xp) await this.update({ "system.xp": spent.xp });
-    const resolved = resolveTask({
-      ...config,
-      // A ticked target modification sets the difficulty (the NPC acts as that level for this task).
-      difficulty: applied.difficulty ?? config.difficulty,
-      skill: skill?.system.steps ?? 0,
-      assets: config.assets + applied.assets,
-      ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder
-    });
+    const resolved = resolveTask(
+      {
+        ...config,
+        // A ticked target modification sets the difficulty (the NPC acts as that level for this task).
+        difficulty: applied.difficulty ?? config.difficulty,
+        skill: skill?.system.steps ?? 0,
+        assets: config.assets + applied.assets,
+        ease: config.ease + applied.ease,
+        hinder: config.hinder + applied.hinder
+      },
+      limits
+    );
+    // Damage rows (power shifts) add to the damage like Effort on damage.
     const damage =
       config.damage === null
         ? null
-        : config.damage + config.effort.damage * effortDamagePerLevel(applied.area);
+        : config.damage + config.effort.damage * effortDamagePerLevel(applied.area) + applied.damage;
+    // INT-30: the push costs its wound whenever Effort is applied with it.
+    const pushed = push > 0 && effort.levels > 0;
 
     const task = {
       stat: config.stat,
       label: config.label,
       skill: skill?.name ?? null,
       ...resolved,
-      effort: config.effort,
+      effort: { ...config.effort, free: effort.free },
       // What the player chose, for the card; the sums above are all the rules need.
       choices: {
         skillLevel: skill?.system.level ?? null,
@@ -282,13 +298,14 @@ export default class CypherActor extends Actor {
           activeRules(config.rules, config.stat).find(rule => rule.key === "wounds")?.hinder ?? 0,
         rules: activeRules(config.rules, config.stat)
           .filter(rule => rule.key !== "wounds")
-          .map(({ reason, data, source, ease, hinder, assets }) => ({
+          .map(({ reason, data, source, ease, hinder, assets, damage }) => ({
             reason,
             data,
             source,
             ease,
             hinder,
-            assets
+            assets,
+            damage: damage ?? 0
           })),
         // Detected rows left unticked (Pre-check rule rows off), for the card's "Not ticked" line.
         unticked: untickedRules(config.rules, config.stat)
@@ -314,9 +331,13 @@ export default class CypherActor extends Actor {
       // (p. 291), so they never qualify. Read from the options, not from what the dialog returns.
       desperate: getSetting("desperateActions") && !options.isDefense && desperateAction(this.system.wounds),
       // Horror Mode (INT-28): the range in force now; the card and any reroll read the die against it.
-      horrorRange: horrorRange()
+      horrorRange: horrorRange(),
+      // Superheroics push (p. 130): its moderate wound is a cost, taken with the Pool points (INT-29: a 20
+      // never removes it). With the cost left on the card, it waits for the card's button.
+      ...(pushed ? { push: true, pushPending: !spend } : {})
     };
     const speaker = ChatMessage.implementation.getSpeaker({ actor: this });
+    if (pushed && spend) await this.takePushWound();
     if (resolved.routine) return this.#routineTask({ ...task, routine: true }, speaker);
 
     const roll = new TaskRoll("1d20", {}, { task });
@@ -346,9 +367,11 @@ export default class CypherActor extends Actor {
    * @param {"block"|"dodge"|null} [options.defense]
    * @param {boolean} [options.area]  Whether the defense is against an area attack.
    * @param {string} [options.defenseStat]  The stat of any defense, for the rows every defense can use.
+   * @param {import("../rules/superhero.mjs").RollContext} [options.context]  What the roll is, for the
+   *   power shift rows (spec §6.3); every entry point passes one.
    * @returns {import("../rules/attack.mjs").TaskRule[]}
    */
-  rulesFor({ weapon, defense, area, defenseStat } = {}) {
+  rulesFor({ weapon, defense, area, defenseStat, context } = {}) {
     // NPCs have no proficiencies: no suggested rows for them.
     const proficiencies = this.system.proficiencies;
     if (!proficiencies) return [];
@@ -373,6 +396,7 @@ export default class CypherActor extends Actor {
     if (armorRule) rules.push(armorRule);
     const wounds = woundRule(this.system.hindrance);
     if (wounds) rules.push(wounds);
+    if (context) rules.push(...shiftRules(this.system.superhero, context));
     // With the Pre-check rule rows automation off the detected rows arrive unticked; the player ticks what applies.
     return presetRules(rules, automation("ruleRows"));
   }
@@ -506,7 +530,7 @@ export default class CypherActor extends Actor {
       effort: { ease: 0, free: 0 },
       spend: automation("spendCosts"),
       // Initiative is a Speed task, so armor not freely used hinders it too (INT-18).
-      rules: this.rulesFor({ stat: "speed" })
+      rules: this.rulesFor({ stat: "speed", context: { kind: "initiative", stat: "speed" } })
     };
     if (dialog) {
       config = await TaskDialog.prompt(this, {
@@ -517,7 +541,8 @@ export default class CypherActor extends Actor {
       if (!config) return null;
     }
     const pool = this.system.pools.speed;
-    const effort = validateEffort({ ...config.effort, damage: 0 }, this.system.effort);
+    const limits = currentLimits(this, "speed");
+    const effort = validateEffort({ ...config.effort, damage: 0 }, limits.effort, limits);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
     const plan = spendPlan({ cost, value: pool.value, spend: config.spend !== false });
@@ -527,13 +552,16 @@ export default class CypherActor extends Actor {
     // Spend from Pool unchecked: a card shows the Effort's cost with a button to spend it.
     else if (plan.pending) await this.#postCost("speed", cost, game.i18n.localize("CYPHER.Task.Initiative"));
     const applied = applyRules(config.rules, "speed");
-    const steps = initiativeSteps({
-      ...config,
-      skill: this.items.get(config.skill)?.system.steps ?? 0,
-      assets: config.assets + applied.assets,
-      ease: config.ease + applied.ease,
-      hinder: config.hinder + applied.hinder
-    });
+    const steps = initiativeSteps(
+      {
+        ...config,
+        skill: this.items.get(config.skill)?.system.steps ?? 0,
+        assets: config.assets + applied.assets,
+        ease: config.ease + applied.ease,
+        hinder: config.hinder + applied.hinder
+      },
+      limits
+    );
     return initiativeFormula(steps);
   }
 
@@ -600,7 +628,12 @@ export default class CypherActor extends Actor {
             ),
       skill: defenseSkill(this.itemTypes.skill, isStat ? stat : defense)?.id ?? null,
       defense: isStat ? null : defense,
-      rules: this.rulesFor({ defense: isStat ? null : defense, area, defenseStat }),
+      rules: this.rulesFor({
+        defense: isStat ? null : defense,
+        area,
+        defenseStat,
+        context: { kind: "defense", stat: defenseStat, defense: isStat ? null : defense }
+      }),
       ...task,
       isDefense: true
     });
@@ -1021,6 +1054,14 @@ export default class CypherActor extends Actor {
   }
 
   /**
+   * Take the moderate wound of a Superheroics push (p. 130), rolling over like any wound.
+   * @returns {Promise<this>}
+   */
+  async takePushWound() {
+    return this.takeWound("moderate");
+  }
+
+  /**
    * Remove wounds of a severity.
    * @param {string} severity
    * @param {number} [count=1]
@@ -1127,7 +1168,9 @@ export default class CypherActor extends Actor {
     // Apply recovery results off: the recovery is used now, the points and wounds wait for the card's
     // Apply recovery button, which works them out against the character then.
     const apply = automation("recoveryResults");
-    const placed = placeRecovery(pools, points, allocation);
+    // Superheroics (p. 130): rank points only into its Pool, placed before the roll's points.
+    const superheroics = superheroicsRecovery(pools, this.system.superhero);
+    const placed = placeRecovery(superheroics?.pools ?? pools, points, allocation);
 
     // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
     let majorSuccess = false;
@@ -1166,7 +1209,13 @@ export default class CypherActor extends Actor {
         majorSuccess,
         majorTried,
         choice: choice ?? null,
-        allocation: allocation ?? null
+        allocation: allocation ?? null,
+        superheroics: superheroics && {
+          stat: superheroics.stat,
+          points: superheroics.points,
+          restored: 0,
+          lost: 0
+        }
       };
       await ChatMessage.implementation.create({
         speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
@@ -1197,7 +1246,13 @@ export default class CypherActor extends Actor {
       removed,
       majorSuccess,
       majorTried,
-      rerolls: []
+      rerolls: [],
+      superheroics: superheroics && {
+        stat: superheroics.stat,
+        points: superheroics.points,
+        restored: superheroics.restored,
+        lost: superheroics.lost
+      }
     };
     const message = await ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
@@ -1218,7 +1273,19 @@ export default class CypherActor extends Actor {
    * @returns {Promise<{pending: number, lost: number, restored: Record<string, number>, removed: Record<string, number>}>}
    */
   async applyRecoveryCard(card) {
-    const placed = placeRecovery(this.system.pools, card.points, card.allocation ?? undefined);
+    // The Superheroics bonus is worked out against the Pools now, like the rest.
+    const bonus = card.superheroics
+      ? superheroicsRecovery(this.system.pools, {
+          ...this.system.superhero,
+          pool: card.superheroics.stat,
+          rank: card.superheroics.points
+        })
+      : null;
+    const placed = placeRecovery(
+      bonus?.pools ?? this.system.pools,
+      card.points,
+      card.allocation ?? undefined
+    );
     const wounds = restWounds(card.key, this.system.wounds, {
       choice: card.choice ?? undefined,
       majorSuccess: !!card.majorSuccess
@@ -1232,7 +1299,13 @@ export default class CypherActor extends Actor {
       ),
       ...this.#woundUpdate(wounds)
     });
-    return { pending: placed.pending, lost: placed.lost, restored: placed.restored, removed };
+    return {
+      pending: placed.pending,
+      lost: placed.lost,
+      restored: placed.restored,
+      removed,
+      ...(bonus ? { superheroics: { ...card.superheroics, restored: bonus.restored, lost: bonus.lost } } : {})
+    };
   }
 
   /**

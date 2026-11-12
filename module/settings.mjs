@@ -6,6 +6,7 @@ import { labelChoices } from "./data/fields.mjs";
 import { AUTOMATION_KEYS, AUTOMATION_PRESETS, automationFlags } from "./rules/automation.mjs";
 import { migrateGenre } from "./rules/content.mjs";
 import { OPTIONAL_RULE_KEYS, addOnContent, ruleLabel, taskHorrorRange } from "./rules/rule-variants.mjs";
+import { taskLimits } from "./rules/superhero.mjs";
 
 /** Namespace for this system's settings. */
 export const SYSTEM_ID = "cypher";
@@ -197,6 +198,22 @@ export function activeAddOns() {
  */
 export function horrorRange() {
   return taskHorrorRange(game.settings.get(SYSTEM_ID, "horror"), game.settings.get(SYSTEM_ID, "horrorRange"));
+}
+
+/**
+ * The limits a roll is made under now (spec §6.7): the maximum difficulty and NPC level (15 with really
+ * impossible tasks) and, for a character's Superheroics Pool, Effort + rank. `CYPHER` itself never changes.
+ * @param {Actor|null} [actor]  The character rolling; none for the world's limits only.
+ * @param {string} [stat]       The Pool the task uses.
+ * @returns {{maxDifficulty: number, maxEffort: number, effort: number, superheroics: boolean}}
+ */
+export function currentLimits(actor = null, stat = "") {
+  return taskLimits({
+    reallyImpossible: game.settings.get(SYSTEM_ID, "reallyImpossible") === true,
+    effort: actor?.system.effort ?? 0,
+    superhero: actor?.system.superhero,
+    stat
+  });
 }
 
 /**

@@ -215,19 +215,32 @@ export default class CypherItem extends Item {
   #taskDefaults() {
     const { system } = this;
     switch (this.type) {
-      case "skill":
-        return { stat: system.stat || "might", skill: this.id };
-      case "ability":
-        return { stat: system.cost.pools.first() ?? "might", abilityCost: system.cost.value };
+      case "skill": {
+        const stat = system.stat || "might";
+        return { stat, skill: this.id, context: { kind: "skill", stat, skillName: this.name } };
+      }
+      case "ability": {
+        const stat = system.cost.pools.first() ?? "might";
+        return {
+          stat,
+          abilityCost: system.cost.value,
+          context: { kind: "ability", stat, itemName: this.name }
+        };
+      }
       case "weapon": {
         // Melee attacks can use Might or Speed (the dialog's stat selector lets the player switch);
         // ranged attacks are almost always Speed.
-        const stat = system.range === "immediate" ? "might" : "speed";
+        const melee = system.range === "immediate";
+        const stat = melee ? "might" : "speed";
         return {
           stat,
           attack: true,
           damage: system.effectiveDamage,
-          rules: this.actor.rulesFor({ stat, weapon: this })
+          rules: this.actor.rulesFor({
+            stat,
+            weapon: this,
+            context: { kind: "attack", stat, melee, itemName: this.name }
+          })
         };
       }
       default:

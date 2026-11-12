@@ -1,5 +1,6 @@
 import { createRequest } from "../roll-request-card.mjs";
 import { requestDifficulty, rollRequestWho, validateRequest } from "../rules/roll-request.mjs";
+import { currentLimits } from "../settings.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -78,14 +79,19 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     const preset = this.#preset;
     this.#preset = null;
     context.preset = preset;
+    // Up to 15 with really impossible tasks (p. 137).
+    const { maxDifficulty } = currentLimits();
     const difficulty =
-      preset?.difficulty ?? requestDifficulty(this.#target ? target.system.level : undefined);
+      preset?.difficulty ??
+      requestDifficulty(this.#target ? target.system.level : undefined, { maxDifficulty });
     const t = key => game.i18n.localize(key);
-    context.difficulties = Object.entries(CYPHER.difficulties).map(([level, label]) => ({
-      level,
-      label: t(label),
-      checked: Number(level) === difficulty
-    }));
+    context.difficulties = Object.entries(CYPHER.difficulties)
+      .filter(([level]) => Number(level) <= maxDifficulty)
+      .map(([level, label]) => ({
+        level,
+        label: t(label),
+        checked: Number(level) === difficulty
+      }));
     const stats = Object.entries(CYPHER.stats).map(([key, label]) => ({ key, label: t(label) }));
     context.stats = stats.map(stat => ({ ...stat, checked: stat.key === "might" }));
     context.poolStats = context.stats;

@@ -110,6 +110,7 @@ it("requestDifficulty takes a level, clamped, or 3", () => {
   expect(requestDifficulty(5)).toBe(5);
   expect(requestDifficulty(14)).toBe(10);
   expect(requestDifficulty(0)).toBe(0);
+  expect(requestDifficulty(14, { maxDifficulty: 15 })).toBe(14);
   expect(requestDifficulty()).toBe(3);
   expect(requestDifficulty("x")).toBe(3);
 });

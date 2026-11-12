@@ -1531,9 +1531,33 @@ const ACTIONS = {
         if (cost.amount > pool.value) throw new Error("CYPHER.Warning.notEnoughPoints");
         await actor.update({ [`system.pools.${cost.stat}.value`]: pool.value - cost.amount });
         const card = message.getFlag(SYSTEM_ID, "cost");
-        if (!card) return patchTask(message, { costPending: false });
+        if (!card) {
+          // A push wound waiting on the card is a cost too: spending takes it (p. 130).
+          const pushed = messageTask(message)?.task.pushPending;
+          if (pushed) await actor.takePushWound();
+          return patchTask(message, { costPending: false, ...(pushed ? { pushPending: false } : {}) });
+        }
         const spent = { ...card, pending: false };
         await message.update({ content: await renderCostCard(spent), [`flags.${SYSTEM_ID}.cost`]: spent });
+      })
+  },
+
+  /**
+   * Take a Superheroics push's moderate wound left on the card (costs not spent at the roll). A 20 does not
+   * remove it (INT-29).
+   */
+  pushWound: {
+    once: true,
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed: (message, user) =>
+      !!messageTask(message)?.task.pushPending && (user.isGM || owns(cardActor(message), user)),
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run: message =>
+      queueCardWrite(message, async () => {
+        if (!messageTask(message)?.task.pushPending) throw new Error("CYPHER.Warning.notAllowed");
+        await cardActor(message).takePushWound();
+        await patchTask(message, { pushPending: false });
       })
   },
 

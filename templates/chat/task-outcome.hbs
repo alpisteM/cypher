@@ -63,6 +63,12 @@
       {{localize "CYPHER.Card.Apply.Spend" amount=spendCost pool=(localize stat)}}
     </button>
   {{/if}}
+  {{#if pushWound}}
+    <button type="button" class="cy-button" data-card-action="pushWound" data-visible="owner">
+      <i class="fa-solid fa-user-injured" inert></i>
+      {{localize "CYPHER.Card.Apply.PushWound"}}
+    </button>
+  {{/if}}
   {{#if healButton}}
     <button type="button" class="cy-button" data-card-action="healTreatment" data-visible="owner">
       <i class="fa-solid fa-kit-medical" inert></i>
@@ -71,6 +77,7 @@
   {{/if}}
   {{#if treatedLine}}<p class="hint">{{treatedLine}}</p>{{/if}}
   {{#if xpLine}}<p class="hint">{{xpLine}}</p>{{/if}}
+  {{#if pushLine}}<p class="hint">{{pushLine}}</p>{{/if}}
   {{#if spentLine}}<p class="hint">{{spentLine}}</p>{{/if}}
   {{#if refundCost}}
     <button

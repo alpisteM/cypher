@@ -25,6 +25,8 @@ import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } f
  * @property {string} [profession]                      Real World profession (blank otherwise).
  * @property {string} [professionSkill]                 The skill the profession trains.
  * @property {Record<string, number>} [woundBonus]      Action Wound boxes the genre adds (p. 35).
+ * @property {{shifts: Record<string, number>, targets: object}|null} [superhero]  Power shifts and their
+ *                                                      targets, for a superhero type (p. 127).
  */
 
 /**
@@ -57,6 +59,12 @@ export async function applyCreation(actor, result) {
   }
   update["system.creation.woundBonus"] = { minor: 0, moderate: 0, major: 0, ...result.woundBonus };
   if (result.name?.trim()) update.name = result.name.trim();
+  if (result.superhero) {
+    for (const key of Object.keys(CONFIG.CYPHER.powerShifts))
+      update[`system.superhero.shifts.${key}`] = result.superhero.shifts[key] ?? 0;
+    const { singleAttack = "", savant = [], power = "" } = result.superhero.targets ?? {};
+    update["system.superhero.targets"] = { singleAttack, savant: [savant[0] ?? "", savant[1] ?? ""], power };
+  }
   // Running the wizard again replaces the extra points of the last run.
   for (const stat of Object.keys(source.pools)) {
     const pool = replaceExtraPoints(
