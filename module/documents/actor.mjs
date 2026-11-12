@@ -399,6 +399,8 @@ export default class CypherActor extends Actor {
       content: await renderRoutineCard(task),
       flags: { [SYSTEM_ID]: { task } }
     });
+    // A routine attack is a known success: Damage on hit applies it as for a rolled one.
+    await autoApplyDamage(message);
     return { routine: true, task, outcome: { success: true }, messageId: message.id };
   }
 

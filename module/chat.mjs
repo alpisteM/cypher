@@ -193,7 +193,7 @@ export function typedTargets(task) {
  */
 export async function autoApplyDamage(message) {
   const found = messageTask(message);
-  if (!found?.roll || !found.task.autoDamage) return;
+  if (!found?.task.autoDamage) return;
   const { task, outcome, die } = found;
   const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
   if (damage === null) return;
