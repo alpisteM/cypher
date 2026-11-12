@@ -353,6 +353,9 @@ export default class TaskDialog {
     costCard.querySelector(".spent").style.width = `${(Math.min(cost, pool.value) / scale) * 100}%`;
     costCard.classList.toggle("invalid", !effort.valid || cost > pool.value);
     costCard.dataset.stat = config.stat;
+    // Nothing to spend: no Spend from Pool box.
+    const spendBox = costCard.querySelector(".cypher-task-spend");
+    if (spendBox) spendBox.style.display = cost > 0 ? "" : "none";
   }
 
   /**

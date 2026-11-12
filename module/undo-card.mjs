@@ -3,7 +3,15 @@
  * `flags.cypher.undo`, drawn as a past-tense line with an Undo button for the affected actor's owners
  * and the GM. Undo is used once.
  */
-import { owns, queueCardWrite, registerCardActions, runAction } from "./chat.mjs";
+import {
+  messageTask,
+  owns,
+  patchTask,
+  queueCardWrite,
+  registerCardActions,
+  renderAttackCard,
+  runAction
+} from "./chat.mjs";
 import { openUndo } from "./rules/automation.mjs";
 import { getResult, resultKey } from "./rules/defense-card.mjs";
 import { SYSTEM_ID } from "./settings.mjs";
@@ -36,14 +44,36 @@ export function addUndo(message, entry) {
 }
 
 /**
- * The row of a result card that holds the same hit, if the entry has one.
+ * Change an entry's line data, when the write it undoes grew (the Apply damage button added a reroll's
+ * extra damage to a target hit on its own). Same callers and queue as `addUndo`.
+ * @param {ChatMessage} message
+ * @param {string} id
+ * @param {object} data
+ * @returns {Promise<void>}
+ */
+export function updateUndoLine(message, id, data) {
+  return queueCardWrite(message, async () => {
+    const entries = message.getFlag(SYSTEM_ID, FLAG) ?? [];
+    await message.update({
+      [`flags.${SYSTEM_ID}.${FLAG}`]: entries.map(e =>
+        e.id === id ? { ...e, line: { ...e.line, data } } : e
+      )
+    });
+  });
+}
+
+/**
+ * The row of a result card that holds the same hit, if the entry has one and it is still that row.
  * @param {ChatMessage} message
  * @param {import("./rules/automation.mjs").UndoEntry} entry
  * @returns {object|null}
  */
 function entryRow(message, entry) {
   if (!entry.row) return null;
-  return getResult(message.getFlag(SYSTEM_ID, entry.row)?.results, entry.actor) ?? null;
+  const row = getResult(message.getFlag(SYSTEM_ID, entry.row)?.results, entry.actor) ?? null;
+  // The row was reset and answered again: it holds another hit, which this entry must not touch.
+  if (row && entry.rowId && row.rowId !== entry.rowId) return null;
+  return row;
 }
 
 /**
@@ -124,17 +154,37 @@ const ACTIONS = {
         if (!actor) throw new Error("CYPHER.Warning.notAllowed");
         let clean = true;
         if (entry.kind === "hit") clean = await actor.restoreHit(entry.hit, entry.stat);
-        else await actor.update(entry.fields);
+        else {
+          await actor.update(entry.fields);
+          // Damage on hit undone: the target is no longer hit, so Apply damage offers it again.
+          const task = messageTask(message)?.task;
+          if (entry.target && task?.damageAppliedTo?.includes(entry.target)) {
+            await patchTask(message, {
+              damageAppliedTo: task.damageAppliedTo.filter(uuid => uuid !== entry.target)
+            });
+          }
+        }
         const update = {
           [`flags.${SYSTEM_ID}.${FLAG}`]: entries.map(e => (e.id === id ? { ...e, undone: true } : e))
         };
-        // The row keeps an empty hit, so Take the attack doesn't give it back a second time.
+        // The row keeps an empty hit and says it was undone, so Take the attack doesn't give it back a
+        // second time.
         if (row) {
           const empty = {
             wounds: Object.fromEntries(Object.keys(entry.hit?.wounds ?? {}).map(s => [s, 0])),
             pool: 0
           };
-          update[`flags.${SYSTEM_ID}.${entry.row}.results.${resultKey(entry.actor)}.hit`] = empty;
+          const key = resultKey(entry.actor);
+          update[`flags.${SYSTEM_ID}.${entry.row}.results.${key}.hit`] = empty;
+          update[`flags.${SYSTEM_ID}.${entry.row}.results.${key}.undone`] = true;
+          if (entry.row === "npcAttack") {
+            const card = message.getFlag(SYSTEM_ID, "npcAttack");
+            const changed = { ...row, hit: empty, undone: true };
+            update.content = await renderAttackCard({
+              ...card,
+              results: { ...card.results, [key]: changed }
+            });
+          }
         }
         await message.update(update);
         return { clean, shield: !!entry.shield, name: actor.name };

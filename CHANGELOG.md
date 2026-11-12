@@ -7,7 +7,13 @@
 - Automation levels: the Automation menu picks **Assisted** (the default) or **Automated** and shows **Custom** when the groups match neither; Turn all on / off are gone. Assisted applies your own clicks to your own sheet and leaves die results on card buttons; Automated turns every group on. Any value can still be edited by hand and no button is required.
 - The task dialog has a **Spend from Pool** box beside the cost; a cost spent at the roll shows on the card with **Refund**, used once.
 - Automation groups **Apply damage on a hit** (a character's successful attack damages targeted NPCs and objects), **Prompt for defense** (an NPC attack opens the defense choice for the targeted character's player) and **Open requested rolls** (a request naming characters opens their roll dialogs), off in Assisted.
-- **Undo** on the card for damage applied on a hit and defense results applied on their own.
+- **Undo** on the card for damage applied on a hit and defense results applied on their own, including a hazard on a visible roll request.
+
+### Fixed
+
+- After damage applied on a hit, a reroll that raises the damage says so on the card, and Apply damage adds only the difference; a target the automatic write didn't reach (or a write that failed) keeps the button.
+- Undo after the GM reset a defense row no longer clears the new row's hit; the undone row says so and can no longer be taken.
+- Several prompted defenses for one player open one after another; the Spend from Pool box is hidden when the roll costs nothing.
 
 - Hold Shift while clicking a Pool, skill, ability, weapon or defense on a character sheet, or a hotbar macro, to roll without the task dialog (no Effort, no assets). Shift+E switches the sheet in front between Play and Edit. Both keys can be changed in Configure Controls.
 - Dragging a character's usable ability, weapon, skill, cypher or artifact, or a Pool's roll button, to the hotbar makes a macro that does what the sheet click does; dropping it again reuses the macro.

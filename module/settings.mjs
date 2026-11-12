@@ -2,7 +2,7 @@ import AutomationConfig from "./applications/automation-config.mjs";
 import ContentSourcesConfig from "./applications/content-sources.mjs";
 import { CYPHER } from "./config.mjs";
 import { labelChoices } from "./data/fields.mjs";
-import { AUTOMATION_KEYS, AUTOMATION_PRESETS } from "./rules/automation.mjs";
+import { AUTOMATION_KEYS, AUTOMATION_PRESETS, automationFlags } from "./rules/automation.mjs";
 import { migrateGenre } from "./rules/content.mjs";
 
 /** Namespace for this system's settings. */
@@ -200,8 +200,9 @@ export function getSetting(key) {
  */
 export function automation(key) {
   if (!AUTOMATION_KEYS.includes(key)) throw new Error(`Unknown automation group: ${key}`);
-  // The registration's initial value is the Assisted default for a world that never stored the group.
-  return game.settings.get(SYSTEM_ID, `automation.${key}`) === true;
+  // The registration's initial value is the Assisted default for a world that never stored the group;
+  // `automationFlags` reads anything that isn't a boolean as off.
+  return automationFlags({ [key]: game.settings.get(SYSTEM_ID, `automation.${key}`) })[key];
 }
 
 /**

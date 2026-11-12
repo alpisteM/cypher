@@ -362,6 +362,7 @@ async function rollAnswer(actor, card, message, defense, shield) {
     outcome: result.outcome,
     wound: result.wound || null,
     shield: !!result.shield,
+    hit: result.hit ?? null,
     apply: result.apply ?? null
   };
 }
@@ -500,11 +501,24 @@ const ACTIONS = {
       );
     },
     local: message => message.isOwner,
-    run(message, { actor, apply, ...answer }, user) {
+    async run(message, { actor, apply, ...answer }, user) {
       // Apply defense results off: what the row's buttons apply, from the card's own hazard.
       const { hazard } = message.getFlag(SYSTEM_ID, FLAG);
       const pending = apply && hazard ? { apply: pendingApply(answer.defense, hazard, apply) } : {};
-      return writeCardResult(message, CARD, actor, { ...answer, ...pending, user: user.id });
+      await writeCardResult(message, CARD, actor, { ...answer, ...pending, user: user.id });
+      // Apply defense results on: the hazard's hit landed with no click, so the card offers to undo it,
+      // as a hidden answer does when it is revealed.
+      if (hazard && !apply && hitLanded(answer.hit)) {
+        await addUndo(message, {
+          actor,
+          kind: "hit",
+          hit: answer.hit,
+          stat: attackPoolDamage(hazard)?.stat,
+          shield: !!answer.shield,
+          line: { key: "CYPHER.Undo.Line.Hit", data: { name: fromUuidSync(actor)?.name ?? "?" } }
+        });
+      }
+      return true;
     }
   },
 

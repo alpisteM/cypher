@@ -69,14 +69,19 @@ export function resetResult(results = {}, actorUuid) {
 
 /**
  * Whether a character can take an attack that hit another (p. 308). Only a hit in full: a block that
- * reduced the wound stays by hand.
+ * reduced the wound stays by hand, and a hit given back with Undo leaves nothing to take.
  * @param {DefenseResult|null} result  The character who was hit.
  * @param {string} [takerUuid]         Who steps in, if known yet.
  * @returns {boolean}
  */
 export function canTakeAttack(result, takerUuid) {
   return (
-    !!result && !result.pending && result.outcome === "taken" && !result.takenBy && result.actor !== takerUuid
+    !!result &&
+    !result.pending &&
+    !result.undone &&
+    result.outcome === "taken" &&
+    !result.takenBy &&
+    result.actor !== takerUuid
   );
 }
 

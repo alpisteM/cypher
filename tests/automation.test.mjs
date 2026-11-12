@@ -7,11 +7,13 @@ import {
   autoDamage,
   automationFlags,
   automationLevel,
+  damageRaised,
   defenseApplication,
   defenseDone,
   hitLanded,
   openDefenseChoices,
   levelPreset,
+  manualDamageAmount,
   openUndo,
   pendingCost,
   promptUserId,
@@ -445,6 +447,40 @@ describe("applyButtonsShown", () => {
     expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "vehicle" }] })).toBe(true);
     expect(applyButtonsShown({ applied: true, choice: true, targets: [npc] })).toBe(true);
   });
+
+  it("keeps them for an NPC the automatic write didn't reach", () => {
+    const targets = [
+      { uuid: "a", type: "npc" },
+      { uuid: "b", type: "object" }
+    ];
+    expect(applyButtonsShown({ applied: true, choice: false, targets, appliedTo: ["a"] })).toBe(true);
+    expect(applyButtonsShown({ applied: true, choice: false, targets, appliedTo: ["a", "b"] })).toBe(false);
+  });
+
+  it("keeps them when a reroll raised the damage", () => {
+    expect(applyButtonsShown({ applied: true, choice: false, targets: [{ type: "npc" }], raised: 2 })).toBe(
+      true
+    );
+  });
+});
+
+describe("manualDamageAmount", () => {
+  it("deals the full damage to a target not hit on its own", () => {
+    expect(manualDamageAmount({ amount: 4, uuid: "pc", appliedTo: ["npc"], appliedAmount: 4 })).toBe(4);
+  });
+
+  it("never hits an auto-hit target twice for the same damage", () => {
+    expect(manualDamageAmount({ amount: 4, uuid: "npc", appliedTo: ["npc"], appliedAmount: 4 })).toBe(0);
+  });
+
+  it("deals only what a reroll or the effect choice added", () => {
+    expect(manualDamageAmount({ amount: 7, uuid: "npc", appliedTo: ["npc"], appliedAmount: 4 })).toBe(3);
+    expect(manualDamageAmount({ amount: 3, uuid: "npc", appliedTo: ["npc"], appliedAmount: 4 })).toBe(0);
+  });
+
+  it("leaves an auto-hit target out on a card with no applied amount", () => {
+    expect(manualDamageAmount({ amount: 7, uuid: "npc", appliedTo: ["npc"] })).toBe(0);
+  });
 });
 
 describe("promptUserId", () => {
@@ -478,5 +514,18 @@ describe("promptUserId", () => {
   it("skips a GM even when the character is assigned to them", () => {
     const users = [user("gm", { isGM: true, characterId: "pc" }), user("p")];
     expect(promptUserId({ actorId: "pc", owners: ["gm", "p"], users })).toBe("p");
+  });
+});
+
+describe("damageRaised", () => {
+  const task = { damageApplied: true, damageAppliedAmount: 4 };
+  it("is what a reroll added after the damage was applied on its own", () => {
+    expect(damageRaised({ task, damage: 6 })).toBe(2);
+  });
+  it("is 0 when the damage didn't grow, nothing was applied, or the card has no amount", () => {
+    expect(damageRaised({ task, damage: 4 })).toBe(0);
+    expect(damageRaised({ task, damage: null })).toBe(0);
+    expect(damageRaised({ task: { damageAppliedAmount: 4 }, damage: 6 })).toBe(0);
+    expect(damageRaised({ task: { damageApplied: true }, damage: 6 })).toBe(0);
   });
 });

@@ -30,6 +30,9 @@ describe("canTakeAttack", () => {
     expect(canTakeAttack({ ...taken, outcome: "reduced" }, BO)).toBe(false);
     expect(canTakeAttack({ actor: ANA, pending: true }, BO)).toBe(false);
   });
+  it("refuses a hit given back with Undo", () => {
+    expect(canTakeAttack({ ...taken, undone: true }, BO)).toBe(false);
+  });
   it("refuses an attack someone already took", () => {
     expect(canTakeAttack({ ...taken, takenBy: "Bo" }, BO)).toBe(false);
   });

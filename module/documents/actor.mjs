@@ -329,7 +329,8 @@ export default class CypherActor extends Actor {
     // The card already names the Pool, so only a label goes in the flavor.
     const message = await roll.toMessage({ speaker, flavor: config.label });
     roll.messageId = message.id;
-    await autoApplyDamage(message);
+    // Not awaited: a caller waiting on the roll doesn't wait on the GM writing the damage.
+    autoApplyDamage(message).catch(console.error);
     return roll;
   }
 
@@ -399,8 +400,8 @@ export default class CypherActor extends Actor {
       content: await renderRoutineCard(task),
       flags: { [SYSTEM_ID]: { task } }
     });
-    // A routine attack is a known success: Damage on hit applies it as for a rolled one.
-    await autoApplyDamage(message);
+    // A routine attack is a known success: Damage on hit applies it as for a rolled one (not awaited).
+    autoApplyDamage(message).catch(console.error);
     return { routine: true, task, outcome: { success: true }, messageId: message.id };
   }
 
