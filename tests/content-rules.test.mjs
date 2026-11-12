@@ -100,3 +100,10 @@ describe("migrateGenre", () => {
     expect(migrateGenre("nonsense")).toBe("standard");
   });
 });
+
+describe("fitsGenre with extra tags", () => {
+  it("accepts an item tagged with one of the extra tags", () => {
+    expect(fitsGenre(["swordsSorcery"], "spaceOpera")).toBe(false);
+    expect(fitsGenre(["swordsSorcery"], "spaceOpera", undefined, ["swordsSorcery"])).toBe(true);
+  });
+});

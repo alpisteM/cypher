@@ -839,10 +839,6 @@
       }
     },
     "Setting": {
-      "Genre": {
-        "Name": "Genre",
-        "Hint": "Sets the suggested time to treat wounds and which compendium content is offered when creating and advancing characters."
-      },
       "TokenPoolRing": {
         "Name": "Pool ring on tokens",
         "Hint": "Show each character's Might, Speed and Intellect as a ring around its token, with its worst wound and a dead overlay. The ring follows the token's Display Bars option. Off: character tokens show the core bars."
@@ -855,33 +851,9 @@
         "Name": "Scrolling text on tokens",
         "Hint": "Show a short floating text over a token when its character's Might, Speed, Intellect or wounds change, or its NPC's health changes. The text follows the token's Display Bars option. Core's Scrolling Status Text setting turns it off for everyone."
       },
-      "DesperateActions": {
-        "Name": "Desperate Actions",
-        "Hint": "Optional Action rule: a character with two moderate wounds or a major wound gets one reroll per round without spending XP. The card shows a reminder; the GM gives the XP back by hand."
-      },
-      "ActionWounds": {
-        "Name": "Action Wounds",
-        "Hint": "Optional Action rule: characters can take two more minor wounds and one more moderate wound. The character creator adds the boxes; for a character made before the change, run the creator again or edit the wound boxes by hand."
-      },
-      "ActionTreatment": {
-        "Name": "Action Wound Treatment",
-        "Hint": "Optional Action rule: treating a wound takes a Last action (minor), one minute (moderate) or ten minutes (major), whatever the genre."
-      },
-      "XPSplit": {
-        "Name": "Splitting XP",
-        "Hint": "Optional rule: how XP is split between in-play use (rerolls, player intrusions) and advancement. The sheet shows a reminder; nothing is blocked."
-      },
-      "MajorRally": {
-        "Name": "Rally Major Wounds",
-        "Hint": "Allow characters to rally a major wound by spending 10 Might, as in superheroic games."
-      },
       "CypherTable": {
         "Name": "Cypher Table",
         "Hint": "RollTable the Cyphers panel starts on; if empty, a table named by a content module. Results can link cypher items or be plain text."
-      },
-      "ShowAllGenres": {
-        "Name": "Offer Every Genre",
-        "Hint": "Let players see compendium content from every genre when creating and advancing characters, not only the world's genre."
       },
       "ContentSources": {
         "Name": "Content Sources",
@@ -1898,6 +1870,67 @@
       "DamageTitle": "Damage to {name}",
       "IgnoreArmor": "Ignore Armor",
       "Apply": "Apply"
+    },
+    "Rules": {
+      "Name": "Rules",
+      "Label": "Configure Rules",
+      "Hint": "The world's genre, optional rules and genre add-ons.",
+      "Section": {
+        "Genre": "Genre",
+        "Core": "Optional rules",
+        "AddOns": "Genre add-ons"
+      },
+      "Source": "Source: {page}.",
+      "Preset": {
+        "Title": "Rules for {genre}",
+        "Intro": "The {genre} genre suggests these rules. Nothing changes unless you apply them.",
+        "Setting": "Rule",
+        "Current": "Current",
+        "Suggested": "Suggested",
+        "Apply": "Apply",
+        "Keep": "Keep current",
+        "On": "On",
+        "Off": "Off"
+      },
+      "Magic": {
+        "Badge": "Magic",
+        "AbilityHint": "Tagged Magic: the GM may forbid it in Swords & Sorcery, and in Historical games without the Magic add-on (Character Rulebook p. 35, 82).",
+        "ItemHint": "Offered in any genre while the Magic add-on is on (GM's Guide p. 123).",
+        "Name": "Magic",
+        "Hint": "Add magic to any genre: the pickers also offer the fantasy genre abilities, the magic foci and fantasy artifacts."
+      },
+      "Genre": {
+        "Name": "Genre",
+        "Hint": "Sets the suggested time to treat wounds and which compendium content is offered when creating and advancing characters."
+      },
+      "ShowAllGenres": {
+        "Name": "Offer Every Genre",
+        "Hint": "Let players see compendium content from every genre when creating and advancing characters, not only the world's genre."
+      },
+      "DesperateActions": {
+        "Name": "Desperate Actions",
+        "Hint": "Optional Action rule: a character with two moderate wounds or a major wound gets one reroll per round without spending XP. The card shows a reminder; the GM gives the XP back by hand."
+      },
+      "ActionWounds": {
+        "Name": "Action Wounds",
+        "Hint": "Optional Action rule: characters can take two more minor wounds and one more moderate wound. The character creator adds the boxes; for a character made before the change, run the creator again or edit the wound boxes by hand."
+      },
+      "ActionTreatment": {
+        "Name": "Action Wound Treatment",
+        "Hint": "Optional Action rule: treating a wound takes a Last action (minor), one minute (moderate) or ten minutes (major), whatever the genre."
+      },
+      "XpSplit": {
+        "Name": "Splitting XP",
+        "Hint": "Optional rule: how XP is split between in-play use (rerolls, player intrusions) and advancement. The sheet shows a reminder; nothing is blocked."
+      },
+      "MajorRally": {
+        "Name": "Rally Major Wounds",
+        "Hint": "Characters can rally a major wound by spending 10 Might, as superheroes do."
+      },
+      "ReallyImpossible": {
+        "Name": "Really Impossible Tasks",
+        "Hint": "Difficulties and NPC levels go up to 15 instead of 10, for superheroic games."
+      }
     }
   }
 }

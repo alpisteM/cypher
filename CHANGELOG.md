@@ -4,6 +4,12 @@
 
 ### Added
 
+- **Rules** menu (GM only) with the genre, Offer Every Genre, the optional rules (Desperate Actions, Action Wounds, Action Wound Treatment, Splitting XP, Rally Major Wounds) and the genre add-ons; these settings left the settings sidebar and keep their stored values. Each row cites its page.
+- Choosing a new genre offers the rules it suggests (Superhero, Real World) in a window with Apply and Keep current.
+- **Magic** add-on: the pickers, the wizard and the Compendium Browser also offer the fantasy genre abilities, items tagged `magic` (the magic foci) and fantasy artifacts, in any genre.
+- A **Magic** label on abilities and items tagged Magic in the Compendium Browser and the pickers.
+- Setting **Really Impossible Tasks** (registered; the rolls use it in a later version).
+
 - Automation levels: the Automation menu picks **Assisted** (the default) or **Automated** and shows **Custom** when the groups match neither; Turn all on / off are gone. Assisted applies your own clicks to your own sheet and leaves die results on card buttons; Automated turns every group on. Any value can still be edited by hand and no button is required.
 - The task dialog has a **Spend from Pool** box beside the cost; a cost spent at the roll shows on the card with **Refund**, used once.
 - Automation groups **Apply damage on a hit** (a character's successful attack damages targeted NPCs and objects), **Prompt for defense** (an NPC attack opens the defense choice for the targeted character's player) and **Open requested rolls** (a request naming characters opens their roll dialogs), off in Assisted.

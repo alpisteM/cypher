@@ -407,7 +407,8 @@ CYPHER.genres = {
   realWorld: {
     label: "CYPHER.Genre.RealWorld",
     treatment: ["tenMinutes", "oneHour", "oneWeek"],
-    realWorld: true
+    realWorld: true,
+    rules: { actionWounds: true, actionTreatment: true }
   },
   dungeonFantasy: {
     label: "CYPHER.Genre.DungeonFantasy",
@@ -442,7 +443,55 @@ CYPHER.genres = {
   superhero: {
     label: "CYPHER.Genre.Superhero",
     treatment: ["lastAction", "oneMinute", "tenMinutes"],
-    abilities: ["fantasy", "scifi"]
+    abilities: ["fantasy", "scifi"],
+    rules: { majorRally: true, reallyImpossible: true }
+  }
+};
+
+/**
+ * The Rules menu's groups, in order (see module/rules/rule-variants.mjs).
+ */
+CYPHER.ruleGroups = ["genre", "core", "addOns"];
+
+/**
+ * The optional rules, genre and add-ons the GM sets in the Rules menu, in menu order. Each is a world
+ * setting with the same key (`config: false`); labels are `CYPHER.Rules.<Key>.Name/Hint`. `choices`
+ * names the CYPHER map a choice reads; `page` is the printed page the hint cites.
+ */
+CYPHER.optionalRules = {
+  genre: {
+    type: "choice",
+    group: "genre",
+    choices: "genres",
+    default: "standard",
+    page: "Character Rulebook p. 31"
+  },
+  showAllGenres: { type: "boolean", group: "genre", default: false, page: "" },
+  desperateActions: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 33" },
+  actionWounds: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 33" },
+  actionTreatment: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 33" },
+  xpSplit: {
+    type: "choice",
+    group: "core",
+    choices: "xpSplit",
+    default: "off",
+    page: "Character Rulebook p. 312"
+  },
+  majorRally: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 126" },
+  reallyImpossible: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 137" },
+  magic: { type: "boolean", group: "addOns", default: false, page: "GM's Guide p. 123" }
+};
+
+/**
+ * What each genre add-on opens in the pickers, whatever the genre: items whose `flags.cypher.tags`
+ * hold one of `flagTags`, the genre ability lists in `abilities`, and artifacts tagged with one of
+ * `artifactGenres`. Magic: GM's Guide p. 123.
+ */
+CYPHER.addOns = {
+  magic: {
+    flagTags: ["magic"],
+    abilities: ["fantasy"],
+    artifactGenres: ["dungeonFantasy", "swordsSorcery", "epicFantasy"]
   }
 };
 

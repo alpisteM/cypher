@@ -6,53 +6,37 @@ How to run a game with the Cypher system. It assumes you know the Cypher System 
 
 Open **Game Settings → Configure Settings → Cypher**:
 
-| Setting                | Effect                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Genre                  | Sets the suggested time to treat wounds and which compendium content is offered in the browser and wizard           |
-| Show all genres        | Shows items from every genre instead of only the world's genre                                                      |
-| Content Sources (menu) | GM only. Picks which Item compendia feed character creation                                                         |
-| Desperate Actions      | Optional Action rule: one reroll per round without XP for a badly wounded character (a reminder on the card)        |
-| Action Wounds          | Optional Action rule: two more minor wounds and one more moderate wound, added by the character creator             |
-| Action Wound Treatment | Optional Action rule: treatment takes a Last action, one minute or ten minutes, whatever the genre                  |
-| Splitting XP           | Optional rule: half and half, or by where the XP came from. Only a reminder on the XP label and the Advancement tab |
-| Rally major wounds     | Allows rallying a major wound (a superhero genre rule), costing 10 Might                                            |
-| Cypher table           | A RollTable used to draw random cyphers                                                                             |
-| Automation (menu)      | GM only. Which side effects the system applies on its own (see below)                                               |
+| Setting                | Effect                                                                   |
+| ---------------------- | ------------------------------------------------------------------------ |
+| Rules (menu)           | GM only. The world's genre, optional rules and genre add-ons (see below) |
+| Content Sources (menu) | GM only. Picks which Item compendia feed character creation              |
+| Cypher table           | A RollTable used to draw random cyphers                                  |
+| Automation (menu)      | GM only. Which side effects the system applies on its own (see below)    |
 
-### Automation
+### Rules
 
-**You can always do it by hand.** Every value a card or button changes (Pools, wounds, XP, tier, items, the depleted box, token status) can be edited on the sheet, and no button is ever required: ignoring a button and editing by hand is always fine. Sums, costs, rule hints and warnings always show.
+**Configure Rules** (GM only) holds three sections. Each row's hint names the page of the book it comes from.
 
-**Game Settings → Configure Settings → Cypher → Automation** (GM only) picks a level, then lets you change each group. Changes count from the next action; a card already posted keeps what it was posted with.
+| Rule                    | Effect                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Genre                   | Sets the suggested time to treat wounds and which compendium content is offered in the browser and wizard            |
+| Offer Every Genre       | Shows items from every genre instead of only the world's genre                                                       |
+| Desperate Actions       | Optional Action rule: one reroll per round without XP for a badly wounded character (a reminder on the card)         |
+| Action Wounds           | Optional Action rule: two more minor wounds and one more moderate wound, added by the character creator              |
+| Action Wound Treatment  | Optional Action rule: treatment takes a Last action, one minute or ten minutes, whatever the genre                   |
+| Splitting XP            | Optional rule: half and half, or by where the XP came from. Only a reminder on the XP label and the Advancement tab  |
+| Rally Major Wounds      | Allows rallying a major wound (a superhero genre rule), costing 10 Might                                             |
+| Really Impossible Tasks | Difficulties and NPC levels up to 15 (superhero games). Registered now; the rolls use it in a later version          |
+| Magic                   | Genre add-on: the pickers also offer the fantasy genre abilities, the magic foci and fantasy artifacts, in any genre |
 
-- **Assisted** (the default): a click of yours carries its consequences to your own sheet (the roll spends its cost, a used cypher is removed, a dropped descriptor applies its benefits, the fourth advancement raises the tier). A die result that changes a sheet waits for a button on the card.
-- **Automated**: every group on. Those buttons apply themselves, with a line on the card, and attacks and requests open the next roll.
-- **Custom** shows when the groups match neither level.
+Saving a new genre offers the rules that genre suggests (Superhero: Rally Major Wounds and Really Impossible Tasks; Real World: Action Wounds and Action Wound Treatment) in a small window listing each rule's current and suggested value. **Apply** sets them, **Keep current** changes nothing; no window opens when the rules already match. Every rule can still be changed by hand afterwards.
 
-Some buttons stay at every level, since they are a choice rather than a result: GM intrusion, Share XP, player intrusion, Take the attack, Reroll, Buy, the GM's Success/Failure verdict and the 19/20 choice of extra damage or an effect.
+Abilities tagged Magic show a **Magic** label in the Compendium Browser and the pickers. Nothing is hidden: in Swords & Sorcery the GM may forbid them, and in a Historical game a fantasy type takes them only with the Magic add-on.
 
-| Group                         | Assisted | Automated | When it is off                                                                                 |
-| ----------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------- |
-| Spend costs on rolls          | on       | on        | The dialog's **Spend from Pool** box starts unchecked: **Spend N Pool** on the card            |
-| Apply recovery results        | on       | on        | **Apply recovery** on the recovery card                                                        |
-| Apply character options       | on       | on        | The item is only added; **Apply benefits** under the sentence on the sheet                     |
-| Advance tier                  | on       | on        | **Advance to tier N** on the card and on the Advancement tab                                   |
-| Remove used cyphers           | on       | on        | **Remove cypher** on the card                                                                  |
-| Apply defense results         | off      | on        | **Take wound**, **Shield takes it** and **Take N Pool damage** on the card                     |
-| Apply treatment results       | off      | on        | **Heal** on the Treat card                                                                     |
-| Pre-check rule rows           | off      | on        | The dialog's rule rows arrive unchecked; tick what applies. The card lists those left unticked |
-| Roll artifact depletion       | off      | on        | **Roll depletion** on the artifact card                                                        |
-| Mark dead characters defeated | off      | on        | The tracker's defeated toggle, by hand                                                         |
-| Apply damage on a hit         | off      | on        | **Apply damage** on the attack card                                                            |
-| Prompt for defense            | off      | on        | **Block**, **Dodge** and **Don't defend** on the NPC attack card                               |
-| Open requested rolls          | off      | on        | A button per character on the request card                                                     |
+By hand, with no setting:
 
-- **Spend from Pool**: the task dialog's box beside the cost. Checked, the roll subtracts the cost (a Pool that can't pay refuses the roll) and the card says "Spent N Pool" with **Refund**, which gives it back once. A 20 gives it back on its own. Unchecked, nothing is subtracted, a Pool that can't pay only warns, and the card offers **Spend N Pool**.
-- **Apply recovery results** opens the window that splits the points at once (with room in a single Pool, they go there on their own); closing it leaves **Distribute** on the card.
-- **Apply damage on a hit**: a character's attack with a known success (a set difficulty, or the GM's **Success**) applies its damage to targeted NPCs and objects, Armor counted. **Apply damage** stays for a character target (its player picks the Pool), a vehicle (the attacker picks the part), and a 19 or 20 that offers an effect instead. A miss applies nothing, and a target is never hit twice for the same damage: when a reroll raises the damage, the card says so and **Apply damage** adds only the difference to the targets already hit.
-- **Prompt for defense**: an NPC attack on a targeted character opens the defense choice for that character's player (the one it is assigned to, otherwise another active player who owns it). With no such player, or when the choice is closed, the card's buttons stay.
-- **Open requested rolls**: a request that names characters opens each one's roll dialog for its player, in the same way. A hazard asks for the defense first. An open request is unchanged.
-- **Undo**: damage applied on a hit and defense results applied on their own leave a line on the card with **Undo**, for the GM and the owners of who was hit, used once. Undo of a defense gives back the wound and Pool damage (as Take the attack does), and the row then says the hit was undone; a shield's track is fixed by hand. A hazard on a visible roll request gets the same Undo. The other automatic writes are one toggle away on the sheet or tracker.
+- **Fantasy cypher limit:** the GM's Guide suggests a fantasy character's cypher limit go up by 1 at tiers 1, 3 and 5. Raise **Cypher Limit** in Edit mode when the character reaches those tiers.
+- **Magic that doesn't count toward the cypher limit:** when the GM rules that some magic items are exempt, raise the character's Cypher Limit by as many in Edit mode, and lower it again when they go.
 
 ## Your own content
 
@@ -62,6 +46,7 @@ The system ships with no compendia. To play, create your content as Items in the
 - **Add Pool choice** gives points the player puts in one of the Pools you tick, for "+2 to Might or Speed". The wizard and the sheet ask which one.
 - **Add a choice**, on a type's bundle and a focus's equipment, lets the player pick an item when the character is created: a weapon, armor or equipment, with weights and weapon families to narrow it. If no item answers the filter, the list is empty and the wizard still finishes, with a warning.
 - Every item has **Genres** in Edit mode. Leave it empty for an item that fits every genre; a tagged item is hidden from the browser when the world's genre doesn't match it, and the GM can show it anyway.
+- An item whose `flags.cypher.tags` includes `magic` (set by a content module) is offered in any genre while the Magic add-on is on, and shows the Magic label.
 - An artifact has a **Level**, a **Form** (one line on what it looks like), its **Effect** (the description) and a **Depletion**. When the level is a roll such as `1d6 + 2`, write it in **Level formula** and leave Level empty: the formula shows in place of the level, to everyone. The GM fixes it with the die button beside it (**Roll level**): the roll is whispered to the GMs and the result goes into Level. Rolling again replaces it, and Level can always be typed by hand. Text that is not a roll ("Varies") shows as written, with no button.
 - To draw cyphers, create a RollTable whose results link your cyphers, and choose it in the **Cypher table** setting. A content module can also name a default table in its manifest, under `flags.cypher.cypherTable`; the setting wins.
 

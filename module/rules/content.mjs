@@ -10,11 +10,13 @@ import { CYPHER } from "../config.mjs";
  * @param {Iterable<string>} itemGenres   The item's system.genres.
  * @param {string} genreKey               A key of CYPHER.genres (the world setting).
  * @param {object} [genres]               CYPHER.genres.
+ * @param {string[]} [extraTags]          Tags accepted on top of the genre's (an add-on's artifacts).
  * @returns {boolean}
  */
-export function fitsGenre(itemGenres, genreKey, genres = CYPHER.genres) {
+export function fitsGenre(itemGenres, genreKey, genres = CYPHER.genres, extraTags = []) {
   const tags = [...(itemGenres ?? [])];
   if (!tags.length) return true;
+  if (tags.some(tag => extraTags.includes(tag))) return true;
   const genre = genres[genreKey];
   if (!genre || genre.tags === null) return true;
   const accepted = genre.tags ?? [genreKey];

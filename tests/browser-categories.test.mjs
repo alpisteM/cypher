@@ -4,8 +4,10 @@ import {
   BROWSER_CATEGORIES,
   categoryFilters,
   categoryFor,
+  isMagicTagged,
   outOfGenre
 } from "../module/rules/browser-categories.mjs";
+import { addOnContent } from "../module/rules/rule-variants.mjs";
 
 describe("categories", () => {
   it("lists the nine tabs in order", () => {
@@ -90,5 +92,66 @@ describe("outOfGenre", () => {
   it("checks other items by their genre tags", () => {
     expect(outOfGenre({ type: "weapon", system: { genres: [] } }, genre, CYPHER)).toBe(false);
     expect(outOfGenre({ type: "weapon", system: { genres: ["invented-genre"] } }, genre, CYPHER)).toBe(true);
+  });
+});
+
+describe("outOfGenre with the Magic add-on", () => {
+  const magic = addOnContent({ magic: true });
+  const focus = {
+    type: "focus",
+    system: { genres: ["dungeonFantasy"] },
+    flags: { cypher: { tags: ["magic"] } }
+  };
+  const fantasyAbility = { type: "ability", system: { origin: "genre", genreList: "fantasy" } };
+  const artifact = { type: "artifact", system: { genres: ["swordsSorcery"] } };
+  it("changes nothing while Magic is off", () => {
+    expect(outOfGenre(focus, "hardSciFi", CYPHER)).toBe(true);
+    expect(outOfGenre(fantasyAbility, "hardSciFi", CYPHER)).toBe(true);
+    expect(outOfGenre(artifact, "spaceOpera", CYPHER)).toBe(true);
+    expect(outOfGenre(focus, "hardSciFi", CYPHER, addOnContent({}))).toBe(true);
+  });
+  it("offers a magic-tagged item in any genre", () => {
+    expect(outOfGenre(focus, "hardSciFi", CYPHER, magic)).toBe(false);
+    expect(outOfGenre(focus, "realWorld", CYPHER, magic)).toBe(false);
+  });
+  it("adds the fantasy genre abilities to a genre's lists", () => {
+    expect(outOfGenre(fantasyAbility, "hardSciFi", CYPHER, magic)).toBe(false);
+    expect(
+      outOfGenre(
+        { type: "ability", system: { origin: "genre", genreList: "invented" } },
+        "hardSciFi",
+        CYPHER,
+        magic
+      )
+    ).toBe(true);
+  });
+  it("keeps every list open for a genre that names none", () => {
+    expect(
+      outOfGenre(
+        { type: "ability", system: { origin: "genre", genreList: "scifi" } },
+        "standard",
+        CYPHER,
+        magic
+      )
+    ).toBe(false);
+  });
+  it("accepts fantasy artifacts, and only artifacts", () => {
+    expect(outOfGenre(artifact, "spaceOpera", CYPHER, magic)).toBe(false);
+    expect(
+      outOfGenre({ type: "weapon", system: { genres: ["swordsSorcery"] } }, "spaceOpera", CYPHER, magic)
+    ).toBe(true);
+  });
+  it("leaves an untagged out-of-genre focus out", () => {
+    expect(
+      outOfGenre({ type: "focus", system: { genres: ["dungeonFantasy"] } }, "hardSciFi", CYPHER, magic)
+    ).toBe(true);
+  });
+});
+
+describe("isMagicTagged", () => {
+  it("reads the magic tag from the flags", () => {
+    expect(isMagicTagged({ flags: { cypher: { tags: ["magic"] } } })).toBe(true);
+    expect(isMagicTagged({ flags: { cypher: { tags: [] } } })).toBe(false);
+    expect(isMagicTagged({})).toBe(false);
   });
 });

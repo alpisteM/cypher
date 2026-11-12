@@ -129,18 +129,36 @@ export function categoryFilters(key, CYPHER, entries) {
 }
 
 /**
- * Whether an entry falls outside the world's genre. A genre ability follows the genre's ability lists
- * (every list when the genre names none); any other item follows its genre tags.
- * @param {{type: string, system?: object}} entry  Index entry or Item.
- * @param {string} genreKey
- * @param {object} CYPHER  The system config.
+ * Whether an entry carries the magic tag (`flags.cypher.tags`): a fantasy genre ability tagged Magic, or
+ * a magic focus of the Magic add-on.
+ * @param {{flags?: object}} entry  Index entry or Item.
  * @returns {boolean}
  */
-export function outOfGenre(entry, genreKey, CYPHER) {
+export function isMagicTagged(entry) {
+  return [...(entry.flags?.cypher?.tags ?? [])].includes("magic");
+}
+
+/**
+ * Whether an entry falls outside the world's genre. A genre ability follows the genre's ability lists
+ * (every list when the genre names none); any other item follows its genre tags. The add-ons switched on
+ * (see `addOnContent`) open their tagged items, ability lists and artifacts in any genre.
+ * @param {{type: string, system?: object, flags?: object}} entry  Index entry or Item.
+ * @param {string} genreKey
+ * @param {object} CYPHER  The system config.
+ * @param {{flagTags?: string[], abilities?: string[], artifactGenres?: string[]}} [addOns]
+ * @returns {boolean}
+ */
+export function outOfGenre(entry, genreKey, CYPHER, addOns = {}) {
   const system = entry.system ?? {};
+  const flagTags = addOns.flagTags ?? [];
+  if (flagTags.length && [...(entry.flags?.cypher?.tags ?? [])].some(tag => flagTags.includes(tag)))
+    return false;
   if (entry.type === "ability" && system.origin === "genre") {
     const lists = CYPHER.genres[genreKey]?.abilities;
-    return !!lists?.length && !lists.includes(system.genreList);
+    // No list named means every list: an add-on never narrows that.
+    if (!lists?.length) return false;
+    return ![...lists, ...(addOns.abilities ?? [])].includes(system.genreList);
   }
-  return !fitsGenre(system.genres, genreKey, CYPHER.genres);
+  const extra = entry.type === "artifact" ? (addOns.artifactGenres ?? []) : [];
+  return !fitsGenre(system.genres, genreKey, CYPHER.genres, extra);
 }
