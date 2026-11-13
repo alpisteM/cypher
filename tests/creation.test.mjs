@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanWeakness,
   creationWarnings,
+  weaknessEdgeDelta,
   defaultWeaponRoute,
   extraPointsLeft,
   focusPicksNeeded,
@@ -291,5 +293,41 @@ describe("replaceBackground", () => {
     expect(replaceBackground(old, "B", "Background")).toBe("<p data-creation-background>B</p><p>Notes</p>");
     const inside = "<p>Notes</p><p><strong>Background:</strong> Old</p>";
     expect(replaceBackground(inside, "B", "Background")).toBe(`<p data-creation-background>B</p>${inside}`);
+  });
+});
+
+describe("weakness trade (GM's Guide p. 49)", () => {
+  it("keeps only a known stat and a different Edge stat", () => {
+    expect(cleanWeakness({ stat: "speed", edge: "might" })).toEqual({ stat: "speed", edge: "might" });
+    expect(cleanWeakness({ stat: "speed", edge: "speed" })).toEqual({ stat: "speed", edge: "" });
+    expect(cleanWeakness({ stat: "luck", edge: "might" })).toEqual({ stat: "", edge: "" });
+    expect(cleanWeakness()).toEqual({ stat: "", edge: "" });
+  });
+  it("is −1 Edge in the weak stat and +1 in the other", () => {
+    expect(weaknessEdgeDelta({}, { stat: "speed", edge: "might" })).toEqual({
+      might: 1,
+      speed: -1,
+      intellect: 0
+    });
+  });
+  it("replaces the last run's trade instead of adding to it", () => {
+    const first = { stat: "speed", edge: "might" };
+    expect(weaknessEdgeDelta(first, first)).toEqual({ might: 0, speed: 0, intellect: 0 });
+    expect(weaknessEdgeDelta(first, {})).toEqual({ might: -1, speed: 1, intellect: 0 });
+    expect(weaknessEdgeDelta(first, { stat: "intellect", edge: "might" })).toEqual({
+      might: 0,
+      speed: 1,
+      intellect: -1
+    });
+  });
+  it("warns, never refuses, about a weakness with no Edge in exchange or in a stat that has Edge", () => {
+    const base = { descriptors: ["Strong"], type: "Warrior", focus: "X", focusPicks: ["a", "b"] };
+    const extra = { might: 2, speed: 2, intellect: 2 };
+    const warnings = plan => creationWarnings({ ...base, extra, ...plan });
+    expect(warnings({ weakness: { stat: "speed", edge: "might" } })).toEqual([]);
+    expect(warnings({ weakness: { stat: "speed", edge: "" } })).toEqual(["weaknessNoEdge"]);
+    expect(warnings({ weakness: { stat: "speed", edge: "might" }, sentenceEdge: { speed: 1 } })).toEqual([
+      "weaknessWithEdge"
+    ]);
   });
 });

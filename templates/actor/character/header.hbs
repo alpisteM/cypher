@@ -153,7 +153,8 @@
               {{/if}}
             </span>
           </div>
-          <span class="cy-hex pool-edge {{#if pool.edgeZero}}cy-hex--zero{{/if}}">
+          <span class="cy-hex pool-edge {{#if pool.edgeZero}}cy-hex--zero{{/if}}{{#if pool.weakness}} pool-edge--weakness{{/if}}"
+            {{#if pool.weakness}}data-tooltip="{{localize 'CYPHER.Sheet.WeaknessHint' points=pool.weakness}}"{{/if}}>
             {{#if @root.locked}}
               <b>{{pool.source.edge}}</b>
             {{else}}

@@ -332,6 +332,10 @@ export default class CypherActor extends Actor {
       desperate: getSetting("desperateActions") && !options.isDefense && desperateAction(this.system.wounds),
       // Horror Mode (INT-28): the range in force now; the card and any reroll read the die against it.
       horrorRange: horrorRange(),
+      // Graduated success (GM's Guide p. 52): the card names the difficulty the die beat. Not for attacks
+      // and defenses, where a roll either hits or doesn't.
+      graduated:
+        getSetting("graduatedSuccess") === true && !options.isDefense && !config.attack && damage === null,
       // Superheroics push (p. 130): its moderate wound is a cost, taken with the Pool points (INT-29: a 20
       // never removes it). With the cost left on the card, it waits for the card's button.
       ...(pushed ? { push: true, pushPending: !spend } : {})

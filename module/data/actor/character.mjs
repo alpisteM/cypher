@@ -24,7 +24,8 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
       new SchemaField({
         value: integer(coreCharacter.pool),
         max: integer(coreCharacter.pool),
-        edge: integer(coreCharacter.edge)
+        // Negative for a weakness (GM's Guide p. 49, INT-32).
+        edge: integer(coreCharacter.edge, { min: null })
       });
 
     const wound = base => new SchemaField({ value: integer(0), max: integer(base) });
@@ -67,6 +68,11 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
       creation: new SchemaField({
         // Action Wound boxes the wizard added last time, so a rerun replaces them instead of adding more.
         woundBonus: new SchemaField({ minor: integer(0), moderate: integer(0), major: integer(0) }),
+        // The weakness trade the wizard applied last time (weak stat, stat that got +1 Edge); blank for none.
+        weakness: new SchemaField({
+          stat: new StringField({ required: true, blank: true }),
+          edge: new StringField({ required: true, blank: true })
+        }),
         extraPoints: new SchemaField(
           Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, integer(0)]))
         )

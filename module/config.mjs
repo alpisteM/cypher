@@ -528,6 +528,8 @@ CYPHER.optionalRules = {
   },
   majorRally: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 126" },
   reallyImpossible: { type: "boolean", group: "core", default: false, page: "Character Rulebook p. 137" },
+  weakness: { type: "boolean", group: "core", default: false, page: "GM's Guide p. 49" },
+  graduatedSuccess: { type: "boolean", group: "core", default: false, page: "GM's Guide p. 52" },
   magic: { type: "boolean", group: "addOns", default: false, page: "GM's Guide p. 123" },
   horror: { type: "boolean", group: "addOns", default: false, page: "GM's Guide p. 127" }
 };

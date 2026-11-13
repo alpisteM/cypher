@@ -982,6 +982,12 @@
         text-shadow: none;
         background: #3a3340;
       }
+      /* A negative Edge is a weakness: dark, with the value in the major-wound text colour. */
+      &.pool-edge--weakness {
+        color: var(--cy-wound-major-text);
+        text-shadow: none;
+        background: var(--cy-panel-deep);
+      }
       b {
         font-size: var(--font-size-16);
       }

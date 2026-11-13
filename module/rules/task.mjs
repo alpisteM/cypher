@@ -57,12 +57,15 @@ export function effortCost(levels) {
 }
 
 /**
- * Total Pool cost of an action after Edge, which applies once per action.
+ * Total Pool cost of an action after Edge, which applies once per action. A negative Edge is a weakness
+ * (GM's Guide p. 49, INT-32): an action that spends points costs that many more; one that costs nothing
+ * stays free.
  * @param {number} baseCost  Ability cost plus Effort cost.
  * @param {number} edge
  * @returns {number}
  */
 export function applyEdge(baseCost, edge) {
+  if (baseCost <= 0) return 0;
   return Math.max(baseCost - edge, 0);
 }
 
@@ -160,11 +163,30 @@ export function swapSkillAssets(assets, from = 0, to = 0) {
  * @param {object} options
  * @param {number} [options.abilityCost=0]
  * @param {number} [options.effortLevels=0]  Paid levels of Effort (free levels excluded).
- * @param {number} [options.edge=0]
+ * @param {number} [options.edge=0]  Negative for a weakness (INT-32).
  * @returns {number}
  */
 export function taskCost({ abilityCost = 0, effortLevels = 0, edge = 0 } = {}) {
-  return applyEdge(Math.max(abilityCost, 0) + effortCost(effortLevels), Math.max(edge, 0));
+  return applyEdge(Math.max(abilityCost, 0) + effortCost(effortLevels), edge);
+}
+
+/**
+ * Graduated success (GM's Guide p. 52): the difficulty a die actually beats, when it is not the one rolled
+ * against. The die is read against the task as rolled (easing included) and the result is given back on
+ * the scale the GM set the difficulty on, so the GM can ask what that difficulty would have achieved.
+ * @param {object} options
+ * @param {number|null} options.die          The d20 result; null for a routine task.
+ * @param {number|null} options.difficulty   Final difficulty; null if not announced.
+ * @param {number|null} [options.base]       Difficulty before easing; the final one when missing.
+ * @param {TaskLimits} [limits]
+ * @returns {{beaten: number, steps: number}|null}  `steps` above (+) or below (−) the difficulty rolled.
+ */
+export function graduatedDifficulty({ die, difficulty, base = difficulty }, limits) {
+  if (!Number.isInteger(die) || difficulty === null || difficulty === undefined) return null;
+  const reached = clampDifficulty(Math.floor(die / 3), limits);
+  const steps = reached - difficulty;
+  if (!steps) return null;
+  return { beaten: Math.max((base ?? difficulty) + steps, 0), steps };
 }
 
 /**

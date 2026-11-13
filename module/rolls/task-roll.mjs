@@ -3,7 +3,7 @@ import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
 import { applyButtonsShown, damageRaised, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
-import { hitDamage, rollOutcome } from "../rules/task.mjs";
+import { graduatedDifficulty, hitDamage, rollOutcome } from "../rules/task.mjs";
 
 /**
  * @typedef {object} TaskData
@@ -25,6 +25,7 @@ import { hitDamage, rollOutcome } from "../rules/task.mjs";
  * @property {{die: number, by: string}[]} [rerolls]  Rerolls bought with XP, in order.
  * @property {boolean} [intruded]       Whether the GM has intruded on this task.
  * @property {number} [horrorRange]     Horror Mode range when rolled (INT-28); 0 or absent when off.
+ * @property {boolean} [graduated]       Graduated success was on when rolled: the card names the difficulty beaten.
  * @property {object} [choices]         What the player chose in the dialog, for the card.
  * @property {object|null} [request]    The GM's roll request this task answers.
  */
@@ -86,6 +87,20 @@ export default class TaskRoll extends Roll {
     const heal = healChoice(task, outcome.success);
     const raised = damageRaised({ task, damage });
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+    // The scale may reach 15 (really impossible tasks): the stored difficulty tells which one was in use.
+    const graduated =
+      task.graduated && !task.routine && !awaitingVerdict
+        ? graduatedDifficulty(
+            { die, difficulty: task.difficulty, base: task.base },
+            {
+              maxDifficulty: Math.max(
+                CONFIG.CYPHER.limits.maxDifficulty,
+                task.base ?? 0,
+                task.difficulty ?? 0
+              )
+            }
+          )
+        : null;
     return {
       task,
       outcome,
@@ -170,6 +185,12 @@ export default class TaskRoll extends Roll {
         ? game.i18n.format("CYPHER.RollRequest.PoolChanged", {
             requested: game.i18n.localize(CONFIG.CYPHER.stats[task.request.requestedStat]),
             rolled: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
+          })
+        : null,
+      graduatedLine: graduated
+        ? t(graduated.steps > 0 ? "CYPHER.Task.GraduatedHigher" : "CYPHER.Task.GraduatedLower", {
+            difficulty: graduated.beaten,
+            steps: Math.abs(graduated.steps)
           })
         : null,
       horrorLine: outcome.horror

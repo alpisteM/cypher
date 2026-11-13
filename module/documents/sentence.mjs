@@ -233,7 +233,8 @@ async function removeOnce(actor, item) {
       update[`system.pools.${stat}.value`] = Math.max(source.pools[stat].value - bonus, 0);
     }
     for (const [stat, edge] of Object.entries(applied.edge ?? {})) {
-      update[`system.pools.${stat}.edge`] = Math.max(source.pools[stat].edge - edge, 0);
+      // No floor at 0: a negative Edge is a weakness (INT-32), which taking this Edge back must not erase.
+      update[`system.pools.${stat}.edge`] = source.pools[stat].edge - edge;
     }
     for (const [key, bonus] of Object.entries(applied.wounds ?? {})) {
       if (bonus) update[`system.wounds.${key}.max`] = Math.max(source.wounds[key].max - bonus, 0);

@@ -25,6 +25,8 @@ describe("optional rules registry", () => {
       "xpSplit",
       "majorRally",
       "reallyImpossible",
+      "weakness",
+      "graduatedSuccess",
       "magic",
       "horror"
     ]);
@@ -45,6 +47,8 @@ describe("optional rules registry", () => {
     expect(CYPHER.optionalRules.reallyImpossible.default).toBe(false);
     expect(CYPHER.optionalRules.magic.default).toBe(false);
     expect(CYPHER.optionalRules.horror.default).toBe(false);
+    expect(CYPHER.optionalRules.weakness.default).toBe(false);
+    expect(CYPHER.optionalRules.graduatedSuccess.default).toBe(false);
   });
 });
 
@@ -60,7 +64,9 @@ describe("ruleSections", () => {
           "actionTreatment",
           "xpSplit",
           "majorRally",
-          "reallyImpossible"
+          "reallyImpossible",
+          "weakness",
+          "graduatedSuccess"
         ]
       },
       { group: "addOns", keys: ["magic", "horror"] }

@@ -1045,7 +1045,9 @@
       "InitiativeFormula": "Initiative {formula}",
       "Push": "Push yourself (take a moderate wound)",
       "PushHint": "Superheroics: two free levels of Effort for a moderate wound, within this Pool's Effort limit.",
-      "PushMajor": "Superheroics: two free levels of Effort. Your moderate wounds are full, so the wound becomes major."
+      "PushMajor": "Superheroics: two free levels of Effort. Your moderate wounds are full, so the wound becomes major.",
+      "GraduatedHigher": "Also beats difficulty {difficulty} ({steps} higher)",
+      "GraduatedLower": "Would have beaten difficulty {difficulty} ({steps} lower)"
     },
     "Initiative": {
       "WoundsNotCounted": "Wounds not counted in initiative: {names}",
@@ -1314,7 +1316,8 @@
       "ModificationOtherPlaceholder": "Which task?",
       "AsLevel": "as level",
       "ModificationsTextPlaceholder": "Anything the list above can't hold",
-      "MovementNotesPlaceholder": "e.g. long when flying"
+      "MovementNotesPlaceholder": "e.g. long when flying",
+      "WeaknessHint": "Weakness: actions of this stat that spend points cost {points} more."
     },
     "RecoveryCard": {
       "Title": "Recovery: {recovery}",
@@ -1780,7 +1783,13 @@
       "ChooseItem": "Choose…",
       "Weapon": "Type weapon",
       "WeaponBundle": "Bundle weapons: {names}",
-      "WeaponChoice": "Weapons of your choice"
+      "WeaponChoice": "Weapons of your choice",
+      "Weakness": "Weakness (optional)",
+      "WeaknessHint": "Take a weakness of 1 in a stat with Edge 0: its actions that spend points cost 1 more. In exchange, gain +1 Edge in one of the other two stats.",
+      "WeaknessStat": "Weakness in",
+      "WeaknessNone": "None",
+      "WeaknessEdge": "+1 Edge to",
+      "WeaknessOther": "Something else (the GM decides)"
     },
     "Creation": {
       "Warning": {
@@ -1797,7 +1806,9 @@
         "focusPicks": "Choose exactly 2 tier 1 focus abilities.",
         "bundleCount": "More items than the book allows for some price, or items of another price.",
         "bundleChoice": "A bundle item of your choice has not been chosen yet.",
-        "weaponChoice": "A type weapon of your choice has not been chosen yet."
+        "weaponChoice": "A type weapon of your choice has not been chosen yet.",
+        "weaknessNoEdge": "The weakness gives no Edge in exchange (fine if the GM gave something else for it).",
+        "weaknessWithEdge": "A weakness normally goes in a stat with Edge 0."
       }
     },
     "GenreList": {
@@ -1988,6 +1999,14 @@
       "ReallyImpossible": {
         "Name": "Really Impossible Tasks",
         "Hint": "Difficulties and NPC levels go up to 15 instead of 10, for superheroic games."
+      },
+      "Weakness": {
+        "Name": "Weakness",
+        "Hint": "The creation wizard offers a weakness of 1 in one stat (actions of that stat that spend points cost 1 more) for +1 Edge in another. A negative Edge on a sheet always works as a weakness, with or without this rule."
+      },
+      "GraduatedSuccess": {
+        "Name": "Graduated Success",
+        "Hint": "When a roll beats a higher or a lower difficulty than the one it was rolled against, the task card names that difficulty, so the GM can give more or a partial result. Not shown on attacks and defenses."
       }
     },
     "PowerShift": {
