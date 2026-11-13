@@ -4,6 +4,8 @@
 
 ### Added
 
+- Optional rule **Weakness** (Rules menu): the creation wizard's Pools step offers a weakness of 1 in one stat for +1 Edge in another, with warnings that never block. A negative Edge on any sheet is a weakness: actions of that stat that spend points cost that many more; free actions stay free.
+- Optional rule **Graduated Success** (Rules menu): the task card names the difficulty a roll beat when it is higher or lower than the one rolled against (not on attacks, defenses or routine tasks).
 - **Rules** menu (GM only) with the genre, Offer Every Genre, the optional rules (Desperate Actions, Action Wounds, Action Wound Treatment, Splitting XP, Rally Major Wounds) and the genre add-ons; these settings left the settings sidebar and keep their stored values. Each row cites its page.
 - Choosing a new genre offers the rules it suggests (Superhero, Real World) in a window with Apply and Keep current.
 - **Magic** add-on: the pickers, the wizard and the Compendium Browser also offer the fantasy genre abilities, items tagged `magic` (the magic foci) and fantasy artifacts, in any genre.

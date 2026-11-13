@@ -94,6 +94,8 @@ const skillKey = name =>
  * @property {boolean} [realWorld]           Descriptor + profession, with no type or focus (p. 40).
  * @property {string} [profession]
  * @property {string} [professionSkill]      The skill the profession trains.
+ * @property {{stat: string, edge: string}} [weakness]  The optional weakness trade (GM's Guide p. 49).
+ * @property {Record<string, number>} [sentenceEdge]    Edge the sentence gives, by stat.
  */
 
 /**
@@ -116,6 +118,13 @@ export function creationWarnings(plan) {
 
   if (extraPointsLeft(plan.extra) !== 0) warnings.add("extraPoints");
 
+  // Weakness (GM's Guide p. 49): 1 in a stat with Edge 0, for +1 Edge in one of the other two stats.
+  const weakness = cleanWeakness(plan.weakness);
+  if (weakness.stat) {
+    if (!weakness.edge) warnings.add("weaknessNoEdge");
+    if ((plan.sentenceEdge?.[weakness.stat] ?? 0) > 0) warnings.add("weaknessWithEdge");
+  }
+
   // Starting skills must all differ, and the core character can't be specialized at tier 1 (p. 20).
   const profession = plan.realWorld ? [plan.professionSkill] : [];
   const chosen = [...(plan.coreSkills ?? []), plan.thirdSkill, ...profession].map(skillKey).filter(Boolean);
@@ -137,6 +146,36 @@ export function creationWarnings(plan) {
     if (over || other) warnings.add("bundleCount");
   }
   return [...warnings];
+}
+
+/**
+ * A weakness trade with only what is valid: a known stat, and an Edge stat that is another known stat.
+ * @param {{stat?: string, edge?: string}} [weakness]
+ * @returns {{stat: string, edge: string}}
+ */
+export function cleanWeakness(weakness = {}) {
+  const stat = STATS.includes(weakness?.stat) ? weakness.stat : "";
+  const edge = stat && STATS.includes(weakness?.edge) && weakness.edge !== stat ? weakness.edge : "";
+  return { stat, edge };
+}
+
+/**
+ * Change to each stat's Edge when the wizard's weakness trade goes from `previous` to `next`, so running
+ * the wizard again replaces the trade instead of adding it twice. A weakness is −1 Edge (INT-32).
+ * @param {{stat?: string, edge?: string}} [previous]
+ * @param {{stat?: string, edge?: string}} [next]
+ * @returns {Record<string, number>}
+ */
+export function weaknessEdgeDelta(previous = {}, next = {}) {
+  const delta = Object.fromEntries(STATS.map(stat => [stat, 0]));
+  const apply = (trade, sign) => {
+    const { stat, edge } = cleanWeakness(trade);
+    if (stat) delta[stat] -= sign;
+    if (edge) delta[edge] += sign;
+  };
+  apply(previous, -1);
+  apply(next, 1);
+  return delta;
 }
 
 /**

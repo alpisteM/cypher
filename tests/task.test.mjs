@@ -4,6 +4,7 @@ import {
   attackDamage,
   clampDifficulty,
   effortCost,
+  graduatedDifficulty,
   hitDamage,
   horrorIntrusion,
   initiativeFormula,
@@ -49,6 +50,11 @@ describe("applyEdge", () => {
   it("subtracts Edge once, never below 0", () => {
     expect(applyEdge(5, 1)).toBe(4);
     expect(applyEdge(2, 3)).toBe(0);
+  });
+  it("adds a weakness (negative Edge) only to an action that spends points", () => {
+    expect(applyEdge(3, -1)).toBe(4);
+    expect(applyEdge(1, -2)).toBe(3);
+    expect(applyEdge(0, -1)).toBe(0);
   });
 });
 
@@ -130,6 +136,36 @@ describe("taskCost", () => {
     expect(taskCost({ abilityCost: 1, effortLevels: 2, edge: 1 })).toBe(5);
     expect(taskCost({ abilityCost: 2, edge: 3 })).toBe(0);
     expect(taskCost()).toBe(0);
+  });
+  it("charges a weakness once per action, and nothing on a free action", () => {
+    expect(taskCost({ abilityCost: 1, effortLevels: 1, edge: -1 })).toBe(5);
+    expect(taskCost({ effortLevels: 1, edge: -1 })).toBe(4);
+    expect(taskCost({ edge: -1 })).toBe(0);
+  });
+});
+
+describe("graduatedDifficulty", () => {
+  it("is null when the die beats exactly the difficulty rolled", () => {
+    expect(graduatedDifficulty({ die: 12, difficulty: 4 })).toBeNull();
+    expect(graduatedDifficulty({ die: 14, difficulty: 4 })).toBeNull();
+  });
+  it("gives the lower difficulty a failed roll would have beaten", () => {
+    expect(graduatedDifficulty({ die: 10, difficulty: 4 })).toEqual({ beaten: 3, steps: -1 });
+    expect(graduatedDifficulty({ die: 2, difficulty: 4 })).toEqual({ beaten: 0, steps: -4 });
+  });
+  it("gives the higher difficulty a success also beats", () => {
+    expect(graduatedDifficulty({ die: 17, difficulty: 4 })).toEqual({ beaten: 5, steps: 1 });
+    expect(graduatedDifficulty({ die: 20, difficulty: 1 })).toEqual({ beaten: 6, steps: 5 });
+  });
+  it("counts from the task as rolled and answers on the GM's scale", () => {
+    // Difficulty 5 eased to 3 (target 9): a 7 would have beaten the eased 2, which is a 4 as set.
+    expect(graduatedDifficulty({ die: 7, difficulty: 3, base: 5 })).toEqual({ beaten: 4, steps: -1 });
+    // Hindered from 2 to 4: a 3 beats only 1, three steps under, never below 0.
+    expect(graduatedDifficulty({ die: 3, difficulty: 4, base: 2 })).toEqual({ beaten: 0, steps: -3 });
+  });
+  it("is null with no die or no announced difficulty", () => {
+    expect(graduatedDifficulty({ die: null, difficulty: 3 })).toBeNull();
+    expect(graduatedDifficulty({ die: 12, difficulty: null })).toBeNull();
   });
 });
 

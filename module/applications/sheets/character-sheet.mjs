@@ -191,6 +191,8 @@ export default class CharacterSheet extends CypherActorSheet {
           fields: poolFields[key].fields,
           pct: ringPercent(source.value, source.max),
           edgeZero: source.edge === 0,
+          // A negative Edge is a weakness (GM's Guide p. 49, INT-32).
+          weakness: source.edge < 0 ? -source.edge : 0,
           defenses: defensesFor(key)
         };
       }),

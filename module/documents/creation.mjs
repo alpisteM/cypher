@@ -2,10 +2,12 @@
  * Applying a finished creation wizard to a new character in one go.
  */
 import {
+  cleanWeakness,
   raiseSkillLevel,
   replaceBackground,
   replaceExtraPoints,
   skillsToRestore,
+  weaknessEdgeDelta,
   woundBonusDelta
 } from "../rules/creation.mjs";
 import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } from "./sentence.mjs";
@@ -25,6 +27,7 @@ import { SENTENCE_TYPES, applySentenceItem, removeSentenceItem, resolveItems } f
  * @property {string} [profession]                      Real World profession (blank otherwise).
  * @property {string} [professionSkill]                 The skill the profession trains.
  * @property {Record<string, number>} [woundBonus]      Action Wound boxes the genre adds (p. 35).
+ * @property {{stat: string, edge: string}} [weakness]  The weakness trade (GM's Guide p. 49); blank for none.
  * @property {{shifts: Record<string, number>, targets: object}|null} [superhero]  Power shifts and their
  *                                                      targets, for a superhero type (p. 127).
  */
@@ -65,8 +68,13 @@ export async function applyCreation(actor, result) {
     const { singleAttack = "", savant = [], power = "" } = result.superhero.targets ?? {};
     update["system.superhero.targets"] = { singleAttack, savant: [savant[0] ?? "", savant[1] ?? ""], power };
   }
+  // Weakness (GM's Guide p. 49, INT-32): −1 Edge in one stat for +1 in another; a rerun replaces the trade.
+  const weakness = cleanWeakness(result.weakness);
+  const edgeChange = weaknessEdgeDelta(source.creation.weakness, weakness);
+  update["system.creation.weakness"] = weakness;
   // Running the wizard again replaces the extra points of the last run.
   for (const stat of Object.keys(source.pools)) {
+    if (edgeChange[stat]) update[`system.pools.${stat}.edge`] = source.pools[stat].edge + edgeChange[stat];
     const pool = replaceExtraPoints(
       source.pools[stat],
       source.creation.extraPoints[stat],

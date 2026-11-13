@@ -33,6 +33,30 @@
   <p class="points-left {{#unless (eq pointsLeft 0)}}warning{{/unless}}">
     {{localize "CYPHER.Creator.PointsLeft" points=pointsLeft}}
   </p>
+  {{#if weakness}}
+    <fieldset class="weakness">
+      <legend>{{localize "CYPHER.Creator.Weakness"}}</legend>
+      <p class="hint">{{localize "CYPHER.Creator.WeaknessHint"}}</p>
+      <div class="form-group">
+        <label for="{{@root.id}}-weakness-stat">{{localize "CYPHER.Creator.WeaknessStat"}}</label>
+        <div class="form-fields">
+          <select id="{{@root.id}}-weakness-stat" data-bind="weakness.stat">
+            {{selectOptions statOptions selected=weakness.stat blank=(localize "CYPHER.Creator.WeaknessNone")}}
+          </select>
+        </div>
+      </div>
+      {{#if weakness.stat}}
+        <div class="form-group">
+          <label for="{{@root.id}}-weakness-edge">{{localize "CYPHER.Creator.WeaknessEdge"}}</label>
+          <div class="form-fields">
+            <select id="{{@root.id}}-weakness-edge" data-bind="weakness.edge">
+              {{selectOptions weakness.edgeOptions selected=weakness.edge blank=(localize "CYPHER.Creator.WeaknessOther")}}
+            </select>
+          </div>
+        </div>
+      {{/if}}
+    </fieldset>
+  {{/if}}
   {{#if powerShifts}}
     <fieldset class="power-shifts">
       <legend>{{localize "CYPHER.Superhero.PowerShifts"}}</legend>

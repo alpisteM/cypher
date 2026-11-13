@@ -5,6 +5,9 @@
 {{#each rerolls as |reroll|}}
   <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=reroll.die name=reroll.by}}</div>
 {{/each}}
+{{#if graduatedLine}}
+  <div class="cypher-task-special hint"{{#if concealed}} data-gm-only{{/if}}>{{graduatedLine}}</div>
+{{/if}}
 {{#if desperate}}
   <div class="cypher-task-special hint">{{localize "CYPHER.Task.Desperate"}}</div>
 {{/if}}

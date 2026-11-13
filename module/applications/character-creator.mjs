@@ -1,11 +1,13 @@
 import { matchesChoice } from "../rules/content.mjs";
 import {
+  cleanWeakness,
   creationWarnings,
   defaultWeaponRoute,
   extraPointsLeft,
   poolChoiceBonuses,
   poolTotals,
   typeWeaponGrants,
+  weaknessEdgeDelta,
   withoutSlotChoices
 } from "../rules/creation.mjs";
 import { getSetting } from "../settings.mjs";
@@ -51,6 +53,13 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       ? !!this.#genre.realWorld
       : !!actor.system.sentence.realWorld;
     this.#plan.profession = actor.system.profession ?? "";
+    // A rerun starts from the weakness trade of the last run.
+    this.#plan.weakness = { ...cleanWeakness(actor.system.creation.weakness) };
+  }
+
+  /** The weakness trade to apply: the plan's with the optional rule on, else whatever the character has. */
+  get #weakness() {
+    return cleanWeakness(getSetting("weakness") ? this.#plan.weakness : this.actor.system.creation.weakness);
   }
 
   /** The world's genre, from CONFIG.CYPHER.genres. */
@@ -85,6 +94,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     choices: {},
     focusPicks: [],
     extra: { might: 0, speed: 0, intellect: 0 },
+    // Optional weakness (GM's Guide p. 49): the weak stat and the stat that gets +1 Edge.
+    weakness: { stat: "", edge: "" },
     coreSkills: ["", ""],
     thirdSkill: "",
     inability: "",
@@ -290,6 +301,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       profession: this.#plan.profession,
       professionSkill: this.#plan.professionSkill,
       extra: this.#plan.extra,
+      weakness: getSetting("weakness") ? this.#plan.weakness : {},
+      sentenceEdge: this.#bonuses.edge,
       coreSkills: this.#plan.coreSkills,
       thirdSkill: this.#plan.thirdSkill,
       inability: this.#plan.inability,
@@ -338,6 +351,8 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
     const statOptions = Object.fromEntries(Object.entries(CYPHER.stats).map(([k, v]) => [k, t(v)]));
     const bonuses = this.#bonuses;
     const totals = poolTotals({ bonuses: bonuses.pools, extra: this.#plan.extra });
+    const weakness = this.#weakness;
+    const weaknessEdge = weaknessEdgeDelta({}, weakness);
     const step = this.tabGroups.steps ?? "sentence";
     const warnings = creationWarnings(this.#rulesPlan);
     const needed = CYPHER.creation.focusPicks;
@@ -429,8 +444,17 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
         bonus: bonuses.pools.reduce((sum, p) => sum + (p?.[stat] ?? 0), 0),
         extra: this.#plan.extra[stat],
         total: totals[stat],
-        edge: bonuses.edge[stat]
+        edge: bonuses.edge[stat] + weaknessEdge[stat]
       })),
+      // Offered only with the optional rule on; the Edge choices leave out the weak stat.
+      weakness: getSetting("weakness")
+        ? {
+            ...weakness,
+            edgeOptions: Object.fromEntries(
+              Object.entries(statOptions).filter(([key]) => key !== weakness.stat)
+            )
+          }
+        : null,
       pointsLeft: extraPointsLeft(this.#plan.extra),
       powerShifts,
       grantedSkills: this.#grantedSkills,
@@ -726,6 +750,7 @@ export default class CharacterCreator extends HandlebarsApplicationMixin(Applica
       professionSkill: realWorld ? this.#plan.professionSkill : "",
       woundBonus: this.#actionWounds,
       extra: this.#plan.extra,
+      weakness: this.#weakness,
       sentence,
       coreSkills: this.#plan.coreSkills,
       thirdSkill: this.#plan.thirdSkill,
