@@ -1591,11 +1591,12 @@
     width: 34px;
     height: 18px;
     min-height: 0;
-    margin-right: 0.25rem;
+    margin-right: 2px;
     padding: 0;
     border: 1px solid var(--cy-line);
     border-radius: 9px;
-    background: rgb(0 0 0 / 45%);
+    /* Solid, so a frame line behind it stays cut. */
+    background: color-mix(in srgb, #000 45%, var(--cy-bg));
     transition:
       background-color 200ms ease,
       border-color 200ms ease;
