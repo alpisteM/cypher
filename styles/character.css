@@ -1430,7 +1430,7 @@
     }
     .cypher-slots-label {
       flex: none;
-      font-size: var(--font-size-12);
+      font-size: var(--font-size-15);
       font-stretch: condensed;
       font-variant: small-caps;
       font-weight: 700;
