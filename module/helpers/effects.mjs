@@ -95,7 +95,13 @@ export function effectsContext(document, { editable, locked }) {
     const own = effect.parent === document;
     // On the item's own sheet the source is the sheet itself.
     const source = own && document.documentName === "Item" ? "" : effect.sourceLabel;
-    const state = active ? effect.endLabel : game.i18n.localize(`CYPHER.Effect.Reason.${reason}`);
+    // A turned-off effect needs no words where its switch already shows it.
+    const switchShows = editable && reason === "off";
+    const state = active
+      ? effect.endLabel
+      : switchShows
+        ? ""
+        : game.i18n.localize(`CYPHER.Effect.Reason.${reason}`);
     return {
       id: effect.id,
       parentId: own ? null : effect.parent.id,

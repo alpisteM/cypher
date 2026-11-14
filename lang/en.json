@@ -1402,7 +1402,6 @@
       "OnDodge": "even on a dodge: {wound}",
       "IgnoresArmor": "ignores Armor",
       "AttackLevel": "level {level}",
-      "HealthDefault": "default {health}",
       "ResetHealth": "Reset to level × 3",
       "AddModification": "Add modification",
       "AttacksHint": "Each attack becomes a button in Play mode that attacks the targeted characters.",
