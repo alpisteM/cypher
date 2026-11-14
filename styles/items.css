@@ -510,13 +510,8 @@
     }
   }
 
-  /* Cypher and Artifact: the main item type, the whole sheet in an outlined box. */
+  /* Cypher and Artifact: the main item type; the window's own edge is its frame (base.css). */
   .cypher.item.family-cypher {
-    .window-content {
-      margin: 0.6rem;
-      border: 1.5px solid var(--cy-accent);
-      border-radius: 0 0 12px;
-    }
     /* The book's icons beside a name. */
     .cy-item-icon {
       flex: none;

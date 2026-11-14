@@ -519,6 +519,8 @@
   }
   .application.cypher.frameless:not(.minimized) {
     overflow: visible;
+    /* The frame line is the window's own edge, so nothing is drawn under the controls. */
+    border: 1px solid var(--cy-accent);
     > .window-header {
       position: absolute;
       inset: 0 0 auto;
@@ -534,19 +536,11 @@
       .window-icon {
         visibility: hidden;
       }
-      /*
-       * A gap in any frame line the controls sit on, like a cut in the frame: each control carries the
-       * window's colour, spread wide enough to close the gaps between them.
-       */
-      gap: 4px;
-      > button.header-control,
-      > .mode-switch {
-        box-shadow: 0 0 0 3px var(--cy-bg);
-      }
       button.header-control {
         --button-size: 22px;
         border: none;
-        background: var(--cy-bg);
+        background: none;
+        box-shadow: none;
         color: var(--cy-muted);
         &:hover,
         &:focus-visible {
