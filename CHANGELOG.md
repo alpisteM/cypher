@@ -9,6 +9,8 @@
 - Character sheet: item rows have a context menu (right click or the ⋮ button) with Expand, Open item, Send to chat and Delete, in place of the edit and delete buttons. **Send to chat** posts the item's name, type and description.
 - Character sheet: narrower right column with tighter wound tracks, short recovery labels (1 Action, 10 min, 1 hour, 10 hours), the recovery roll on a line of its own between the non-rest recovery and new day buttons, the cypher limit on one line of diamonds (the number is typed in Edit mode), a larger portrait, and different icons for Block, Dodge, the stat defense and the non-rest recovery.
 
+- Character sheet: in Edit mode the Superhero panel shows only in a Superhero world, or for a character that already has superhero values.
+
 ### Fixed
 
 - A minimized sheet shrinks to its title bar (the sheets' minimum sizes kept it full size).

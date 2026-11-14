@@ -237,14 +237,18 @@ export default class CharacterSheet extends CypherActorSheet {
   }
 
   /**
-   * The Superhero panel (p. 126–130): shown with a rank, or in Edit mode where every value can be set by
-   * hand (adapting a type, a shift count the GM changed). Play shows only the categories with shifts.
+   * The Superhero panel (p. 126–130): shown with a rank. In Edit mode, where every value can be set by hand
+   * (adapting a type, a shift count the GM changed), it also shows in a Superhero world and for a character
+   * that already holds superhero values. Play shows only the categories with shifts.
    * @param {boolean} locked  Play mode.
    * @returns {object|null}
    */
   #prepareSuperhero(locked) {
     const { CYPHER } = CONFIG;
     const { superhero } = this.actor.system;
+    const hasValues =
+      superhero.rank > 0 || !!superhero.pool || Object.values(superhero.shifts).some(value => value > 0);
+    if (!hasValues && (locked || getSetting("genre") !== "superhero")) return null;
     if (locked && !(superhero.rank > 0)) return null;
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     const { targets } = superhero;
