@@ -16,7 +16,8 @@ const ASSISTED_ON = new Set([
   "characterOptions",
   "advanceTier",
   "useCyphers",
-  "endEffects"
+  "endEffects",
+  "applyEffects"
 ]);
 
 /**
@@ -31,9 +32,17 @@ export const AUTOMATION_PRESETS = Object.freeze({
 
 /** The Automation menu's sections, each with its groups in menu order. */
 export const AUTOMATION_SECTIONS = Object.freeze({
-  own: ["spendCosts", "recoveryResults", "characterOptions", "advanceTier", "useCyphers", "endEffects"],
+  own: [
+    "spendCosts",
+    "recoveryResults",
+    "characterOptions",
+    "advanceTier",
+    "useCyphers",
+    "endEffects",
+    "applyEffects"
+  ],
   results: ["defenseResults", "treatmentResults", "ruleRows", "depletion", "markDefeated"],
-  chained: ["damageOnHit", "promptDefense", "openRollRequests"]
+  chained: ["damageOnHit", "promptDefense", "openRollRequests", "effectsOnTargets"]
 });
 
 /**

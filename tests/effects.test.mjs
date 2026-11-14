@@ -5,8 +5,12 @@ import {
   effectRules,
   effectState,
   endedByRecovery,
+  autoEffectTargets,
   recoveryExpiryEvents,
-  suppressionReason
+  replacedCopies,
+  suppressionReason,
+  templateCopy,
+  templateTarget
 } from "../module/rules/effects.mjs";
 
 const TEN_MINUTES = "cypher.recovery.tenMinutes";
@@ -209,5 +213,74 @@ describe("effectRules", () => {
     const [row] = effectRules([tag], { kind: "stat", stat: "might" });
     expect(row.checked).toBe(false);
     expect(row.stats).toBeNull();
+  });
+});
+
+describe("templateTarget", () => {
+  it("is yourself unless the template names another creature", () => {
+    expect(templateTarget({})).toBe("self");
+    expect(templateTarget(undefined)).toBe("self");
+    expect(templateTarget({ cypher: { target: "other" } })).toBe("other");
+    expect(templateTarget({ cypher: { target: "anything" } })).toBe("self");
+  });
+});
+
+describe("templateCopy", () => {
+  const template = {
+    _id: "tpl1",
+    name: "Muscles",
+    transfer: false,
+    disabled: true,
+    changes: [{ type: "cypher.ease", key: "might", value: "1" }],
+    flags: { cypher: { target: "other" }, core: { x: 1 } }
+  };
+
+  it("points at the item and the template, and keeps the item's name", () => {
+    const copy = templateCopy(template, { uuid: "Actor.a.Item.i", name: "Pill" });
+    expect(copy).not.toHaveProperty("_id");
+    expect(copy.origin).toBe("Actor.a.Item.i");
+    expect(copy.transfer).toBe(false);
+    expect(copy.disabled).toBe(false);
+    expect(copy.flags.cypher).toEqual({ template: "tpl1", sourceName: "Pill" });
+    expect(copy.flags.core).toEqual({ x: 1 });
+    expect(copy.changes).toEqual(template.changes);
+  });
+
+  it("does not change the template", () => {
+    const copy = templateCopy(template, { uuid: "u", name: "n" });
+    copy.changes[0].value = "9";
+    expect(template.changes[0].value).toBe("1");
+    expect(template.flags.cypher.target).toBe("other");
+  });
+});
+
+describe("replacedCopies", () => {
+  it("finds earlier copies of the same template from the same item", () => {
+    const effects = [
+      { id: "a", origin: "I1", template: "t1" },
+      { id: "b", origin: "I1", template: "t2" },
+      { id: "c", origin: "I2", template: "t1" },
+      { id: "d", origin: null, template: null }
+    ];
+    expect(replacedCopies(effects, { origin: "I1", template: "t1" })).toEqual(["a"]);
+  });
+});
+
+describe("autoEffectTargets", () => {
+  const base = { enabled: true, success: true, rolled: true, applied: false, targets: ["T1", "T2"] };
+
+  it("applies to the stored targets once the success is known", () => {
+    expect(autoEffectTargets(base)).toEqual(["T1", "T2"]);
+    expect(autoEffectTargets({ ...base, success: null })).toEqual([]);
+    expect(autoEffectTargets({ ...base, success: false })).toEqual([]);
+  });
+
+  it("applies at once when the use rolls nothing", () => {
+    expect(autoEffectTargets({ ...base, rolled: false, success: null })).toEqual(["T1", "T2"]);
+  });
+
+  it("does nothing when off or already applied", () => {
+    expect(autoEffectTargets({ ...base, enabled: false })).toEqual([]);
+    expect(autoEffectTargets({ ...base, applied: true })).toEqual([]);
   });
 });

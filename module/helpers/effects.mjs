@@ -7,7 +7,7 @@
  * (Play mode, or a user who cannot edit).
  */
 
-import { RULE_CHANGE_TYPES } from "../rules/effects.mjs";
+import { RULE_CHANGE_TYPES, templateTarget } from "../rules/effects.mjs";
 
 /** The shared list partial. */
 export const EFFECTS_TEMPLATE = "systems/cypher/templates/effects/list.hbs";
@@ -88,6 +88,8 @@ function registerStatuses() {
 export function effectsContext(document, { editable, locked }) {
   const effects =
     document.documentName === "Actor" ? [...document.allApplicableEffects()] : [...document.effects];
+  // An item's sheet says, per effect, whether it is passive or applied on use, and on whom.
+  const modes = document.documentName === "Item" && editable && !locked;
   const rows = effects.map(effect => {
     const { active, reason } = effect.listState;
     const own = effect.parent === document;
@@ -103,7 +105,8 @@ export function effectsContext(document, { editable, locked }) {
       active,
       disabled: effect.disabled,
       // The switch cannot bring back an effect its item or its duration keeps off.
-      canToggle: editable && (active || reason === "off")
+      canToggle: editable && (active || reason === "off"),
+      mode: modes ? { use: !effect.transfer, other: templateTarget(effect.flags) === "other" } : null
     };
   });
   const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang);
@@ -188,6 +191,16 @@ export const EFFECT_ACTIONS = {
  */
 export function bindEffectMenu(sheet) {
   const effectOf = row => rowEffect(sheet, row);
+  // An item effect's Applies and On selects.
+  sheet.element.addEventListener("change", event => {
+    const select = event.target.closest?.("select[data-effect-mode]");
+    if (!select) return;
+    event.stopPropagation();
+    const effect = effectOf(select);
+    if (!effect || !sheet.isEditable) return;
+    if (select.dataset.effectMode === "applies") effect.update({ transfer: select.value === "passive" });
+    else effect.setFlag("cypher", "target", select.value);
+  });
   const canEdit = () => sheet.isEditable && !sheet.effectsLocked;
   new foundry.applications.ux.ContextMenu.implementation(
     sheet.element,

@@ -1,0 +1,26 @@
+{{!-- The effects an item put on creatures when used: rows from renderEffectsCard (module/effect-cards.mjs). --}}
+<div class="cypher cypher-card cypher-item-card cypher-effects-card">
+  <header class="cypher-card-title">
+    <img src="{{img}}" alt="" />
+    <span>{{localize "CYPHER.EffectCard.Title" name=itemName}}</span>
+  </header>
+  {{#each rows as |row|}}
+    {{#if row.applied}}
+      <p>{{row.line}}</p>
+    {{else}}
+      <div class="cypher-card-buttons">
+        <button
+          type="button"
+          class="cy-button"
+          data-card-action="applyEffect"
+          data-template="{{row.id}}"
+          data-visible="owner"
+          {{#if row.hint}}data-tooltip="{{row.hint}}"{{/if}}
+        >
+          <i class="fa-solid fa-wand-magic-sparkles" inert></i>
+          {{row.button}}
+        </button>
+      </div>
+    {{/if}}
+  {{/each}}
+</div>

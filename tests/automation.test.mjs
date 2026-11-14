@@ -30,6 +30,7 @@ const KEYS = [
   "advanceTier",
   "useCyphers",
   "endEffects",
+  "applyEffects",
   "defenseResults",
   "treatmentResults",
   "ruleRows",
@@ -37,11 +38,12 @@ const KEYS = [
   "markDefeated",
   "damageOnHit",
   "promptDefense",
-  "openRollRequests"
+  "openRollRequests",
+  "effectsOnTargets"
 ];
 
 describe("automation keys", () => {
-  it("lists the fourteen groups in menu order", () => {
+  it("lists the sixteen groups in menu order", () => {
     expect(AUTOMATION_KEYS).toEqual(KEYS);
   });
 
@@ -70,7 +72,8 @@ describe("automation presets", () => {
       "characterOptions",
       "advanceTier",
       "useCyphers",
-      "endEffects"
+      "endEffects",
+      "applyEffects"
     ]);
   });
 

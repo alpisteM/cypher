@@ -56,6 +56,7 @@ export const CHAT_TEMPLATES = {
   progress: "systems/cypher/templates/chat/progress.hbs",
   npcAttack: "systems/cypher/templates/chat/npc-attack.hbs",
   cost: "systems/cypher/templates/chat/cost-card.hbs",
+  itemEffects: "systems/cypher/templates/chat/item-effects.hbs",
   partials: [
     "systems/cypher/templates/chat/task-summary.hbs",
     "systems/cypher/templates/chat/task-verdict.hbs",
@@ -193,6 +194,8 @@ export function typedTargets(task) {
  * @returns {Promise<void>}
  */
 export async function autoApplyDamage(message) {
+  // The same moments decide a template for another creature (Effects on targets, effect-cards.mjs).
+  Hooks.callAll(`${SYSTEM_ID}.taskKnown`, message);
   const found = messageTask(message);
   if (!found?.task.autoDamage) return;
   const { task, outcome, die } = found;

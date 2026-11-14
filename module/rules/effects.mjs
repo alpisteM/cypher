@@ -150,3 +150,69 @@ export function effectRules(changes = [], context = {}) {
   });
   return rows;
 }
+
+/** Who a template (an item's effect applied on use) goes to. */
+export const EFFECT_TARGETS = Object.freeze(["self", "other"]);
+
+/**
+ * Who an item's template goes to: `flags.cypher.target`, yourself unless it says another creature.
+ * @param {object} [flags]  The effect's flags.
+ * @returns {"self"|"other"}
+ */
+export function templateTarget(flags = {}) {
+  return flags?.cypher?.target === "other" ? "other" : "self";
+}
+
+/**
+ * The data of the copy a template puts on an actor when its item is used: the template as it is, no
+ * longer passive, with the item as its origin, the template's id (so using the item again replaces the
+ * copy) and the item's name for when the item is gone (a used cypher).
+ * @param {object} template  The template's data (`toObject()`).
+ * @param {{uuid: string, name: string}} item
+ * @returns {object}
+ */
+export function templateCopy(template, item) {
+  const { _id, ...data } = plainCopy(template);
+  delete data._stats;
+  const cypher = { ...(data.flags?.cypher ?? {}) };
+  delete cypher.target;
+  return {
+    ...data,
+    transfer: false,
+    disabled: false,
+    origin: item.uuid,
+    flags: { ...data.flags, cypher: { ...cypher, template: _id, sourceName: item.name } }
+  };
+}
+
+/** A deep copy of plain data. */
+function plainCopy(data) {
+  return JSON.parse(JSON.stringify(data ?? {}));
+}
+
+/**
+ * The effects on an actor a new copy of a template replaces: earlier copies of the same template from
+ * the same item. Copies do not stack.
+ * @param {{id: string, origin?: string|null, template?: string|null}[]} effects
+ * @param {{origin: string, template: string}} copy
+ * @returns {string[]}  Their ids.
+ */
+export function replacedCopies(effects, { origin, template }) {
+  return effects.filter(effect => effect.origin === origin && effect.template === template).map(e => e.id);
+}
+
+/**
+ * The targets a template for another creature reaches with no click (Effects on targets): once the
+ * task's success is known (at once when the use rolls nothing), once per template.
+ * @param {object} options
+ * @param {boolean} options.enabled             The setting, stored on the card at the use.
+ * @param {boolean|null} options.success        The task's success; null while unknown.
+ * @param {boolean} options.rolled              Whether the use made a task roll.
+ * @param {boolean} options.applied             Whether the template was already applied.
+ * @param {string[]} [options.targets]          The targets stored at the use.
+ * @returns {string[]}
+ */
+export function autoEffectTargets({ enabled, success, rolled, applied, targets = [] }) {
+  if (!enabled || applied || (rolled && success !== true)) return [];
+  return [...targets];
+}

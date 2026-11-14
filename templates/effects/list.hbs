@@ -12,6 +12,24 @@
         <span class="effect-text">
           <span class="effect-name">{{row.name}}</span>
           {{#if row.detail}}<span class="effect-detail">{{row.detail}}</span>{{/if}}
+          {{#if row.mode}}
+            <span class="effect-mode">
+              <label>{{localize "CYPHER.Effect.Applies"}}
+                <select data-effect-mode="applies">
+                  <option value="passive" {{#unless row.mode.use}}selected{{/unless}}>{{localize "CYPHER.Effect.AppliesPassive"}}</option>
+                  <option value="use" {{#if row.mode.use}}selected{{/if}}>{{localize "CYPHER.Effect.AppliesUse"}}</option>
+                </select>
+              </label>
+              {{#if row.mode.use}}
+                <label>{{localize "CYPHER.Effect.On"}}
+                  <select data-effect-mode="target">
+                    <option value="self" {{#unless row.mode.other}}selected{{/unless}}>{{localize "CYPHER.Effect.OnSelf"}}</option>
+                    <option value="other" {{#if row.mode.other}}selected{{/if}}>{{localize "CYPHER.Effect.OnOther"}}</option>
+                  </select>
+                </label>
+              {{/if}}
+            </span>
+          {{/if}}
         </span>
         {{#if row.canToggle}}
           <button

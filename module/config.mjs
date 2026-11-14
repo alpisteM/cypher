@@ -641,6 +641,7 @@ CYPHER.automationKeys = [
   "advanceTier",
   "useCyphers",
   "endEffects",
+  "applyEffects",
   "defenseResults",
   "treatmentResults",
   "ruleRows",
@@ -648,7 +649,8 @@ CYPHER.automationKeys = [
   "markDefeated",
   "damageOnHit",
   "promptDefense",
-  "openRollRequests"
+  "openRollRequests",
+  "effectsOnTargets"
 ];
 
 /** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */

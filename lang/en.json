@@ -929,6 +929,10 @@
           "Name": "End effects on a recovery",
           "Hint": "Using a recovery removes the effects that last until that recovery or a shorter one, and the card lists them. Off: the card shows an End effects button."
         },
+        "ApplyEffects": {
+          "Name": "Apply effects on use",
+          "Hint": "Using an ability, cypher or artifact puts its effects for yourself on your sheet, and the card says so. Off: the card shows an Apply effect button."
+        },
         "TreatmentResults": {
           "Name": "Apply treatment results",
           "Hint": "A successful Treat heals the patient's wound. Off: the card shows a Heal button."
@@ -956,6 +960,10 @@
         "OpenRollRequests": {
           "Name": "Open requested rolls",
           "Hint": "A roll request that names characters opens each one's roll dialog for its player. Off: the card shows a button for each character."
+        },
+        "EffectsOnTargets": {
+          "Name": "Effects on targets",
+          "Hint": "An effect an item puts on another creature reaches the tokens targeted at the use once the task succeeds, or at once when the use rolls nothing. Off: the card shows an Apply effect button."
         }
       }
     },
@@ -1172,6 +1180,13 @@
       "Disease": "Disease",
       "Paralysis": "Paralysis"
     },
+    "EffectCard": {
+      "Title": "Effects of {name}",
+      "Apply": "Apply effect: {effect}",
+      "OnTargets": "Applies to the tokens targeted at the use, or to those you target now.",
+      "AppliedSelf": "Applied {effect}.",
+      "Applied": "Applied {effect} to {targets}."
+    },
     "Effect": {
       "Title": "Effects",
       "Active": "Active",
@@ -1183,7 +1198,13 @@
       "TurnOn": "Turn on",
       "TurnOff": "Turn off",
       "WhileEquipped": "while equipped",
-      "ItemHint": "An effect here reaches whoever holds the item: for a weapon, armor or shield only while equipped, and never from a depleted artifact or a broken shield.",
+      "ItemHint": "A passive effect reaches whoever holds the item: for a weapon, armor or shield only while equipped, and never from a depleted artifact or a broken shield. An effect applied on use is copied to yourself or to the targets each time the item is used.",
+      "Applies": "Applies",
+      "AppliesPassive": "While held or equipped",
+      "AppliesUse": "When used",
+      "On": "On",
+      "OnSelf": "Yourself",
+      "OnOther": "Another creature",
       "PoolClamped": "Capped while an effect lowers the maximum. Stored value: {stored}.",
       "Reason": {
         "unequipped": "not equipped",

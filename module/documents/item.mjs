@@ -1,9 +1,13 @@
 import { CHAT_TEMPLATES } from "../chat.mjs";
 import { abilityCostParts } from "../helpers/display.mjs";
+import { postItemEffects } from "../effect-cards.mjs";
 import { renderArtifactCard } from "../reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
 import { itemIcon, replacementIcon } from "../rules/item-icons.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
+
+/** The item types whose templates a use applies (spec § Using an item). */
+const USED_TYPES = new Set(["ability", "cypher", "artifact"]);
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -80,7 +84,11 @@ export default class CypherItem extends Item {
       ui.notifications.warn(game.i18n.localize("CYPHER.Warning.notRollable"));
       return null;
     }
-    return actor.rollTask({ ...base, ...options });
+    const result = await actor.rollTask({ ...base, ...options });
+    // The item's templates, once the cost is settled (a cancelled roll applies none).
+    if (result && USED_TYPES.has(this.type))
+      await postItemEffects(this, { messageId: result.messageId ?? null });
+    return result;
   }
 
   /**
@@ -102,6 +110,8 @@ export default class CypherItem extends Item {
       content: await this.cypherCard("CYPHER.Card.UsedCypher", { remove: !upkeep }),
       flags: upkeep ? {} : { [SYSTEM_ID]: { used: { item: this.uuid, removed: false } } }
     });
+    // Before the cypher is removed: the card keeps a copy of each template.
+    await postItemEffects(this);
     if (upkeep) await this.removeUsed();
     return message;
   }
@@ -210,13 +220,15 @@ export default class CypherItem extends Item {
     // Depletion off: the card offers the depletion roll as a button.
     const rolled = pending && automation("depletion") ? await this.rollDepletion(pending) : null;
     const card = rolled?.card ?? pending;
-    return ChatMessage.implementation.create({
+    const message = await ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
       content: await renderArtifactCard(this, card),
       rolls: rolled?.roll ? [rolled.roll] : [],
       sound: rolled?.roll ? CONFIG.sounds.dice : undefined,
       flags: card ? { [SYSTEM_ID]: { depletion: card } } : {}
     });
+    await postItemEffects(this);
+    return message;
   }
 
   /**
