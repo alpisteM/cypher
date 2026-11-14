@@ -519,20 +519,6 @@
   }
   .application.cypher.frameless:not(.minimized) {
     overflow: visible;
-    /*
-     * The frame line is the window's own edge, so nothing is drawn under the controls. It is drawn
-     * over the content: at a fractional display scale the content's background would cover a border.
-     */
-    &::after {
-      content: "";
-      position: absolute;
-      /* Over core's own 1px border. */
-      inset: -1px;
-      z-index: 10;
-      border: 1px solid var(--cy-accent);
-      border-radius: inherit;
-      pointer-events: none;
-    }
     > .window-header {
       position: absolute;
       inset: 0 0 auto;

@@ -510,7 +510,20 @@
     }
   }
 
-  /* Cypher and Artifact: the main item type; the window's own edge is its frame (base.css). */
+  /*
+   * Cypher and Artifact: the main item type. The window's own edge is its frame, so nothing is drawn
+   * under the controls; it lies over core's border and the content, which could cover it at a
+   * fractional display scale.
+   */
+  .application.cypher.item.family-cypher:not(.minimized)::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 10;
+    border: 1px solid var(--cy-accent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
   .cypher.item.family-cypher {
     /* The book's icons beside a name. */
     .cy-item-icon {
