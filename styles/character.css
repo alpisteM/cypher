@@ -805,8 +805,8 @@
         close
       );
     }
-    /* The bottom padding holds the Edge hexagon, which hangs 13 px under the ring, plus 5 px of air. */
-    padding: 0.35rem 0.5rem 18px;
+    /* The bottom padding holds the Edge hexagon, which hangs 13 px under the ring, plus 9 px of air. */
+    padding: 0.35rem 0.5rem 22px;
     text-align: center;
     isolation: isolate;
     /* A clipped element can't keep its border on the cut, so the border and the fill are two layers. */
