@@ -222,13 +222,12 @@ export function rowSuccess({ found, success, stored }) {
 
 /**
  * The fields an automatic damage write changes on a target, with their values before it, so Undo can
- * write them back: an NPC's health, or an object's level and excess damage.
- * @param {"npc"|"object"} type
+ * write them back: an NPC's health.
+ * @param {"npc"} type
  * @param {object} system  The target's system data before the write.
  * @returns {Record<string, unknown>}
  */
 export function undoFields(type, system) {
-  if (type === "object") return { "system.level": system.level, "system.excess": system.excess };
   return { "system.health.value": system.health.value };
 }
 
@@ -255,21 +254,19 @@ export function hitLanded(hit) {
 /**
  * The targets an attack's damage lands on with no click (Damage on hit): only once the success is known,
  * only once per card, never when the card offers a choice (a 19 or 20 with an effect alternative), and
- * only on NPCs and objects. A character chooses its Pool and a vehicle's part is the attacker's choice,
+ * only on NPCs. A character chooses its Pool and a vehicle's part is the attacker's choice,
  * so they keep the Apply damage button.
  * @param {object} options
  * @param {boolean} options.enabled   The setting, stored on the card at the roll.
  * @param {boolean|null} options.success
  * @param {boolean} options.choice    Whether the card offers the effect alternative.
  * @param {boolean} options.applied   Whether it was already applied on its own.
- * @param {{uuid: string, type: "character"|"npc"|"object"|"vehicle"}[]} options.targets
+ * @param {{uuid: string, type: "character"|"npc"|"vehicle"}[]} options.targets
  * @returns {string[]}  The UUIDs to apply to now.
  */
 export function autoDamage({ enabled, success, choice, applied, targets = [] }) {
   if (!enabled || success !== true || choice || applied) return [];
-  return targets
-    .filter(target => target.type === "npc" || target.type === "object")
-    .map(target => target.uuid);
+  return targets.filter(target => target.type === "npc").map(target => target.uuid);
 }
 
 /**

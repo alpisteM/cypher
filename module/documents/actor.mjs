@@ -21,7 +21,7 @@ import {
 import TaskRoll from "../rolls/task-roll.mjs";
 import { damageVehiclePart, stateChange, targetableParts } from "../rules/vehicle.mjs";
 import { postVehiclePartCard } from "../vehicle-card.mjs";
-import { canShieldBlock, damageNPC, damageObject, defenseSkill, shieldTakesWound } from "../rules/combat.mjs";
+import { canShieldBlock, damageNPC, defenseSkill, shieldTakesWound } from "../rules/combat.mjs";
 import {
   nextRecovery,
   placeRecovery,
@@ -140,7 +140,7 @@ export default class CypherActor extends Actor {
     if (userId !== game.user.id) return;
     const before = options.cypherNpcHealth?.[this.id];
     if (before === undefined) return;
-    const change = deadStatusChange({ before, after: this.system.health.value, object: this.system.object });
+    const change = deadStatusChange({ before, after: this.system.health.value });
     if (change === "add") this.toggleStatusEffect("dead", { active: true, overlay: true });
     else if (change === "remove") this.toggleStatusEffect("dead", { active: false });
   }
@@ -731,7 +731,7 @@ export default class CypherActor extends Actor {
     const targets = [...(game.user?.targets ?? [])];
     if (targets.length !== 1) return [];
     const npc = targets[0].actor;
-    if (npc?.type !== "npc" || npc.system.object) return [];
+    if (npc?.type !== "npc") return [];
     return modificationRules(npc.system.modificationList, { attack: !!config.attack }).map(rule => ({
       ...rule,
       data: {
@@ -910,7 +910,7 @@ export default class CypherActor extends Actor {
    * @returns {Promise<ChatMessage[]>}
    */
   async attack(attackId, { targets = [...(game.user.targets ?? [])] } = {}) {
-    if (this.type !== "npc" || this.system.object) {
+    if (this.type !== "npc") {
       this.#warn("CYPHER.Warning.npcOnly");
       return [];
     }
@@ -997,14 +997,6 @@ export default class CypherActor extends Actor {
    */
   async applyDamage(amount, { stat, ignoreArmor = false, partId } = {}) {
     if (this.type === "vehicle") return this.#damageVehicle(amount, { partId, ignoreArmor });
-    if (this.type === "npc" && this.system.object) {
-      const { level, originalLevel, excess } = this.system;
-      const result = damageObject({ level, originalLevel, excess }, amount);
-      await this.update({ "system.level": result.level, "system.excess": result.excess });
-      // Damage that got through: lost levels, or all of it once the object is already at level 0.
-      const taken = level > 0 ? level - result.level : Math.max(amount, 0);
-      return { taken, broken: result.broken, destroyed: result.destroyed, level: result.level };
-    }
     if (this.type === "npc") {
       const { health, armor } = this.system;
       const result = damageNPC(health.value, amount, { armor, ignoreArmor });

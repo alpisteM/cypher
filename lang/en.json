@@ -265,16 +265,6 @@
           "attacks": {
             "label": "Attacks"
           },
-          "object": {
-            "label": "Object",
-            "hint": "Its level is both its Armor and its health."
-          },
-          "originalLevel": {
-            "label": "Original Level"
-          },
-          "excess": {
-            "label": "Excess Damage"
-          },
           "motive": {
             "label": "Motive"
           },
@@ -1162,9 +1152,6 @@
       "Rallied": "Rallied a {wound} wound for {cost} Might.",
       "DamageTaken": "{name} takes {taken} damage (health {health}).",
       "DamageDefeated": "{name} takes {taken} damage and is defeated.",
-      "DamageObject": "{name} takes {taken} damage (level {level}).",
-      "DamageBroken": "{name} takes {taken} damage and is broken (level {level}).",
-      "DamageDestroyed": "{name} takes {taken} damage and is destroyed.",
       "DamagePool": "{name} takes damage to {stat} (Pool {value}).",
       "DamagePoolWound": "{name} takes damage to {stat} (Pool {value}) and a {wound} wound.",
       "Rerolled": "Rerolled a {die}; keeping {kept}.",
@@ -1341,9 +1328,6 @@
       "UnnamedAttack": "Attack",
       "AddAttack": "Add attack",
       "NoAttacks": "No attacks. Switch to Edit mode to add some.",
-      "ObjectHint": "Level = Armor and health.",
-      "ObjectBroken": "Broken",
-      "ObjectDestroyed": "Destroyed",
       "ApplyDamage": "Apply damage (Armor reduces it)",
       "ApplyDamageIgnoreArmor": "Apply damage, ignoring Armor",
       "DamageAmount": "Damage",
@@ -1421,7 +1405,6 @@
       "HealthDefault": "default {health}",
       "ResetHealth": "Reset to level × 3",
       "AddModification": "Add modification",
-      "GMFold": "GM only",
       "AttacksHint": "Each attack becomes a button in Play mode that attacks the targeted characters.",
       "AttackNamePlaceholder": "Attack name (bite, claw, blaster)",
       "ModificationsHint": "Tasks this NPC makes or resists at a different level. A player targeting it can tick the one that applies in the task dialog.",
@@ -1430,7 +1413,14 @@
       "AsLevel": "as level",
       "ModificationsTextPlaceholder": "Anything the list above can't hold",
       "MovementNotesPlaceholder": "e.g. long when flying",
-      "WeaknessHint": "Weakness: actions of this stat that spend points cost {points} more."
+      "WeaknessHint": "Weakness: actions of this stat that spend points cost {points} more.",
+      "NpcTab": {
+        "combat": "Combat",
+        "description": "Description",
+        "effects": "Effects",
+        "notes": "Notes"
+      },
+      "NpcTabEmpty": "Nothing here yet."
     },
     "RecoveryCard": {
       "Title": "Recovery: {recovery}",

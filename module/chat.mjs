@@ -166,14 +166,13 @@ export function messageRefund(message) {
 }
 
 /**
- * What a damage target is, for Damage on hit: an object is an NPC in object mode.
+ * What a damage target is, for Damage on hit.
  * @param {Actor|null} actor
- * @returns {"character"|"npc"|"object"|"vehicle"|null}
+ * @returns {"character"|"npc"|"vehicle"|null}
  */
 export function targetType(actor) {
   if (!actor) return null;
-  if (actor.type === "npc") return actor.system.object ? "object" : "npc";
-  return ["character", "vehicle"].includes(actor.type) ? actor.type : null;
+  return ["character", "npc", "vehicle"].includes(actor.type) ? actor.type : null;
 }
 
 /**
@@ -1313,8 +1312,8 @@ const ACTIONS = {
             continue;
           }
           const type = targetType(actor);
-          // Only NPCs and objects are applied to on their own (see `autoDamage`).
-          if (auto && type !== "npc" && type !== "object") continue;
+          // Only NPCs are applied to on their own (see `autoDamage`).
+          if (auto && type !== "npc") continue;
           // A target Damage on hit already hit is owed only what the damage grew by since.
           let dealt = auto
             ? amount
@@ -1340,14 +1339,12 @@ const ACTIONS = {
           if (!result) continue;
           written.push(uuid);
           if (entry) {
-            const shown = type === "object" ? "system.level" : "system.health.value";
             raised.push({
               id: entry.id,
-              data: { ...entry.line.data, amount, after: foundry.utils.getProperty(actor, shown) }
+              data: { ...entry.line.data, amount, after: actor.system.health.value }
             });
           }
           if (auto) {
-            const shown = type === "object" ? "system.level" : "system.health.value";
             undo.push({
               actor: actor.uuid,
               // The card's target (a token for an unlinked NPC), so Undo frees it for Apply damage.
@@ -1359,8 +1356,8 @@ const ACTIONS = {
                 data: {
                   amount,
                   name: actor.name,
-                  before: fields[shown],
-                  after: foundry.utils.getProperty(actor, shown)
+                  before: fields["system.health.value"],
+                  after: actor.system.health.value
                 }
               }
             });
@@ -1400,12 +1397,6 @@ const ACTIONS = {
               ? "CYPHER.Notify.DamageVehicleBroken"
               : "CYPHER.Notify.DamageVehiclePart";
           ui.notifications.info(game.i18n.format(key, result));
-        } else if (result.destroyed) {
-          ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageDestroyed", result));
-        } else if (result.broken) {
-          ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageBroken", result));
-        } else if (result.level !== undefined) {
-          ui.notifications.info(game.i18n.format("CYPHER.Notify.DamageObject", result));
         } else if (result.character) {
           const stat = game.i18n.localize(CONFIG.CYPHER.stats[result.stat]);
           const key = result.wound ? "CYPHER.Notify.DamagePoolWound" : "CYPHER.Notify.DamagePool";

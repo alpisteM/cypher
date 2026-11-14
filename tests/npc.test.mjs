@@ -24,13 +24,10 @@ describe("attackDifficulty", () => {
 it("defaultHealth is level × 3", () => expect(defaultHealth(4)).toBe(12));
 
 describe("deadStatusChange", () => {
-  it("adds on reaching 0", () =>
-    expect(deadStatusChange({ before: 3, after: 0, object: false })).toBe("add"));
-  it("removes when back above 0", () =>
-    expect(deadStatusChange({ before: 0, after: 2, object: false })).toBe("remove"));
+  it("adds on reaching 0", () => expect(deadStatusChange({ before: 3, after: 0 })).toBe("add"));
+  it("removes when back above 0", () => expect(deadStatusChange({ before: 0, after: 2 })).toBe("remove"));
   it("nothing when staying above or at 0", () => {
-    expect(deadStatusChange({ before: 5, after: 2, object: false })).toBeNull();
-    expect(deadStatusChange({ before: 0, after: 0, object: false })).toBeNull();
+    expect(deadStatusChange({ before: 5, after: 2 })).toBeNull();
+    expect(deadStatusChange({ before: 0, after: 0 })).toBeNull();
   });
-  it("never for objects", () => expect(deadStatusChange({ before: 3, after: 0, object: true })).toBeNull());
 });

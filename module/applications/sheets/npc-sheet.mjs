@@ -6,16 +6,16 @@ import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
 /**
- * NPC sheet laid out as a creature card, play first: a band with the name and "level (target number)",
- * health, Armor and Movement pinned under it, then what an encounter uses (modifications, attacks, Combat,
- * GM intrusion) and the reading text in folds below. Damage comes from the attack card, the token's
+ * NPC sheet laid out as a creature card: a band with the name and "level (target number)", the portrait
+ * beside health, Armor and Movement, then tabs: Combat (modifications, attacks, Combat, GM intrusion),
+ * Description (the reading text), Effects and Notes. Damage comes from the attack card, the token's
  * Health bar or the combat tracker, not from here.
  */
 export default class NPCSheet extends CypherActorSheet {
   /** @override */
   static DEFAULT_OPTIONS = {
     classes: ["npc"],
-    position: { width: 480, height: 560 },
+    position: { width: 520, height: 640 },
     actions: {
       ...EFFECT_ACTIONS,
       toggleMode: NPCSheet.#onToggleMode,
@@ -29,8 +29,8 @@ export default class NPCSheet extends CypherActorSheet {
   };
 
   /**
-   * Edit mode shows the attack list as editable rows and the object settings; Play mode shows one
-   * attack button per attack. Opens in Edit mode until the NPC has attacks or is an object.
+   * Edit mode shows the attack list as editable rows; Play mode shows one attack button per attack.
+   * Opens in Edit mode until the NPC has attacks.
    * @type {"play"|"edit"|null}
    */
   #mode = null;
@@ -38,35 +38,10 @@ export default class NPCSheet extends CypherActorSheet {
   /** Health bar fill as last drawn, so a re-render can animate from it. */
   #healthFill = null;
 
-  /** Whether the Notes fold is open, kept across re-renders. */
-  #notesOpen = false;
-
-  /** Whether the GM fold is open, kept across re-renders. */
-  #gmOpen = false;
-
-  /** Whether the Effects fold is open; until the user toggles it, open when the NPC has effects. */
-  #effectsOpen = null;
-
-  /** Whether the Description fold is open; until the user toggles it, closed in Play and open in Edit. */
-  #loreOpen = null;
-
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
     updateModeToggle(this.element, this.#locked);
-    this.element.querySelector(".npc-fold.notes")?.addEventListener("toggle", event => {
-      this.#notesOpen = event.target.open;
-    });
-    this.element.querySelector(".npc-fold.gm")?.addEventListener("toggle", event => {
-      this.#gmOpen = event.target.open;
-    });
-    this.element.querySelector(".npc-fold.effects")?.addEventListener("toggle", event => {
-      if (event.target.open !== context.effectsOpen) this.#effectsOpen = event.target.open;
-    });
-    this.element.querySelector(".npc-fold.lore")?.addEventListener("toggle", event => {
-      // A re-render fires toggle for a fold drawn open; only a change from what was drawn is the user's.
-      if (event.target.open !== context.loreOpen) this.#loreOpen = event.target.open;
-    });
     // A re-render replaces the bar, so start it from the previous fill and let the CSS transition run.
     const fill = this.element.querySelector(".health-bar i");
     if (!fill) return;
@@ -106,9 +81,34 @@ export default class NPCSheet extends CypherActorSheet {
   /** @override */
   static PARTS = {
     header: { template: `${this.TEMPLATES}/actor/npc/header.hbs` },
-    body: { template: `${this.TEMPLATES}/actor/npc/body.hbs`, scrollable: [""] },
+    tabs: { template: "templates/generic/tab-navigation.hbs" },
+    combat: { template: `${this.TEMPLATES}/actor/npc/combat.hbs`, scrollable: [""] },
+    description: { template: `${this.TEMPLATES}/actor/npc/description.hbs`, scrollable: [""] },
+    effects: { template: `${this.TEMPLATES}/actor/npc/effects.hbs`, scrollable: [""] },
+    notes: { template: `${this.TEMPLATES}/actor/npc/notes.hbs`, scrollable: [""] },
     limited: { template: `${this.TEMPLATES}/actor/npc/limited.hbs`, scrollable: [""] }
   };
+
+  /** @override */
+  static TABS = {
+    primary: {
+      tabs: [
+        { id: "combat", icon: "fa-solid fa-burst" },
+        { id: "description", icon: "fa-solid fa-book-open" },
+        { id: "effects", icon: "fa-solid fa-wand-magic-sparkles" },
+        { id: "notes", icon: "fa-solid fa-book" }
+      ],
+      initial: "combat",
+      labelPrefix: "CYPHER.Sheet.NpcTab"
+    }
+  };
+
+  /** @override */
+  async _preparePartContext(partId, context, options) {
+    context = await super._preparePartContext(partId, context, options);
+    if (context.tabs && partId in context.tabs) context.tab = context.tabs[partId];
+    return context;
+  }
 
   /**
    * A user with limited permission sees only the portrait, the name and the Description.
@@ -126,8 +126,7 @@ export default class NPCSheet extends CypherActorSheet {
     const context = await super._prepareContext(options);
     const { system } = this.actor;
     const { CYPHER } = CONFIG;
-    this.#mode ??= system.attacks.length || system.object ? "play" : "edit";
-    const atZero = system.object && system.level === 0;
+    this.#mode ??= system.attacks.length ? "play" : "edit";
     const localize = key => game.i18n.localize(key);
     const attackRows = system.attacks.map(attack => {
       const { amount, stat } = attack.poolDamage;
@@ -176,8 +175,8 @@ export default class NPCSheet extends CypherActorSheet {
       source: this.actor._source.system[key],
       enriched: enriched[key]
     });
-    // The GM-only fold, in book order; each line hidden in Play mode when empty.
-    const gmFields = ["interaction", "use", "loot"].map(proseField);
+    // After Description, Motive and Environment, in book order; each hidden in Play mode when empty.
+    const loreFields = ["interaction", "use", "loot"].map(proseField);
     const healthDefault = defaultHealth(system.level);
     const modificationRows = system.modificationList.map(mod => ({
       ...mod,
@@ -186,31 +185,26 @@ export default class NPCSheet extends CypherActorSheet {
     const effects = effectsContext(this.actor, { editable: this.isEditable, locked: this.#locked });
     return Object.assign(context, {
       effects,
-      // In Play mode an empty Effects fold is not drawn.
-      showEffects: !this.#locked || !effects.empty,
-      effectsOpen: this.#effectsOpen ?? !effects.empty,
       target: system.level * 3,
       healthDefault,
       healthDiffers: system.health.max !== healthDefault,
       modificationRows,
       modificationTaskOptions: CYPHER.npcModificationTasks,
-      gmFold: game.user.isGM,
-      gmOpen: this.#gmOpen,
       healthPct: ringPercent(system.health.value, system.health.max),
       attackRows,
       locked: this.#locked,
       movementLabel: localize(CYPHER.ranges[system.movement]),
-      notesOpen: this.#notesOpen,
       woundOptions: labelChoices(CYPHER.wounds),
       statOptions: CYPHER.stats,
-      broken: atZero,
-      destroyed: atZero && system.excess >= system.originalLevel,
       enriched,
-      gmFields,
+      loreFields,
       intrusion: proseField("intrusion"),
-      loreOpen: this.#loreOpen ?? !this.#locked,
-      // In Play mode an empty Description fold is not drawn.
-      showLore: !this.#locked || !!(system.description || system.motive || system.environment)
+      hasLore: !!(
+        system.description ||
+        system.motive ||
+        system.environment ||
+        loreFields.some(field => field.value)
+      )
     });
   }
 

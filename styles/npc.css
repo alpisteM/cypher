@@ -1,5 +1,5 @@
 /*
- * NPC and object sheet: a creature card, not a smaller character sheet. A band carries the name
+ * NPC sheet (the vehicle sheet shares the band and the status line): a creature card, not a smaller character sheet. A band carries the name
  * and "level (target number)", as the book's stat blocks do; below it, labelled lines in book order.
  */
 
@@ -168,15 +168,6 @@
       }
       .health-current {
         color: var(--cy-text);
-      }
-    }
-    .object-state {
-      font-weight: 700;
-      &.broken {
-        color: var(--cy-wound-moderate);
-      }
-      &.destroyed {
-        color: var(--cy-wound-major-text);
       }
     }
   }
@@ -526,5 +517,100 @@
 
   .cypher.npc .npc-limited .npc-description {
     padding: 0.5rem;
+  }
+  /* NPC only: the portrait beside health, Armor and Movement. */
+  .cypher.npc .npc-summary {
+    display: flex;
+    align-items: stretch;
+    gap: 0.8rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--cy-line);
+
+    .profile {
+      flex: none;
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border: 1px solid var(--cy-line);
+      border-radius: 0;
+      background: var(--cy-panel);
+      cursor: pointer;
+      &:focus-visible {
+        outline: 2px solid var(--cy-accent);
+        outline-offset: 1px;
+      }
+    }
+    .npc-vitals {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.4rem;
+      min-width: 0;
+    }
+    .npc-status,
+    .npc-stats {
+      min-height: 0;
+      padding: 0;
+      border: none;
+    }
+    .npc-health-default {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      .hint {
+        margin: 0;
+        color: var(--cy-muted);
+      }
+    }
+  }
+
+  /* NPC tabs across the top, as the Party sheet draws them. */
+  .cypher.npc nav.tabs {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+    padding: 0 0.9rem;
+    border: none;
+    border-bottom: 2px solid var(--cy-red);
+    button,
+    a {
+      flex: none;
+      min-height: 1.75rem;
+      padding: 0 0.75rem;
+      border: none;
+      border-radius: 0;
+      background: none;
+      color: var(--cy-muted);
+      &:hover {
+        color: var(--cy-text);
+      }
+      &.active {
+        background: var(--cy-red);
+        color: #fff;
+        clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, 0 100%);
+      }
+    }
+  }
+
+  .cypher.npc section.npc-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.6rem 0.9rem 0.9rem;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    &:not(.active) {
+      display: none;
+    }
+    > .hint {
+      margin: 0;
+      color: var(--cy-muted);
+    }
+    prose-mirror.inactive {
+      min-height: 2rem;
+    }
   }
 }

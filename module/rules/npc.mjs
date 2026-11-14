@@ -41,12 +41,11 @@ export function defaultHealth(level) {
 }
 
 /**
- * Whether the core `dead` status should change after a health update (INT-23). Objects never get it.
- * @param {{before: number, after: number, object: boolean}} change
+ * Whether the core `dead` status should change after a health update (INT-23).
+ * @param {{before: number, after: number}} change
  * @returns {"add"|"remove"|null}
  */
-export function deadStatusChange({ before, after, object }) {
-  if (object) return null;
+export function deadStatusChange({ before, after }) {
   if (before > 0 && after <= 0) return "add";
   if (before <= 0 && after > 0) return "remove";
   return null;

@@ -1,0 +1,43 @@
+<section class="tab npc-tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if locked}}
+    {{#if system.description}}
+      <div class="npc-prose npc-description">{{{enriched.description}}}</div>
+    {{/if}}
+    {{#if (or system.motive system.environment)}}
+      <p class="npc-line">
+        {{#if system.motive}}<span><span class="npc-label">{{localize systemFields.motive.label}}:</span> {{system.motive}}</span>{{/if}}
+        {{#if system.environment}}<span><span class="npc-label">{{localize systemFields.environment.label}}:</span> {{system.environment}}</span>{{/if}}
+      </p>
+    {{/if}}
+    {{#each loreFields as |field|}}
+      {{#if field.value}}
+        <div class="npc-combat">
+          <span class="npc-label">{{localize field.field.label}}:</span>
+          <div class="npc-prose">{{{field.enriched}}}</div>
+        </div>
+      {{/if}}
+    {{/each}}
+    {{#unless hasLore}}
+      <p class="hint">{{localize "CYPHER.Sheet.NpcTabEmpty"}}</p>
+    {{/unless}}
+  {{else}}
+    <section class="npc-field">
+      <span class="npc-label">{{localize systemFields.description.label}}:</span>
+      {{formInput systemFields.description value=systemSource.description enriched=enriched.description toggled=true}}
+    </section>
+    <label class="npc-field">
+      <span class="npc-label">{{localize systemFields.motive.label}}:</span>
+      {{formInput systemFields.motive value=systemSource.motive}}
+    </label>
+    <label class="npc-field">
+      <span class="npc-label">{{localize systemFields.environment.label}}:</span>
+      {{formInput systemFields.environment value=systemSource.environment}}
+    </label>
+    {{#each loreFields as |field|}}
+      <section class="npc-field">
+        <span class="npc-label">{{localize field.field.label}}:</span>
+        {{formInput field.field value=field.source enriched=field.enriched toggled=true}}
+      </section>
+    {{/each}}
+  {{/if}}
+</section>

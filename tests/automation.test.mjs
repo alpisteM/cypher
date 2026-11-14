@@ -368,10 +368,6 @@ describe("undoFields", () => {
   it("keeps an NPC's health", () => {
     expect(undoFields("npc", { health: { value: 6 } })).toEqual({ "system.health.value": 6 });
   });
-
-  it("keeps an object's level and excess", () => {
-    expect(undoFields("object", { level: 4, excess: 1 })).toEqual({ "system.level": 4, "system.excess": 1 });
-  });
 });
 
 describe("openUndo", () => {
@@ -407,13 +403,12 @@ describe("autoDamage", () => {
   const targets = [
     { uuid: "npc", type: "npc" },
     { uuid: "pc", type: "character" },
-    { uuid: "box", type: "object" },
     { uuid: "car", type: "vehicle" }
   ];
   const base = { enabled: true, success: true, choice: false, applied: false, targets };
 
-  it("applies to NPCs and objects on a known success, never to characters or vehicles", () => {
-    expect(autoDamage(base)).toEqual(["npc", "box"]);
+  it("applies to NPCs on a known success, never to characters or vehicles", () => {
+    expect(autoDamage(base)).toEqual(["npc"]);
   });
 
   it("waits while the success isn't known", () => {
@@ -462,7 +457,7 @@ describe("applyButtonsShown", () => {
   it("keeps them for an NPC the automatic write didn't reach", () => {
     const targets = [
       { uuid: "a", type: "npc" },
-      { uuid: "b", type: "object" }
+      { uuid: "b", type: "npc" }
     ];
     expect(applyButtonsShown({ applied: true, choice: false, targets, appliedTo: ["a"] })).toBe(true);
     expect(applyButtonsShown({ applied: true, choice: false, targets, appliedTo: ["a", "b"] })).toBe(false);

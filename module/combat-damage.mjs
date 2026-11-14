@@ -12,10 +12,7 @@ const { DialogV2 } = foundry.applications.api;
  */
 async function promptDamage(actor) {
   const t = key => game.i18n.localize(key);
-  const object = actor.system.object;
-  const armorRow = object
-    ? ""
-    : `<label class="checkbox"><input type="checkbox" name="ignoreArmor" /> ${t("CYPHER.Combat.IgnoreArmor")}</label>`;
+  const armorRow = `<label class="checkbox"><input type="checkbox" name="ignoreArmor" /> ${t("CYPHER.Combat.IgnoreArmor")}</label>`;
   const data = await DialogV2.input({
     window: { title: game.i18n.format("CYPHER.Combat.DamageTitle", { name: actor.name }) },
     classes: ["cypher"],

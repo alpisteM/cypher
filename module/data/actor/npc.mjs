@@ -67,10 +67,6 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
           })
         })
       ),
-      // Object mode: the level is both Armor and health; health and attacks are ignored (kept in the data).
-      object: new BooleanField(),
-      originalLevel: integer(1, { max: CYPHER.limits.maxLevelSchema }),
-      excess: integer(0),
       description: new HTMLField(),
       interaction: new HTMLField(),
       use: new HTMLField(),
@@ -89,22 +85,5 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
     if (foundry.utils.hasProperty(data, "system.health")) return;
     const health = this.level * 3;
     this.updateSource({ health: { value: health, max: health } });
-  }
-
-  /**
-   * Turning object mode on remembers the current level as the original level (unless the update sets it).
-   * Raising an object's level from 0 (a repair) clears its excess damage (unless the update sets it).
-   * @override
-   */
-  async _preUpdate(changes, options, user) {
-    if ((await super._preUpdate(changes, options, user)) === false) return false;
-    const newLevel = foundry.utils.getProperty(changes, "system.level");
-    if (this.level === 0 && newLevel > 0 && !foundry.utils.hasProperty(changes, "system.excess")) {
-      foundry.utils.setProperty(changes, "system.excess", 0);
-    }
-    if (foundry.utils.getProperty(changes, "system.object") !== true || this.object) return;
-    if (foundry.utils.hasProperty(changes, "system.originalLevel")) return;
-    const level = foundry.utils.getProperty(changes, "system.level") ?? this.level;
-    foundry.utils.setProperty(changes, "system.originalLevel", level);
   }
 }

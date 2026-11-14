@@ -1,0 +1,13 @@
+<section class="tab npc-tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if effects.canCreate}}
+    <button type="button" class="cy-button effect-add" data-action="createEffect">
+      <i class="fa-solid fa-plus" inert></i>
+      {{localize "CYPHER.Effect.Create"}}
+    </button>
+  {{/if}}
+  {{#if effects.empty}}
+    <p class="hint">{{localize "CYPHER.Sheet.NpcTabEmpty"}}</p>
+  {{else}}
+    {{> "systems/cypher/templates/effects/list.hbs" effects=effects}}
+  {{/if}}
+</section>

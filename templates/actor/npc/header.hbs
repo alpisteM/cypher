@@ -1,14 +1,5 @@
 <header class="sheet-header">
   <div class="npc-band">
-    <img
-      class="profile"
-      src="{{actor.img}}"
-      alt="{{actor.name}}"
-      data-action="editImage"
-      tabindex="0"
-      role="button"
-      data-edit="img"
-    />
     <input
       class="name"
       type="text"
@@ -35,45 +26,57 @@
     </div>
   </div>
 
-  <div class="npc-status">
-    {{#if system.object}}
-      <span class="hint">{{localize "CYPHER.Sheet.ObjectHint"}}</span>
-      {{#if destroyed}}
-        <span class="object-state destroyed">{{localize "CYPHER.Sheet.ObjectDestroyed"}}</span>
-      {{else if broken}}
-        <span class="object-state broken">{{localize "CYPHER.Sheet.ObjectBroken"}}</span>
-      {{/if}}
-    {{else}}
-      <span class="npc-label">{{localize systemFields.health.label}}:</span>
-      <div class="health-bar" aria-hidden="true"><i style="--cy-pct: {{healthPct}}%"></i></div>
-      <div class="health-numbers">
-        {{formInput systemFields.health.fields.value value=systemSource.health.value classes="health-current"
-          aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize systemFields.health.label) field=(localize "CYPHER.Sheet.Current")))}}
-        <span aria-hidden="true">/</span>
-        {{formInput systemFields.health.fields.max value=systemSource.health.max disabled=locked
-          aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize systemFields.health.label) field=(localize "CYPHER.Sheet.Max")))}}
+  {{! The portrait beside what every tab needs: health, Armor and Movement. }}
+  <div class="npc-summary">
+    <img
+      class="profile"
+      src="{{actor.img}}"
+      alt="{{actor.name}}"
+      data-action="editImage"
+      tabindex="0"
+      role="button"
+      data-edit="img"
+    />
+    <div class="npc-vitals">
+      <div class="npc-status">
+        <span class="npc-label">{{localize systemFields.health.label}}:</span>
+        <div class="health-bar" aria-hidden="true"><i style="--cy-pct: {{healthPct}}%"></i></div>
+        <div class="health-numbers">
+          {{formInput systemFields.health.fields.value value=systemSource.health.value classes="health-current"
+            aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize systemFields.health.label) field=(localize "CYPHER.Sheet.Current")))}}
+          <span aria-hidden="true">/</span>
+          {{formInput systemFields.health.fields.max value=systemSource.health.max disabled=locked
+            aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize systemFields.health.label) field=(localize "CYPHER.Sheet.Max")))}}
+        </div>
       </div>
       {{#unless locked}}
-        <span class="hint health-default">{{localize "CYPHER.Sheet.HealthDefault" health=healthDefault}}</span>
-        {{#if healthDiffers}}
-          <button type="button" class="health-reset" data-action="resetHealth"
-            data-tooltip="CYPHER.Sheet.ResetHealth" aria-label="{{localize 'CYPHER.Sheet.ResetHealth'}}"
-          ><i class="fa-solid fa-rotate-left" inert></i></button>
-        {{/if}}
+        <div class="npc-health-default">
+          <span class="hint">{{localize "CYPHER.Sheet.HealthDefault" health=healthDefault}}</span>
+          {{#if healthDiffers}}
+            <button type="button" class="health-reset" data-action="resetHealth"
+              data-tooltip="CYPHER.Sheet.ResetHealth" aria-label="{{localize 'CYPHER.Sheet.ResetHealth'}}"
+            ><i class="fa-solid fa-rotate-left" inert></i></button>
+          {{/if}}
+        </div>
       {{/unless}}
-    {{/if}}
-  </div>
 
-  {{! Play mode pins the numbers the GM reads most; Edit mode has them as inputs in the body. }}
-  {{#if locked}}
-    <p class="npc-line npc-stats">
-      {{#unless system.object}}
-        <span><span class="npc-label">{{localize systemFields.armor.label}}:</span> {{system.armor}}</span>
-      {{/unless}}
-      <span><span class="npc-label">{{localize systemFields.movement.label}}:</span> {{movementLabel}}{{#if system.movementNotes}}; {{system.movementNotes}}{{/if}}</span>
-      {{#if system.object}}
-        <span><span class="npc-label">{{localize systemFields.originalLevel.label}}:</span> {{system.originalLevel}}</span>
+      {{#if locked}}
+        <p class="npc-line npc-stats">
+          <span><span class="npc-label">{{localize systemFields.armor.label}}:</span> {{system.armor}}</span>
+          <span><span class="npc-label">{{localize systemFields.movement.label}}:</span> {{movementLabel}}{{#if system.movementNotes}}; {{system.movementNotes}}{{/if}}</span>
+        </p>
+      {{else}}
+        <div class="npc-line npc-stats editing">
+          <label>
+            <span class="npc-label">{{localize systemFields.armor.label}}:</span>
+            {{formInput systemFields.armor value=systemSource.armor}}
+          </label>
+          <label>
+            <span class="npc-label">{{localize systemFields.movement.label}}:</span>
+            {{formInput systemFields.movement value=systemSource.movement localize=true}}
+          </label>
+        </div>
       {{/if}}
-    </p>
-  {{/if}}
+    </div>
+  </div>
 </header>
