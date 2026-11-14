@@ -283,6 +283,36 @@ export default class CharacterSheet extends CypherActorSheet {
   /** Ring fill of each Pool as last drawn, so a re-render can animate from it. */
   #ringFill = {};
 
+  /**
+   * The Play / Edit switch sits among the window controls, which a render never replaces.
+   * @override
+   */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    if (this.isEditable) {
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "mode-switch";
+      toggle.dataset.action = "toggleMode";
+      toggle.innerHTML = '<span class="mode-switch-knob"><i class="fa-solid fa-lock" inert></i></span>';
+      this.window.controls.before(toggle);
+    }
+    return frame;
+  }
+
+  /** Show the current mode on the window's Play / Edit switch. */
+  #syncModeSwitch() {
+    const toggle = this.window.header?.querySelector(".mode-switch");
+    if (!toggle) return;
+    const editing = this.#mode === "edit";
+    const label = game.i18n.localize(editing ? "CYPHER.Sheet.EditMode" : "CYPHER.Sheet.PlayMode");
+    toggle.classList.toggle("editing", editing);
+    toggle.setAttribute("aria-pressed", String(editing));
+    toggle.setAttribute("aria-label", label);
+    toggle.dataset.tooltip = label;
+    toggle.querySelector("i").className = `fa-solid ${editing ? "fa-lock-open" : "fa-lock"}`;
+  }
+
   /** @override */
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
@@ -296,6 +326,7 @@ export default class CharacterSheet extends CypherActorSheet {
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this.#syncModeSwitch();
     // A re-render replaces the ring, so start it from the previous fill and let the CSS transition run.
     for (const gauge of this.element.querySelectorAll(".ring-gauge[data-stat]")) {
       const { stat } = gauge.dataset;
@@ -760,7 +791,7 @@ export default class CharacterSheet extends CypherActorSheet {
     const localize = key => game.i18n.localize(key);
     const option = (value, label) => `<option value="${value}">${localize(label)}</option>`;
     const result = await DialogV2.input({
-      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-hourglass-half" },
+      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-shield-heart" },
       classes: ["cypher", "themed", "theme-dark"],
       content: `<p>${localize("CYPHER.Sheet.NonRestRecoveryHint")}</p>
         <div class="form-group">
@@ -776,7 +807,7 @@ export default class CharacterSheet extends CypherActorSheet {
               .join("")}
           </select>
         </div>`,
-      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-hourglass-half" }
+      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-shield-heart" }
     });
     if (result) await this.actor.useNonRestRecovery(result.recovery, { stat: result.stat || undefined });
   }

@@ -94,13 +94,6 @@
     </div>
     <div class="header-side">
       <div class="header-brand">
-        {{#if editable}}
-          <button type="button" class="mode-toggle {{#unless locked}}editing{{/unless}}" data-action="toggleMode"
-            aria-pressed="{{not locked}}">
-            <i class="fa-solid {{#if locked}}fa-lock{{else}}fa-pen-to-square{{/if}}" inert></i>
-            {{#if locked}}{{localize "CYPHER.Sheet.PlayMode"}}{{else}}{{localize "CYPHER.Sheet.EditMode"}}{{/if}}
-          </button>
-        {{/if}}
         <img class="logo" src="systems/cypher/assets/ui/compatible-with-cypher.png" alt="Compatible with Cypher" />
       </div>
     </div>
