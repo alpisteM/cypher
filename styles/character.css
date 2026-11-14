@@ -870,7 +870,8 @@
     .pool-roll {
       position: absolute;
       bottom: 17px;
-      left: 7px;
+      /* Halfway between the card's left edge and the steppers, which start 66 px left of the centre. */
+      left: calc(25% - 47px);
       z-index: 3;
       display: grid;
       place-items: center;
