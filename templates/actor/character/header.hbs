@@ -102,6 +102,7 @@
   <div class="pools">
     {{#each pools as |pool|}}
       <section class="pool-card {{pool.key}}">
+        <span class="pool-name">{{localize pool.label}}</span>
         {{!-- A role="button" span, not a <button>: Firefox starts no drag from a button. --}}
         <span
           class="pool-roll draggable"
@@ -111,7 +112,7 @@
           data-stat="{{pool.key}}"
           aria-label="{{localize 'CYPHER.Sheet.RollStat' stat=(localize pool.label)}}"
           data-tooltip="{{localize 'CYPHER.Macro.DragPool' stat=(localize pool.label)}}"
-        ><i class="fa-solid fa-dice-d20"></i> {{localize pool.label}}</span>
+        ><i class="fa-solid fa-dice-d20"></i></span>
         {{#if @root.editable}}
           <span class="cy-stepper pool-steppers">
             <button

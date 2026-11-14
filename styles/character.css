@@ -773,15 +773,15 @@
   }
 
   /*
-   * Pool card: hatching in the Pool colour, the roll button (label + d20), + / - steppers,
+   * Pool card: hatching in the Pool colour, the name tag on the cut corner, the d20 roll button, + / - steppers,
    * the decorative ring gauge with the current value as a number input, "/max" and the
    * Edge hexagon in the ring's bottom gap, and the defense button.
    */
   .cypher.character .pools {
     display: flex;
     gap: 0.6rem;
-    /* Room for the name tags, which cross the cards' top-left corners. */
-    margin-top: 0.35rem;
+    /* Room for the name tags, which lie on the cards' cut corners and reach above them. */
+    margin-top: 0.6rem;
   }
   .cypher.character .pool-card {
     --pool-color: var(--cy-might);
@@ -790,17 +790,37 @@
     position: relative;
     flex: 1;
     min-width: 0;
+    /* The top-left corner is cut along the name tag: 90 px across, 40 px down (24 degrees). */
+    --pool-cut: polygon(90px 0, 100% 0, 100% 100%, 0 100%, 0 40px);
     padding: 0.35rem 0.5rem 0.9rem;
     text-align: center;
-    border: 1px solid color-mix(in srgb, var(--pool-color) 70%, transparent);
-    border-radius: 10px;
-    background:
-      repeating-linear-gradient(
-        115deg,
-        transparent 0 9px,
-        color-mix(in srgb, var(--pool-color) 9%, transparent) 9px 12px
-      ),
-      linear-gradient(0deg, color-mix(in srgb, var(--pool-dark) 55%, #120f15), rgb(18 15 21 / 93%));
+    isolation: isolate;
+    /* A clipped element can't keep its border on the cut, so the border and the fill are two layers. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      clip-path: var(--pool-cut);
+      pointer-events: none;
+    }
+    &::before {
+      inset: 0;
+      z-index: -2;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--pool-color) 70%, var(--cy-panel-deep));
+    }
+    &::after {
+      inset: 1px;
+      z-index: -1;
+      border-radius: 9px;
+      background:
+        repeating-linear-gradient(
+          115deg,
+          transparent 0 9px,
+          color-mix(in srgb, var(--pool-color) 9%, transparent) 9px 12px
+        ),
+        linear-gradient(0deg, color-mix(in srgb, var(--pool-dark) 55%, #120f15), #120f15);
+    }
     &.speed {
       --pool-color: var(--cy-speed);
       --pool-light: var(--cy-speed-light);
@@ -812,49 +832,61 @@
       --pool-dark: var(--cy-intellect-dark);
     }
 
-    /* The name rolls (and drags to the hotbar): a slanted tag across the card's top-left corner. */
-    .pool-roll {
+    /* The name: a tag of one size for the three Pools, lying on the cut corner. */
+    .pool-name {
       position: absolute;
-      top: 0.3rem;
-      left: -0.7rem;
+      /* Centred on the middle of the cut, (45, 20). */
+      top: 11px;
+      left: -5px;
       z-index: 4;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      cursor: pointer;
-      padding: 1px 0.7rem 1px 0.55rem;
+      width: 100px;
+      padding: 1px 0;
       font-family: var(--cy-font);
       font-size: var(--font-size-11);
       font-weight: 700;
       font-stretch: condensed;
       letter-spacing: 0.08em;
-      line-height: 1.4;
+      line-height: 16px;
+      text-align: center;
       text-transform: uppercase;
       white-space: nowrap;
       color: #fff;
       background: linear-gradient(90deg, var(--pool-dark), var(--pool-color));
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
       transform: rotate(-24deg);
-      transform-origin: 1.6rem 50%;
-      i {
-        font-size: var(--font-size-11);
-        opacity: 0.8;
-      }
+      pointer-events: none;
+    }
+    /* The d20 rolls the stat (and drags to the hotbar), beside the steppers. */
+    .pool-roll {
+      position: absolute;
+      bottom: 17px;
+      left: 38px;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--pool-color) 60%, transparent);
+      border-radius: 50%;
+      background: rgb(0 0 0 / 40%);
+      font-size: var(--font-size-14);
+      color: var(--pool-light);
+      transition:
+        background-color 150ms ease,
+        color 150ms ease;
       &:hover,
       &:focus-visible {
-        background: linear-gradient(90deg, var(--pool-color), var(--pool-light));
-      }
-      &:focus-visible {
-        outline-offset: -2px;
+        background: var(--pool-color);
+        color: #fff;
       }
     }
 
     .pool-steppers {
       position: absolute;
-      top: 50%;
-      right: 0.4rem;
+      bottom: 0.4rem;
+      left: 0.45rem;
       z-index: 3;
-      transform: translateY(-50%);
       opacity: 0.3;
       transition: opacity 150ms ease;
       button {
@@ -1013,11 +1045,11 @@
       text-transform: uppercase;
     }
 
-    /* Stacked in the bottom-left corner, under the name tag: block or dodge over the stat defense. */
+    /* Stacked at the right, centred on the card: block or dodge over the stat defense. */
     .defense {
       position: absolute;
-      left: 0.45rem;
-      bottom: 1.85rem;
+      right: 0.5rem;
+      top: calc(50% - 1.4rem);
       z-index: 3;
       height: 1.25rem;
       min-height: 0;
@@ -1028,7 +1060,11 @@
       font-size: 0.65rem;
       color: var(--cy-muted);
       &[data-stat] {
-        bottom: 0.4rem;
+        top: calc(50% + 0.15rem);
+      }
+      /* Intellect has only its stat defense. */
+      &[data-stat]:only-of-type {
+        top: calc(50% - 0.625rem);
       }
       &:hover:not(:disabled),
       &:focus-visible {
