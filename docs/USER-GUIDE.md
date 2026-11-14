@@ -115,7 +115,7 @@ A character can also be started above tier 1: create it at tier 1, award the XP 
 
 ### Abilities, skills and items
 
-- Every item row works the same way: the **name** opens or closes the description in the row, the **icon** does the item's action, and a **right click** (or the row's ⋮ button) opens a menu with Expand, Open item, Send to chat and Delete.
+- Every item row works the same way: a click on the **name** opens or closes the description in the row, the **icon** does the item's action, and a **right click** (or the row's ⋮ button) opens a menu with Expand, Open item, Send to chat and Delete.
 - The icon shows its action on hover: a d20 rolls an ability, skill or weapon (abilities pay their cost from the indicated Pool), a wand uses a cypher and a bolt uses an artifact. Items with no action, such as armor or a perpetual ability with no cost, have a plain icon.
 - **Equipment tab:** equip and unequip weapons, armor and shields. Armor and shields eased or hindered defenses are applied from what is equipped.
 - **Cyphers tab:** the count against the cypher limit (a warning shows above it), the wand on a cypher's icon (posts it to chat and removes it, or offers **Remove cypher** on the card with upkeep off) and, for the GM, **Draw random cyphers**. An artifact's icon uses it; the card rolls depletion where the artifact has a depletion line (for example "1 in 1d6").

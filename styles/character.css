@@ -306,16 +306,6 @@
         }
       }
     }
-    .item-caret {
-      display: inline-block;
-      width: 1em;
-      margin-right: 0.25rem;
-      font-size: var(--font-size-11);
-      color: var(--cy-muted);
-    }
-    [aria-expanded="true"] .item-caret {
-      transform: rotate(90deg);
-    }
     /* The open description takes a line of its own below the row, starting under the name. */
     .item.cy-row {
       flex-wrap: wrap;

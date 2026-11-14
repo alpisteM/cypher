@@ -960,13 +960,13 @@ export default class CharacterSheet extends CypherActorSheet {
     return [
       {
         label: "CYPHER.Sheet.ItemExpand",
-        icon: '<i class="fa-solid fa-chevron-down"></i>',
+        icon: '<i class="fa-solid fa-up-right-and-down-left-from-center"></i>',
         visible: row => canExpand(row) && !isOpen(row),
         onClick: (_event, row) => this.#toggleDescription(row)
       },
       {
         label: "CYPHER.Sheet.ItemCollapse",
-        icon: '<i class="fa-solid fa-chevron-up"></i>',
+        icon: '<i class="fa-solid fa-down-left-and-up-right-to-center"></i>',
         visible: row => canExpand(row) && isOpen(row),
         onClick: (_event, row) => this.#toggleDescription(row)
       },
