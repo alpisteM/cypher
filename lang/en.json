@@ -1901,7 +1901,7 @@
       "WeaponBundle": "Bundle weapons: {names}",
       "WeaponChoice": "Weapons of your choice",
       "Weakness": "Weakness (optional)",
-      "WeaknessHint": "Take a weakness of 1 in a stat with Edge 0: its actions that spend points cost 1 more. In exchange, gain +1 Edge in one of the other two stats.",
+      "WeaknessHint": "Pick a stat with Edge 0 as your weakness: spending points from it costs 1 extra. You get +1 Edge in another stat to make up for it.",
       "WeaknessStat": "Weakness in",
       "WeaknessNone": "None",
       "WeaknessEdge": "+1 Edge to",

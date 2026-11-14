@@ -118,7 +118,7 @@ export function creationWarnings(plan) {
 
   if (extraPointsLeft(plan.extra) !== 0) warnings.add("extraPoints");
 
-  // Weakness (GM's Guide p. 49): 1 in a stat with Edge 0, for +1 Edge in one of the other two stats.
+  // Weakness (GM's Guide p. 49): a stat with Edge 0 trades a point of cost for Edge elsewhere.
   const weakness = cleanWeakness(plan.weakness);
   if (weakness.stat) {
     if (!weakness.edge) warnings.add("weaknessNoEdge");
