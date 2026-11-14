@@ -27,7 +27,7 @@ The system is private and not distributed through a manifest. The repository liv
 
 ## Your own content
 
-The system ships with no compendia. Create descriptors, types, foci, species, abilities, skills, equipment and cyphers as world Items, and the wizard and pickers offer them. See [Your own content](docs/USER-GUIDE.md#your-own-content) in the user guide.
+The system ships with no compendia. Create descriptors, types, foci, species, abilities, skills, equipment and cyphers as world Items, and the wizard and pickers offer them. See [Setup](docs/USER-GUIDE.md#setup) in the user guide.
 
 ## Development
 
