@@ -7,6 +7,8 @@
  * (Play mode, or a user who cannot edit).
  */
 
+import { RULE_CHANGE_TYPES } from "../rules/effects.mjs";
+
 /** The shared list partial. */
 export const EFFECTS_TEMPLATE = "systems/cypher/templates/effects/list.hbs";
 
@@ -19,6 +21,59 @@ const EFFECT_ROW = "li.effect[data-effect-id]";
 export function registerEffects() {
   foundry.applications.handlebars.loadTemplates([EFFECTS_TEMPLATE]);
   Hooks.on("renderActiveEffectConfig", addKeyList);
+  registerRuleChanges();
+  registerStatuses();
+}
+
+/**
+ * The rule change types (`cypher.ease`, `cypher.hinder`, `cypher.asset`, `cypher.damage`). Their handler
+ * writes nothing: it collects the change into `actor.appliedRules`, which `CypherActor#rulesFor` turns
+ * into task rows. Must run in init: core caches `ActiveEffect.CHANGE_TYPES` on its first read.
+ */
+function registerRuleChanges() {
+  for (const type of RULE_CHANGE_TYPES) {
+    CONFIG.ActiveEffect.changeTypes[`cypher.${type}`] = {
+      label: `CYPHER.Effect.Change.${type}`,
+      defaultPriority: 0,
+      handler: collectRuleChange
+    };
+  }
+}
+
+/**
+ * A rule change reaching an actor: kept for the task rows, with the effect's name and, for an item's
+ * effect, the item (the `item` scope).
+ * @param {Document} target
+ * @param {object} change  The change, with `effect`.
+ */
+function collectRuleChange(target, change) {
+  if (target.documentName !== "Actor") return;
+  const { effect } = change;
+  const parent = effect?.parent;
+  target.appliedRules ??= [];
+  target.appliedRules.push({
+    type: change.type,
+    key: change.key,
+    value: change.value,
+    name: effect?.name ?? "",
+    effectId: effect?.id ?? null,
+    itemId: parent?.documentName === "Item" ? parent.id : null
+  });
+}
+
+/**
+ * The special-damage conditions of the book on the token HUD. Core's stun, poison, disease and paralysis
+ * take the book's names; dazed is added and hinders every task by one step (a row in the task dialog).
+ * Core's dead stays as it is.
+ */
+function registerStatuses() {
+  for (const { id, core, name, img, changes } of CONFIG.CYPHER.statusEffects) {
+    if (core && CONFIG.statusEffects[core]) {
+      CONFIG.statusEffects[core].name = name;
+      continue;
+    }
+    CONFIG.statusEffects[id] = { id, name, img, ...(changes ? { system: { changes } } : {}) };
+  }
 }
 
 /**
@@ -177,7 +232,13 @@ function addKeyList(app, element) {
   const effect = app.document;
   const actor = effect.target?.documentName === "Actor" ? effect.target : (effect.parent?.actor ?? null);
   // An effect on an item nobody holds may end up on either kind of actor.
-  const entries = actor ? (effectKeys[actor.type] ?? []) : Object.values(effectKeys).flat();
+  const entries = actor ? [...(effectKeys[actor.type] ?? [])] : Object.values(effectKeys).flat();
+  // The rule change types' scopes, for the character (NPCs roll no tasks) or an item nobody holds.
+  if (!actor || actor.type === "character") {
+    for (const scope of CONFIG.CYPHER.effectScopes) {
+      entries.push({ key: scope, label: `CYPHER.Effect.Scope.${scope.replace(":", "-")}` });
+    }
+  }
   const id = `${app.id}-cypher-effect-keys`;
   let list = element.querySelector(`datalist[id="${id}"]`);
   if (!list) {

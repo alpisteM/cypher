@@ -960,6 +960,12 @@
       }
     },
     "Rule": {
+      "Effect": {
+        "Ease": "{name}: eased by {value} ({scope}).",
+        "Hinder": "{name}: hindered by {value} ({scope}).",
+        "Asset": "{name}: {value} asset ({scope}).",
+        "Damage": "{name}: +{value} damage ({scope})."
+      },
       "Light": "Light weapon: eased by one step; may be used as a First action.",
       "Heavy": "Heavy weapon: a Last action, used with two hands.",
       "NotFreelyUsed": "Not freely used: hindered by one step.",
@@ -1159,6 +1165,13 @@
       "DamageVehicleBroken": "{name}, {part}: {taken} damage, broken.",
       "DamageVehicleDestroyed": "{name}, {part}: {taken} damage, destroyed."
     },
+    "Status": {
+      "Dazed": "Dazed",
+      "Stunned": "Stunned",
+      "Poison": "Poison",
+      "Disease": "Disease",
+      "Paralysis": "Paralysis"
+    },
     "Effect": {
       "Title": "Effects",
       "Active": "Active",
@@ -1178,6 +1191,27 @@
         "depleted": "depleted",
         "expired": "ended",
         "off": "turned off"
+      },
+      "Change": {
+        "ease": "Ease (task row)",
+        "hinder": "Hinder (task row)",
+        "asset": "Asset (task row)",
+        "damage": "Damage (attack row)"
+      },
+      "Scope": {
+        "all": "Every task",
+        "might": "Might tasks",
+        "speed": "Speed tasks",
+        "intellect": "Intellect tasks",
+        "defense": "Defense tasks",
+        "defense-might": "Might defense",
+        "defense-speed": "Speed defense",
+        "defense-intellect": "Intellect defense",
+        "attack": "Attacks",
+        "attack-melee": "Melee attacks",
+        "attack-ranged": "Ranged attacks",
+        "initiative": "Initiative",
+        "item": "Rolls made with this item"
       },
       "Expiry": {
         "TenMinutes": "Ten-minute or longer recovery",

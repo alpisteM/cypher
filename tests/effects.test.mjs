@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CYPHER } from "../module/config.mjs";
 import {
   clampedPool,
+  effectRules,
   effectState,
   endedByRecovery,
   recoveryExpiryEvents,
@@ -125,5 +126,88 @@ describe("effectState", () => {
   it("is inactive when ended or switched off", () => {
     expect(effectState({ disabled: false, expired: true }).reason).toBe("expired");
     expect(effectState({ disabled: true }).reason).toBe("off");
+  });
+});
+
+describe("effectRules", () => {
+  const change = (type, key, value = 1, extra = {}) => ({
+    type: `cypher.${type}`,
+    key,
+    value,
+    name: "Fx",
+    effectId: "e1",
+    ...extra
+  });
+  const attack = { kind: "attack", stat: "might", melee: true, itemId: "sword" };
+
+  it("turns each change type into its field", () => {
+    const rows = effectRules(
+      [change("ease", "all", 2), change("hinder", "all"), change("asset", "all"), change("damage", "all", 3)],
+      attack
+    );
+    expect(rows.map(r => [r.ease, r.hinder, r.assets, r.damage ?? 0])).toEqual([
+      [2, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 3]
+    ]);
+    expect(rows.every(r => r.checked && r.key === "effect" && r.source === "Fx")).toBe(true);
+    expect(rows[0].reason).toBe("CYPHER.Rule.Effect.Ease");
+  });
+
+  it("keeps damage to attacks", () => {
+    expect(effectRules([change("damage", "all", 2)], { kind: "stat", stat: "might" })).toEqual([]);
+  });
+
+  it("skips other change types, empty keys and values that are not positive whole numbers", () => {
+    const rows = effectRules(
+      [
+        { type: "add", key: "all", value: 1 },
+        change("ease", ""),
+        change("ease", "all", 0),
+        change("ease", "all", "x")
+      ],
+      attack
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("limits a stat scope to that stat", () => {
+    const [row] = effectRules([change("ease", "Speed")], { kind: "stat", stat: "might" });
+    expect(row.stats).toEqual(["speed"]);
+    expect(row.checked).toBe(true);
+  });
+
+  it("matches defense, defense:<stat>, initiative and the attack scopes", () => {
+    const defense = { kind: "defense", stat: "speed", defense: "dodge" };
+    expect(effectRules([change("ease", "defense"), change("ease", "defense:speed")], defense)).toHaveLength(
+      2
+    );
+    expect(effectRules([change("ease", "defense:might")], defense)[0].stats).toEqual(["might"]);
+    expect(effectRules([change("ease", "attack")], defense)).toEqual([]);
+    expect(effectRules([change("ease", "attack:ranged")], { kind: "attack", stat: "speed" })).toEqual([]);
+    expect(effectRules([change("ease", "initiative")], { kind: "initiative", stat: "speed" })).toHaveLength(
+      1
+    );
+    expect(
+      effectRules([change("ease", "attack:melee"), change("ease", "attack:ranged")], attack)
+    ).toHaveLength(1);
+    const ranged = { ...attack, melee: false };
+    expect(effectRules([change("ease", "attack:ranged")], ranged)).toHaveLength(1);
+  });
+
+  it("matches the item scope only on rolls made with the item that holds the effect", () => {
+    const fx = change("ease", "item", 1, { itemId: "sword" });
+    expect(effectRules([fx], attack)).toHaveLength(1);
+    expect(effectRules([fx], { ...attack, itemId: "axe" })).toEqual([]);
+    expect(effectRules([change("ease", "item")], attack)).toEqual([]);
+  });
+
+  it("ticks a tag that names the picked skill and offers any other tag unticked", () => {
+    const tag = change("ease", "Climbing");
+    expect(effectRules([tag], { kind: "skill", stat: "might", skillName: "climbing" })[0].checked).toBe(true);
+    const [row] = effectRules([tag], { kind: "stat", stat: "might" });
+    expect(row.checked).toBe(false);
+    expect(row.stats).toBeNull();
   });
 });

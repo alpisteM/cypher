@@ -596,6 +596,43 @@ CYPHER.effectKeys = {
   ]
 };
 
+/**
+ * Scopes of the rule change types (`cypher.ease` and the others), offered in the effect editor's key list.
+ * Any other text is a tag matched against the picked skill's name.
+ */
+CYPHER.effectScopes = [
+  "all",
+  "might",
+  "speed",
+  "intellect",
+  "defense",
+  "defense:might",
+  "defense:speed",
+  "defense:intellect",
+  "attack",
+  "attack:melee",
+  "attack:ranged",
+  "initiative",
+  "item"
+];
+
+/**
+ * The special-damage conditions (p. 304) on the token HUD. `core` reuses core's status of that id under
+ * the book's name. Only dazed has a fixed number (every task hindered).
+ */
+CYPHER.statusEffects = [
+  {
+    id: "dazed",
+    name: "CYPHER.Status.Dazed",
+    img: "icons/svg/daze.svg",
+    changes: [{ type: "cypher.hinder", key: "all", value: "1" }]
+  },
+  { id: "stunned", core: "stun", name: "CYPHER.Status.Stunned" },
+  { id: "poisoned", core: "poison", name: "CYPHER.Status.Poison" },
+  { id: "diseased", core: "disease", name: "CYPHER.Status.Disease" },
+  { id: "paralyzed", core: "paralysis", name: "CYPHER.Status.Paralysis" }
+];
+
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 CYPHER.automationKeys = [
   "spendCosts",

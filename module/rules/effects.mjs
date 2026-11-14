@@ -3,6 +3,7 @@
  * use, and a Pool against a maximum an effect lowered. No Foundry globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
+import { ruleRow } from "./attack.mjs";
 
 /** The recoveries that end effects, shortest first. The one-action recovery ends none. */
 const THRESHOLDS = Object.freeze(Object.keys(CYPHER.recoveryExpiry));
@@ -72,4 +73,80 @@ export function clampedPool({ value, max, sourceMax }) {
 export function effectState({ disabled, reason = null, expired = false }) {
   const why = reason ?? (expired ? "expired" : disabled ? "off" : null);
   return { active: !why, reason: why };
+}
+
+/** The rule change types an effect may carry, each turned into a task row. */
+export const RULE_CHANGE_TYPES = Object.freeze(["ease", "hinder", "asset", "damage"]);
+
+/**
+ * Whether a fixed scope fits the roll, and the stats its row is limited to. A tag (any other text) is
+ * not a fixed scope: `null`.
+ * @param {string} scope
+ * @param {object} context  What the roll is (see `RollContext` in superhero.mjs) plus `itemId`.
+ * @param {string|null} itemId  The item that holds the effect.
+ * @returns {{match: boolean, stats: string[]|null}|null}
+ */
+function fixedScope(scope, context, itemId) {
+  const { kind = "stat", melee = false } = context;
+  const stats = Object.keys(CYPHER.stats);
+  if (scope === "all") return { match: true, stats: null };
+  // A stat row keeps its stat: the dialog hides it when the player switches to another one.
+  if (stats.includes(scope)) return { match: true, stats: [scope] };
+  if (scope === "defense") return { match: kind === "defense", stats: null };
+  if (scope.startsWith("defense:") && stats.includes(scope.slice(8))) {
+    return { match: kind === "defense", stats: [scope.slice(8)] };
+  }
+  if (scope === "attack") return { match: kind === "attack", stats: null };
+  if (scope === "attack:melee") return { match: kind === "attack" && melee, stats: null };
+  if (scope === "attack:ranged") return { match: kind === "attack" && context.melee === false, stats: null };
+  if (scope === "initiative") return { match: kind === "initiative", stats: null };
+  if (scope === "item") return { match: !!itemId && context.itemId === itemId, stats: null };
+  return null;
+}
+
+/**
+ * Rule changes collected from effects (`cypher.ease`, `cypher.hinder`, `cypher.asset`, `cypher.damage`)
+ * as task rows. A fixed scope that does not fit the roll gives no row; one that fits gives a checked row
+ * (`presetRules` unticks it with Pre-check rule rows off). A tag gives a checked row when it names the
+ * picked skill and an unticked one otherwise. Damage rows only on attacks. Nothing is summed without a row.
+ * @param {Array<{type: string, key: string, value: string|number, name: string, itemId?: string|null,
+ *   effectId?: string}>} changes
+ * @param {object} context  The roll context, with `itemId` for a roll made with an item.
+ * @returns {import("./attack.mjs").TaskRule[]}
+ */
+export function effectRules(changes = [], context = {}) {
+  const rows = [];
+  changes.forEach((change, index) => {
+    const type = String(change.type ?? "").replace(/^cypher\./, "");
+    if (!RULE_CHANGE_TYPES.includes(type)) return;
+    const value = Math.trunc(Number(change.value));
+    if (!Number.isFinite(value) || value <= 0) return;
+    if (type === "damage" && context.kind !== "attack") return;
+    const scope = String(change.key ?? "")
+      .trim()
+      .toLowerCase();
+    if (!scope) return;
+    const fixed = fixedScope(scope, context, change.itemId ?? null);
+    if (fixed && !fixed.match) return;
+    const checked = fixed
+      ? true
+      : scope ===
+        String(context.skillName ?? "")
+          .trim()
+          .toLowerCase();
+    const field = { ease: "ease", hinder: "hinder", asset: "assets", damage: "damage" }[type];
+    const name = `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+    rows.push(
+      ruleRow("effect", {
+        id: `effect-${change.effectId ?? "x"}-${index}`,
+        [field]: value,
+        checked,
+        stats: fixed?.stats ?? null,
+        reason: `CYPHER.Rule.Effect.${name}`,
+        source: change.name,
+        data: { name: change.name, value, scope: change.key }
+      })
+    );
+  });
+  return rows;
 }

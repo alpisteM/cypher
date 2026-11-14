@@ -252,7 +252,7 @@ export default class CypherItem extends Item {
         return {
           stat,
           abilityCost: system.cost.value,
-          context: { kind: "ability", stat, itemName: this.name }
+          context: { kind: "ability", stat, itemName: this.name, itemId: this.id }
         };
       }
       case "weapon": {
@@ -267,7 +267,7 @@ export default class CypherItem extends Item {
           rules: this.actor.rulesFor({
             stat,
             weapon: this,
-            context: { kind: "attack", stat, melee, itemName: this.name }
+            context: { kind: "attack", stat, melee, itemName: this.name, itemId: this.id }
           })
         };
       }

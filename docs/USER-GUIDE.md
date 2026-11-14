@@ -231,6 +231,16 @@ An **Active Effect** changes numbers of a sheet for as long as it lasts, without
 - **A lowered Pool maximum:** the books do not say what happens to the points above it, so this is the system's own choice, and you can always set the numbers by hand. While the effect lasts the Pool's current value is capped and shown read-only; when it ends, the stored value comes back. Points spent or recovered meanwhile start from the capped value. An effect that raises a maximum adds no points.
 - **Ending on a recovery:** in the editor's Duration tab, **Expiry event** offers "Ten-minute or longer recovery", "One-hour or longer recovery" and "Ten-hour recovery", with the duration value left empty. Using that recovery, or a longer one, removes the effect when you click it, before the roll, and the recovery card lists what ended. The one-action recovery and **Reset** end nothing. A non-rest recovery is not automated: end its effects by hand, with the switch or Delete. With the automation group **End effects on a recovery** off, the card shows an **End effects** button instead.
 - Durations in rounds, turns or time are core Foundry's own; an effect whose duration runs out is removed.
+- **Effects on rolls:** four change types in the editor's Changes tab put a row in the task dialog instead of changing a number: **Ease**, **Hinder** and **Asset** (the value is a number of steps) and **Damage** (points added to an attack). The key says which rolls get the row; the key field suggests them:
+  - `all`: every task; `might`, `speed`, `intellect`: tasks of that stat;
+  - `defense`, `defense:might`, `defense:speed`, `defense:intellect`: defense tasks;
+  - `attack`, `attack:melee`, `attack:ranged`: attacks; `initiative`: the initiative task;
+  - `item`: only rolls made with the item that holds the effect (a weapon that eases its own attacks);
+  - any other text is a tag compared with the skill's name: `climbing` gives a ticked row on a Climbing roll and an unticked row on every other roll, so you can tick it when it fits.
+
+  A row that fits the roll arrives ticked when **Pre-check rule rows** is on and unticked when it is off; untick any row that does not apply. Nothing is added to a roll without its row. Asset rows count against the limit of two assets; Damage rows only appear on attacks. An unequipped weapon's effect gives no rows. NPCs roll no tasks, so these change types do nothing on an NPC.
+
+- **Conditions:** the token HUD has **Dazed** (every task hindered by one step, as a row), **Stunned**, **Poison**, **Disease** and **Paralysis**. Only Dazed changes a roll; the others are reminders, since what they do is the GM's call.
 
 ## NPCs
 

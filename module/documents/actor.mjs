@@ -51,7 +51,7 @@ import {
   weaponRules,
   woundRule
 } from "../rules/attack.mjs";
-import { endedByRecovery } from "../rules/effects.mjs";
+import { effectRules, endedByRecovery } from "../rules/effects.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
 import { attackDifficulty, deadStatusChange } from "../rules/npc.mjs";
@@ -85,6 +85,17 @@ export default class CypherActor extends Actor {
   static getDefaultArtwork(actorData = {}) {
     const artwork = super.getDefaultArtwork(actorData);
     return actorData.type === "party" ? { ...artwork, img: PARTY_ICON } : artwork;
+  }
+
+  /**
+   * Clear the rule changes from effects (`cypher.ease` and the others) before the effects run; the change
+   * handler collects them into `appliedRules`, read by `rulesFor`. Not a class field: data is prepared in
+   * the constructor, before field initializers run.
+   * @override
+   */
+  prepareBaseData() {
+    this.appliedRules = [];
+    super.prepareBaseData();
   }
 
   /**
@@ -402,6 +413,8 @@ export default class CypherActor extends Actor {
     const wounds = woundRule(this.system.hindrance);
     if (wounds) rules.push(wounds);
     if (context) rules.push(...shiftRules(this.system.superhero, context));
+    // Effects' rule changes: a row each, never summed without one (rows that do not fit the roll are dropped).
+    rules.push(...effectRules(this.appliedRules, { ...context, itemId: context?.itemId ?? weapon?.id }));
     // With the Pre-check rule rows automation off the detected rows arrive unticked; the player ticks what applies.
     return presetRules(rules, automation("ruleRows"));
   }
