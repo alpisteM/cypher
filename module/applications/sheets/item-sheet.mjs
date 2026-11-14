@@ -48,7 +48,7 @@ const { ItemSheetV2 } = foundry.applications.sheets;
 export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["cypher", "themed", "theme-dark", "item"],
+    classes: ["cypher", "themed", "theme-dark", "frameless", "item"],
     position: { width: 520, height: 640 },
     form: { submitOnChange: true },
     window: { resizable: true, contentClasses: ["standard-form"] },

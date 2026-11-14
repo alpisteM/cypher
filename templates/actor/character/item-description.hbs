@@ -1,5 +1,8 @@
 {{#with (lookup @root.descriptions item.id)}}
   <div class="item-description">
-    {{#if html}}{{{html}}}{{else}}<em>{{localize "CYPHER.Sheet.NoDescription"}}</em>{{/if}}
+    {{#if note}}
+      <p class="item-note"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize note}}</p>
+    {{/if}}
+    {{#if html}}{{{html}}}{{else}}{{#unless note}}<em>{{localize "CYPHER.Sheet.NoDescription"}}</em>{{/unless}}{{/if}}
   </div>
 {{/with}}

@@ -1,8 +1,9 @@
 <div class="free-use" role="group" aria-label="{{localize freeUse.label}}">
-  <span class="free-use-label" data-tooltip="{{freeUse.hint}}">{{localize "CYPHER.Sheet.FreeUse"}}</span>
   {{#each freeUse.rows as |use|}}
+    {{#if (or use.on (not @root.locked))}}
     <button type="button" class="free-use-box {{#if use.on}}on{{/if}}" data-action="toggleFreeUse" data-kind="{{../freeUse.kind}}"
-      data-weight="{{use.key}}" aria-pressed="{{use.on}}" data-tooltip="{{use.label}}" aria-label="{{localize use.label}}"
+      data-weight="{{use.key}}" aria-pressed="{{use.on}}" data-tooltip-html="{{localize use.label}}<br>{{../freeUse.hint}}" aria-label="{{localize use.label}}"
       {{disabled (or use.fixed @root.locked)}}>{{localize use.short}}</button>
+    {{/if}}
   {{/each}}
 </div>

@@ -23,7 +23,7 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["cypher", "themed", "theme-dark", "party-sheet"],
+    classes: ["cypher", "themed", "theme-dark", "frameless", "party-sheet"],
     position: { width: 760, height: "auto" },
     window: { icon: "fa-solid fa-users", resizable: true },
     // Nothing here submits: the sheet's inputs keep their state on the sheet, not on the actor.

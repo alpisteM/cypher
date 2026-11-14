@@ -1,7 +1,7 @@
 import { canBuyAdvancement, tierComplete } from "../../rules/advancement.mjs";
 import { shiftWarnings } from "../../rules/superhero.mjs";
 import { artifactLevelText } from "../../rules/artifact.mjs";
-import { armorEffects } from "../../rules/attack.mjs";
+import { armorEffects, freelyUsesArmor, freelyUsesWeapon } from "../../rules/attack.mjs";
 import { cypherSpace } from "../../rules/cypher.mjs";
 import {
   FOCUS_ROLES,
@@ -935,10 +935,28 @@ export default class CharacterSheet extends CypherActorSheet {
               relativeTo: item
             })
           : "";
-        return [item.id, { html }];
+        return [item.id, { html, note: this.#freeUseNote(item) }];
       })
     );
     return Object.fromEntries(entries);
+  }
+
+  /**
+   * The line an open description starts with when the character cannot freely use the weapon or armor.
+   * @param {Item} item
+   * @returns {string|null}   An i18n key.
+   */
+  #freeUseNote(item) {
+    const { proficiencies } = this.actor.system;
+    if (item.type === "weapon") {
+      const typeFamilies = this.actor.itemTypes.type[0]?.system.weaponFamilies ?? [];
+      const free = freelyUsesWeapon(item.system, { weapons: proficiencies.weapons, typeFamilies });
+      return free ? null : "CYPHER.Rule.NotFreelyUsed";
+    }
+    if (item.type === "armor" && !freelyUsesArmor(item.system.weight, proficiencies.armor)) {
+      return "CYPHER.Rule.ArmorNotFreelyUsed";
+    }
+    return null;
   }
 
   /**

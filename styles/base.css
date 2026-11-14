@@ -508,6 +508,47 @@
   }
 }
 
+@layer cypher.components {
+  /*
+   * Frameless window (the sheets with the `frameless` class): no title bar. The core header lies over
+   * the top strip of the window, title hidden, still the drag handle; each sheet leaves that strip,
+   * --cy-frame-strip tall, free for the controls. A minimized window keeps its normal title bar.
+   */
+  .application.cypher.frameless {
+    --cy-frame-strip: 26px;
+  }
+  .application.cypher.frameless:not(.minimized) {
+    overflow: visible;
+    > .window-header {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 5;
+      height: var(--cy-frame-strip);
+      min-height: 0;
+      padding: 0 0.4rem;
+      border: none;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      .window-title,
+      .window-icon {
+        visibility: hidden;
+      }
+      button.header-control {
+        --button-size: 22px;
+        border: none;
+        background: none;
+        box-shadow: none;
+        color: var(--cy-muted);
+        &:hover,
+        &:focus-visible {
+          color: #fff;
+        }
+      }
+    }
+  }
+}
+
 /* The Active Effects list the character, NPC and item sheets share (templates/effects/list.hbs). */
 @layer cypher.components {
   .cypher.npc .effect-add {

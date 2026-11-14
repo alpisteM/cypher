@@ -15,7 +15,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   /** @override */
   static DEFAULT_OPTIONS = {
     // "themed" makes DocumentSheet skip its own theme class; "theme-dark" forces dark.
-    classes: ["cypher", "themed", "theme-dark", "actor"],
+    classes: ["cypher", "themed", "theme-dark", "frameless", "actor"],
     form: { submitOnChange: true },
     window: { resizable: true, contentClasses: ["standard-form"] },
     actions: {

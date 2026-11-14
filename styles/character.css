@@ -324,6 +324,12 @@
       em:only-child {
         color: var(--cy-muted);
       }
+      /* Why the character's rolls with this item are hindered. */
+      .item-note {
+        margin: 0 0 0.25rem;
+        font-size: var(--font-size-12);
+        color: var(--cy-gold-light);
+      }
     }
     /* In a narrow sheet the columns shrink and long names wrap, so the name and controls keep their room. */
     @container (max-width: 36rem) {
@@ -340,37 +346,35 @@
     }
   }
 
-  /* Weapon Use / Armor Use: in the free space of the Weapons and Armor column rows. */
+  /* Weapon Use / Armor Use: right after the Weapons and Armor titles. */
   .cypher.sheet .free-use {
-    flex: 1;
-    min-width: 0;
+    flex: none;
     display: flex;
     align-items: center;
     gap: 3px;
+    margin: 0 0.4rem 1px 0.1rem;
     letter-spacing: normal;
-    .free-use-label {
-      flex: none;
-      margin-right: 3px;
-      font-size: var(--font-size-12);
-      font-weight: 700;
-      color: var(--cy-text);
+    &:empty {
+      display: none;
     }
+    /* The sheet's rounded square, hollow. A kind the character cannot use only shows, dashed, while unlocked. */
     .free-use-box {
       flex: none;
       width: 18px;
       min-height: 18px;
       height: 18px;
       padding: 0;
-      border: 1px solid var(--cy-muted);
-      border-radius: 50%;
-      background: var(--cy-row);
+      border: 1px dashed var(--cy-muted);
+      border-radius: 4px;
+      background: none;
       color: var(--cy-muted);
-      font-size: 10px;
+      font-size: 11px;
       line-height: 1;
       &.on {
-        border-color: var(--cy-gold-light);
+        border: 1.5px solid var(--cy-gold-light);
         color: var(--cy-gold-light);
         font-weight: 700;
+        opacity: 1;
       }
     }
   }
@@ -603,7 +607,7 @@
     gap: 0.75rem;
     margin: 0;
     /* The top strip is left to the window controls. */
-    padding: 26px 1rem 0.75rem;
+    padding: var(--cy-frame-strip, 0) 1rem 0.75rem;
     border-bottom: 1px solid var(--cy-line);
     border-radius: inherit;
     border-bottom-right-radius: 0;
@@ -872,11 +876,20 @@
       border: 1px solid color-mix(in srgb, var(--pool-color) 60%, transparent);
       border-radius: 50%;
       background: rgb(0 0 0 / 40%);
-      font-size: var(--font-size-14);
+      font-size: 14px;
       color: var(--pool-light);
       transition:
         background-color 150ms ease,
         color 150ms ease;
+      /*
+       * Whole-pixel offsets, so the glyph and the ring round to the same pixel wherever the sheet is: the
+       * glyph's own width (not Font Awesome's 1.25em) and a baseline 13 px down (12.25 px ascent + 0.75 px).
+       */
+      i {
+        width: 14px;
+        height: 16px;
+        line-height: 15.5px;
+      }
       &:hover,
       &:focus-visible {
         background: var(--pool-color);
@@ -1057,10 +1070,26 @@
       z-index: 3;
       height: 1.25rem;
       min-height: 0;
-      padding: 0 0.5rem;
-      border: 1px solid rgb(255 255 255 / 13%);
-      border-radius: 0.65rem;
+      padding: 0 0.35rem;
+      /*
+       * Hollow, two corners cut at 45 degrees like the step of the titles. The outline is one stroked
+       * path used as a nine-slice mask, so the cuts join the sides with no gap; it takes --defense-line.
+       */
+      --defense-line: rgb(255 255 255 / 13%);
+      border: 1px solid transparent;
+      border-radius: 0;
       background: rgb(0 0 0 / 33%);
+      /* 0.3 px past the path's own cut, the outer edge of its stroke. */
+      clip-path: polygon(0 0, calc(100% - 6.3px) 0, 100% 6.3px, 100% 100%, 6.3px 100%, 0 calc(100% - 6.3px));
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+        background: var(--defense-line);
+        -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M.5 .5H13.5L19.5 6.5V19.5H6.5L.5 13.5Z' fill='none' stroke='%23000'/%3E%3C/svg%3E")
+          7 / 7px stretch;
+      }
       font-size: 0.65rem;
       color: var(--cy-muted);
       /* The stat defense is on the same line in the three cards. */
@@ -1069,8 +1098,8 @@
       }
       &:hover:not(:disabled),
       &:focus-visible {
-        border-color: var(--pool-color);
-        background: rgb(0 0 0 / 50%);
+        --defense-line: var(--pool-color);
+        background-color: rgb(0 0 0 / 50%);
         color: #fff;
       }
     }
@@ -1096,41 +1125,12 @@
       grid-template-columns: minmax(0, 1fr) 204px;
       grid-template-rows: auto minmax(0, 1fr);
       gap: 0;
+      /* Visible overflow would make the content's height the minimum, so a long list could not be resized back. */
+      min-height: 0;
       padding: 0;
       /* The tabs hang outside the window; the tab and the right column scroll on their own. */
       overflow: visible;
       border-radius: inherit;
-    }
-    /* No title bar: the window controls sit on the sheet's own header band, which is the drag handle. */
-    &:not(.minimized) {
-      overflow: visible;
-      > .window-header {
-        position: absolute;
-        inset: 0 0 auto;
-        z-index: 5;
-        height: 26px;
-        min-height: 0;
-        padding: 0 0.4rem;
-        border: none;
-        background: none;
-        box-shadow: none;
-        backdrop-filter: none;
-        .window-title,
-        .window-icon {
-          visibility: hidden;
-        }
-        button.header-control {
-          --button-size: 22px;
-          border: none;
-          background: none;
-          box-shadow: none;
-          color: var(--cy-muted);
-          &:hover,
-          &:focus-visible {
-            color: #fff;
-          }
-        }
-      }
     }
     .sheet-header {
       grid-area: header;
@@ -1362,7 +1362,7 @@
     .recoveries {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      gap: 7px;
     }
     .recovery {
       justify-content: center;
@@ -1391,7 +1391,7 @@
       display: grid;
       grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
       align-items: center;
-      margin: 0.4rem 0 0.5rem;
+      margin: 0.65rem 0 0.75rem;
       .icon {
         width: 1.6rem;
         height: 1.6rem;
@@ -1412,7 +1412,7 @@
       align-items: center;
       line-height: 1.1;
       b {
-        font-size: var(--font-size-20);
+        font-size: var(--font-size-16);
         color: #fff;
       }
       small {
@@ -1447,8 +1447,8 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      margin: 0.8rem 0 0.1rem;
-      padding-top: 0.5rem;
+      margin: 1.2rem 0 0.1rem;
+      padding-top: 0.75rem;
       border-top: 1px solid var(--cy-line);
     }
     .cypher-slots-label {

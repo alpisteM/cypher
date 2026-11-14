@@ -143,10 +143,11 @@
                 aria-label="{{localize 'CYPHER.Sheet.PoolField' pool=(localize pool.label) field=(localize 'CYPHER.Sheet.Current')}}" />
             {{else}}
               {{formInput pool.fields.value value=pool.source.value classes="pool-current"
+                dataset=(object tooltip=(localize "CYPHER.Sheet.PoolTooltip" pool=(localize pool.label)))
                 aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Current")))}}
             {{/if}}
-            <span class="pool-max">
-              /{{#if @root.locked}}
+            <span class="pool-max" data-tooltip="{{localize 'CYPHER.Sheet.PoolMaxTooltip' pool=(localize pool.label)}}">
+              {{#if @root.locked}}
                 <span {{#if pool.maxEffected}}class="cy-effected"{{/if}}>{{pool.max}}</span>
               {{else}}
                 {{formInput pool.fields.max value=pool.source.max

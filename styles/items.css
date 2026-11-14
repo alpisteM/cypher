@@ -103,7 +103,8 @@
       top: 0;
       z-index: 1;
       margin: 0;
-      padding: 0.25rem 0.75rem;
+      /* The top strip is left to the window controls (none in the compendium browser). */
+      padding: calc(0.25rem + var(--cy-frame-strip, 0px)) 0.75rem 0.25rem;
       background: var(--cy-panel-deep);
 
       /* The text fades as it scrolls under the header. */
