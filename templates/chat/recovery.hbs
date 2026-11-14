@@ -11,7 +11,14 @@
   {{#if pending}}<p><strong>{{localize "CYPHER.RecoveryCard.Pending" points=pending}}</strong></p>{{/if}}
   {{#if majorStays}}<p>{{localize "CYPHER.RecoveryCard.MajorStays"}}</p>{{/if}}
   {{#if lost}}<p>{{localize "CYPHER.RecoveryCard.Lost" points=lost}}</p>{{/if}}
+  {{#if effectsEnded}}<p>{{effectsEnded}}</p>{{/if}}
   <div class="cypher-card-buttons">
+    {{#if endEffects}}
+      <button type="button" class="cy-button" data-card-action="endEffects" data-visible="owner">
+        <i class="fa-solid fa-hourglass-end" inert></i>
+        {{endEffects}}
+      </button>
+    {{/if}}
     {{#if applyPending}}
       <button type="button" class="cy-button" data-card-action="applyRecovery" data-visible="owner">
         <i class="fa-solid fa-heart-circle-check" inert></i>

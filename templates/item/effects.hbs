@@ -1,0 +1,16 @@
+<section class="item-effects" {{#if effectsHidden}}hidden{{/if}}>
+  <h4 class="cy-heading">
+    {{localize "CYPHER.Effect.Title"}}
+    {{#if effects.canCreate}}
+      <button
+        type="button"
+        class="cy-add"
+        data-action="createEffect"
+        aria-label="{{localize 'CYPHER.Effect.Create'}}"
+        data-tooltip="CYPHER.Effect.Create"
+      ><i class="fa-solid fa-plus" inert></i></button>
+    {{/if}}
+  </h4>
+  {{#unless locked}}<p class="hint">{{localize "CYPHER.Effect.ItemHint"}}</p>{{/unless}}
+  {{> "systems/cypher/templates/effects/list.hbs" effects=effects}}
+</section>

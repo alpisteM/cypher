@@ -104,7 +104,7 @@ A character can also be started above tier 1: create it at tier 1, award the XP 
 - **Edit mode** unlocks everything, for building or correcting by hand. Here a Pool can be typed above its maximum, for Perfected Form.
 - **Pool cards:** current/max with a ring gauge, Edge, and a roll button per stat. Might has a **Block** button and Speed a **Dodge** button.
 - **Right column** (always visible): wounds, rally and treat buttons, recoveries, cypher limit.
-- **Tabs** (bookmarks outside the window's left edge): Abilities, Skills, Cyphers, Equipment, Arc & Advancement, Notes. The sheet has no title bar: drag it by the top strip of its header, where the window buttons are.
+- **Tabs** (bookmarks outside the window's left edge): Abilities, Skills, Cyphers, Equipment, Arc & Advancement, Notes, Effects. The sheet has no title bar: drag it by the top strip of its header, where the window buttons are.
 
 ### Wounds and recoveries
 
@@ -219,6 +219,19 @@ A reduced row shows the portrait, name, player, Tier, sentence and one word for 
 
 The marks and the selection stay when you close the sheet, and are lost when the page reloads.
 
+### Effects
+
+An **Active Effect** changes numbers of a sheet for as long as it lasts, without touching the stored values: switch it off or delete it and the sheet is back as it was. The **Effects** tab lists them in two groups, **Active** and **Inactive**, each row with its name and one line saying where it comes from and when it ends (or why it is inactive).
+
+- **Switch:** turns an effect off and on. It works in Play mode. An effect its item keeps off (see below) has no switch.
+- **Row menu** (right click or ⋮): **Edit**, **Send to chat** and **Delete**. Edit and Delete need Edit mode, as does **+**, which adds an effect to the character. An effect that comes from an item is edited and deleted on that item's sheet; Edit on its row opens the item.
+- **Items:** every item sheet has an **Effects** section. An effect placed there reaches whoever holds the item. For a weapon, armor or shield it only counts while the item is equipped; a depleted artifact and a broken shield give nothing. The list shows such an effect as inactive, with the reason.
+- **What an effect can change:** in the editor's Changes tab the key field suggests the supported ones. For a character: each Pool's maximum and Edge, Effort, the wound boxes of each severity, the recovery roll bonus and the cypher limit. For an NPC: level, Armor and maximum health. Use the **Add** type with a positive or negative number. An effect with no changes is a note with a name, a description and an end.
+- **In Play mode** the sheet shows the numbers with the effects applied, underlined with dots where they differ from the stored ones. Edit mode shows and edits the stored values.
+- **A lowered Pool maximum:** the books do not say what happens to the points above it, so this is the system's own choice, and you can always set the numbers by hand. While the effect lasts the Pool's current value is capped and shown read-only; when it ends, the stored value comes back. Points spent or recovered meanwhile start from the capped value. An effect that raises a maximum adds no points.
+- **Ending on a recovery:** in the editor's Duration tab, **Expiry event** offers "Ten-minute or longer recovery", "One-hour or longer recovery" and "Ten-hour recovery", with the duration value left empty. Using that recovery, or a longer one, removes the effect when you click it, before the roll, and the recovery card lists what ended. The one-action recovery and **Reset** end nothing. A non-rest recovery is not automated: end its effects by hand, with the switch or Delete. With the automation group **End effects on a recovery** off, the card shows an **End effects** button instead.
+- Durations in rounds, turns or time are core Foundry's own; an effect whose duration runs out is removed.
+
 ## NPCs
 
 The NPC sheet is a creature card laid out for play: a band with the name and `level (target number)`, then health, Armor and Movement (with free notes such as "climbs walls") pinned under it, and below them Modifications, Damage Inflicted, Combat and GM Intrusion. Description, Motive and Environment sit in a **Description** fold (closed in Play mode, open in Edit; it is not drawn in Play when empty), followed by a **GM only** fold (Interaction, Use, Loot, never shown to players) and a Notes fold. A fold you open or close stays that way when the sheet re-renders. Play mode shows the fields as text and hides empty ones; Edit mode makes them editable. A player with Limited permission sees only the portrait, the name and the Description.
@@ -234,6 +247,7 @@ The NPC sheet is a creature card laid out for play: a band with the name and `le
   - **Level:** the attack's own difficulty; 0 uses the NPC's level.
 - **Modifications:** rows of task and level ("Speed defense 5", "Perception 7", or Other with a label), plus free text. When a character targets exactly one NPC, the task dialog lists the rows that fit the roll (defenses on an attack, the others on any other task) unticked; ticking one sets the difficulty to that level, and the highest ticked one wins. The NPC's own attack modification stays on the sheet for the GM.
 - **Take the attack:** after a character takes a full hit, another can step in from the card's row, using their assigned character or a selected token. The first character gets the hit back and the new one takes it, with one more minor wound. The once-per-turn limit is up to the table.
+- **Effects:** an **Effects** fold under GM Intrusion lists the NPC's Active Effects, with the same rows, switch and menu as the character's [Effects](#effects) tab. It is not drawn in Play mode when empty; **Add effect** shows in Edit mode.
 - **Object mode:** level equals Armor and health. Damage lowers the level; at 0 the object is broken, and excess damage equal to the original level destroys it.
 - Followers and allies are plain NPCs. When two NPCs fight, the GM decides it by hand.
 

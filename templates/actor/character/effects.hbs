@@ -1,0 +1,15 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <h4 class="cy-heading">
+    {{localize "CYPHER.Effect.Title"}}
+    {{#if effects.canCreate}}
+      <button
+        type="button"
+        class="cy-add"
+        data-action="createEffect"
+        aria-label="{{localize 'CYPHER.Effect.Create'}}"
+        data-tooltip="CYPHER.Effect.Create"
+      ><i class="fa-solid fa-plus" inert></i></button>
+    {{/if}}
+  </h4>
+  {{> "systems/cypher/templates/effects/list.hbs" effects=effects}}
+</section>

@@ -1,6 +1,7 @@
 import { labelChoices } from "../../data/fields.mjs";
 import { ringPercent } from "../../helpers/display.mjs";
 import { defaultHealth, defaultWound } from "../../rules/npc.mjs";
+import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../helpers/effects.mjs";
 import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
@@ -16,6 +17,7 @@ export default class NPCSheet extends CypherActorSheet {
     classes: ["npc"],
     position: { width: 480, height: 560 },
     actions: {
+      ...EFFECT_ACTIONS,
       toggleMode: NPCSheet.#onToggleMode,
       addAttack: NPCSheet.#onAddAttack,
       removeAttack: NPCSheet.#onRemoveAttack,
@@ -42,6 +44,9 @@ export default class NPCSheet extends CypherActorSheet {
   /** Whether the GM fold is open, kept across re-renders. */
   #gmOpen = false;
 
+  /** Whether the Effects fold is open; until the user toggles it, open when the NPC has effects. */
+  #effectsOpen = null;
+
   /** Whether the Description fold is open; until the user toggles it, closed in Play and open in Edit. */
   #loreOpen = null;
 
@@ -54,6 +59,9 @@ export default class NPCSheet extends CypherActorSheet {
     });
     this.element.querySelector(".npc-fold.gm")?.addEventListener("toggle", event => {
       this.#gmOpen = event.target.open;
+    });
+    this.element.querySelector(".npc-fold.effects")?.addEventListener("toggle", event => {
+      if (event.target.open !== context.effectsOpen) this.#effectsOpen = event.target.open;
     });
     this.element.querySelector(".npc-fold.lore")?.addEventListener("toggle", event => {
       // A re-render fires toggle for a fold drawn open; only a change from what was drawn is the user's.
@@ -76,6 +84,17 @@ export default class NPCSheet extends CypherActorSheet {
   /** Play mode, or a user who can't edit this NPC. */
   get #locked() {
     return !this.isEditable || this.#mode === "play";
+  }
+
+  /** The effects list offers only its switch while locked. */
+  get effectsLocked() {
+    return this.#locked;
+  }
+
+  /** @override */
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    bindEffectMenu(this);
   }
 
   /** @inheritDoc */
@@ -164,7 +183,12 @@ export default class NPCSheet extends CypherActorSheet {
       ...mod,
       text: `${mod.task === "other" && mod.label ? mod.label : localize(CYPHER.npcModificationTasks[mod.task])} ${mod.level}`
     }));
+    const effects = effectsContext(this.actor, { editable: this.isEditable, locked: this.#locked });
     return Object.assign(context, {
+      effects,
+      // In Play mode an empty Effects fold is not drawn.
+      showEffects: !this.#locked || !effects.empty,
+      effectsOpen: this.#effectsOpen ?? !effects.empty,
       target: system.level * 3,
       healthDefault,
       healthDiffers: system.health.max !== healthDefault,

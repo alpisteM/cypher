@@ -18,6 +18,7 @@ import {
   ringPercent,
   sentenceParts
 } from "../../helpers/display.mjs";
+import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../helpers/effects.mjs";
 import { poolDragData } from "../../helpers/macros.mjs";
 import { skipRollDialog } from "../../keybindings.mjs";
 import { SYSTEM_ID, automation, getSetting } from "../../settings.mjs";
@@ -48,6 +49,7 @@ export default class CharacterSheet extends CypherActorSheet {
     classes: ["character"],
     position: { width: 800, height: 860 },
     actions: {
+      ...EFFECT_ACTIONS,
       rollStat: CharacterSheet.#onRollStat,
       rollDefense: CharacterSheet.#onRollDefense,
       toggleWound: CharacterSheet.#onToggleWound,
@@ -98,6 +100,7 @@ export default class CharacterSheet extends CypherActorSheet {
     equipment: { template: `${this.TEMPLATES}/actor/character/equipment.hbs`, scrollable: [""] },
     advancement: { template: `${this.TEMPLATES}/actor/character/advancement.hbs`, scrollable: [""] },
     notes: { template: `${this.TEMPLATES}/actor/character/notes.hbs`, scrollable: [""] },
+    effects: { template: `${this.TEMPLATES}/actor/character/effects.hbs`, scrollable: [""] },
     status: { template: `${this.TEMPLATES}/actor/character/status.hbs`, scrollable: [""] }
   };
 
@@ -110,7 +113,8 @@ export default class CharacterSheet extends CypherActorSheet {
         { id: "cyphers", icon: "fa-solid fa-gem" },
         { id: "equipment", icon: "fa-solid fa-suitcase" },
         { id: "advancement", icon: "fa-solid fa-arrow-trend-up" },
-        { id: "notes", icon: "fa-solid fa-book" }
+        { id: "notes", icon: "fa-solid fa-book" },
+        { id: "effects", icon: "fa-solid fa-wand-magic-sparkles" }
       ],
       initial: "abilities",
       labelPrefix: "CYPHER.Sheet.Tab"
@@ -150,6 +154,11 @@ export default class CharacterSheet extends CypherActorSheet {
    * @type {"play"|"edit"|null}
    */
   #mode = null;
+
+  /** Play mode, or a user who can't edit: the effects list offers only its switch. */
+  get effectsLocked() {
+    return !this.isEditable || this.#mode === "play";
+  }
 
   /** Ids of the items whose description is open in their row. Kept only while the sheet exists. */
   #openDescriptions = new Set();
@@ -195,15 +204,24 @@ export default class CharacterSheet extends CypherActorSheet {
       recoveryFormula: recoveryFormula(system.tier, system.recoveries.bonus),
       pools: Object.entries(CYPHER.stats).map(([key, label]) => {
         const source = context.systemSource.pools[key];
+        const pool = system.pools[key];
         return {
           key,
           label,
           source,
+          // Play mode shows the numbers as Active Effects leave them; the fields edit the stored ones.
+          max: pool.max,
+          maxEffected: pool.max !== source.max,
+          edge: pool.edge,
+          edgeEffected: pool.edge !== source.edge,
+          // A value capped by a lowered maximum (INT-34) is shown read-only, so it is never saved.
+          value: pool.value,
+          clamped: pool.value !== source.value,
           fields: poolFields[key].fields,
-          pct: ringPercent(source.value, source.max),
-          edgeZero: source.edge === 0,
+          pct: ringPercent(pool.value, pool.max),
+          edgeZero: pool.edge === 0,
           // A negative Edge is a weakness (GM's Guide p. 49, INT-32).
-          weakness: source.edge < 0 ? -source.edge : 0,
+          weakness: pool.edge < 0 ? -pool.edge : 0,
           defenses: defensesFor(key)
         };
       }),
@@ -325,6 +343,7 @@ export default class CharacterSheet extends CypherActorSheet {
       jQuery: false,
       fixed: true
     });
+    bindEffectMenu(this);
   }
 
   /** @override */
@@ -424,6 +443,12 @@ export default class CharacterSheet extends CypherActorSheet {
         break;
       case "advancement":
         Object.assign(context, this.#prepareAdvancement(context));
+        break;
+      case "effects":
+        context.effects = effectsContext(this.actor, {
+          editable: this.isEditable,
+          locked: this.effectsLocked
+        });
         break;
       case "notes":
         context.enriched = {

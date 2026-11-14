@@ -9,6 +9,7 @@ import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
 import { registerCombatDamage } from "./module/combat-damage.mjs";
+import { registerEffects } from "./module/helpers/effects.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
 import { registerHorrorMode } from "./module/horror-mode.mjs";
 import { registerKeybindings } from "./module/keybindings.mjs";
@@ -27,6 +28,7 @@ import * as advancement from "./module/rules/advancement.mjs";
 import * as combat from "./module/rules/combat.mjs";
 import * as content from "./module/rules/content.mjs";
 import * as creation from "./module/rules/creation.mjs";
+import * as effects from "./module/rules/effects.mjs";
 import * as cypher from "./module/rules/cypher.mjs";
 import * as recovery from "./module/rules/recovery.mjs";
 import * as task from "./module/rules/task.mjs";
@@ -42,7 +44,7 @@ globalThis.cypher = {
   sheets,
   apps: { CharacterCreator, CompendiumBrowser, RollRequest },
   macros: { rollItem, rollPool },
-  rules: { advancement, combat, content, creation, cypher, recovery, task, wounds, xp }
+  rules: { advancement, combat, content, creation, cypher, effects, recovery, task, wounds, xp }
 };
 
 Hooks.once("init", () => {
@@ -54,6 +56,13 @@ Hooks.once("init", () => {
   CONFIG.Item.documentClass = documents.CypherItem;
   CONFIG.Combat.documentClass = documents.CypherCombat;
   CONFIG.Combatant.documentClass = documents.CypherCombatant;
+  CONFIG.ActiveEffect.documentClass = documents.CypherActiveEffect;
+  // An effect "until you use a ten-minute or longer recovery" ends on that recovery's click and is
+  // removed, as is one whose rounds ran out. Both must be set here: core compiles the events once.
+  for (const { event, label } of Object.values(CYPHER.recoveryExpiry)) {
+    CONFIG.ActiveEffect.expiryEvents[event] = label;
+  }
+  CONFIG.ActiveEffect.expiryAction = "delete";
 
   Object.assign(CONFIG.Actor.dataModels, dataModels.actor.config);
   Object.assign(CONFIG.Item.dataModels, dataModels.item.config);
@@ -73,6 +82,7 @@ Hooks.once("init", () => {
   registerDefaultScene();
   registerHorrorMode();
   registerMacros();
+  registerEffects();
   sheets.registerSheets();
 
   game.keybindings.register("cypher", "openBrowser", {

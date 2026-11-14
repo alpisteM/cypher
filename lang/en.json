@@ -925,6 +925,10 @@
           "Name": "Remove used cyphers",
           "Hint": "Using a cypher (after its confirmation) removes it from the sheet. Off: the card shows a Remove cypher button."
         },
+        "EndEffects": {
+          "Name": "End effects on a recovery",
+          "Hint": "Using a recovery removes the effects that last until that recovery or a shorter one, and the card lists them. Off: the card shows an End effects button."
+        },
         "TreatmentResults": {
           "Name": "Apply treatment results",
           "Hint": "A successful Treat heals the patient's wound. Off: the card shows a Heal button."
@@ -1155,6 +1159,46 @@
       "DamageVehicleBroken": "{name}, {part}: {taken} damage, broken.",
       "DamageVehicleDestroyed": "{name}, {part}: {taken} damage, destroyed."
     },
+    "Effect": {
+      "Title": "Effects",
+      "Active": "Active",
+      "Inactive": "Inactive",
+      "None": "No effects.",
+      "Create": "Add effect",
+      "Edit": "Edit",
+      "Switch": "{name}: on or off",
+      "TurnOn": "Turn on",
+      "TurnOff": "Turn off",
+      "WhileEquipped": "while equipped",
+      "ItemHint": "An effect here reaches whoever holds the item: for a weapon, armor or shield only while equipped, and never from a depleted artifact or a broken shield.",
+      "PoolClamped": "Capped while an effect lowers the maximum. Stored value: {stored}.",
+      "Reason": {
+        "unequipped": "not equipped",
+        "broken": "shield broken",
+        "depleted": "depleted",
+        "expired": "ended",
+        "off": "turned off"
+      },
+      "Expiry": {
+        "TenMinutes": "Ten-minute or longer recovery",
+        "TenMinutesUntil": "until a ten-minute recovery",
+        "OneHour": "One-hour or longer recovery",
+        "OneHourUntil": "until a one-hour recovery",
+        "TenHours": "Ten-hour recovery",
+        "TenHoursUntil": "until a ten-hour recovery"
+      },
+      "Key": {
+        "PoolMax": "{name} Pool maximum",
+        "Edge": "{name} Edge",
+        "Effort": "Effort",
+        "WoundMax": "{name} wound boxes",
+        "RecoveryBonus": "Recovery roll bonus",
+        "CypherLimit": "Cypher limit",
+        "Level": "Level",
+        "Armor": "Armor",
+        "HealthMax": "Maximum health"
+      }
+    },
     "Sheet": {
       "ApplyBenefits": "Apply benefits: {name}",
       "ApplyBenefitsHint": "Added without its benefits. Choose its options and add its Pools, Edge, wounds, skills and abilities.",
@@ -1166,7 +1210,8 @@
         "cyphers": "Cyphers",
         "equipment": "Equipment",
         "advancement": "Arc & Advancement",
-        "notes": "Notes"
+        "notes": "Notes",
+        "effects": "Effects"
       },
       "SentenceA": "I am a",
       "SentenceAn": "I am an",
@@ -1340,6 +1385,7 @@
       "Pending": "Points to distribute: {points}",
       "Lost": "Points lost, no room in the Pools: {points}",
       "Distribute": "Distribute",
+      "EffectsEnded": "Effects ended: {effects}",
       "Left": "Points left to distribute: {points}",
       "Apply": "Apply",
       "Superheroics": "Superheroics: {pool} +{restored}.",
@@ -1358,6 +1404,7 @@
         "MarkDepleted": "Mark depleted",
         "AdvanceTier": "Advance to tier {tier}",
         "Recovery": "Apply recovery",
+        "EndEffects": "End effects: {effects}",
         "PoolTaken": "{amount} {pool} damage taken",
         "SpentCost": "Spent {amount} {pool}.",
         "Refund": "Refund",

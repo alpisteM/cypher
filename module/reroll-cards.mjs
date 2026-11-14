@@ -40,6 +40,8 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @property {boolean} [majorSuccess]          A ten-hour rest's Might task succeeded.
  * @property {string|null} [choice]            Which wounds a one- or ten-hour rest removes.
  * @property {Record<string, number>|null} [allocation]  Points per Pool chosen before the roll.
+ * @property {{names: string[], pending: boolean}|null} [effects]  The Active Effects the recovery ends;
+ *   pending with End effects off, until the card's button ends them.
  */
 
 /**
@@ -101,6 +103,14 @@ export function renderRecoveryCard(card) {
       }),
     pending: card.pending,
     lost: card.lost,
+    effectsEnded:
+      card.effects?.names.length && !card.effects.pending
+        ? game.i18n.format("CYPHER.RecoveryCard.EffectsEnded", { effects: card.effects.names.join(", ") })
+        : null,
+    endEffects:
+      card.effects?.names.length && card.effects.pending
+        ? game.i18n.format("CYPHER.Card.Apply.EndEffects", { effects: card.effects.names.join(", ") })
+        : null,
     // Superheroics (p. 130): a fixed line of rank points into its Pool, apart from the roll.
     superheroics: card.superheroics
       ? game.i18n.format(
@@ -274,6 +284,33 @@ const ACTIONS = {
     notify({ messageId, ask }) {
       const message = game.messages.get(messageId);
       if (ask && cardActor(message)?.isOwner) distributeFromCard(message);
+    }
+  },
+
+  /**
+   * End the effects a recovery ends (End effects off): worked out against the character now, since
+   * effects may have come or gone since the roll.
+   */
+  endEffects: {
+    once: true,
+    // On the active GM only: every click on any client goes through one queue, so it writes once.
+    activeGMOnly: true,
+    collect: () => ({}),
+    allowed(message, user) {
+      return !!message.getFlag(SYSTEM_ID, "recovery")?.effects?.pending && owns(cardActor(message), user);
+    },
+    local: (message, user) => message.isOwner && owns(cardActor(message), user),
+    run(message) {
+      return queueCardWrite(message, async () => {
+        const card = message.getFlag(SYSTEM_ID, "recovery");
+        if (!card?.effects?.pending) throw new Error("CYPHER.Warning.notAllowed");
+        const names = await cardActor(message).endEffects(card.key);
+        const next = { ...card, effects: { names, pending: false } };
+        await message.update({
+          content: await renderRecoveryCard(next),
+          [`flags.${SYSTEM_ID}.recovery`]: next
+        });
+      });
     }
   },
 

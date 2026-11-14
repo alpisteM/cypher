@@ -51,6 +51,7 @@ import {
   weaponRules,
   woundRule
 } from "../rules/attack.mjs";
+import { endedByRecovery } from "../rules/effects.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
 import { attackDifficulty, deadStatusChange } from "../rules/npc.mjs";
@@ -1164,6 +1165,13 @@ export default class CypherActor extends Actor {
     if (!key) return this.#warn("CYPHER.Warning.noRecoveries");
     if (recoveries[key]) return this.#warn("CYPHER.Warning.recoveryUsed");
 
+    // An effect lasting until a recovery ends when the player decides to use it (rules module 09,
+    // § Reading a cypher description, p. 267), so before the roll. End effects off: the card's button
+    // ends them.
+    const endNow = automation("endEffects");
+    const ended = endNow ? await this.endEffects(key) : this.effectsEndedBy(key).map(effect => effect.name);
+    const effects = ended.length ? { names: ended, pending: !endNow } : null;
+
     const bonus =
       recoveries.bonus + (lastAction && key === "action" ? CONFIG.CYPHER.lastActionRecoveryBonus : 0);
     const roll = await new Roll("1d6 + @tier + @bonus", { tier, bonus }).evaluate();
@@ -1207,6 +1215,7 @@ export default class CypherActor extends Actor {
         restored: none(placed.restored),
         removed: none(removed),
         rerolls: [],
+        effects,
         applyPending: true,
         // What the button removes is worked out again on the click; this is what it would remove now.
         preview: removed,
@@ -1251,6 +1260,7 @@ export default class CypherActor extends Actor {
       majorSuccess,
       majorTried,
       rerolls: [],
+      effects,
       superheroics: superheroics && {
         stat: superheroics.stat,
         points: superheroics.points,
@@ -1267,6 +1277,39 @@ export default class CypherActor extends Actor {
     });
     if (placed.pending) await distributeFromCard(message);
     return { key, points, ...placed, wounds };
+  }
+
+  /**
+   * The Active Effects using a recovery ends: those lasting until that recovery or a shorter one, on
+   * this actor or passed on by its items. The one-action recovery ends none.
+   * @param {string} key  The recovery used.
+   * @returns {ActiveEffect[]}
+   */
+  effectsEndedBy(key) {
+    const effects = [...this.allApplicableEffects()].map(effect => ({
+      effect,
+      expiry: effect.duration.expiry,
+      remaining: effect.duration.remaining
+    }));
+    return endedByRecovery(effects, key).map(entry => entry.effect);
+  }
+
+  /**
+   * End the effects a recovery ends, removing them. Done here, on the client that clicked, and not
+   * through core's expiry registry, which only writes on the active GM's client.
+   * @param {string} key  The recovery used.
+   * @returns {Promise<string[]>}  The names of the effects ended.
+   */
+  async endEffects(key) {
+    const effects = this.effectsEndedBy(key);
+    const byParent = Map.groupBy(effects, effect => effect.parent);
+    for (const [parent, list] of byParent) {
+      await parent.deleteEmbeddedDocuments(
+        "ActiveEffect",
+        list.map(effect => effect.id)
+      );
+    }
+    return effects.map(effect => effect.name);
   }
 
   /**

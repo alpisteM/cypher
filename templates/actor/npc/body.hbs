@@ -239,6 +239,19 @@
     {{/if}}
   {{/if}}
 
+  {{#if showEffects}}
+    <details class="npc-fold effects" {{#if effectsOpen}}open{{/if}}>
+      <summary>{{localize "CYPHER.Effect.Title"}}</summary>
+      {{#if effects.canCreate}}
+        <button type="button" class="cy-button effect-add" data-action="createEffect">
+          <i class="fa-solid fa-plus" inert></i>
+          {{localize "CYPHER.Effect.Create"}}
+        </button>
+      {{/if}}
+      {{> "systems/cypher/templates/effects/list.hbs" effects=effects}}
+    </details>
+  {{/if}}
+
   {{! Reading text goes below the play block, folded. }}
   {{#if showLore}}
     <details class="npc-fold lore" {{#if loreOpen}}open{{/if}}>

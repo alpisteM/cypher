@@ -1,0 +1,40 @@
+{{!-- The Active Effects of a document: `effects` from effectsContext (module/helpers/effects.mjs). --}}
+<ul class="effect-list">
+  {{#each effects.sections as |section|}}
+    <li class="effect-section">{{localize section.label}}</li>
+    {{#each section.rows as |row|}}
+      <li
+        class="effect cy-row {{#unless row.active}}inactive{{/unless}}"
+        data-effect-id="{{row.id}}"
+        {{#if row.parentId}}data-parent-id="{{row.parentId}}"{{/if}}
+      >
+        <img class="effect-img" src="{{row.img}}" alt="" />
+        <span class="effect-text">
+          <span class="effect-name">{{row.name}}</span>
+          {{#if row.detail}}<span class="effect-detail">{{row.detail}}</span>{{/if}}
+        </span>
+        {{#if row.canToggle}}
+          <button
+            type="button"
+            class="effect-switch"
+            role="switch"
+            data-action="toggleEffect"
+            aria-checked="{{#if row.disabled}}false{{else}}true{{/if}}"
+            aria-label="{{localize 'CYPHER.Effect.Switch' name=row.name}}"
+            data-tooltip="{{#if row.disabled}}CYPHER.Effect.TurnOn{{else}}CYPHER.Effect.TurnOff{{/if}}"
+          ><span class="effect-switch-knob"></span></button>
+        {{/if}}
+        <span class="effect-controls cy-row-controls">
+          <button
+            type="button"
+            class="icon"
+            data-action="effectMenu"
+            aria-haspopup="menu"
+            aria-label="{{localize 'CYPHER.Sheet.ItemMenu'}}"
+          ><i class="fa-solid fa-ellipsis-vertical" inert></i></button>
+        </span>
+      </li>
+    {{/each}}
+  {{/each}}
+  {{#if effects.empty}}<li class="effect-empty">{{localize "CYPHER.Effect.None"}}</li>{{/if}}
+</ul>

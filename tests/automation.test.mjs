@@ -29,6 +29,7 @@ const KEYS = [
   "characterOptions",
   "advanceTier",
   "useCyphers",
+  "endEffects",
   "defenseResults",
   "treatmentResults",
   "ruleRows",
@@ -40,7 +41,7 @@ const KEYS = [
 ];
 
 describe("automation keys", () => {
-  it("lists the thirteen groups in menu order", () => {
+  it("lists the fourteen groups in menu order", () => {
     expect(AUTOMATION_KEYS).toEqual(KEYS);
   });
 
@@ -63,7 +64,14 @@ describe("automation presets", () => {
     const on = Object.entries(levelPreset("assisted"))
       .filter(([, v]) => v)
       .map(([k]) => k);
-    expect(on).toEqual(["spendCosts", "recoveryResults", "characterOptions", "advanceTier", "useCyphers"]);
+    expect(on).toEqual([
+      "spendCosts",
+      "recoveryResults",
+      "characterOptions",
+      "advanceTier",
+      "useCyphers",
+      "endEffects"
+    ]);
   });
 
   it("turns every group on for Automated", () => {

@@ -53,7 +53,7 @@
         </label>
         <label class="cy-value effort">
           <span class="cy-value-label">{{localize systemFields.effort.label}}</span>
-          {{formInput systemFields.effort value=systemSource.effort type="number" disabled=locked}}
+          {{formInput systemFields.effort value=(ifThen locked system.effort systemSource.effort) type="number" disabled=locked}}
         </label>
         <div class="cy-value cy-value--accent xp">
           <label>
@@ -136,11 +136,18 @@
         <div class="pool-ring">
           <span class="ring-gauge" data-stat="{{pool.key}}" style="--cy-pct: {{pool.pct}}%" aria-hidden="true"></span>
           <div class="pool-numbers">
-            {{formInput pool.fields.value value=pool.source.value classes="pool-current"
-              aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Current")))}}
+            {{#if pool.clamped}}
+              {{!-- Capped by a maximum an Active Effect lowered (INT-34): read-only, so it is never saved. --}}
+              <input type="number" class="pool-current cy-effected" value="{{pool.value}}" disabled
+                data-tooltip="{{localize 'CYPHER.Effect.PoolClamped' stored=pool.source.value}}"
+                aria-label="{{localize 'CYPHER.Sheet.PoolField' pool=(localize pool.label) field=(localize 'CYPHER.Sheet.Current')}}" />
+            {{else}}
+              {{formInput pool.fields.value value=pool.source.value classes="pool-current"
+                aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Current")))}}
+            {{/if}}
             <span class="pool-max">
               /{{#if @root.locked}}
-                <span>{{pool.source.max}}</span>
+                <span {{#if pool.maxEffected}}class="cy-effected"{{/if}}>{{pool.max}}</span>
               {{else}}
                 {{formInput pool.fields.max value=pool.source.max
                   aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Max")))}}
@@ -150,7 +157,7 @@
           <span class="cy-hex pool-edge {{#if pool.edgeZero}}cy-hex--zero{{/if}}{{#if pool.weakness}} pool-edge--weakness{{/if}}"
             {{#if pool.weakness}}data-tooltip="{{localize 'CYPHER.Sheet.WeaknessHint' points=pool.weakness}}"{{/if}}>
             {{#if @root.locked}}
-              <b>{{pool.source.edge}}</b>
+              <b {{#if pool.edgeEffected}}class="cy-effected"{{/if}}>{{pool.edge}}</b>
             {{else}}
               {{formInput pool.fields.edge value=pool.source.edge
                 aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Edge")))}}

@@ -1,4 +1,5 @@
 import { CYPHER } from "../../config.mjs";
+import { clampedPool } from "../../rules/effects.mjs";
 import { isDead, woundHindrance } from "../../rules/wounds.mjs";
 import { splitFoci } from "../../rules/sentence-change.mjs";
 import { SYSTEM_ID } from "../../settings.mjs";
@@ -129,6 +130,11 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
   /** @override */
   prepareDerivedData() {
     for (const box of Object.values(this.wounds)) box.value = Math.min(box.value, box.max);
+    // An effect that lowers a Pool's maximum caps the value while it lasts (INT-34). Derived only: the
+    // stored value is untouched and comes back when the effect ends.
+    for (const [stat, pool] of Object.entries(this.pools)) {
+      pool.value = clampedPool({ ...pool, sourceMax: this._source.pools[stat].max });
+    }
 
     /** Steps by which all actions are hindered because of wounds. */
     this.hindrance = woundHindrance(this.wounds);

@@ -560,6 +560,42 @@ CYPHER.statDefenses = {
   intellect: "CYPHER.Defense.Intellect"
 };
 
+/**
+ * Active Effect ends the recoveries fire: an effect "until you use a ten-minute or longer recovery" has
+ * `duration.expiry` set to the ten-minute event. Keyed by the shortest recovery that ends it.
+ */
+CYPHER.recoveryExpiry = {
+  tenMinutes: { event: "cypher.recovery.tenMinutes", label: "CYPHER.Effect.Expiry.TenMinutes" },
+  oneHour: { event: "cypher.recovery.oneHour", label: "CYPHER.Effect.Expiry.OneHour" },
+  tenHours: { event: "cypher.recovery.tenHours", label: "CYPHER.Effect.Expiry.TenHours" }
+};
+
+/**
+ * The data paths an Active Effect change may target, by Actor type: the effect editor offers them. Each
+ * label is formatted with `name`, the localized `nameKey`.
+ */
+CYPHER.effectKeys = {
+  character: [
+    ...Object.entries(CYPHER.stats).flatMap(([stat, nameKey]) => [
+      { key: `system.pools.${stat}.max`, label: "CYPHER.Effect.Key.PoolMax", nameKey },
+      { key: `system.pools.${stat}.edge`, label: "CYPHER.Effect.Key.Edge", nameKey }
+    ]),
+    { key: "system.effort", label: "CYPHER.Effect.Key.Effort" },
+    ...Object.entries(CYPHER.wounds).map(([severity, { label: nameKey }]) => ({
+      key: `system.wounds.${severity}.max`,
+      label: "CYPHER.Effect.Key.WoundMax",
+      nameKey
+    })),
+    { key: "system.recoveries.bonus", label: "CYPHER.Effect.Key.RecoveryBonus" },
+    { key: "system.cypherLimit", label: "CYPHER.Effect.Key.CypherLimit" }
+  ],
+  npc: [
+    { key: "system.level", label: "CYPHER.Effect.Key.Level" },
+    { key: "system.armor", label: "CYPHER.Effect.Key.Armor" },
+    { key: "system.health.max", label: "CYPHER.Effect.Key.HealthMax" }
+  ]
+};
+
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 CYPHER.automationKeys = [
   "spendCosts",
@@ -567,6 +603,7 @@ CYPHER.automationKeys = [
   "characterOptions",
   "advanceTier",
   "useCyphers",
+  "endEffects",
   "defenseResults",
   "treatmentResults",
   "ruleRows",

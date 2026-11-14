@@ -1,4 +1,5 @@
 import { bindKeyboardClicks } from "../../helpers/a11y.mjs";
+import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../helpers/effects.mjs";
 import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import {
   ANY_POOL,
@@ -52,6 +53,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     form: { submitOnChange: true },
     window: { resizable: true, contentClasses: ["standard-form"] },
     actions: {
+      ...EFFECT_ACTIONS,
       addGrantChoice: CypherItemSheet.#onAddGrantChoice,
       addPoolChoice: CypherItemSheet.#onAddPoolChoice,
       openGrant: CypherItemSheet.#onOpenGrant,
@@ -85,7 +87,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       template: "systems/cypher/templates/item/description.hbs",
       templates: ["systems/cypher/templates/item/fact.hbs"],
       scrollable: [""]
-    }
+    },
+    effects: { template: "systems/cypher/templates/item/effects.hbs" }
   };
 
   /** Data fields edited in the details part, by Item type. Types not listed have no details. */
@@ -118,7 +121,13 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     sheet.#mode = "play";
     const parts = Object.values(sheet._configureRenderParts({}));
     await loadTemplates(parts.flatMap(part => [part.template, ...part.templates]));
-    const context = { ...(await sheet._prepareContext({})), editable: false, canRollLevel: false };
+    const context = {
+      ...(await sheet._prepareContext({})),
+      editable: false,
+      canRollLevel: false,
+      // The effects list is the sheet's: its switches and menu do nothing outside one.
+      effectsHidden: true
+    };
     const html = await Promise.all(parts.map(part => renderTemplate(part.template, context)));
     return { classes: `family-${itemFamily(item.type)} type-${item.type}`, html: html.join("") };
   }
@@ -126,6 +135,17 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   /** @type {boolean} */
   get #locked() {
     return !this.isEditable || this.#mode === "play";
+  }
+
+  /** The effects list offers only its switch while locked. */
+  get effectsLocked() {
+    return this.#locked;
+  }
+
+  /** @override */
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    bindEffectMenu(this);
   }
 
   /** @inheritDoc */
@@ -203,7 +223,10 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const warning = this.#warning();
     const header = this.#headerContext();
     const genreFacts = this.#facts(["genres"]);
+    const effects = effectsContext(item, { editable: this.isEditable, locked });
     return Object.assign(context, {
+      effects,
+      effectsHidden: locked && effects.empty,
       item,
       locked,
       system: item.system,

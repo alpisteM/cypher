@@ -118,11 +118,11 @@ export const ITEM_FAMILIES = Object.freeze({
 
 /** Sheet parts in the order each family shows them. */
 const FAMILY_PARTS = Object.freeze({
-  sentence: ["header", "grants", "description"],
-  ability: ["header", "details", "description"],
-  skill: ["header", "details", "description"],
-  cypher: ["header", "details", "description"],
-  equipment: ["header", "details", "description"]
+  sentence: ["header", "grants", "description", "effects"],
+  ability: ["header", "details", "description", "effects"],
+  skill: ["header", "details", "description", "effects"],
+  cypher: ["header", "details", "description", "effects"],
+  equipment: ["header", "details", "description", "effects"]
 });
 
 /**
