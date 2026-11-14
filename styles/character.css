@@ -832,35 +832,32 @@
       --pool-dark: var(--cy-intellect-dark);
     }
 
-    /* The name: a tag of one size for the three Pools, lying on the cut corner. */
+    /* The name: plain text in the Pool colour, lying just above the cut corner. */
     .pool-name {
       position: absolute;
-      /* Centred on the middle of the cut, (45, 20). */
-      top: 11px;
-      left: -5px;
+      /* Centred 9 px outside the middle of the cut, (45, 20). */
+      top: 3px;
+      left: -9px;
       z-index: 4;
       width: 100px;
-      padding: 1px 0;
       font-family: var(--cy-font);
-      font-size: var(--font-size-11);
+      font-size: var(--font-size-12);
       font-weight: 700;
       font-stretch: condensed;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       line-height: 16px;
       text-align: center;
       text-transform: uppercase;
       white-space: nowrap;
-      color: #fff;
-      background: linear-gradient(90deg, var(--pool-dark), var(--pool-color));
-      clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+      color: var(--pool-light);
       transform: rotate(-24deg);
       pointer-events: none;
     }
-    /* The d20 rolls the stat (and drags to the hotbar), beside the steppers. */
+    /* The d20 rolls the stat (and drags to the hotbar), in the corner under the name. */
     .pool-roll {
       position: absolute;
       bottom: 17px;
-      left: 38px;
+      left: 7px;
       z-index: 3;
       display: grid;
       place-items: center;
@@ -882,10 +879,12 @@
       }
     }
 
+    /* Beside the number they change. */
     .pool-steppers {
       position: absolute;
       bottom: 0.4rem;
-      left: 0.45rem;
+      /* 6 px from the 72 px ring, whatever the card width. */
+      right: calc(50% + 42px);
       z-index: 3;
       opacity: 0.3;
       transition: opacity 150ms ease;
@@ -1049,7 +1048,7 @@
     .defense {
       position: absolute;
       right: 0.5rem;
-      top: calc(50% - 1.4rem);
+      top: calc(50% - 1rem);
       z-index: 3;
       height: 1.25rem;
       min-height: 0;
@@ -1059,12 +1058,9 @@
       background: rgb(0 0 0 / 33%);
       font-size: 0.65rem;
       color: var(--cy-muted);
+      /* The stat defense is on the same line in the three cards. */
       &[data-stat] {
-        top: calc(50% + 0.15rem);
-      }
-      /* Intellect has only its stat defense. */
-      &[data-stat]:only-of-type {
-        top: calc(50% - 0.625rem);
+        top: calc(50% + 0.55rem);
       }
       &:hover:not(:disabled),
       &:focus-visible {
