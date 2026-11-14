@@ -1386,15 +1386,38 @@
         opacity: 1;
       }
     }
+    /* Under the title: the recovery roll in the middle, a button at each side. */
+    .recovery-roll {
+      display: grid;
+      grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
+      align-items: center;
+      margin: 0.4rem 0 0.5rem;
+      .icon {
+        width: 1.6rem;
+        height: 1.6rem;
+        border: 1px solid var(--cy-line);
+        border-radius: 6px;
+        background: var(--cy-panel);
+        color: var(--cy-muted);
+        &:hover:not(:disabled),
+        &:focus-visible {
+          border-color: var(--cy-red);
+          color: #fff;
+        }
+      }
+    }
     .recovery-formula {
-      margin-left: auto;
-      font-size: var(--font-size-14);
-      font-variant: normal;
-      font-weight: 700;
-      letter-spacing: 0;
-      color: #fff;
-      & + .icon {
-        margin-left: 0.3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      b {
+        font-size: var(--font-size-20);
+        color: #fff;
+      }
+      small {
+        font-size: var(--font-size-11);
+        color: var(--cy-muted);
       }
     }
 

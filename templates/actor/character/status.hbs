@@ -58,9 +58,9 @@
     {{/each}}
   </div>
 
-  <h4 class="cy-heading">
-    <span>{{localize "CYPHER.Sheet.Recoveries"}}</span>
-    <span class="recovery-formula rule-hint" data-tooltip="CYPHER.Sheet.RecoveryRollHint">{{recoveryFormula}}</span>
+  <h4 class="cy-heading">{{localize "CYPHER.Sheet.Recoveries"}}</h4>
+  {{!-- The roll in the middle, the non-rest recovery at its left and the new day (rest) at its right. --}}
+  <div class="recovery-roll">
     <button
       type="button"
       class="icon"
@@ -68,14 +68,18 @@
       data-tooltip="CYPHER.Sheet.NonRestRecovery"
       aria-label="{{localize 'CYPHER.Sheet.NonRestRecovery'}}"
     ><i class="fa-solid fa-shield-heart" inert></i></button>
+    <span class="recovery-formula rule-hint" data-tooltip="CYPHER.Sheet.RecoveryRollHint">
+      <b>{{recoveryFormula}}</b>
+      <small>{{localize "CYPHER.Sheet.RecoveryRoll"}}</small>
+    </span>
     <button
       type="button"
       class="icon"
       data-action="resetRecoveries"
       data-tooltip="CYPHER.Sheet.ResetRecoveries"
       aria-label="{{localize 'CYPHER.Sheet.ResetRecoveries'}}"
-    ><i class="fa-solid fa-rotate-left" inert></i></button>
-  </h4>
+    ><i class="fa-solid fa-bed" inert></i></button>
+  </div>
   <div class="recoveries">
     {{#each recoveries as |recovery|}}
       <button

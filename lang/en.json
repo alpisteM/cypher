@@ -1260,6 +1260,7 @@
         "luckyShot": "Lucky shot"
       },
       "CypherLimit": "Cypher limit",
+      "RecoveryRoll": "recovery roll",
       "RecoveryRollHint": "Recovery roll: 1d6 + tier + recovery bonus.",
       "AdvancementsHint": "Four per tier, 4 XP each, each one once per tier. The fourth takes you to the next tier.",
       "UseCypher": "Use cypher",
