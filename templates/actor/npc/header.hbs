@@ -63,4 +63,17 @@
       {{/unless}}
     {{/if}}
   </div>
+
+  {{! Play mode pins the numbers the GM reads most; Edit mode has them as inputs in the body. }}
+  {{#if locked}}
+    <p class="npc-line npc-stats">
+      {{#unless system.object}}
+        <span><span class="npc-label">{{localize systemFields.armor.label}}:</span> {{system.armor}}</span>
+      {{/unless}}
+      <span><span class="npc-label">{{localize systemFields.movement.label}}:</span> {{movementLabel}}{{#if system.movementNotes}}; {{system.movementNotes}}{{/if}}</span>
+      {{#if system.object}}
+        <span><span class="npc-label">{{localize systemFields.originalLevel.label}}:</span> {{system.originalLevel}}</span>
+      {{/if}}
+    </p>
+  {{/if}}
 </header>

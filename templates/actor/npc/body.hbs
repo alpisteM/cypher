@@ -1,33 +1,97 @@
 <section class="npc-body">
+  {{#unless locked}}
+    {{formGroup systemFields.object value=systemSource.object localize=true}}
+    <div class="npc-grid">
+      {{#unless system.object}}
+        <label>
+          <span class="npc-caption">{{localize systemFields.armor.label}}</span>
+          {{formInput systemFields.armor value=systemSource.armor}}
+        </label>
+      {{/unless}}
+      <label>
+        <span class="npc-caption">{{localize systemFields.movement.label}}</span>
+        {{formInput systemFields.movement value=systemSource.movement localize=true}}
+      </label>
+      <label class="wide" data-tooltip="{{localize systemFields.movementNotes.hint}}">
+        <span class="npc-caption">{{localize systemFields.movementNotes.label}}</span>
+        {{formInput systemFields.movementNotes value=systemSource.movementNotes placeholder=(localize "CYPHER.Sheet.MovementNotesPlaceholder")}}
+      </label>
+      {{#if system.object}}
+        <label>
+          <span class="npc-caption">{{localize systemFields.originalLevel.label}}</span>
+          {{formInput systemFields.originalLevel value=systemSource.originalLevel}}
+        </label>
+        <label>
+          <span class="npc-caption">{{localize systemFields.excess.label}}</span>
+          {{formInput systemFields.excess value=systemSource.excess}}
+        </label>
+      {{/if}}
+    </div>
+  {{/unless}}
+
   {{#if locked}}
-    {{#if system.description}}
-      <div class="npc-prose npc-description">{{{enriched.description}}}</div>
-    {{/if}}
-    {{#if (or system.motive system.environment)}}
-      <p class="npc-line">
-        {{#if system.motive}}<span><span class="npc-label">{{localize systemFields.motive.label}}:</span> {{system.motive}}</span>{{/if}}
-        {{#if system.environment}}<span><span class="npc-label">{{localize systemFields.environment.label}}:</span> {{system.environment}}</span>{{/if}}
+    {{#if (or modificationRows.length system.modifications)}}
+      <p class="npc-line npc-modifications">
+        <span class="npc-label">{{localize systemFields.modificationList.label}}:</span>
+        {{#each modificationRows as |mod|}}<span class="chip">{{mod.text}}</span>{{/each}}
+        {{#if system.modifications}}<span>{{system.modifications}}</span>{{/if}}
       </p>
     {{/if}}
   {{else}}
-    <section class="npc-field">
-      <span class="npc-label">{{localize systemFields.description.label}}:</span>
-      {{formInput
-        systemFields.description
-        value=systemSource.description
-        enriched=enriched.description
-        toggled=true
-      }}
+    <section class="npc-field npc-modification-list">
+      <h4 class="npc-label">
+        {{localize systemFields.modificationList.label}}
+        <button
+          type="button"
+          class="cy-add"
+          data-action="addModification"
+          data-tooltip="CYPHER.Sheet.AddModification"
+          aria-label="{{localize 'CYPHER.Sheet.AddModification'}}"
+        ><i class="fa-solid fa-plus" inert></i></button>
+      </h4>
+      <p class="hint">{{localize "CYPHER.Sheet.ModificationsHint"}}</p>
+      {{#each systemSource.modificationList as |mod i|}}
+        {{! Reads as the stat block does: "<task> as level <n>". }}
+        <div class="modification-editor" data-modification-id="{{mod.id}}">
+          <input type="hidden" name="system.modificationList.{{i}}.id" value="{{mod.id}}" />
+          <select name="system.modificationList.{{i}}.task" aria-label="{{localize 'CYPHER.Sheet.ModificationTask'}}">
+            {{selectOptions @root.modificationTaskOptions selected=mod.task localize=true}}
+          </select>
+          {{#if (eq mod.task "other")}}
+            <input
+              type="text"
+              name="system.modificationList.{{i}}.label"
+              value="{{mod.label}}"
+              placeholder="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
+              aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
+            />
+          {{else}}
+            <input type="hidden" name="system.modificationList.{{i}}.label" value="{{mod.label}}" />
+          {{/if}}
+          <span class="npc-caption">{{localize "CYPHER.Sheet.AsLevel"}}</span>
+          <input
+            type="number"
+            min="0"
+            max="{{@root.maxLevel}}"
+            step="1"
+            name="system.modificationList.{{i}}.level"
+            value="{{mod.level}}"
+            aria-label="{{localize 'CYPHER.Sheet.AsLevel'}}"
+          />
+          <button
+            type="button"
+            class="icon fa-solid fa-trash"
+            data-action="removeModification"
+            data-tooltip="CYPHER.Sheet.Delete"
+            aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+          ></button>
+        </div>
+      {{/each}}
+      <label class="npc-field" data-tooltip="{{localize systemFields.modifications.hint}}">
+        <span class="npc-caption">{{localize systemFields.modifications.label}}</span>
+        {{formInput systemFields.modifications value=systemSource.modifications placeholder=(localize "CYPHER.Sheet.ModificationsTextPlaceholder")}}
+      </label>
     </section>
-    {{formGroup systemFields.object value=systemSource.object localize=true}}
-    <label class="npc-field">
-      <span class="npc-label">{{localize systemFields.motive.label}}:</span>
-      {{formInput systemFields.motive value=systemSource.motive}}
-    </label>
-    <label class="npc-field">
-      <span class="npc-label">{{localize systemFields.environment.label}}:</span>
-      {{formInput systemFields.environment value=systemSource.environment}}
-    </label>
   {{/if}}
 
   {{#unless system.object}}
@@ -145,22 +209,6 @@
   {{/unless}}
 
   {{#if locked}}
-    <p class="npc-line">
-      {{#unless system.object}}
-        <span><span class="npc-label">{{localize systemFields.armor.label}}:</span> {{system.armor}}</span>
-      {{/unless}}
-      <span><span class="npc-label">{{localize systemFields.movement.label}}:</span> {{movementLabel}}{{#if system.movementNotes}}; {{system.movementNotes}}{{/if}}</span>
-      {{#if system.object}}
-        <span><span class="npc-label">{{localize systemFields.originalLevel.label}}:</span> {{system.originalLevel}}</span>
-      {{/if}}
-    </p>
-    {{#if (or modificationRows.length system.modifications)}}
-      <p class="npc-line npc-modifications">
-        <span class="npc-label">{{localize systemFields.modificationList.label}}:</span>
-        {{#each modificationRows as |mod|}}<span class="chip">{{mod.text}}</span>{{/each}}
-        {{#if system.modifications}}<span>{{system.modifications}}</span>{{/if}}
-      </p>
-    {{/if}}
     {{#if system.combat}}
       <div class="npc-combat">
         <span class="npc-label">{{localize systemFields.combat.label}}:</span>
@@ -168,90 +216,55 @@
       </div>
     {{/if}}
   {{else}}
-    <div class="npc-grid">
-      {{#unless system.object}}
-        <label>
-          <span class="npc-caption">{{localize systemFields.armor.label}}</span>
-          {{formInput systemFields.armor value=systemSource.armor}}
-        </label>
-      {{/unless}}
-      <label>
-        <span class="npc-caption">{{localize systemFields.movement.label}}</span>
-        {{formInput systemFields.movement value=systemSource.movement localize=true}}
-      </label>
-      <label class="wide" data-tooltip="{{localize systemFields.movementNotes.hint}}">
-        <span class="npc-caption">{{localize systemFields.movementNotes.label}}</span>
-        {{formInput systemFields.movementNotes value=systemSource.movementNotes placeholder=(localize "CYPHER.Sheet.MovementNotesPlaceholder")}}
-      </label>
-      {{#if system.object}}
-        <label>
-          <span class="npc-caption">{{localize systemFields.originalLevel.label}}</span>
-          {{formInput systemFields.originalLevel value=systemSource.originalLevel}}
-        </label>
-        <label>
-          <span class="npc-caption">{{localize systemFields.excess.label}}</span>
-          {{formInput systemFields.excess value=systemSource.excess}}
-        </label>
-      {{/if}}
-    </div>
-    <section class="npc-field npc-modification-list">
-      <h4 class="npc-label">
-        {{localize systemFields.modificationList.label}}
-        <button
-          type="button"
-          class="cy-add"
-          data-action="addModification"
-          data-tooltip="CYPHER.Sheet.AddModification"
-          aria-label="{{localize 'CYPHER.Sheet.AddModification'}}"
-        ><i class="fa-solid fa-plus" inert></i></button>
-      </h4>
-      <p class="hint">{{localize "CYPHER.Sheet.ModificationsHint"}}</p>
-      {{#each systemSource.modificationList as |mod i|}}
-        {{! Reads as the stat block does: "<task> as level <n>". }}
-        <div class="modification-editor" data-modification-id="{{mod.id}}">
-          <input type="hidden" name="system.modificationList.{{i}}.id" value="{{mod.id}}" />
-          <select name="system.modificationList.{{i}}.task" aria-label="{{localize 'CYPHER.Sheet.ModificationTask'}}">
-            {{selectOptions @root.modificationTaskOptions selected=mod.task localize=true}}
-          </select>
-          {{#if (eq mod.task "other")}}
-            <input
-              type="text"
-              name="system.modificationList.{{i}}.label"
-              value="{{mod.label}}"
-              placeholder="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
-              aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
-            />
-          {{else}}
-            <input type="hidden" name="system.modificationList.{{i}}.label" value="{{mod.label}}" />
-          {{/if}}
-          <span class="npc-caption">{{localize "CYPHER.Sheet.AsLevel"}}</span>
-          <input
-            type="number"
-            min="0"
-            max="{{@root.maxLevel}}"
-            step="1"
-            name="system.modificationList.{{i}}.level"
-            value="{{mod.level}}"
-            aria-label="{{localize 'CYPHER.Sheet.AsLevel'}}"
-          />
-          <button
-            type="button"
-            class="icon fa-solid fa-trash"
-            data-action="removeModification"
-            data-tooltip="CYPHER.Sheet.Delete"
-            aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
-          ></button>
-        </div>
-      {{/each}}
-      <label class="npc-field" data-tooltip="{{localize systemFields.modifications.hint}}">
-        <span class="npc-caption">{{localize systemFields.modifications.label}}</span>
-        {{formInput systemFields.modifications value=systemSource.modifications placeholder=(localize "CYPHER.Sheet.ModificationsTextPlaceholder")}}
-      </label>
-    </section>
     <section class="npc-field">
       <span class="npc-label">{{localize systemFields.combat.label}}:</span>
       {{formInput systemFields.combat value=systemSource.combat enriched=enriched.combat toggled=true}}
     </section>
+  {{/if}}
+
+  {{! The GM intrusion is used in play, so it sits with the play block, not in the GM fold. }}
+  {{#if gmFold}}
+    {{#if locked}}
+      {{#if intrusion.value}}
+        <div class="npc-combat">
+          <span class="npc-label">{{localize intrusion.field.label}}:</span>
+          <div class="npc-prose">{{{intrusion.enriched}}}</div>
+        </div>
+      {{/if}}
+    {{else}}
+      <section class="npc-field">
+        <span class="npc-label">{{localize intrusion.field.label}}:</span>
+        {{formInput intrusion.field value=intrusion.source enriched=intrusion.enriched toggled=true}}
+      </section>
+    {{/if}}
+  {{/if}}
+
+  {{! Reading text goes below the play block, folded. }}
+  {{#if showLore}}
+    <details class="npc-fold lore" {{#if loreOpen}}open{{/if}}>
+      <summary>{{localize systemFields.description.label}}</summary>
+      {{#if locked}}
+        {{#if system.description}}
+          <div class="npc-prose npc-description">{{{enriched.description}}}</div>
+        {{/if}}
+        {{#if (or system.motive system.environment)}}
+          <p class="npc-line">
+            {{#if system.motive}}<span><span class="npc-label">{{localize systemFields.motive.label}}:</span> {{system.motive}}</span>{{/if}}
+            {{#if system.environment}}<span><span class="npc-label">{{localize systemFields.environment.label}}:</span> {{system.environment}}</span>{{/if}}
+          </p>
+        {{/if}}
+      {{else}}
+        {{formInput systemFields.description value=systemSource.description enriched=enriched.description toggled=true}}
+        <label class="npc-field">
+          <span class="npc-label">{{localize systemFields.motive.label}}:</span>
+          {{formInput systemFields.motive value=systemSource.motive}}
+        </label>
+        <label class="npc-field">
+          <span class="npc-label">{{localize systemFields.environment.label}}:</span>
+          {{formInput systemFields.environment value=systemSource.environment}}
+        </label>
+      {{/if}}
+    </details>
   {{/if}}
 
   {{#if gmFold}}

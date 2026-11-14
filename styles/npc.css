@@ -180,6 +180,12 @@
     }
   }
 
+  /* Armor and Movement, pinned under the health line in Play mode. */
+  .cypher.npc .npc-stats {
+    padding: 0.3rem 0.9rem;
+    border-bottom: 1px solid var(--cy-line);
+  }
+
   .cypher.npc .npc-damage {
     display: flex;
     flex: none;
@@ -459,6 +465,13 @@
         color: var(--cy-text);
       }
     }
+  }
+
+  .cypher.npc .npc-fold.lore[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-bottom: 0.4rem;
   }
 
   /* No spinner arrows on any NPC number input. */

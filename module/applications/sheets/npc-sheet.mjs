@@ -5,9 +5,10 @@ import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 
 /**
- * NPC sheet laid out as a creature card: a band with the name and "level (target number)", health
- * pinned under it, then the stat block's fields in book order. Damage comes from the attack card, the
- * token's Health bar or the combat tracker, not from here.
+ * NPC sheet laid out as a creature card, play first: a band with the name and "level (target number)",
+ * health, Armor and Movement pinned under it, then what an encounter uses (modifications, attacks, Combat,
+ * GM intrusion) and the reading text in folds below. Damage comes from the attack card, the token's
+ * Health bar or the combat tracker, not from here.
  */
 export default class NPCSheet extends CypherActorSheet {
   /** @override */
@@ -41,6 +42,9 @@ export default class NPCSheet extends CypherActorSheet {
   /** Whether the GM fold is open, kept across re-renders. */
   #gmOpen = false;
 
+  /** Whether the Description fold is open; until the user toggles it, closed in Play and open in Edit. */
+  #loreOpen = null;
+
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
@@ -50,6 +54,10 @@ export default class NPCSheet extends CypherActorSheet {
     });
     this.element.querySelector(".npc-fold.gm")?.addEventListener("toggle", event => {
       this.#gmOpen = event.target.open;
+    });
+    this.element.querySelector(".npc-fold.lore")?.addEventListener("toggle", event => {
+      // A re-render fires toggle for a fold drawn open; only a change from what was drawn is the user's.
+      if (event.target.open !== context.loreOpen) this.#loreOpen = event.target.open;
     });
     // A re-render replaces the bar, so start it from the previous fill and let the CSS transition run.
     const fill = this.element.querySelector(".health-bar i");
@@ -142,14 +150,15 @@ export default class NPCSheet extends CypherActorSheet {
       intrusion: await this._enrich(system.intrusion),
       notes: await this._enrich(system.notes)
     };
-    // The GM-only fold, in book order; each line hidden in Play mode when empty.
-    const gmFields = ["interaction", "use", "loot", "intrusion"].map(key => ({
+    const proseField = key => ({
       key,
       field: this.actor.system.schema.fields[key],
       value: system[key],
       source: this.actor._source.system[key],
       enriched: enriched[key]
-    }));
+    });
+    // The GM-only fold, in book order; each line hidden in Play mode when empty.
+    const gmFields = ["interaction", "use", "loot"].map(proseField);
     const healthDefault = defaultHealth(system.level);
     const modificationRows = system.modificationList.map(mod => ({
       ...mod,
@@ -173,7 +182,11 @@ export default class NPCSheet extends CypherActorSheet {
       broken: atZero,
       destroyed: atZero && system.excess >= system.originalLevel,
       enriched,
-      gmFields
+      gmFields,
+      intrusion: proseField("intrusion"),
+      loreOpen: this.#loreOpen ?? !this.#locked,
+      // In Play mode an empty Description fold is not drawn.
+      showLore: !this.#locked || !!(system.description || system.motive || system.environment)
     });
   }
 
