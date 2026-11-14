@@ -790,8 +790,21 @@
     position: relative;
     flex: 1;
     min-width: 0;
-    /* The top-left corner is cut along the name tag: 90 px across, 40 px down (24 degrees). */
-    --pool-cut: polygon(90px 0, 100% 0, 100% 100%, 0 100%, 0 40px);
+    /* The top-left corner is cut along the name: 80 px across, 46 px down (30 degrees). */
+    --pool-cut: polygon(80px 0, 100% 0, 100% 100%, 0 100%, 0 46px);
+    /* Where shape() exists, the two ends of the cut are rounded like the other corners (8 px along each side). */
+    @supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+      --pool-cut: shape(
+        from 0 100%,
+        line to 0 54px,
+        curve to 6.9px 42px with 0 46px,
+        line to 73.1px 4px,
+        curve to 88px 0 with 80px 0,
+        line to 100% 0,
+        line to 100% 100%,
+        close
+      );
+    }
     padding: 0.35rem 0.5rem 0.9rem;
     text-align: center;
     isolation: isolate;
@@ -835,9 +848,9 @@
     /* The name: plain text in the Pool colour, lying just above the cut corner. */
     .pool-name {
       position: absolute;
-      /* Centred 9 px outside the middle of the cut, (45, 20). */
-      top: 3px;
-      left: -9px;
+      /* Centred 9 px outside the middle of the cut, (40, 23). */
+      top: 7px;
+      left: -14px;
       z-index: 4;
       width: 100px;
       font-family: var(--cy-font);
@@ -850,7 +863,7 @@
       text-transform: uppercase;
       white-space: nowrap;
       color: var(--pool-light);
-      transform: rotate(-24deg);
+      transform: rotate(-30deg);
       pointer-events: none;
     }
     /* The d20 rolls the stat (and drags to the hotbar), in the corner under the name. */
