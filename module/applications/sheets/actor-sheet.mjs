@@ -108,7 +108,14 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
    * @param {HTMLElement} target
    */
   static async #onDeleteItem(_event, target) {
-    const item = this._getItem(target);
+    await this._deleteItem(this._getItem(target));
+  }
+
+  /**
+   * Delete an embedded item after asking.
+   * @param {Item} [item]
+   */
+  async _deleteItem(item) {
     if (!item) return;
     // Removing part of the character sentence also takes back what it gave.
     const sentence = this.actor.type === "character" && SENTENCE_TYPES.includes(item.type);

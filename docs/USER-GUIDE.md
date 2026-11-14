@@ -104,7 +104,7 @@ A character can also be started above tier 1: create it at tier 1, award the XP 
 - **Edit mode** unlocks everything, for building or correcting by hand. Here a Pool can be typed above its maximum, for Perfected Form.
 - **Pool cards:** current/max with a ring gauge, Edge, and a roll button per stat. Might has a **Block** button and Speed a **Dodge** button.
 - **Right column** (always visible): wounds, rally and treat buttons, recoveries, cypher limit.
-- **Tabs** (left rail): Abilities, Skills, Cyphers, Equipment, Arc & Advancement, Notes.
+- **Tabs** (bookmarks outside the window's right edge): Abilities, Skills, Cyphers, Equipment, Arc & Advancement, Notes. The sheet has no title bar: drag it by the top strip of its header, where the window buttons are.
 
 ### Wounds and recoveries
 
@@ -115,7 +115,7 @@ A character can also be started above tier 1: create it at tier 1, award the XP 
 
 ### Abilities, skills and items
 
-- Every item row works the same way: the **name** opens or closes the description in the row, the **icon** does the item's action and the **pencil** opens the item.
+- Every item row works the same way: the **name** opens or closes the description in the row, the **icon** does the item's action, and a **right click** (or the row's ⋮ button) opens a menu with Expand, Open item, Send to chat and Delete.
 - The icon shows its action on hover: a d20 rolls an ability, skill or weapon (abilities pay their cost from the indicated Pool), a wand uses a cypher and a bolt uses an artifact. Items with no action, such as armor or a perpetual ability with no cost, have a plain icon.
 - **Equipment tab:** equip and unequip weapons, armor and shields. Armor and shields eased or hindered defenses are applied from what is equipped.
 - **Cyphers tab:** the count against the cypher limit (a warning shows above it), the wand on a cypher's icon (posts it to chat and removes it, or offers **Remove cypher** on the card with upkeep off) and, for the GM, **Draw random cyphers**. An artifact's icon uses it; the card rolls depletion where the artifact has a depletion line (for example "1 in 1d6").

@@ -750,7 +750,13 @@
       "Action": "One Action",
       "TenMinutes": "Ten Minutes",
       "OneHour": "One Hour",
-      "TenHours": "Ten Hours"
+      "TenHours": "Ten Hours",
+      "Short": {
+        "action": "1 Action",
+        "tenMinutes": "10 min",
+        "oneHour": "1 hour",
+        "tenHours": "10 hours"
+      }
     },
     "Advancement": {
       "CapabilitiesHint": "+4 points to your Pool maximums, split as you like.",
@@ -1198,6 +1204,11 @@
       "RestChoiceHint": "Which wounds does this rest remove?",
       "Edit": "Edit",
       "Delete": "Delete",
+      "ItemMenu": "Item actions",
+      "ItemExpand": "Expand",
+      "ItemCollapse": "Collapse",
+      "ItemOpen": "Open item",
+      "ItemToChat": "Send to chat",
       "NoDescription": "No description.",
       "Create": "Create {type}",
       "Character": "Character",
@@ -1377,6 +1388,7 @@
       "AcceptIntrusion": "Accept (spends the XP)",
       "RefuseIntrusion": "Refuse",
       "UsedCypher": "Uses {name}",
+      "ItemShown": "{name}",
       "ReceivedCypher": "Receives {name}",
       "UsedArtifact": "Uses {name}",
       "DepletionRoll": "Depletion {die}: {total}",

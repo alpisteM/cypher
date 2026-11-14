@@ -67,7 +67,7 @@
       data-action="nonRestRecovery"
       data-tooltip="CYPHER.Sheet.NonRestRecovery"
       aria-label="{{localize 'CYPHER.Sheet.NonRestRecovery'}}"
-    ><i class="fa-solid fa-shield-halved" inert></i></button>
+    ><i class="fa-solid fa-hourglass-half" inert></i></button>
     <button
       type="button"
       class="icon"
@@ -84,12 +84,13 @@
         data-action="useRecovery"
         data-key="{{recovery.key}}"
         aria-pressed="{{recovery.used}}"
+        aria-label="{{localize recovery.label}}"
         data-tooltip="{{recovery.hint}}"
         aria-description="{{localize recovery.hint}}"
         {{disabled recovery.used}}
       >
         <i class="fa-{{#if recovery.used}}solid fa-circle-check{{else}}regular fa-circle{{/if}}" inert></i>
-        {{localize recovery.label}}
+        {{localize recovery.short}}
       </button>
     {{/each}}
   </div>
@@ -97,15 +98,13 @@
     {{formGroup systemFields.recoveries.fields.bonus value=systemSource.recoveries.bonus localize=true classes="slim"}}
   {{/unless}}
 
-  <h4 class="cy-heading">{{localize "CYPHER.Sheet.CypherLimit"}}</h4>
-  <div class="cypher-slots">
-    <span class="slots" aria-hidden="true">
+  {{!-- One line: the diamonds are the count. The number is typed in Edit mode, below. --}}
+  <div class="cypher-slots {{#if cypherCount.over}}over{{/if}}" data-tooltip="{{cypherCount.count}} / {{cypherCount.limit}}">
+    <span class="cypher-slots-label">{{localize "CYPHER.Sheet.CypherLimit"}}</span>
+    <span class="slots" role="img" aria-label="{{cypherCount.count}} / {{cypherCount.limit}}">
       {{#each cypherSlots as |slot|}}
         <i class="slot {{#if slot.lit}}lit{{/if}} {{#if slot.over}}over{{/if}}"></i>
       {{/each}}
-    </span>
-    <span class="slot-count {{#if cypherCount.over}}over{{/if}}">
-      {{cypherCount.count}}<small> / {{cypherCount.limit}}</small>
     </span>
   </div>
   {{#unless locked}}

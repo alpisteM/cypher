@@ -1,16 +1,10 @@
+{{!-- The row's actions are in its context menu (right click); this button opens the same menu. --}}
 <span class="item-controls cy-row-controls">
   <button
     type="button"
     class="icon"
-    data-action="editItem"
-    aria-label="{{localize 'CYPHER.Sheet.Edit'}}"
-  ><i class="fa-solid fa-pen-to-square" inert></i></button>
-  {{#if @root.editable}}
-    <button
-      type="button"
-      class="icon"
-      data-action="deleteItem"
-      aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
-    ><i class="fa-solid fa-trash" inert></i></button>
-  {{/if}}
+    data-action="itemMenu"
+    aria-haspopup="menu"
+    aria-label="{{localize 'CYPHER.Sheet.ItemMenu'}}"
+  ><i class="fa-solid fa-ellipsis-vertical" inert></i></button>
 </span>

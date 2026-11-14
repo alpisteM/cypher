@@ -27,6 +27,7 @@ import {
   chooseGenreSkill,
   newArcDialog
 } from "../advancement-dialogs.mjs";
+import { DEFENSE_ICONS } from "../../chat.mjs";
 import CharacterCreator from "../character-creator.mjs";
 import { sentenceChoices } from "../sentence-choices.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
@@ -34,6 +35,9 @@ import CypherActorSheet from "./actor-sheet.mjs";
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 const CHOICE_TEMPLATE = "systems/cypher/templates/dialog/choice.hbs";
+
+/** An embedded item's row in one of the tab lists. */
+const ITEM_ROW = "li.item[data-item-id]";
 
 /**
  * Player character sheet: Pools, wounds and recoveries always in view, items in tabs.
@@ -56,6 +60,7 @@ export default class CharacterSheet extends CypherActorSheet {
       useCypher: CharacterSheet.#onUseCypher,
       useArtifact: CharacterSheet.#onUseArtifact,
       toggleDescription: CharacterSheet.#onToggleDescription,
+      itemMenu: CharacterSheet.#onItemMenu,
       toggleMode: CharacterSheet.#onToggleMode,
       toggleFreeUse: CharacterSheet.#onToggleFreeUse,
       buyAdvancement: CharacterSheet.#onBuyAdvancement,
@@ -159,9 +164,15 @@ export default class CharacterSheet extends CypherActorSheet {
     const defensesFor = stat => [
       ...Object.entries(CYPHER.defenses)
         .filter(([, defense]) => defense.stat === stat)
-        .map(([key, { label }]) => ({ key, label, text: label })),
+        .map(([key, { label }]) => ({ key, label, text: label, icon: DEFENSE_ICONS[key] })),
       // The Pool card names the stat, so its button only says "Defense"; the tooltip has the full name.
-      { key: "stat", stat, label: CYPHER.statDefenses[stat], text: "CYPHER.Defense.StatShort" }
+      {
+        key: "stat",
+        stat,
+        label: CYPHER.statDefenses[stat],
+        text: "CYPHER.Defense.StatShort",
+        icon: DEFENSE_ICONS.stat
+      }
     ];
     const majorRally = getSetting("majorRally");
     const xpSplitHint = CYPHER.xpSplit[getSetting("xpSplit")]?.hint ?? null;
@@ -217,6 +228,7 @@ export default class CharacterSheet extends CypherActorSheet {
       recoveries: Object.entries(CYPHER.recoveries).map(([key, label]) => ({
         key,
         label,
+        short: `CYPHER.Recovery.Short.${key}`,
         hint: CYPHER.recoveryHints[key],
         used: system.recoveries[key]
       })),
@@ -270,6 +282,16 @@ export default class CharacterSheet extends CypherActorSheet {
 
   /** Ring fill of each Pool as last drawn, so a re-render can animate from it. */
   #ringFill = {};
+
+  /** @override */
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    // The window element outlives every re-render, so one menu serves all the item rows.
+    new foundry.applications.ux.ContextMenu.implementation(this.element, ITEM_ROW, this.#itemMenuEntries(), {
+      jQuery: false,
+      fixed: true
+    });
+  }
 
   /** @override */
   async _onRender(context, options) {
@@ -738,7 +760,7 @@ export default class CharacterSheet extends CypherActorSheet {
     const localize = key => game.i18n.localize(key);
     const option = (value, label) => `<option value="${value}">${localize(label)}</option>`;
     const result = await DialogV2.input({
-      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-shield-halved" },
+      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-hourglass-half" },
       classes: ["cypher", "themed", "theme-dark"],
       content: `<p>${localize("CYPHER.Sheet.NonRestRecoveryHint")}</p>
         <div class="form-group">
@@ -754,7 +776,7 @@ export default class CharacterSheet extends CypherActorSheet {
               .join("")}
           </select>
         </div>`,
-      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-shield-halved" }
+      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-hourglass-half" }
     });
     if (result) await this.actor.useNonRestRecovery(result.recovery, { stat: result.stat || undefined });
   }
@@ -867,11 +889,73 @@ export default class CharacterSheet extends CypherActorSheet {
    * @param {HTMLElement} target
    */
   static async #onToggleDescription(_event, target) {
+    await this.#toggleDescription(target);
+  }
+
+  /**
+   * @param {HTMLElement} target  The item's row or an element inside it.
+   */
+  async #toggleDescription(target) {
     const { id } = this._getItem(target) ?? {};
     if (!id) return;
     if (!this.#openDescriptions.delete(id)) this.#openDescriptions.add(id);
     await this.render({ parts: [target.closest("section[data-tab]").dataset.tab] });
     this.element.querySelector(`[data-item-id="${id}"] .item-name`)?.focus();
+  }
+
+  /**
+   * Open the row's context menu from its button, for the keyboard and touch screens.
+   * @this {CharacterSheet}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onItemMenu(event, target) {
+    event.stopPropagation();
+    const { right, bottom } = target.getBoundingClientRect();
+    target
+      .closest(ITEM_ROW)
+      ?.dispatchEvent(
+        new PointerEvent("contextmenu", { bubbles: true, cancelable: true, clientX: right, clientY: bottom })
+      );
+  }
+
+  /**
+   * The actions of an item row, on a right click: they replace the row's edit and delete buttons.
+   * @returns {ContextMenuEntry[]}
+   */
+  #itemMenuEntries() {
+    const isOpen = row => this.#openDescriptions.has(row.dataset.itemId);
+    const canExpand = row => !!row.querySelector('[data-action="toggleDescription"]');
+    return [
+      {
+        label: "CYPHER.Sheet.ItemExpand",
+        icon: '<i class="fa-solid fa-chevron-down"></i>',
+        visible: row => canExpand(row) && !isOpen(row),
+        onClick: (_event, row) => this.#toggleDescription(row)
+      },
+      {
+        label: "CYPHER.Sheet.ItemCollapse",
+        icon: '<i class="fa-solid fa-chevron-up"></i>',
+        visible: row => canExpand(row) && isOpen(row),
+        onClick: (_event, row) => this.#toggleDescription(row)
+      },
+      {
+        label: "CYPHER.Sheet.ItemOpen",
+        icon: '<i class="fa-solid fa-pen-to-square"></i>',
+        onClick: (_event, row) => this._getItem(row)?.sheet.render({ force: true })
+      },
+      {
+        label: "CYPHER.Sheet.ItemToChat",
+        icon: '<i class="fa-solid fa-comment"></i>',
+        onClick: (_event, row) => this._getItem(row)?.toChat()
+      },
+      {
+        label: "CYPHER.Sheet.Delete",
+        icon: '<i class="fa-solid fa-trash"></i>',
+        visible: () => this.isEditable,
+        onClick: (_event, row) => this._deleteItem(this._getItem(row))
+      }
+    ];
   }
 
   /**

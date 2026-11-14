@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Character sheet: no title bar (the window buttons sit on the header band, which drags the window) and the tabs are bookmarks outside the right edge.
+- Character sheet: item rows have a context menu (right click or the ⋮ button) with Expand, Open item, Send to chat and Delete, in place of the edit and delete buttons. **Send to chat** posts the item's name, type and description.
+- Character sheet: narrower right column with tighter wound tracks, short recovery labels (1 Action, 10 min, 1 hour, 10 hours), the cypher limit on one line of diamonds (the number is typed in Edit mode), a larger portrait, and different icons for Block, Dodge, the stat defense and the non-rest recovery.
+
+### Fixed
+
+- A minimized sheet shrinks to its title bar (the sheets' minimum sizes kept it full size).
+
 ### Added
 
 - Optional rule **Weakness** (Rules menu): the creation wizard's Pools step offers a weakness of 1 in one stat for +1 Edge in another, with warnings that never block. A negative Edge on any sheet is a weakness: actions of that stat that spend points cost that many more; free actions stay free.

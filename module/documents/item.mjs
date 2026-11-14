@@ -107,6 +107,34 @@ export default class CypherItem extends Item {
   }
 
   /**
+   * Show this item in chat: its name, type and description. Nothing is spent or rolled.
+   * @returns {Promise<ChatMessage>}
+   */
+  async toChat() {
+    const details = [game.i18n.localize(`TYPES.Item.${this.type}`)];
+    if (this.type === "cypher") details.push(game.i18n.localize(this.system.kindLabel));
+    if (["cypher", "artifact"].includes(this.type) && this.system.level) {
+      details.push(game.i18n.format("CYPHER.Card.Level", { level: this.system.level }));
+    }
+    const content = await renderTemplate(CHAT_TEMPLATES.item, {
+      item: this,
+      action: "CYPHER.Card.ItemShown",
+      details,
+      description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+        this.system.description,
+        {
+          relativeTo: this,
+          secrets: false
+        }
+      )
+    });
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+      content
+    });
+  }
+
+  /**
    * Ask before using a cypher, then use it. Shared by the sheet's Use cypher button and hotbar macros.
    * @returns {Promise<ChatMessage|null>}
    */

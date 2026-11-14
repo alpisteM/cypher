@@ -493,3 +493,17 @@
     }
   }
 }
+
+@layer cypher.components {
+  /*
+   * A minimized window is only its title bar. The sheets' own minimum sizes and content layouts
+   * would otherwise beat core's (a minimum wins over a maximum), hence the doubled classes.
+   */
+  .application.cypher.minimized.minimized {
+    min-width: 0;
+    min-height: 0;
+    > .window-content.window-content {
+      display: none;
+    }
+  }
+}

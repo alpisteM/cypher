@@ -168,7 +168,7 @@
           <button type="button" class="defense" data-action="rollDefense" data-defense="{{defense.key}}"
             {{#if defense.stat}}data-stat="{{defense.stat}}"{{/if}}
             aria-label="{{localize defense.label}}">
-            <i class="fa-solid fa-shield-halved" inert></i> {{localize defense.text}}
+            <i class="{{defense.icon}}" inert></i> {{localize defense.text}}
           </button>
         {{/each}}
       </section>
