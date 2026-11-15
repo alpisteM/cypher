@@ -5,6 +5,8 @@
       {{> "systems/cypher/templates/item/fact.hbs" fact}}
     {{/each}}
   {{else}}
+    {{!-- Above the text, so the genres follow the other fields instead of trailing under the editor. --}}
+    {{formGroup systemFields.genres value=system._source.genres localize=true}}
     <h4 class="cy-heading">{{localize "CYPHER.Item.Base.FIELDS.description.label"}}</h4>
     {{formInput
       systemFields.description
@@ -12,6 +14,5 @@
       enriched=enrichedDescription
       toggled=true
     }}
-    {{formGroup systemFields.genres value=system._source.genres localize=true}}
   {{/if}}
 </section>

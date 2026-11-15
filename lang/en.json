@@ -557,8 +557,7 @@
             "label": "Level"
           },
           "levelFormula": {
-            "label": "Level formula",
-            "hint": "A roll such as 1d6 + 2, used while Level is empty. The GM rolls it once to fix the level."
+            "label": "Level formula"
           },
           "form": {
             "label": "Form"
@@ -572,8 +571,7 @@
           "weapon": {
             "label": "Weapon",
             "enabled": {
-              "label": "Is a weapon",
-              "hint": "The artifact attacks as a normal weapon of its kind. An attack is not a use: its special uses (and their depletion) are under Use artifact in the row's menu."
+              "label": "Is a weapon"
             },
             "weight": {
               "label": "Weapon weight"

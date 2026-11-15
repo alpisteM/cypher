@@ -99,6 +99,8 @@
       gap: 0;
       padding: 0;
       overflow: hidden auto;
+      /* Fields that appear on a checkbox (Is a weapon) must not scroll the sheet to keep the text below in view. */
+      overflow-anchor: none;
     }
 
     /*
@@ -649,15 +651,17 @@
           flex: none;
         }
       }
-      /* Depletion decides whether an artifact keeps working: it comes first, larger. */
+      /* Depletion decides whether an artifact keeps working: it comes first, on a line of its own. */
       .form-group:has([name="system.depletion"]) {
         grid-column: 1 / -1;
         order: -1;
-        input {
-          font-size: var(--font-size-16);
-          font-weight: 700;
-        }
       }
+    }
+    /* Genres, above the description in Edit mode, stack like the fields above them. */
+    .item-description > .form-group {
+      flex-flow: column nowrap;
+      align-items: stretch;
+      margin: 0.5rem 0 0;
     }
   }
 
