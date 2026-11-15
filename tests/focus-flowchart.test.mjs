@@ -109,5 +109,38 @@ describe("flowchartLayout", () => {
       { uuid: "d", tier: 2, column: 9 }
     ]);
     expect(layout.map(entry => entry.column)).toEqual([2, 0, 4, 4]);
+    expect(layout.map(entry => [entry.track, entry.span])).toEqual([
+      [4, 4],
+      [0, 4],
+      [8, 4],
+      [8, 4]
+    ]);
+  });
+
+  it("shares a row of four boxes out evenly, left to right (a tier with four abilities)", () => {
+    const layout = flowchartLayout([
+      { uuid: "senses", tier: 2, column: 2 },
+      { uuid: "change", tier: 2, column: 0 },
+      { uuid: "scales", tier: 2, column: 1 },
+      { uuid: "talons", tier: 2, column: 4 },
+      { uuid: "form", tier: 1, column: 2 }
+    ]);
+    expect(layout.map(entry => [entry.uuid, entry.track, entry.span])).toEqual([
+      ["senses", 6, 3],
+      ["change", 0, 3],
+      ["scales", 3, 3],
+      ["talons", 9, 3],
+      ["form", 4, 4]
+    ]);
+  });
+
+  it("keeps the entries' order when a full row shares a column", () => {
+    const layout = flowchartLayout([
+      { uuid: "a", tier: 1, column: 0 },
+      { uuid: "b", tier: 1, column: 0 },
+      { uuid: "c", tier: 1, column: 2 },
+      { uuid: "d", tier: 1, column: 4 }
+    ]);
+    expect(layout.map(entry => entry.track)).toEqual([0, 3, 6, 9]);
   });
 });

@@ -8,8 +8,14 @@
 
 /** @typedef {"held"|"available"|"unlinked"|"locked"} FlowchartState */
 
-/** Highest `column`: a box spans 2 of the grid's 6 tracks. */
+/** Highest stored `column` (half-columns: 0, 2, 4 = left, centre, right; 1, 3 = between). */
 export const MAX_COLUMN = 4;
+
+/** Tracks of the flowchart grid: a box of a row of up to three spans 4 (a third). */
+export const GRID_TRACKS = 12;
+
+/** Boxes that fit a row at their stored columns; a fuller row is shared out evenly. */
+const ROW_SLOTS = 3;
 
 /** Slots a box without a stored column takes, in order: left, centre, right, then between. */
 const DEFAULT_SLOTS = [0, 2, 4, 1, 3];
@@ -83,11 +89,36 @@ export function flowchartLayout(entries) {
   const taken = new Map();
   const take = (tier, column) => taken.set(tier, new Set([...(taken.get(tier) ?? []), column]));
   for (const entry of entries) if (Number.isInteger(entry.column)) take(entry.tier, entry.column);
-  return entries.map(({ uuid, tier, column }) => {
+  const slots = entries.map(({ uuid, tier, column }) => {
     if (Number.isInteger(column)) return { uuid, tier, column: Math.min(Math.max(column, 0), MAX_COLUMN) };
     const used = taken.get(tier) ?? new Set();
     const slot = DEFAULT_SLOTS.find(s => !used.has(s)) ?? 0;
     take(tier, slot);
     return { uuid, tier, column: slot };
   });
+  return gridPlaces(slots);
+}
+
+/**
+ * Grid tracks of each box: a row of up to three keeps its half-column slots (a third of the width
+ * each); a fuller row (a tier with four abilities) is shared out evenly, left to right by slot, then
+ * in the entries' order.
+ * @param {{uuid: string, tier: number, column: number}[]} slots
+ * @returns {{uuid: string, tier: number, column: number, track: number, span: number}[]}
+ *   `track` is the first of the GRID_TRACKS tracks (0-based), `span` how many the box covers.
+ */
+function gridPlaces(slots) {
+  const rows = new Map();
+  slots.forEach((slot, index) => rows.set(slot.tier, [...(rows.get(slot.tier) ?? []), index]));
+  const places = slots.map(slot => ({ ...slot, track: slot.column * 2, span: GRID_TRACKS / ROW_SLOTS }));
+  for (const indexes of rows.values()) {
+    if (indexes.length <= ROW_SLOTS) continue;
+    indexes.sort((a, b) => slots[a].column - slots[b].column || a - b);
+    const span = Math.floor(GRID_TRACKS / indexes.length);
+    indexes.forEach((index, position) => {
+      places[index].track = Math.round((position * GRID_TRACKS) / indexes.length);
+      places[index].span = span;
+    });
+  }
+  return places;
 }

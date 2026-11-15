@@ -803,7 +803,8 @@
     /* Its own stacking context: the boxes' z-index stays under the sheet's sticky header. */
     isolation: isolate;
     display: grid;
-    grid-template-columns: auto repeat(6, minmax(0, 1fr));
+    /* GRID_TRACKS (module/rules/focus-flowchart.mjs): a box spans 4 tracks, or 3 in a row of four. */
+    grid-template-columns: auto repeat(12, minmax(0, 1fr));
     grid-template-rows: repeat(var(--flowchart-rows, 6), auto);
     /* Wide enough for a same-tier double arrow between two boxes, narrower in a narrow sheet. */
     gap: 1.1rem clamp(0.4rem, 3.5%, 1.4rem);

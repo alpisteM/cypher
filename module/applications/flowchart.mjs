@@ -29,7 +29,8 @@ export async function flowchartContext(focus, { states = null, pickable = false 
       name: nameOf(entry.uuid),
       tier: entry.tier,
       // Grid line: the first track holds the tier labels.
-      column: layout[index].column + 2,
+      column: layout[index].track + 2,
+      span: layout[index].span,
       cost: doc?.abilityCost?.()?.text ?? "",
       links: (entry.links ?? []).join(" "),
       requires: entry.requires?.length
