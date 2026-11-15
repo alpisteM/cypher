@@ -28,7 +28,8 @@ export async function flowchartContext(focus, { states = null, pickable = false 
       uuid: entry.uuid,
       name: nameOf(entry.uuid),
       tier: entry.tier,
-      column: layout[index].column + 1,
+      // Grid line: the first track holds the tier labels.
+      column: layout[index].column + 2,
       cost: doc?.abilityCost?.()?.text ?? "",
       tooltip: doc?.system.description ?? "",
       links: (entry.links ?? []).join(" "),
@@ -43,10 +44,12 @@ export async function flowchartContext(focus, { states = null, pickable = false 
       disabled: state !== "available"
     };
   });
+  const rows = Math.max(...entries.map(entry => entry.tier), 1);
   return {
     focusId: focus.id,
     name: focus.name,
-    rows: Math.max(...entries.map(entry => entry.tier), 1),
+    rows,
+    tierRows: Array.from({ length: rows }, (_, index) => index + 1),
     pickable,
     boxes
   };

@@ -1,4 +1,7 @@
 <div class="cy-flowchart" data-focus-id="{{focusId}}" style="--flowchart-rows: {{rows}}">
+  {{#each tierRows as |tier|}}
+    <span class="flowchart-row-label" style="grid-row: {{tier}}" aria-hidden="true">{{localize "CYPHER.Choice.Tier" tier=tier}}</span>
+  {{/each}}
   {{#each boxes as |box|}}
     {{#if ../pickable}}
       <label class="flowchart-box state-{{box.state}}" style="grid-row: {{box.tier}}; grid-column: {{box.column}} / span 2"
@@ -18,8 +21,9 @@
 </div>
 
 {{#*inline "flowchartBoxBody"}}
-  <span class="flowchart-tier">{{localize "CYPHER.Choice.Tier" tier=tier}}{{#if cost}} · {{cost}}{{/if}}</span>
+  <span class="visually-hidden">{{localize "CYPHER.Choice.Tier" tier=tier}}</span>
   <span class="flowchart-name">{{name}}</span>
+  {{#if cost}}<span class="flowchart-cost">{{cost}}</span>{{/if}}
   {{#if requires}}<span class="flowchart-note">{{requires}}</span>{{/if}}
   {{#if genreRestricted}}<span class="flowchart-note">{{localize "CYPHER.Flowchart.GenreRestricted"}}</span>{{/if}}
   {{#if stateLabel}}<span class="visually-hidden">{{localize stateLabel}}</span>{{/if}}

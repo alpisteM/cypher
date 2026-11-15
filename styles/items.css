@@ -728,7 +728,7 @@
   .cypher .cy-flowchart {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: auto repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(var(--flowchart-rows, 6), auto);
     gap: 1.1rem 0.4rem;
     padding: 0.25rem 0;
@@ -742,7 +742,6 @@
       line {
         stroke: var(--cy-muted);
         stroke-width: 1.5;
-        opacity: 0.6;
       }
       line.held {
         stroke: var(--cy-gold);
@@ -758,8 +757,12 @@
       justify-content: center;
       gap: 0.1rem;
       min-width: 0;
+      /* Core styles give buttons a fixed height: the box grows with its wrapped name instead. */
+      height: auto;
+      min-height: 2.6rem;
       margin: 0;
       padding: 0.3rem 0.35rem;
+      overflow: hidden;
       border: 1px solid var(--cy-line);
       border-radius: var(--cy-radius);
       background: var(--cy-panel);
@@ -774,13 +777,25 @@
         pointer-events: none;
       }
     }
-    .flowchart-tier {
+    .flowchart-row-label {
+      grid-column: 1;
+      align-self: center;
+      padding-right: 0.15rem;
+      color: var(--cy-muted);
+      font-size: var(--font-size-11, 0.7rem);
+      font-weight: 600;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .flowchart-cost {
       color: var(--cy-muted);
       font-size: var(--font-size-11, 0.7rem);
     }
     .flowchart-name {
+      max-width: 100%;
       font-weight: 600;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      hyphens: auto;
     }
     .flowchart-note {
       color: var(--cy-gold-light);
