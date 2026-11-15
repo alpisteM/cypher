@@ -1805,10 +1805,12 @@
 
   /* ---- Effect editor: the changes as cards, every field visible at any width ---- */
   .application.cypher.cypher-effect-config .tab.changes {
-    display: flex;
     flex-direction: column;
     gap: 0.5rem;
     overflow: hidden;
+    &.active {
+      display: flex;
+    }
 
     ol.cy-changes {
       display: flex;
