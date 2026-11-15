@@ -92,19 +92,21 @@
       overflow: hidden auto;
     }
 
-    /* Pinned one-line header; each family below gives it its own shape. */
+    /*
+     * Pinned header: the portrait beside a kicker line (type, level) and the name. The kicker sits in
+     * the top strip, beside the window controls; each family below gives the header its own shape.
+     */
     .sheet-header {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: 0.25rem 0.5rem;
+      gap: 0 0.6rem;
       flex: none;
       position: sticky;
       top: 0;
       z-index: 1;
       margin: 0;
-      /* The top strip is left to the window controls (none in the compendium browser). */
-      padding: calc(0.25rem + var(--cy-frame-strip, 0px)) 0.75rem 0.25rem;
+      padding: 0.4rem 0.75rem 0.45rem;
       background: var(--cy-panel-deep);
 
       /* The text fades as it scrolls under the header. */
@@ -120,12 +122,26 @@
       }
 
       .profile {
-        flex: none;
-        width: 28px;
-        height: 28px;
+        grid-row: 1 / span 3;
+        align-self: start;
+        width: 40px;
+        height: 40px;
         object-fit: cover;
         border: 1px solid var(--cy-accent);
         cursor: pointer;
+      }
+      .item-kicker {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-width: 0;
+        line-height: 1.2;
+      }
+      .item-title {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-width: 0;
       }
       /* An input in Edit mode, a heading in Play mode. */
       .name {
@@ -158,9 +174,22 @@
       }
       .item-type {
         flex: none;
-        font-size: var(--font-size-12);
-        letter-spacing: 0.04em;
+        font-size: var(--font-size-11);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: var(--cy-muted);
+      }
+    }
+    /* In a window the kicker fills the top strip and stops short of the controls. */
+    &.frameless .sheet-header {
+      padding-top: 0;
+      .profile {
+        margin-top: 0.3rem;
+      }
+      .item-kicker {
+        min-height: var(--cy-frame-strip);
+        padding-right: 6.5rem;
       }
     }
 
@@ -445,7 +474,7 @@
       }
     }
     .item-type {
-      color: #fff;
+      color: rgb(255 255 255 / 80%);
     }
   }
 
@@ -462,6 +491,7 @@
     }
     .item-cost {
       flex: none;
+      margin-left: auto;
       font-weight: 700;
       color: var(--cy-accent-text);
     }
@@ -536,17 +566,19 @@
       letter-spacing: 0.04em;
       color: #fff;
     }
-    .item-kind {
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      margin-left: auto;
-      line-height: 1.2;
-      text-align: right;
-    }
+    /* The level follows the kind in the kicker: "CYPHER · LEVEL 4". */
     .item-level {
+      display: flex;
+      align-items: center;
       font-size: var(--font-size-11);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--cy-muted);
+      &::before {
+        content: "·";
+        margin-right: 0.4rem;
+      }
     }
     /* A level still to be rolled: the formula, set apart from a fixed level. */
     .item-level.formula {
@@ -564,7 +596,7 @@
     }
     /* An artifact's Form, one line under the name in Play mode. */
     .item-form {
-      flex-basis: 100%;
+      grid-column: 2;
       margin: 0;
       font-style: italic;
       color: var(--cy-muted);

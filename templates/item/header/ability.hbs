@@ -1,5 +1,8 @@
 <header class="sheet-header">
   {{> "systems/cypher/templates/item/portrait.hbs"}}
-  {{> "systems/cypher/templates/item/name.hbs"}}
-  {{#if costText}}<span class="item-cost">{{costText}}</span>{{/if}}
+  <div class="item-kicker"><span class="item-type">{{typeLabel}}</span></div>
+  <div class="item-title">
+    {{> "systems/cypher/templates/item/name.hbs"}}
+    {{#if costText}}<span class="item-cost">{{costText}}</span>{{/if}}
+  </div>
 </header>
