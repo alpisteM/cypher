@@ -211,6 +211,33 @@ describe("effectRules", () => {
     expect(effectRules([change("ease", "attack:ranged")], ranged)).toHaveLength(1);
   });
 
+  it("matches an attack scope against the weight, range and families of the weapon used", () => {
+    const axe = { ...attack, weight: "medium", families: ["axe", "bladed"] };
+    const dagger = { ...attack, weight: "light", families: ["knife", "bladed", "thrown"] };
+    const bow = { ...attack, stat: "speed", melee: false, weight: "medium", families: ["bow", "projectile"] };
+    const rows = (key, context) => effectRules([change("damage", key)], context);
+    expect(rows("attack:axe", axe)[0]).toMatchObject({ damage: 1, checked: true });
+    expect(rows("attack:axe", dagger)).toEqual([]);
+    expect(rows("attack:light:melee", dagger)).toHaveLength(1);
+    expect(rows("attack:light:melee", axe)).toEqual([]);
+    expect(rows("attack:projectile:ranged", bow)).toHaveLength(1);
+    expect(rows("attack:projectile:ranged", axe)).toEqual([]);
+    expect(rows("attack:heavy", { ...attack, weight: "heavy" })).toHaveLength(1);
+    // A weapon with no families (made by hand before families existed) fits no family scope.
+    expect(rows("attack:bladed", attack)).toEqual([]);
+    // An unknown condition never fits; outside attacks nothing fits.
+    expect(rows("attack:whip", axe)).toEqual([]);
+    expect(effectRules([change("ease", "attack:axe")], { kind: "stat", stat: "might" })).toEqual([]);
+  });
+
+  it("offers a thrown-weapon scope unticked, since the roll cannot tell a throw", () => {
+    const dagger = { ...attack, weight: "light", families: ["knife", "thrown"] };
+    expect(effectRules([change("damage", "attack:light:thrown")], dagger)[0].checked).toBe(false);
+    expect(effectRules([change("damage", "attack:light:thrown")], { ...dagger, weight: "medium" })).toEqual(
+      []
+    );
+  });
+
   it("matches the item scope only on rolls made with the item that holds the effect", () => {
     const fx = change("ease", "item", 1, { itemId: "sword" });
     expect(effectRules([fx], attack)).toHaveLength(1);

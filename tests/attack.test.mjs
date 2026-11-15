@@ -10,6 +10,7 @@ import {
   effortDamagePerLevel,
   freelyUsesArmor,
   freelyUsesWeapon,
+  isMeleeWeapon,
   modificationRules,
   presetRules,
   untickedRules,
@@ -19,6 +20,15 @@ import {
 
 const none = { weapons: [], typeFamilies: [] };
 const row = (rules, key) => rules.find(r => r.key === key);
+
+describe("isMeleeWeapon", () => {
+  it("is melee at immediate range unless the weapon shoots", () => {
+    expect(isMeleeWeapon({ range: "immediate", families: ["axe"] })).toBe(true);
+    expect(isMeleeWeapon({ range: "immediate" })).toBe(true);
+    expect(isMeleeWeapon({ range: "immediate", families: new Set(["firearm", "projectile"]) })).toBe(false);
+    expect(isMeleeWeapon({ range: "short", families: [] })).toBe(false);
+  });
+});
 
 describe("freelyUsesWeapon", () => {
   it("always allows light weapons", () => {

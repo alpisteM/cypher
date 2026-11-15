@@ -101,11 +101,33 @@ function fixedScope(scope, context, itemId) {
     return { match: kind === "defense", stats: [scope.slice(8)] };
   }
   if (scope === "attack") return { match: kind === "attack", stats: null };
-  if (scope === "attack:melee") return { match: kind === "attack" && melee, stats: null };
-  if (scope === "attack:ranged") return { match: kind === "attack" && context.melee === false, stats: null };
+  if (scope.startsWith("attack:")) return attackScope(scope.slice(7).split(":"), context, melee);
   if (scope === "initiative") return { match: kind === "initiative", stats: null };
   if (scope === "item") return { match: !!itemId && context.itemId === itemId, stats: null };
   return null;
+}
+
+/**
+ * An attack scope: every condition must fit the weapon used. A condition is `melee`, `ranged`, a weight
+ * (`light`, `medium`, `heavy`) or a family (`CYPHER.weaponFamilies`), so `attack:light:melee` is "light
+ * melee weapons" and `attack:axe` is "axes". The roll cannot tell a throw from a melee swing, so a scope
+ * with `thrown` gives an unticked row the player ticks when throwing. An unknown condition never fits.
+ * @param {string[]} conditions
+ * @param {object} context  The attack's `melee`, `weight` and `families`.
+ * @param {boolean} melee
+ * @returns {{match: boolean, stats: null, unticked?: boolean}}
+ */
+function attackScope(conditions, context, melee) {
+  const families = new Set(context.families ?? []);
+  const fits = condition => {
+    if (condition === "melee") return melee;
+    if (condition === "ranged") return context.melee === false;
+    if (condition in CYPHER.weaponWeights) return context.weight === condition;
+    if (condition in CYPHER.weaponFamilies) return families.has(condition);
+    return false;
+  };
+  const match = context.kind === "attack" && conditions.length > 0 && conditions.every(fits);
+  return { match, stats: null, unticked: conditions.includes("thrown") };
 }
 
 /**
@@ -133,7 +155,7 @@ export function effectRules(changes = [], context = {}) {
     const fixed = fixedScope(scope, context, change.itemId ?? null);
     if (fixed && !fixed.match) return;
     const checked = fixed
-      ? true
+      ? !fixed.unticked
       : scope ===
         String(context.skillName ?? "")
           .trim()

@@ -1224,6 +1224,20 @@
         "attack": "Attacks",
         "attack-melee": "Melee attacks",
         "attack-ranged": "Ranged attacks",
+        "attack-light": "Light weapon attacks",
+        "attack-medium": "Medium weapon attacks",
+        "attack-heavy": "Heavy weapon attacks",
+        "attack-axe": "Attacks with axes",
+        "attack-knife": "Attacks with knives",
+        "attack-sword": "Attacks with swords",
+        "attack-bladed": "Attacks with bladed weapons",
+        "attack-bow": "Attacks with bows",
+        "attack-spear": "Attacks with spears",
+        "attack-firearm": "Attacks with firearms",
+        "attack-projectile": "Attacks with projectile weapons",
+        "attack-energy": "Attacks with energy weapons",
+        "attack-thrown": "Attacks with thrown weapons",
+        "attack-unarmed": "Unarmed attacks",
         "initiative": "Initiative",
         "item": "Rolls made with this item"
       },
@@ -1930,7 +1944,15 @@
     "WeaponFamily": {
       "Axe": "Axes",
       "Knife": "Knives",
-      "Sword": "Swords"
+      "Sword": "Swords",
+      "Bladed": "Bladed weapons",
+      "Bow": "Bows",
+      "Spear": "Spears",
+      "Firearm": "Firearms",
+      "Projectile": "Projectile weapons",
+      "Energy": "Energy weapons",
+      "Thrown": "Thrown weapons",
+      "Unarmed": "Unarmed attacks"
     },
     "CypherPower": {
       "Low": "Low",

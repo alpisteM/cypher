@@ -331,8 +331,19 @@ CYPHER.armorWeights = {
 CYPHER.weaponFamilies = {
   axe: "CYPHER.WeaponFamily.Axe",
   knife: "CYPHER.WeaponFamily.Knife",
-  sword: "CYPHER.WeaponFamily.Sword"
+  sword: "CYPHER.WeaponFamily.Sword",
+  bladed: "CYPHER.WeaponFamily.Bladed",
+  bow: "CYPHER.WeaponFamily.Bow",
+  spear: "CYPHER.WeaponFamily.Spear",
+  firearm: "CYPHER.WeaponFamily.Firearm",
+  projectile: "CYPHER.WeaponFamily.Projectile",
+  energy: "CYPHER.WeaponFamily.Energy",
+  thrown: "CYPHER.WeaponFamily.Thrown",
+  unarmed: "CYPHER.WeaponFamily.Unarmed"
 };
+
+/** Families of weapons that shoot: attacks with them are ranged even at immediate range (shotguns). */
+CYPHER.rangedFamilies = ["projectile", "energy"];
 
 /**
  * Cyphers are nonphysical by default; manifest cyphers are physical objects. The key "subtle" is
@@ -620,6 +631,10 @@ CYPHER.effectScopes = [
   "attack",
   "attack:melee",
   "attack:ranged",
+  "attack:light",
+  "attack:medium",
+  "attack:heavy",
+  ...Object.keys(CYPHER.weaponFamilies).map(family => `attack:${family}`),
   "initiative",
   "item"
 ];

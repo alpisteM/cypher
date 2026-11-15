@@ -24,6 +24,18 @@ export function freelyUsesWeapon(
   return (families ?? []).some(family => known.has(family));
 }
 
+/**
+ * Whether an attack with a weapon is melee: one with immediate range, unless it shoots (a projectile or
+ * energy weapon such as a shotgun, immediate range, p. 240).
+ * @param {{range: string, families?: Iterable<string>}} weapon
+ * @returns {boolean}
+ */
+export function isMeleeWeapon({ range, families = [] }) {
+  return (
+    range === "immediate" && ![...(families ?? [])].some(family => CYPHER.rangedFamilies.includes(family))
+  );
+}
+
 export function freelyUsesArmor(weight, armorWeights = []) {
   return has(armorWeights, weight);
 }

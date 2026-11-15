@@ -3,6 +3,7 @@ import { abilityCostParts } from "../helpers/display.mjs";
 import { postItemEffects } from "../effect-cards.mjs";
 import { renderArtifactCard } from "../reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
+import { isMeleeWeapon } from "../rules/attack.mjs";
 import { itemIcon, replacementIcon } from "../rules/item-icons.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
 
@@ -270,7 +271,7 @@ export default class CypherItem extends Item {
       case "weapon": {
         // Melee attacks can use Might or Speed (the dialog's stat selector lets the player switch);
         // ranged attacks are almost always Speed.
-        const melee = system.range === "immediate";
+        const melee = isMeleeWeapon(system);
         const stat = melee ? "might" : "speed";
         return {
           stat,
@@ -279,7 +280,15 @@ export default class CypherItem extends Item {
           rules: this.actor.rulesFor({
             stat,
             weapon: this,
-            context: { kind: "attack", stat, melee, itemName: this.name, itemId: this.id }
+            context: {
+              kind: "attack",
+              stat,
+              melee,
+              weight: system.weight,
+              families: [...system.families],
+              itemName: this.name,
+              itemId: this.id
+            }
           })
         };
       }
