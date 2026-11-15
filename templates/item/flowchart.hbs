@@ -5,15 +5,13 @@
   {{#each boxes as |box|}}
     {{#if ../pickable}}
       <label class="flowchart-box state-{{box.state}}" style="grid-row: {{box.tier}}; grid-column: {{box.column}} / span 2"
-        data-uuid="{{box.uuid}}" data-links="{{box.links}}" data-state="{{box.state}}"
-        data-tooltip-html="{{box.tooltip}}" data-tooltip-class="cy-flowchart-tooltip">
+        data-uuid="{{box.uuid}}" data-links="{{box.links}}" data-state="{{box.state}}">
         <input type="radio" name="pick" value="{{box.value}}" {{disabled box.disabled}} />
         {{> flowchartBoxBody box}}
       </label>
     {{else}}
       <button type="button" class="flowchart-box state-{{box.state}}" style="grid-row: {{box.tier}}; grid-column: {{box.column}} / span 2"
-        data-action="openGrant" data-uuid="{{box.uuid}}" data-links="{{box.links}}" data-state="{{box.state}}"
-        data-tooltip-html="{{box.tooltip}}" data-tooltip-class="cy-flowchart-tooltip">
+        data-action="openGrant" data-uuid="{{box.uuid}}" data-links="{{box.links}}" data-state="{{box.state}}">
         {{> flowchartBoxBody box}}
       </button>
     {{/if}}

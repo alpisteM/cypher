@@ -31,7 +31,6 @@ export async function flowchartContext(focus, { states = null, pickable = false 
       // Grid line: the first track holds the tier labels.
       column: layout[index].column + 2,
       cost: doc?.abilityCost?.()?.text ?? "",
-      tooltip: doc?.system.description ?? "",
       links: (entry.links ?? []).join(" "),
       requires: entry.requires?.length
         ? game.i18n.format("CYPHER.Flowchart.Requires", { names: entry.requires.map(nameOf).join(", ") })

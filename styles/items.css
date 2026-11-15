@@ -876,8 +876,4 @@
     max-height: 65vh;
     overflow-y: auto;
   }
-  #tooltip.cy-flowchart-tooltip {
-    max-width: 24rem;
-    text-align: left;
-  }
 }
