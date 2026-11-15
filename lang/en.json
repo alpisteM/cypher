@@ -1219,6 +1219,8 @@
         "defense-might": "Might defense",
         "defense-speed": "Speed defense",
         "defense-intellect": "Intellect defense",
+        "defense-block": "Block",
+        "defense-dodge": "Dodge",
         "attack": "Attacks",
         "attack-melee": "Melee attacks",
         "attack-ranged": "Ranged attacks",

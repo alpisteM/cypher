@@ -182,6 +182,17 @@ describe("effectRules", () => {
     expect(row.checked).toBe(true);
   });
 
+  it("matches defense:block and defense:dodge only on that defense", () => {
+    const dodge = { kind: "defense", stat: "speed", defense: "dodge" };
+    const block = { kind: "defense", stat: "might", defense: "block" };
+    const poison = { kind: "defense", stat: "might", defense: null };
+    expect(effectRules([change("ease", "defense:dodge")], dodge)).toHaveLength(1);
+    expect(effectRules([change("ease", "defense:dodge")], block)).toEqual([]);
+    expect(effectRules([change("ease", "defense:block")], block)[0].stats).toBeNull();
+    expect(effectRules([change("ease", "defense:block")], poison)).toEqual([]);
+    expect(effectRules([change("ease", "defense:block")], { kind: "stat", stat: "might" })).toEqual([]);
+  });
+
   it("matches defense, defense:<stat>, initiative and the attack scopes", () => {
     const defense = { kind: "defense", stat: "speed", defense: "dodge" };
     expect(effectRules([change("ease", "defense"), change("ease", "defense:speed")], defense)).toHaveLength(

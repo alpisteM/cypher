@@ -615,6 +615,8 @@ CYPHER.effectScopes = [
   "defense:might",
   "defense:speed",
   "defense:intellect",
+  "defense:block",
+  "defense:dodge",
   "attack",
   "attack:melee",
   "attack:ranged",

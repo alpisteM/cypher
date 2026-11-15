@@ -93,6 +93,10 @@ function fixedScope(scope, context, itemId) {
   // A stat row keeps its stat: the dialog hides it when the player switches to another one.
   if (stats.includes(scope)) return { match: true, stats: [scope] };
   if (scope === "defense") return { match: kind === "defense", stats: null };
+  // Block and dodge (p. 306), not a stat defense such as Might defense against poison.
+  if (scope === "defense:block" || scope === "defense:dodge") {
+    return { match: kind === "defense" && context.defense === scope.slice(8), stats: null };
+  }
   if (scope.startsWith("defense:") && stats.includes(scope.slice(8))) {
     return { match: kind === "defense", stats: [scope.slice(8)] };
   }
