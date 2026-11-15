@@ -690,6 +690,10 @@
       grid-auto-flow: column;
       gap: 0.4rem;
       margin: 0 0 0.5rem;
+      /* Gear without a shield has no blocks. */
+      &:not(:has(*)) {
+        display: none;
+      }
     }
     .item-block {
       display: flex;

@@ -246,7 +246,8 @@ describe("equipmentLayout", () => {
   it("leads a weapon with damage, weight and range", () =>
     expect(equipmentLayout("weapon").blocks).toEqual(["damage", "weight", "range"]));
   it("leads armor with weight", () => expect(equipmentLayout("armor").blocks).toEqual(["weight"]));
-  it("leads gear with price", () => expect(equipmentLayout("equipment").blocks).toEqual(["price"]));
+  it("gives gear no blocks: its price reads like a weapon's", () =>
+    expect(equipmentLayout("equipment").blocks).toEqual([]));
   it.each([
     ["weapon", ["weight", "families", "damage", "range", "equipped", "price", "inabilityCancelled"]],
     ["armor", ["weight", "equipped", "price"]],
