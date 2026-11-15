@@ -1,5 +1,4 @@
 <div class="cy-flowchart" data-focus-id="{{focusId}}" style="--flowchart-rows: {{rows}}">
-  <svg class="flowchart-lines" aria-hidden="true"></svg>
   {{#each boxes as |box|}}
     {{#if ../pickable}}
       <label class="flowchart-box state-{{box.state}}" style="grid-row: {{box.tier}}; grid-column: {{box.column}} / span 2"

@@ -60,8 +60,14 @@ export async function flowchartContext(focus, { states = null, pickable = false 
  */
 export function drawFlowchartLines(root) {
   for (const chart of root.querySelectorAll(".cy-flowchart")) {
-    const svg = chart.querySelector(":scope > svg.flowchart-lines");
-    if (!svg) continue;
+    // Made here: dialog content is sanitized and loses inline SVG.
+    let svg = chart.querySelector(":scope > svg.flowchart-lines");
+    if (!svg) {
+      svg = document.createElementNS(SVG_NS, "svg");
+      svg.classList.add("flowchart-lines");
+      svg.setAttribute("aria-hidden", "true");
+      chart.prepend(svg);
+    }
     const origin = chart.getBoundingClientRect();
     svg.setAttribute("viewBox", `0 0 ${origin.width} ${origin.height}`);
     svg.replaceChildren();
