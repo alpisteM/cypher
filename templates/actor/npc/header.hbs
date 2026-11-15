@@ -26,8 +26,8 @@
     </div>
   </div>
 
-  {{! A fixed column beside the tabs: the portrait and what every tab needs. }}
-  <aside class="npc-side">
+  {{! The portrait beside a stat block: health, Armor and Movement, the modifications with their levels boxed. }}
+  <div class="npc-summary">
     <img
       class="profile"
       src="{{actor.img}}"
@@ -37,10 +37,10 @@
       role="button"
       data-edit="img"
     />
-
-    <div class="npc-health">
-      <div class="npc-side-row">
+    <div class="npc-vitals">
+      <div class="npc-status">
         <span class="npc-label">{{localize systemFields.health.label}}</span>
+        <div class="health-bar" aria-hidden="true"><i style="--cy-pct: {{healthPct}}%"></i></div>
         <div class="health-numbers">
           {{formInput systemFields.health.fields.value value=systemSource.health.value classes="health-current"
             aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize systemFields.health.label) field=(localize "CYPHER.Sheet.Current")))}}
@@ -54,97 +54,92 @@
           {{/if}}
         </div>
       </div>
-      <div class="health-bar" aria-hidden="true"><i style="--cy-pct: {{healthPct}}%"></i></div>
-    </div>
 
-    <div class="npc-side-list">
-      <label class="npc-side-row">
-        <span class="npc-side-key">{{localize systemFields.armor.label}}</span>
-        {{#if locked}}
-          <span class="npc-side-value">{{system.armor}}</span>
-        {{else}}
-          {{formInput systemFields.armor value=systemSource.armor}}
-        {{/if}}
-      </label>
-      <label class="npc-side-row">
-        <span class="npc-side-key">{{localize systemFields.movement.label}}</span>
-        {{#if locked}}
-          <span class="npc-side-value">{{movementLabel}}</span>
-        {{else}}
-          {{formInput systemFields.movement value=systemSource.movement localize=true}}
-        {{/if}}
-      </label>
-      {{#if (and locked system.movementNotes)}}
-        <span class="npc-side-note">{{system.movementNotes}}</span>
-      {{/if}}
-    </div>
-
-    {{#if locked}}
-      {{#if (or modificationRows.length system.modifications)}}
-        <div class="npc-side-list npc-modifications">
-          <span class="npc-side-heading">{{localize systemFields.modificationList.label}}</span>
-          {{#each modificationRows as |mod|}}
-            <div class="npc-side-row">
-              <span class="npc-side-key">{{mod.name}}</span>
-              <span class="npc-side-value">{{mod.level}}</span>
+      {{#if locked}}
+        <p class="npc-line npc-stats">
+          <span><span class="npc-label">{{localize systemFields.armor.label}}</span> {{system.armor}}</span>
+          <span class="npc-dot" aria-hidden="true">·</span>
+          <span><span class="npc-label">{{localize systemFields.movement.label}}</span> {{movementLabel}}{{#if system.movementNotes}}; {{system.movementNotes}}{{/if}}</span>
+        </p>
+        {{#if (or modificationRows.length system.modifications)}}
+          <div class="npc-modifications">
+            <span class="npc-label">{{localize systemFields.modificationList.label}}</span>
+            <div class="npc-mod-list">
+              {{#each modificationRows as |mod|}}
+                <span class="npc-mod">{{mod.name}} <span class="npc-box">{{mod.level}}</span></span>
+              {{/each}}
             </div>
-          {{/each}}
-          {{#if system.modifications}}<span class="npc-side-note">{{system.modifications}}</span>{{/if}}
+            {{#if system.modifications}}<p class="npc-mod-note">{{system.modifications}}</p>{{/if}}
+          </div>
+        {{/if}}
+      {{else}}
+        <div class="npc-line npc-stats editing">
+          <label>
+            <span class="npc-label">{{localize systemFields.armor.label}}</span>
+            {{formInput systemFields.armor value=systemSource.armor}}
+          </label>
+          <label>
+            <span class="npc-label">{{localize systemFields.movement.label}}</span>
+            {{formInput systemFields.movement value=systemSource.movement localize=true}}
+          </label>
         </div>
       {{/if}}
-    {{else}}
-      <section class="npc-side-list npc-modification-list">
-        <span class="npc-side-heading" data-tooltip="CYPHER.Sheet.ModificationsHint">
-          {{localize systemFields.modificationList.label}}
+    </div>
+  </div>
+
+  {{! Edit mode: the modifications get the full width under the portrait. }}
+  {{#unless locked}}
+    <section class="npc-modification-list">
+      <span class="npc-label" data-tooltip="CYPHER.Sheet.ModificationsHint">
+        {{localize systemFields.modificationList.label}}
+        <button
+          type="button"
+          class="cy-add"
+          data-action="addModification"
+          data-tooltip="CYPHER.Sheet.AddModification"
+          aria-label="{{localize 'CYPHER.Sheet.AddModification'}}"
+        ><i class="fa-solid fa-plus" inert></i></button>
+      </span>
+      {{#each systemSource.modificationList as |mod i|}}
+        {{! Reads as the stat block does: "<task> as level <n>". }}
+        <div class="modification-editor" data-modification-id="{{mod.id}}">
+          <input type="hidden" name="system.modificationList.{{i}}.id" value="{{mod.id}}" />
+          <select name="system.modificationList.{{i}}.task" aria-label="{{localize 'CYPHER.Sheet.ModificationTask'}}">
+            {{selectOptions @root.modificationTaskOptions selected=mod.task localize=true}}
+          </select>
+          {{#if (eq mod.task "other")}}
+            <input
+              type="text"
+              name="system.modificationList.{{i}}.label"
+              value="{{mod.label}}"
+              placeholder="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
+              aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
+            />
+          {{else}}
+            <input type="hidden" name="system.modificationList.{{i}}.label" value="{{mod.label}}" />
+          {{/if}}
+          <span class="npc-caption">{{localize "CYPHER.Sheet.AsLevel"}}</span>
+          <input
+            type="number"
+            min="0"
+            max="{{@root.maxLevel}}"
+            step="1"
+            name="system.modificationList.{{i}}.level"
+            value="{{mod.level}}"
+            aria-label="{{localize 'CYPHER.Sheet.AsLevel'}}"
+          />
           <button
             type="button"
-            class="cy-add"
-            data-action="addModification"
-            data-tooltip="CYPHER.Sheet.AddModification"
-            aria-label="{{localize 'CYPHER.Sheet.AddModification'}}"
-          ><i class="fa-solid fa-plus" inert></i></button>
-        </span>
-        {{#each systemSource.modificationList as |mod i|}}
-          {{! Reads as the stat block does: "<task> as level <n>". }}
-          <div class="modification-editor" data-modification-id="{{mod.id}}">
-            <input type="hidden" name="system.modificationList.{{i}}.id" value="{{mod.id}}" />
-            <select name="system.modificationList.{{i}}.task" aria-label="{{localize 'CYPHER.Sheet.ModificationTask'}}">
-              {{selectOptions @root.modificationTaskOptions selected=mod.task localize=true}}
-            </select>
-            {{#if (eq mod.task "other")}}
-              <input
-                type="text"
-                name="system.modificationList.{{i}}.label"
-                value="{{mod.label}}"
-                placeholder="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
-                aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
-              />
-            {{else}}
-              <input type="hidden" name="system.modificationList.{{i}}.label" value="{{mod.label}}" />
-            {{/if}}
-            <span class="npc-caption">{{localize "CYPHER.Sheet.AsLevel"}}</span>
-            <input
-              type="number"
-              min="0"
-              max="{{@root.maxLevel}}"
-              step="1"
-              name="system.modificationList.{{i}}.level"
-              value="{{mod.level}}"
-              aria-label="{{localize 'CYPHER.Sheet.AsLevel'}}"
-            />
-            <button
-              type="button"
-              class="icon fa-solid fa-trash"
-              data-action="removeModification"
-              data-tooltip="CYPHER.Sheet.Delete"
-              aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
-            ></button>
-          </div>
-        {{/each}}
-        {{formInput systemFields.modifications value=systemSource.modifications
-          placeholder=(localize "CYPHER.Sheet.ModificationsTextPlaceholder")
-          aria=(object label=(localize systemFields.modifications.label))}}
-      </section>
-    {{/if}}
-  </aside>
+            class="icon fa-solid fa-trash"
+            data-action="removeModification"
+            data-tooltip="CYPHER.Sheet.Delete"
+            aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+          ></button>
+        </div>
+      {{/each}}
+      {{formInput systemFields.modifications value=systemSource.modifications
+        placeholder=(localize "CYPHER.Sheet.ModificationsTextPlaceholder")
+        aria=(object label=(localize systemFields.modifications.label))}}
+    </section>
+  {{/unless}}
 </header>

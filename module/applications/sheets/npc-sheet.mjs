@@ -15,7 +15,7 @@ export default class NPCSheet extends CypherActorSheet {
   /** @override */
   static DEFAULT_OPTIONS = {
     classes: ["npc"],
-    position: { width: 580, height: 640 },
+    position: { width: 520, height: 640 },
     actions: {
       ...EFFECT_ACTIONS,
       toggleMode: NPCSheet.#onToggleMode,
