@@ -893,6 +893,10 @@
         "Name": "Scrolling text on tokens",
         "Hint": "Show a short floating text over a token when its character's Might, Speed, Intellect or wounds change, or its NPC's health changes. The text follows the token's Display Bars option. Core's Scrolling Status Text setting turns it off for everyone."
       },
+      "CurrencyName": {
+        "Name": "Currency name",
+        "Hint": "What money is called in this world (e.g. shins, credits). Shown on the character sheet; blank shows \"Currency\"."
+      },
       "CypherTable": {
         "Name": "Cypher Table",
         "Hint": "RollTable the Cyphers panel starts on; if empty, a table named by a content module. Results can link cypher items or be plain text."

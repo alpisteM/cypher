@@ -57,7 +57,12 @@
         {{/if}}
       </div>
     {{/if}}
-    {{formGroup systemFields.resourcePoints value=systemSource.resourcePoints localize=true}}
+    {{!-- A row like the advancements: the number sits where the Buy button does. --}}
+    <label class="cy-row resource-points">
+      <span class="name">{{localize "CYPHER.Actor.Character.FIELDS.resourcePoints.label"}}</span>
+      {{!-- A plain number: formInput turns a field with a max into a range slider. --}}
+      <input type="number" name="system.resourcePoints" value="{{systemSource.resourcePoints}}" min="0" max="99" step="1">
+    </label>
   </section>
 
   <section class="arcs">

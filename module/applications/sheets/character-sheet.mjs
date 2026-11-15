@@ -201,6 +201,9 @@ export default class CharacterSheet extends CypherActorSheet {
         : [],
       cypherCount: cypherSpace(carried, system.cypherLimit),
       cypherSlots: cypherSlots(carried, system.cypherLimit),
+      currencyName:
+        game.settings.get(SYSTEM_ID, "currencyName").trim() ||
+        game.i18n.localize("CYPHER.Actor.Character.FIELDS.currency.label"),
       recoveryFormula: recoveryFormula(system.tier, system.recoveries.bonus),
       pools: Object.entries(CYPHER.stats).map(([key, label]) => {
         const source = context.systemSource.pools[key];

@@ -543,6 +543,29 @@
       .advancement-list button {
         flex: 0 0 auto;
       }
+      /* Resource points: an advancement-like row; the number takes the Buy button's place. */
+      .resource-points {
+        justify-content: space-between;
+        min-height: 2rem;
+        margin-bottom: var(--cy-gap);
+        cursor: text;
+        input {
+          flex: none;
+          width: 2.6rem;
+          height: 1.6rem;
+          padding: 0;
+          border-color: transparent;
+          background: none;
+          color: var(--cy-red);
+          font-size: var(--font-size-18);
+          font-weight: 700;
+          text-align: center;
+          &:hover,
+          &:focus {
+            border-color: var(--cy-line);
+          }
+        }
+      }
       .pending {
         display: flex;
         flex-wrap: wrap;
@@ -1434,11 +1457,33 @@
       }
     }
 
+    /* One line like the cypher limit: the world's currency name, then the amount at the right. */
     .currency {
-      margin-top: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1.2rem 0 0.1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--cy-line);
       input {
-        width: 100%;
+        flex: none;
+        width: 5rem;
+        margin-left: auto;
+        text-align: right;
       }
+    }
+    .currency-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: var(--font-size-15);
+      font-stretch: condensed;
+      font-variant: small-caps;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--cy-muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* One gold diamond per slot of the limit; slots past the limit are red. */

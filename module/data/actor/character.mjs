@@ -2,6 +2,7 @@ import { CYPHER } from "../../config.mjs";
 import { clampedPool } from "../../rules/effects.mjs";
 import { isDead, woundHindrance } from "../../rules/wounds.mjs";
 import { splitFoci } from "../../rules/sentence-change.mjs";
+import { notesWithCurrencyText, splitCurrencyText } from "../../helpers/currency.mjs";
 import { SYSTEM_ID } from "../../settings.mjs";
 import { integerField as integer, labelChoices } from "../fields.mjs";
 
@@ -36,7 +37,7 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
       xp: integer(0),
       effort: integer(coreCharacter.effort, { min: 1, max: limits.maxEffort }),
       cypherLimit: integer(coreCharacter.cypherLimit),
-      resourcePoints: integer(0),
+      resourcePoints: integer(0, { max: 99 }),
       pools: new SchemaField(Object.fromEntries(Object.keys(CYPHER.stats).map(stat => [stat, pool()]))),
       wounds: new SchemaField(
         Object.fromEntries(Object.entries(CYPHER.wounds).map(([key, { base }]) => [key, wound(base)]))
@@ -94,8 +95,8 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
           power: new StringField({ required: true, blank: true })
         })
       }),
-      // Free text: the unit depends on the genre and on whether the GM uses exact currency at all.
-      currency: new StringField({ required: true, blank: true }),
+      // An amount; its name is the world setting "currencyName" (e.g. shins).
+      currency: integer(0),
       showCurrency: new BooleanField(),
       biography: new HTMLField(),
       notes: new HTMLField()
@@ -123,6 +124,15 @@ export default class CharacterData extends foundry.abstract.TypeDataModel {
         source.arcs = [{ id: this.LEGACY_ARC_ID, name, steps: 0, status: "active", free: true }];
       }
       delete source.arc;
+    }
+    // The free-text currency became a number: its leading number is the amount and any other text goes
+    // to the end of the notes. CypherActor.persistMigratedCurrency saves it.
+    if (typeof source.currency === "string") {
+      const { amount, rest } = splitCurrencyText(source.currency);
+      const label =
+        globalThis.game?.i18n?.localize("CYPHER.Actor.Character.FIELDS.currency.label") ?? "Currency";
+      source.currency = amount;
+      source.notes = notesWithCurrencyText(source.notes, rest, label);
     }
     return super.migrateData(source);
   }

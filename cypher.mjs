@@ -179,6 +179,7 @@ Hooks.once("ready", async () => {
   await ensureParty();
   await migratePartyInventory();
   documents.CypherActor.persistMigratedArcs();
+  documents.CypherActor.persistMigratedCurrency();
   migrateGenreSetting();
   documents.CypherItem.migrateDefaultIcons();
   migratePartyIcon();

@@ -179,6 +179,23 @@ export default class CypherActor extends Actor {
     if (updates.length) await Actor.implementation.updateDocuments(updates);
   }
 
+  /**
+   * Save, once per world, the currency migrated in memory from free text to a number (with any other
+   * text moved to the notes), so a later edit of the notes alone cannot add that text again.
+   */
+  static async persistMigratedCurrency() {
+    if (!game.user.isActiveGM || game.settings.get(SYSTEM_ID, "currencyMigrated")) return;
+    const updates = game.actors
+      .filter(actor => actor.type === "character")
+      .map(actor => ({
+        _id: actor.id,
+        "system.currency": actor._source.system.currency,
+        "system.notes": actor._source.system.notes
+      }));
+    if (updates.length) await Actor.implementation.updateDocuments(updates);
+    await game.settings.set(SYSTEM_ID, "currencyMigrated", true);
+  }
+
   /* -------------------------------------------- */
   /*  Tasks                                       */
   /* -------------------------------------------- */

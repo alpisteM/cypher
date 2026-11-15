@@ -116,10 +116,9 @@
   {{/unless}}
 
   {{#if system.showCurrency}}
-    <h4 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.currency.label"}}</h4>
     <div class="currency">
-      {{formInput systemFields.currency value=systemSource.currency
-        aria=(object label=(localize "CYPHER.Actor.Character.FIELDS.currency.label"))}}
+      <span class="currency-label">{{currencyName}}</span>
+      {{formInput systemFields.currency value=systemSource.currency aria=(object label=currencyName)}}
     </div>
   {{/if}}
   {{#unless locked}}

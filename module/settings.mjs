@@ -124,6 +124,26 @@ export function registerSettings() {
     type: new foundry.data.fields.BooleanField({ initial: true })
   });
 
+  // The name of the money in this world (e.g. shins); blank shows "Currency".
+  game.settings.register(SYSTEM_ID, "currencyName", {
+    name: "CYPHER.Setting.CurrencyName.Name",
+    hint: "CYPHER.Setting.CurrencyName.Hint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.StringField({ required: true, blank: true }),
+    onChange: () => {
+      for (const app of foundry.applications.instances.values()) {
+        if (app.document?.type === "character") app.render();
+      }
+    }
+  });
+
+  game.settings.register(SYSTEM_ID, "currencyMigrated", {
+    scope: "world",
+    config: false,
+    type: new foundry.data.fields.BooleanField()
+  });
+
   game.settings.register(SYSTEM_ID, "cypherTable", {
     name: "CYPHER.Setting.CypherTable.Name",
     hint: "CYPHER.Setting.CypherTable.Hint",
