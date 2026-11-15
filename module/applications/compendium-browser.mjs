@@ -10,6 +10,7 @@ import {
 import { getSetting } from "../settings.mjs";
 import { browserEntries, entriesFromUuids } from "./browser-data.mjs";
 import ContentSourcesConfig from "./content-sources.mjs";
+import { watchFlowcharts } from "./flowchart.mjs";
 import CypherItemSheet from "./sheets/item-sheet.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -79,6 +80,12 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   /** UUID of the highlighted entry. */
   #selected = null;
 
+  /** How the preview of a focus with a flowchart shows its abilities. @type {"list"|"flowchart"} */
+  #abilityView = "list";
+
+  /** Redraws the preview's flowchart lines when it changes size. */
+  #flowchartObserver = null;
+
   /** The GM chose to see items of every genre. */
   #showAll = false;
 
@@ -100,7 +107,8 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
       select: CompendiumBrowser.#onSelect,
       choose: CompendiumBrowser.#onChoose,
       configureSources: CompendiumBrowser.#onConfigureSources,
-      openGrant: CompendiumBrowser.#onOpenGrant
+      openGrant: CompendiumBrowser.#onOpenGrant,
+      toggleFlowchart: CompendiumBrowser.#onToggleFlowchart
     }
   };
 
@@ -227,7 +235,9 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
     context = await super._preparePartContext(partId, context, options);
     if (partId === "detail") {
       const selected = this.#selected ? await fromUuid(this.#selected) : null;
-      context.preview = selected ? await CypherItemSheet.playView(selected) : null;
+      context.preview = selected
+        ? await CypherItemSheet.playView(selected, { abilityView: this.#abilityView })
+        : null;
     }
     return context;
   }
@@ -365,8 +375,17 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   }
 
   /** @override */
+  /** @override */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    this.#flowchartObserver?.disconnect();
+    this.#flowchartObserver = watchFlowcharts(this.element);
+  }
+
   _onClose(options) {
     super._onClose(options);
+    this.#flowchartObserver?.disconnect();
+    this.#flowchartObserver = null;
     if (this.#settingHook !== null) Hooks.off("updateSetting", this.#settingHook);
     this.#settingHook = null;
     if (this.#choosing) {
@@ -434,6 +453,15 @@ export default class CompendiumBrowser extends HandlebarsApplicationMixin(Applic
   static async #onOpenGrant(_event, target) {
     const item = await fromUuid(target.dataset.uuid);
     item?.sheet.render(true);
+  }
+
+  /**
+   * Switch the previewed focus's abilities between the list and the flowchart.
+   * @this {CompendiumBrowser}
+   */
+  static #onToggleFlowchart() {
+    this.#abilityView = this.#abilityView === "list" ? "flowchart" : "list";
+    this.render({ parts: ["detail"] });
   }
 
   /**

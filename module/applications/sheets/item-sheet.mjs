@@ -153,12 +153,15 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
    * An item as its sheet reads in Play mode, to show it outside a sheet. No toggle: it can't be
    * edited from there.
    * @param {CypherItem} item
+   * @param {object} [options]
+   * @param {"flowchart"|"list"} [options.abilityView]  How a focus with a flowchart shows its abilities.
    * @returns {Promise<{classes: string, html: string}>}
    */
-  static async playView(item) {
+  static async playView(item, { abilityView = "flowchart" } = {}) {
     const { loadTemplates, renderTemplate } = foundry.applications.handlebars;
     const sheet = new this({ document: item });
     sheet.#mode = "play";
+    sheet.#abilityView = abilityView;
     const parts = Object.values(sheet._configureRenderParts({}));
     await loadTemplates(parts.flatMap(part => [part.template, ...part.templates]));
     const context = {
