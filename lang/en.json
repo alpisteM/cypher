@@ -473,16 +473,14 @@
             "label": "Equipped"
           },
           "families": {
-            "label": "Weapon Families",
-            "hint": "Families a type may use freely, e.g. axes or swords."
+            "label": "Weapon Families"
           }
         }
       },
       "Equipment": {
         "FIELDS": {
           "shield": {
-            "label": "Shield",
-            "hint": "A shield keeps its own wound track and can absorb a wound on a successful block."
+            "label": "Shield"
           },
           "equipped": {
             "label": "Equipped"
@@ -536,16 +534,13 @@
             "label": "Level"
           },
           "powerLevel": {
-            "label": "Power Level",
-            "hint": "Manifest cyphers: the power level table they come from."
+            "label": "Power Level"
           },
           "powerBoost": {
-            "label": "Power Boost",
-            "hint": "An optional superhero cypher that boosts one of the character's abilities."
+            "label": "Power Boost"
           },
           "nonstandard": {
-            "label": "Nonstandard",
-            "hint": "Breaks the normal cypher rules, for example with a fixed duration."
+            "label": "Nonstandard"
           }
         },
         "NonstandardIcon": "NS",
@@ -609,8 +604,7 @@
             }
           },
           "edge": {
-            "label": "Edge of Choice",
-            "hint": "Points of Edge the player assigns to a stat of their choice."
+            "label": "Edge of Choice"
           },
           "wounds": {
             "label": "Extra Wounds",
@@ -656,8 +650,7 @@
             "label": "Weapons of Your Choice"
           },
           "bundleWeapons": {
-            "label": "Bundle Weapons",
-            "hint": "Taken instead of the weapons of your choice."
+            "label": "Bundle Weapons"
           },
           "bundle": {
             "label": "Equipment Bundle"
@@ -708,8 +701,7 @@
       "Species": {
         "FIELDS": {
           "secondDescriptor": {
-            "label": "Second Descriptor",
-            "hint": "The character also takes a second descriptor (e.g. Human)."
+            "label": "Second Descriptor"
           }
         }
       }
