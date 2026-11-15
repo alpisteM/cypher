@@ -281,11 +281,6 @@
       flex: 1;
       min-height: 0;
       overflow: hidden auto;
-      &.family-cypher {
-        margin: 0.6rem 0.6rem 0;
-        border: 1.5px solid var(--cy-accent);
-        border-radius: 0 0 12px;
-      }
     }
     .browser-footer {
       display: flex;
