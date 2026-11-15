@@ -1274,7 +1274,7 @@
       display: grid;
       grid-template:
         "label max controls" auto
-        "boxes boxes boxes" auto / minmax(0, 1fr) auto auto;
+        "boxes boxes boxes" auto / minmax(max-content, 1fr) auto auto;
       align-items: center;
       gap: 0.2rem 0.3rem;
       margin: 0.4rem 0 0.7rem;
