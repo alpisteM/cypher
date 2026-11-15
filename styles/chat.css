@@ -266,6 +266,18 @@
     }
   }
 
+  /*
+   * An NPC attack's defenses: a 2 × 2 grid (Block, Dodge, Shield, Don't defend). With an odd count
+   * the last one (Don't defend) takes the whole row.
+   */
+  .cypher.cypher-npc-attack > .cypher-card-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    button:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
   .cypher:is(.cypher-card, .cypher-task) .cy-button {
     padding: 0 0.5rem;
     border: 1px solid var(--cy-muted);
