@@ -336,8 +336,9 @@
         },
         "Modification": {
           "attack": "Attack",
-          "defense": "Defense",
+          "mightDefense": "Might defense",
           "speedDefense": "Speed defense",
+          "intellectDefense": "Intellect defense",
           "perception": "Perception",
           "stealth": "Stealth",
           "interaction": "Interaction",

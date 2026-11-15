@@ -388,10 +388,16 @@ CYPHER.specialRolls = {
  */
 /** Tasks an NPC's modifications can apply to, as label keys. */
 CYPHER.npcModificationTasks = Object.fromEntries(
-  ["attack", "defense", "speedDefense", "perception", "stealth", "interaction", "other"].map(key => [
-    key,
-    `CYPHER.Actor.NPC.Modification.${key}`
-  ])
+  [
+    "attack",
+    "mightDefense",
+    "speedDefense",
+    "intellectDefense",
+    "perception",
+    "stealth",
+    "interaction",
+    "other"
+  ].map(key => [key, `CYPHER.Actor.NPC.Modification.${key}`])
 );
 
 CYPHER.xp = {

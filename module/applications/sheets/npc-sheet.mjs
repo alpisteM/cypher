@@ -260,7 +260,12 @@ export default class NPCSheet extends CypherActorSheet {
    */
   static async #onAddModification() {
     const list = foundry.utils.deepClone(this.actor._source.system.modificationList);
-    list.push({ id: foundry.utils.randomID(), task: "defense", level: this.actor.system.level, label: "" });
+    list.push({
+      id: foundry.utils.randomID(),
+      task: "speedDefense",
+      level: this.actor.system.level,
+      label: ""
+    });
     await this.actor.update({ "system.modificationList": list });
   }
 

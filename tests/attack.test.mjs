@@ -297,14 +297,15 @@ describe("untickedRules", () => {
 
 describe("modificationRules", () => {
   const list = [
-    { id: "a", task: "defense", level: 5, label: "" },
+    { id: "a", task: "speedDefense", level: 5, label: "" },
+    { id: "e", task: "intellectDefense", level: 7, label: "" },
     { id: "b", task: "perception", level: 6, label: "" },
     { id: "c", task: "attack", level: 4, label: "" },
     { id: "d", task: "other", level: 2, label: "climbing" }
   ];
   it("attack rolls get the defense rows, unticked", () => {
     const rows = modificationRules(list, { attack: true });
-    expect(rows.map(r => r.difficulty)).toEqual([5]);
+    expect(rows.map(r => r.difficulty)).toEqual([5, 7]);
     expect(rows.every(r => r.checked === false)).toBe(true);
   });
   it("other tasks get perception/stealth/interaction/other rows", () =>

@@ -195,7 +195,7 @@ export function applyRules(rules, stat) {
 
 /** Which NPC modifications apply to an attack roll, and which to any other task. */
 const MODIFICATION_TASKS = {
-  attack: ["defense", "speedDefense"],
+  attack: ["mightDefense", "speedDefense", "intellectDefense"],
   other: ["perception", "stealth", "interaction", "other"]
 };
 

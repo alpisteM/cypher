@@ -27,7 +27,7 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
           task: new StringField({
             required: true,
             choices: () => CYPHER.npcModificationTasks,
-            initial: "defense"
+            initial: "speedDefense"
           }),
           level: integer(0, { max: CYPHER.limits.maxLevelSchema }),
           label: new StringField({ required: true, blank: true })
@@ -74,6 +74,15 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
       intrusion: new HTMLField(),
       notes: new HTMLField()
     };
+  }
+
+  /**
+   * The generic "defense" modification task was replaced by one per stat; old rows become Speed defense.
+   * @override
+   */
+  static migrateData(source) {
+    for (const mod of source.modificationList ?? []) if (mod.task === "defense") mod.task = "speedDefense";
+    return super.migrateData(source);
   }
 
   /**
