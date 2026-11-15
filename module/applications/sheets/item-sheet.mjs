@@ -21,8 +21,21 @@ import {
   parseDepletion,
   rolledLevel
 } from "../../rules/artifact.mjs";
+import { hasFlowchart } from "../../rules/focus-flowchart.mjs";
+import { FLOWCHART_TEMPLATE, flowchartContext, watchFlowcharts } from "../flowchart.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
+
+/**
+ * A flowchart column typed on the sheet: a whole number from 0 to 4, or null (empty: the default slot).
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function readColumn(value) {
+  if (value === "" || value === null || value === undefined) return null;
+  const column = Math.trunc(Number(value));
+  return Number.isFinite(column) ? Math.min(Math.max(column, 0), 4) : null;
+}
 
 /**
  * A bundle choice as text, e.g. "Choose: Weapon (Light, Medium)".
@@ -60,6 +73,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       removeGrant: CypherItemSheet.#onRemoveGrant,
       removePoolChoice: CypherItemSheet.#onRemovePoolChoice,
       rollArtifactLevel: CypherItemSheet.#onRollArtifactLevel,
+      toggleFlowchart: CypherItemSheet.#onToggleFlowchart,
       toggleMode: CypherItemSheet.#onToggleMode
     }
   };
@@ -71,6 +85,15 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
    */
   #mode = null;
 
+  /**
+   * How a focus with a flowchart shows its abilities in Play mode.
+   * @type {"flowchart"|"list"}
+   */
+  #abilityView = "flowchart";
+
+  /** Redraws the flowchart's lines when it changes size. */
+  #flowchartObserver = null;
+
   /** @override */
   static PARTS = {
     header: { template: "systems/cypher/templates/item/header/sentence.hbs" },
@@ -80,7 +103,11 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     },
     grants: {
       template: "systems/cypher/templates/item/grants.hbs",
-      templates: ["systems/cypher/templates/item/grant-list.hbs", "systems/cypher/templates/item/fact.hbs"],
+      templates: [
+        "systems/cypher/templates/item/grant-list.hbs",
+        "systems/cypher/templates/item/fact.hbs",
+        FLOWCHART_TEMPLATE
+      ],
       scrollable: [""]
     },
     description: {
@@ -259,7 +286,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         item.type === "artifact"
           ? "CYPHER.Item.Artifact.FIELDS.description.label"
           : "CYPHER.Item.Base.FIELDS.description.label",
-      grants: this.#prepareGrants(locked),
+      grants: await this.#flowchartGrants(this.#prepareGrants(locked), locked),
       warning,
       ...header,
       ...this.#equipmentContext(),
@@ -559,6 +586,48 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     return grants;
   }
 
+  /**
+   * A focus's flowchart: in Play mode, the chart in place of the ability list (with a toggle back);
+   * in Edit mode, each ability row's links and column.
+   * @param {object|null} grants
+   * @param {boolean} locked
+   * @returns {Promise<object|null>}
+   */
+  async #flowchartGrants(grants, locked) {
+    if (this.item.type !== "focus" || !grants) return grants;
+    const entries = this.item._source.system.abilities;
+    if (locked) {
+      if (!hasFlowchart(entries)) return grants;
+      const chart = this.#abilityView === "flowchart";
+      grants.abilities.toggle = {
+        icon: chart ? "fa-list" : "fa-diagram-project",
+        label: chart ? "CYPHER.Flowchart.ShowList" : "CYPHER.Flowchart.ShowFlowchart"
+      };
+      if (chart) grants.flowchart = await flowchartContext(this.item);
+      return grants;
+    }
+    const nameOf = uuid => fromUuidSync(uuid, { strict: false })?.name ?? uuid;
+    for (const row of grants.abilities.entries) {
+      const entry = entries[row.index];
+      if (!entry?.uuid) continue;
+      const links = new Set(entry.links ?? []);
+      row.flowchart = {
+        linksName: `abilitiesLinks.${row.index}`,
+        columnName: `abilitiesColumn.${row.index}`,
+        column: entry.column ?? "",
+        // Lines go to abilities of a lower tier, or of the same tier (a double arrow).
+        options: entries
+          .filter(other => other.uuid && other.uuid !== entry.uuid && other.tier <= entry.tier)
+          .map(other => ({
+            value: other.uuid,
+            label: `${nameOf(other.uuid)} (${other.tier})`,
+            selected: links.has(other.uuid)
+          }))
+      };
+    }
+    return grants;
+  }
+
   /** @inheritDoc */
   async _renderFrame(options) {
     const frame = await super._renderFrame(options);
@@ -570,6 +639,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     await super._onRender(context, options);
     bindKeyboardClicks(this.element);
     updateModeToggle(this.element, this.#locked);
+    this.#flowchartObserver?.disconnect();
+    this.#flowchartObserver = watchFlowcharts(this.element);
     if (this.#locked) return;
     for (const list of this.element.querySelectorAll("[data-grant-list]")) {
       list.addEventListener("dragover", event => event.preventDefault());
@@ -620,13 +691,18 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     for (const [list, number] of Object.entries(lists)) {
       const numbers = data[`${list}Number`];
       const choices = data[`${list}Choice`] ?? {};
-      delete data[`${list}Number`];
-      delete data[`${list}Choice`];
+      const links = data[`${list}Links`] ?? {};
+      const columns = data[`${list}Column`] ?? {};
+      for (const suffix of ["Number", "Choice", "Links", "Column"]) delete data[`${list}${suffix}`];
       if (!numbers) continue;
       data.system[list] = source[list].map((entry, index) => ({
         ...entry,
         [number]: Math.max(Number(numbers[index]) || 1, 1),
-        ...(choices[index] ? { choose: readGrantChoice(choices[index]) } : {})
+        ...(choices[index] ? { choose: readGrantChoice(choices[index]) } : {}),
+        // A focus row in Edit mode always sends its column; an emptied links box may send nothing.
+        ...(index in columns
+          ? { links: [links[index] ?? []].flat().filter(Boolean), column: readColumn(columns[index]) }
+          : {})
       }));
     }
     return data;
@@ -674,6 +750,22 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       { messageMode: "gm" }
     );
     await item.update({ "system.level": rolledLevel(roll.total) });
+  }
+
+  /** @override */
+  _onClose(options) {
+    this.#flowchartObserver?.disconnect();
+    this.#flowchartObserver = null;
+    super._onClose(options);
+  }
+
+  /**
+   * Switch a focus's abilities between the flowchart and the list (Play mode).
+   * @this {CypherItemSheet}
+   */
+  static #onToggleFlowchart() {
+    this.#abilityView = this.#abilityView === "flowchart" ? "list" : "flowchart";
+    this.render({ parts: ["grants"] });
   }
 
   /**

@@ -1,0 +1,27 @@
+<div class="cy-flowchart" data-focus-id="{{focusId}}" style="--flowchart-rows: {{rows}}">
+  <svg class="flowchart-lines" aria-hidden="true"></svg>
+  {{#each boxes as |box|}}
+    {{#if ../pickable}}
+      <label class="flowchart-box state-{{box.state}}" style="grid-row: {{box.tier}}; grid-column: {{box.column}} / span 2"
+        data-uuid="{{box.uuid}}" data-links="{{box.links}}" data-state="{{box.state}}"
+        data-tooltip-html="{{box.tooltip}}" data-tooltip-class="cy-flowchart-tooltip">
+        <input type="radio" name="pick" value="{{box.value}}" {{disabled box.disabled}} />
+        {{> flowchartBoxBody box}}
+      </label>
+    {{else}}
+      <button type="button" class="flowchart-box state-{{box.state}}" style="grid-row: {{box.tier}}; grid-column: {{box.column}} / span 2"
+        data-action="openGrant" data-uuid="{{box.uuid}}" data-links="{{box.links}}" data-state="{{box.state}}"
+        data-tooltip-html="{{box.tooltip}}" data-tooltip-class="cy-flowchart-tooltip">
+        {{> flowchartBoxBody box}}
+      </button>
+    {{/if}}
+  {{/each}}
+</div>
+
+{{#*inline "flowchartBoxBody"}}
+  <span class="flowchart-tier">{{localize "CYPHER.Choice.Tier" tier=tier}}{{#if cost}} · {{cost}}{{/if}}</span>
+  <span class="flowchart-name">{{name}}</span>
+  {{#if requires}}<span class="flowchart-note">{{requires}}</span>{{/if}}
+  {{#if genreRestricted}}<span class="flowchart-note">{{localize "CYPHER.Flowchart.GenreRestricted"}}</span>{{/if}}
+  {{#if stateLabel}}<span class="visually-hidden">{{localize stateLabel}}</span>{{/if}}
+{{/inline}}

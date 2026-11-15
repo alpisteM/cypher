@@ -1104,7 +1104,7 @@ export default class CharacterSheet extends CypherActorSheet {
       return;
     }
     const picked = await chooseAbility(this.actor, kind);
-    if (picked) await this.actor.pickFreeAbility(kind, picked.uuid, picked.focusId);
+    if (picked) await this.actor.pickFreeAbility(kind, picked.uuid, picked.focusId, picked.unlinked);
   }
 
   /**

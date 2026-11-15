@@ -1,7 +1,9 @@
 import { canBuyAdvancement } from "../rules/advancement.mjs";
+import { hasFlowchart } from "../rules/focus-flowchart.mjs";
 import { focusPickSources } from "../rules/sentence-change.mjs";
 import { SYSTEM_ID } from "../settings.mjs";
 import CompendiumBrowser from "./compendium-browser.mjs";
+import { chooseFocusFlowchart } from "./focus-flowchart-dialog.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -164,10 +166,12 @@ async function otherChoice(actor, input) {
 /**
  * Choose a focus ability (not yet held, from any active focus within its tier limit) or a genre
  * ability. A former focus never offers; a switched-to focus offers tiers below the character's
- * (INT-25); any other active focus up to the character's tier (p. 315).
+ * (INT-25); any other active focus up to the character's tier (p. 315). When a source focus has a
+ * flowchart, the pick happens on the flowcharts (linked abilities only, unless "Allow unlinked").
  * @param {Actor} actor
  * @param {"focus"|"genre"} kind
- * @returns {Promise<{uuid: string, focusId: string|null}|null>}  The ability and the focus it is from.
+ * @returns {Promise<{uuid: string, focusId: string|null, unlinked?: boolean}|null>}  The ability, the
+ *   focus it is from and whether it was taken without a line on the flowchart.
  */
 export async function chooseAbility(actor, kind) {
   const owned = new Set(actor.itemTypes.ability.map(item => item.name));
@@ -185,6 +189,9 @@ export async function chooseAbility(actor, kind) {
     if (!sources.length) {
       ui.notifications.warn(t("CYPHER.Warning.noFocus"));
       return null;
+    }
+    if (sources.some(({ id }) => hasFlowchart(actor.items.get(id)?.system.abilities ?? []))) {
+      return chooseFocusFlowchart(actor, sources);
     }
     const tiers = new Map();
     for (const { id, maxTier } of sources) {

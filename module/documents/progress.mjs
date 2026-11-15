@@ -135,6 +135,7 @@ export async function startNewDay(actor) {
  * @property {string} [option]                 Other: a key of CYPHER.advancementOthers.
  * @property {string} [uuid]                   Other "focus"/"genre": the ability taken.
  * @property {string} [focusId]                Other "focus": the active focus it comes from.
+ * @property {boolean} [unlinked]              Other "focus": taken with no line on the flowchart.
  */
 
 /**
@@ -181,6 +182,7 @@ export async function buyAdvancement(actor, key, choice = {}) {
     const line = await otherAdvancement(actor, choice, update);
     if (!line) return null;
     lines.push(line);
+    if (option === "focus" && choice.unlinked) lines.push(t("CYPHER.Flowchart.UnlinkedLine"));
   }
 
   const points = resourcePointsFor(system.tier);
@@ -361,9 +363,10 @@ export function pendingAbilities(actor) {
  * @param {"focus"|"genre"} kind
  * @param {string} uuid
  * @param {string|null} [focusId]  The active focus a focus ability comes from (default: the first).
+ * @param {boolean} [unlinked]      Taken with no line on the flowchart: the card says so.
  * @returns {Promise<ChatMessage|null>}
  */
-export async function pickFreeAbility(actor, kind, uuid, focusId = null) {
+export async function pickFreeAbility(actor, kind, uuid, focusId = null, unlinked = false) {
   if (kind === "genre" && actor.system.sentence.realWorld) return warn("CYPHER.Warning.realWorldGenre");
   const pending = pendingAbilities(actor);
   if (!(pending[kind] > 0)) return warn("CYPHER.Warning.noPendingAbility");
@@ -373,7 +376,8 @@ export async function pickFreeAbility(actor, kind, uuid, focusId = null) {
   return postProgress({
     actor,
     icon: "fa-bolt",
-    title: t("CYPHER.Progress.FreeAbility", { name: actor.name, ability: ability.name })
+    title: t("CYPHER.Progress.FreeAbility", { name: actor.name, ability: ability.name }),
+    lines: unlinked ? [t("CYPHER.Flowchart.UnlinkedLine")] : []
   });
 }
 

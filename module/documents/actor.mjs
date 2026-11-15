@@ -1458,11 +1458,12 @@ export default class CypherActor extends Actor {
    * @param {"focus"|"genre"} kind
    * @param {string} uuid  The ability to copy.
    * @param {string|null} [focusId]  The active focus it comes from (default: the first).
+   * @param {boolean} [unlinked]      Taken with no line on the focus's flowchart.
    * @returns {Promise<ChatMessage|null>}
    */
-  async pickFreeAbility(kind, uuid, focusId = null) {
+  async pickFreeAbility(kind, uuid, focusId = null, unlinked = false) {
     if (!this.#requireCharacter()) return null;
-    return progress.pickFreeAbility(this, kind, uuid, focusId);
+    return progress.pickFreeAbility(this, kind, uuid, focusId, unlinked);
   }
 
   /**

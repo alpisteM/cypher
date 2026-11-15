@@ -1,6 +1,6 @@
 {{#if (or entries.length (not @root.locked))}}
 <div class="grant-list grant-group" data-grant-list="{{list}}">
-  <h4 class="cy-heading">{{localize label}}</h4>
+  <h4 class="cy-heading">{{localize label}}{{#if toggle}} {{> flowchartToggle toggle}}{{/if}}</h4>
   <ol class="plain">
     {{#each entries as |entry|}}
       <li class="grant cy-row" data-index="{{entry.index}}">
@@ -19,6 +19,20 @@
           </label>
           <button type="button" class="icon remove-grant" data-action="removeGrant" data-list="{{../list}}" data-index="{{entry.index}}"
             aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          {{#if entry.flowchart}}
+            <div class="grant-flowchart">
+              <label>{{localize "CYPHER.Item.Focus.FIELDS.abilities.element.links.label"}}
+                <multi-select name="{{entry.flowchart.linksName}}">
+                  {{#each entry.flowchart.options as |option|}}
+                    <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>
+                  {{/each}}
+                </multi-select>
+              </label>
+              <label data-tooltip="{{localize 'CYPHER.Item.Focus.FIELDS.abilities.element.column.hint'}}">{{localize "CYPHER.Item.Focus.FIELDS.abilities.element.column.label"}}
+                <input type="number" name="{{entry.flowchart.columnName}}" value="{{entry.flowchart.column}}" min="0" max="4" step="1" />
+              </label>
+            </div>
+          {{/if}}
           {{#if entry.choice}}
             <div class="grant-choice">
               <label>{{localize "CYPHER.Item.Sentence.ChoiceType"}}
@@ -53,3 +67,8 @@
   {{/if}}
 </div>
 {{/if}}
+
+{{#*inline "flowchartToggle"}}
+  <button type="button" class="icon flowchart-toggle" data-action="toggleFlowchart"
+    aria-label="{{localize label}}" data-tooltip="{{localize label}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i></button>
+{{/inline}}

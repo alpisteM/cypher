@@ -2,7 +2,7 @@ import { CYPHER } from "../../config.mjs";
 import { integerField, labelChoices } from "../fields.mjs";
 import ItemBaseData from "./base.mjs";
 
-const { ArrayField, BooleanField, DocumentUUIDField, SchemaField, SetField, StringField } =
+const { ArrayField, BooleanField, DocumentUUIDField, NumberField, SchemaField, SetField, StringField } =
   foundry.data.fields;
 
 /**
@@ -53,12 +53,18 @@ export class SentenceItemData extends ItemBaseData {
       skills: new ArrayField(
         new SchemaField({ choices: new ArrayField(new StringField({ required: true, blank: false })) })
       ),
-      abilities: new ArrayField(
-        new SchemaField({
-          uuid: new DocumentUUIDField({ type: "Item" }),
-          tier: integerField(CYPHER.tiers.min, { min: CYPHER.tiers.min })
-        })
-      )
+      abilities: new ArrayField(new SchemaField(this.abilityFields()))
+    };
+  }
+
+  /**
+   * The fields of one ability entry.
+   * @returns {Record<string, foundry.data.fields.DataField>}
+   */
+  static abilityFields() {
+    return {
+      uuid: new DocumentUUIDField({ type: "Item" }),
+      tier: integerField(CYPHER.tiers.min, { min: CYPHER.tiers.min })
     };
   }
 }
@@ -105,6 +111,23 @@ export class FocusData extends SentenceItemData {
   /** @override */
   static defineSchema() {
     return { ...super.defineSchema(), equipment: new ArrayField(itemGrant()) };
+  }
+
+  /**
+   * A focus's flowchart (p. 315): the lines from each ability to lower-tier (or same-tier) ones, the
+   * abilities it also requires, its slot in the row and the "genre restricted" marker. See
+   * module/rules/focus-flowchart.mjs.
+   * @override
+   */
+  static abilityFields() {
+    const uuids = () => new ArrayField(new DocumentUUIDField({ type: "Item" }));
+    return {
+      ...super.abilityFields(),
+      links: uuids(),
+      requires: uuids(),
+      column: new NumberField({ integer: true, min: 0, max: 4, nullable: true, initial: null }),
+      genreRestricted: new BooleanField()
+    };
   }
 }
 

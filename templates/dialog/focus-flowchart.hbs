@@ -1,0 +1,16 @@
+<div class="flowchart-pick">
+  <p class="hint">{{localize "CYPHER.Flowchart.PickHint"}}</p>
+  <div class="flowchart-pick-charts">
+    {{#each charts as |chart|}}
+      <section class="flowchart-pick-focus">
+        {{#if (gt ../charts.length 1)}}<h4 class="cy-heading">{{chart.name}}</h4>{{/if}}
+        {{> "systems/cypher/templates/item/flowchart.hbs" chart}}
+      </section>
+    {{/each}}
+  </div>
+  <label class="checkbox">
+    <input type="checkbox" name="allowUnlinked" />
+    {{localize "CYPHER.Flowchart.AllowUnlinked"}}
+  </label>
+  <p class="hint">{{localize "CYPHER.Flowchart.AllowUnlinkedHint"}}</p>
+</div>

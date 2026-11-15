@@ -73,7 +73,17 @@
     </div>
   {{/if}}
 
-  {{> "systems/cypher/templates/item/grant-list.hbs" grants.abilities}}
+  {{#if grants.flowchart}}
+    <div class="grant-group flowchart-group">
+      <h4 class="cy-heading">{{localize grants.abilities.label}}
+        <button type="button" class="icon flowchart-toggle" data-action="toggleFlowchart"
+          aria-label="{{localize grants.abilities.toggle.label}}" data-tooltip="{{localize grants.abilities.toggle.label}}"><i class="fa-solid {{grants.abilities.toggle.icon}}" aria-hidden="true"></i></button>
+      </h4>
+      {{> "systems/cypher/templates/item/flowchart.hbs" grants.flowchart}}
+    </div>
+  {{else}}
+    {{> "systems/cypher/templates/item/grant-list.hbs" grants.abilities}}
+  {{/if}}
 
   {{#if grants.type}}
     {{> "systems/cypher/templates/item/grant-list.hbs" grants.bundleWeapons}}
