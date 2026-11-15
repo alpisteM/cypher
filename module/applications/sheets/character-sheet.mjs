@@ -1023,6 +1023,16 @@ export default class CharacterSheet extends CypherActorSheet {
         onClick: (_event, row) => this._getItem(row)?.sheet.render({ force: true })
       },
       {
+        // A weapon artifact's row button attacks; its special uses (and their depletion) are here.
+        label: "CYPHER.Sheet.UseArtifact",
+        icon: '<i class="fa-solid fa-bolt"></i>',
+        visible: row => {
+          const item = this._getItem(row);
+          return this.isEditable && !!item?.system.attack && !item.system.depleted;
+        },
+        onClick: (_event, row) => this._getItem(row)?.use()
+      },
+      {
         label: "CYPHER.Sheet.ItemToChat",
         icon: '<i class="fa-solid fa-comment"></i>',
         onClick: (_event, row) => this._getItem(row)?.toChat()

@@ -96,7 +96,20 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     ability: ["cost.value", "cost.pools", "cost.plus", "activation", "tier", "origin", "genreList"],
     skill: ["level", "stat", "defense", "assets"],
     cypher: ["kind", "powerLevel", "powerBoost", "nonstandard"],
-    artifact: ["level", "levelFormula", "form", "depletion", "depleted", "quantity", "price"],
+    artifact: [
+      "level",
+      "levelFormula",
+      "form",
+      "depletion",
+      "depleted",
+      "quantity",
+      "price",
+      "weapon.enabled",
+      "weapon.weight",
+      "weapon.damage",
+      "weapon.range",
+      "weapon.families"
+    ],
     equipment: ["shield", "equipped", "quantity", "price"],
     weapon: ["weight", "families", "damage", "range", "equipped", "inabilityCancelled", "quantity", "price"],
     armor: ["weight", "equipped", "quantity", "price"]
@@ -217,7 +230,11 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const context = await super._prepareContext(options);
     const { item } = this;
     const locked = this.#locked;
-    const details = this.constructor.DETAILS[item.type] ?? [];
+    // A weapon artifact's weapon fields show only while its weapon block is on.
+    const weaponOff = item.type === "artifact" && !item._source.system.weapon?.enabled;
+    const details = (this.constructor.DETAILS[item.type] ?? []).filter(
+      path => !(weaponOff && path.startsWith("weapon.") && path !== "weapon.enabled")
+    );
     const shownElsewhere = this.constructor.SHOWN_ELSEWHERE[item.type] ?? [];
     const facts = this.#facts(details.filter(path => !shownElsewhere.includes(path)));
     const warning = this.#warning();
@@ -379,6 +396,9 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     if (field instanceof foundry.data.fields.NumberField) detail.type = "number";
     // An empty weapon damage falls back to the weight's base damage.
     if (this.item.type === "weapon" && path === "damage") detail.placeholder = String(system.effectiveDamage);
+    if (this.item.type === "artifact" && path === "weapon.damage" && system.attack) {
+      detail.placeholder = String(system.attack.effectiveDamage);
+    }
     // "Any" stands for every Pool in the selector; the stored value still lists them.
     if (this.item.type === "ability" && path === "cost.pools") {
       const stats = Object.keys(CONFIG.CYPHER.stats);

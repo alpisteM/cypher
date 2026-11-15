@@ -49,6 +49,7 @@ import {
   presetRules,
   untickedRules,
   weaponRules,
+  weaponStats,
   woundRule
 } from "../rules/attack.mjs";
 import { effectRules, endedByRecovery } from "../rules/effects.mjs";
@@ -392,14 +393,16 @@ export default class CypherActor extends Actor {
     const proficiencies = this.system.proficiencies;
     if (!proficiencies) return [];
     const rules = [];
-    if (weapon) {
+    // A weapon, or a weapon artifact's block.
+    const stats = weaponStats(weapon);
+    if (stats) {
       const typeFamilies = this.itemTypes.type[0]?.system.weaponFamilies ?? [];
       rules.push(
         ...weaponRules(
           {
-            weight: weapon.system.weight,
-            families: weapon.system.families,
-            inabilityCancelled: weapon.system.inabilityCancelled
+            weight: stats.weight,
+            families: stats.families,
+            inabilityCancelled: stats.inabilityCancelled
           },
           { weapons: proficiencies.weapons, typeFamilies }
         )

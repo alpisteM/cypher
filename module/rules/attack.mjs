@@ -25,6 +25,37 @@ export function freelyUsesWeapon(
 }
 
 /**
+ * The weapon an artifact's weapon block makes it (Magic Sword, GM's Guide p. 135: "functions as a normal
+ * weapon of its kind"), or null when the block is off. Shaped like a weapon's data.
+ * @param {{enabled: boolean, weight: string, damage: number|null, range: string, families?: Iterable<string>}} block
+ * @returns {{weight: string, damage: number|null, range: string, families: Set<string>,
+ *   inabilityCancelled: boolean, effectiveDamage: number}|null}
+ */
+export function artifactWeapon(block) {
+  if (!block?.enabled) return null;
+  const { weight, damage, range, families } = block;
+  return {
+    weight,
+    damage,
+    range,
+    families: new Set(families ?? []),
+    inabilityCancelled: false,
+    effectiveDamage: damage ?? CYPHER.weaponWeights[weight]?.damage ?? 0
+  };
+}
+
+/**
+ * The weapon data an item attacks with: a weapon's own, a weapon artifact's block, or null.
+ * @param {{type: string, system: object}} item
+ * @returns {object|null}
+ */
+export function weaponStats(item) {
+  if (item?.type === "weapon") return item.system;
+  if (item?.type === "artifact") return item.system.attack ?? null;
+  return null;
+}
+
+/**
  * Whether an attack with a weapon is melee: one with immediate range, unless it shoots (a projectile or
  * energy weapon such as a shotgun, immediate range, p. 240).
  * @param {{range: string, families?: Iterable<string>}} weapon

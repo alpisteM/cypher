@@ -571,6 +571,26 @@
           },
           "depleted": {
             "label": "Depleted"
+          },
+          "weapon": {
+            "label": "Weapon",
+            "enabled": {
+              "label": "Is a weapon",
+              "hint": "The artifact attacks as a normal weapon of its kind. An attack is not a use: its special uses (and their depletion) are under Use artifact in the row's menu."
+            },
+            "weight": {
+              "label": "Weapon weight"
+            },
+            "damage": {
+              "label": "Weapon damage",
+              "hint": "Leave empty to use the weight's base damage (2/4/6)."
+            },
+            "range": {
+              "label": "Weapon range"
+            },
+            "families": {
+              "label": "Weapon families"
+            }
           }
         },
         "RollLevel": "Roll level (GM only): roll the level formula and keep the result",

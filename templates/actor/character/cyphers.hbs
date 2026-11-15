@@ -37,11 +37,11 @@
       <li class="item draggable cy-row" data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs"
           item=item
-          action="useArtifact"
-          icon="fa-bolt"
-          label="CYPHER.Sheet.UseArtifact"
-          tip=(not item.system.depleted)
-          disabled=item.system.depleted
+          action=(ifThen item.system.attack "rollItem" "useArtifact")
+          icon=(ifThen item.system.attack "fa-dice-d20" "fa-bolt")
+          label=(ifThen item.system.attack "CYPHER.Sheet.Attack" "CYPHER.Sheet.UseArtifact")
+          tip=(or item.system.attack (not item.system.depleted))
+          disabled=(and item.system.depleted (not item.system.attack))
         }}
         {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
         {{#if item.system.depleted}}

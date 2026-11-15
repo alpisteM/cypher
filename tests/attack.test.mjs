@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   activeRules,
   applyRules,
+  artifactWeapon,
   armorEffects,
   armorSpeedRule,
   cooperativeDefenseRules,
@@ -15,11 +16,53 @@ import {
   presetRules,
   untickedRules,
   weaponRules,
+  weaponStats,
   woundRule
 } from "../module/rules/attack.mjs";
 
 const none = { weapons: [], typeFamilies: [] };
 const row = (rules, key) => rules.find(r => r.key === key);
+
+describe("artifactWeapon", () => {
+  const sword = { enabled: true, weight: "medium", damage: null, range: "immediate", families: ["bladed"] };
+
+  it("is null while the weapon block is off", () => {
+    expect(artifactWeapon({ ...sword, enabled: false })).toBeNull();
+    expect(artifactWeapon(undefined)).toBeNull();
+  });
+
+  it("uses the weight's base damage unless a damage is given", () => {
+    expect(artifactWeapon(sword)).toMatchObject({
+      weight: "medium",
+      effectiveDamage: 4,
+      inabilityCancelled: false
+    });
+    expect(artifactWeapon({ ...sword, damage: 7 }).effectiveDamage).toBe(7);
+  });
+
+  it("keeps a heavy weight and its families", () => {
+    const greatsword = artifactWeapon({ ...sword, weight: "heavy" });
+    expect(greatsword.effectiveDamage).toBe(6);
+    expect([...greatsword.families]).toEqual(["bladed"]);
+  });
+
+  it("is melee or ranged like a weapon", () => {
+    expect(isMeleeWeapon(artifactWeapon(sword))).toBe(true);
+    expect(isMeleeWeapon(artifactWeapon({ ...sword, range: "short", families: [] }))).toBe(false);
+  });
+});
+
+describe("weaponStats", () => {
+  it("reads a weapon's data, a weapon artifact's block, and nothing else", () => {
+    const weapon = { type: "weapon", system: { weight: "light" } };
+    const attack = { weight: "medium" };
+    expect(weaponStats(weapon)).toBe(weapon.system);
+    expect(weaponStats({ type: "artifact", system: { attack } })).toBe(attack);
+    expect(weaponStats({ type: "artifact", system: { attack: null } })).toBeNull();
+    expect(weaponStats({ type: "skill", system: {} })).toBeNull();
+    expect(weaponStats(null)).toBeNull();
+  });
+});
 
 describe("isMeleeWeapon", () => {
   it("is melee at immediate range unless the weapon shoots", () => {

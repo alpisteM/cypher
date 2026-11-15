@@ -3,7 +3,7 @@ import { abilityCostParts } from "../helpers/display.mjs";
 import { postItemEffects } from "../effect-cards.mjs";
 import { renderArtifactCard } from "../reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
-import { isMeleeWeapon } from "../rules/attack.mjs";
+import { isMeleeWeapon, weaponStats } from "../rules/attack.mjs";
 import { itemIcon, replacementIcon } from "../rules/item-icons.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
 
@@ -86,8 +86,10 @@ export default class CypherItem extends Item {
       return null;
     }
     const result = await actor.rollTask({ ...base, ...options });
-    // The item's templates, once the cost is settled (a cancelled roll applies none).
-    if (result && USED_TYPES.has(this.type))
+    // The item's templates, once the cost is settled (a cancelled roll applies none). An attack with a
+    // weapon artifact is not a use of it: its on-use templates and depletion come with Use artifact, since
+    // the book checks depletion on its special uses, never on an ordinary attack (GM's Guide ch. 11).
+    if (result && USED_TYPES.has(this.type) && this.type !== "artifact")
       await postItemEffects(this, { messageId: result.messageId ?? null });
     return result;
   }
@@ -268,15 +270,20 @@ export default class CypherItem extends Item {
           context: { kind: "ability", stat, itemName: this.name, itemId: this.id }
         };
       }
-      case "weapon": {
+      case "weapon":
+      case "artifact": {
+        // A weapon, or an artifact with a weapon block; a plain artifact is used, not rolled. A depleted
+        // weapon artifact still attacks as a normal weapon: only its powers and effects are spent.
+        const weapon = weaponStats(this);
+        if (!weapon) return {};
         // Melee attacks can use Might or Speed (the dialog's stat selector lets the player switch);
         // ranged attacks are almost always Speed.
-        const melee = isMeleeWeapon(system);
+        const melee = isMeleeWeapon(weapon);
         const stat = melee ? "might" : "speed";
         return {
           stat,
           attack: true,
-          damage: system.effectiveDamage,
+          damage: weapon.effectiveDamage,
           rules: this.actor.rulesFor({
             stat,
             weapon: this,
@@ -284,8 +291,8 @@ export default class CypherItem extends Item {
               kind: "attack",
               stat,
               melee,
-              weight: system.weight,
-              families: [...system.families],
+              weight: weapon.weight,
+              families: [...weapon.families],
               itemName: this.name,
               itemId: this.id
             }
