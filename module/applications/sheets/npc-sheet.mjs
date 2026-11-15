@@ -180,7 +180,8 @@ export default class NPCSheet extends CypherActorSheet {
     const healthDefault = defaultHealth(system.level);
     const modificationRows = system.modificationList.map(mod => ({
       ...mod,
-      name: mod.task === "other" && mod.label ? mod.label : localize(CYPHER.npcModificationTasks[mod.task])
+      // The book's own words when given ("Dodge", "Deception"), else the task's name.
+      name: mod.label || localize(CYPHER.npcModificationTasks[mod.task])
     }));
     const effects = effectsContext(this.actor, { editable: this.isEditable, locked: this.#locked });
     return Object.assign(context, {

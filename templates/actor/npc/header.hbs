@@ -1,18 +1,9 @@
 <header class="sheet-header">
-  <div class="npc-band">
-    <input
-      class="name"
-      type="text"
-      name="name"
-      value="{{actor.name}}"
-      placeholder="{{localize 'Name'}}"
-      aria-label="{{localize 'Name'}}"
-      {{disabled locked}}
-    />
-    {{! Level and target number, written as the book's stat blocks do: 4 (12). }}
-    <div class="npc-level">
+  <div class="npc-band seal">
+    {{! A seal before the name: the level large, the target number under it. }}
+    <div class="npc-seal">
       {{#if locked}}
-        <span data-tooltip="{{localize systemFields.level.label}}">{{system.level}}</span>
+        <span class="npc-seal-level" data-tooltip="{{localize systemFields.level.label}}">{{system.level}}</span>
       {{else}}
         {{formInput
           systemFields.level
@@ -22,8 +13,17 @@
           aria=(object label=(localize systemFields.level.label))
         }}
       {{/if}}
-      <small data-tooltip="CYPHER.Sheet.TargetNumber">({{target}})</small>
+      <small data-tooltip="CYPHER.Sheet.TargetNumber">{{localize "CYPHER.Sheet.TargetNumberShort" target=target}}</small>
     </div>
+    <input
+      class="name"
+      type="text"
+      name="name"
+      value="{{actor.name}}"
+      placeholder="{{localize 'Name'}}"
+      aria-label="{{localize 'Name'}}"
+      {{disabled locked}}
+    />
   </div>
 
   {{! The portrait beside a stat block: health, Armor and Movement, the modifications as chips. }}
@@ -107,17 +107,15 @@
           <select name="system.modificationList.{{i}}.task" aria-label="{{localize 'CYPHER.Sheet.ModificationTask'}}">
             {{selectOptions @root.modificationTaskOptions selected=mod.task localize=true}}
           </select>
-          {{#if (eq mod.task "other")}}
-            <input
-              type="text"
-              name="system.modificationList.{{i}}.label"
-              value="{{mod.label}}"
-              placeholder="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
-              aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
-            />
-          {{else}}
-            <input type="hidden" name="system.modificationList.{{i}}.label" value="{{mod.label}}" />
-          {{/if}}
+          {{! The words shown on the chip; blank shows the task's name. }}
+          <input
+            type="text"
+            name="system.modificationList.{{i}}.label"
+            value="{{mod.label}}"
+            placeholder="{{#if (eq mod.task 'other')}}{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}{{else}}{{localize (lookup @root.modificationTaskOptions mod.task)}}{{/if}}"
+            aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
+          />
+
           <span class="npc-caption">{{localize "CYPHER.Sheet.AsLevel"}}</span>
           <input
             type="number"

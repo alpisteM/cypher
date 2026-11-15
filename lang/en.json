@@ -1322,6 +1322,7 @@
       "Unequip": "Unequip",
       "AdvancementHint": "Edit mode: tick or untick by hand to correct mistakes. Nothing is posted to chat.",
       "TargetNumber": "Target number",
+      "TargetNumberShort": "TN {target}",
       "DamageInflicted": "Damage Inflicted",
       "WoundInflicted": "{wound} wound",
       "PoolDamageInflicted": "{amount} {stat}",

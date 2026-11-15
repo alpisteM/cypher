@@ -736,10 +736,9 @@ export default class CypherActor extends Actor {
       ...rule,
       data: {
         ...rule.data,
-        task:
-          rule.data.task === "other" && rule.data.label
-            ? rule.data.label
-            : game.i18n.localize(CONFIG.CYPHER.npcModificationTasks[rule.data.task]).toLocaleLowerCase()
+        task: (
+          rule.data.label || game.i18n.localize(CONFIG.CYPHER.npcModificationTasks[rule.data.task])
+        ).toLocaleLowerCase()
       }
     }));
   }
