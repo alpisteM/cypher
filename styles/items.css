@@ -562,33 +562,8 @@
     }
   }
 
-  /*
-   * Cypher: the window's top right corner is cut, and a red line lit at the cut fades along the top
-   * and right edges. It lies over core's border and the content, so nothing covers it.
-   */
-  .application.cypher.item.type-cypher:not(.minimized) {
-    --cy-cut: 14px;
-    clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, 0 100%);
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      padding: 1.5px;
-      border-radius: inherit;
-      background: linear-gradient(to bottom left, var(--cy-accent), transparent 55%);
-      /* The diagonal of the cut, plus a ring along the edges (the full box less its content box). */
-      mask:
-        linear-gradient(to bottom left, transparent 50%, #000 0 calc(50% + 1.5px), transparent 0) top right /
-          var(--cy-cut) var(--cy-cut) no-repeat,
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-      mask-composite: add, exclude;
-      pointer-events: none;
-    }
-  }
-  /* Artifact: the name over a double rule. */
-  .cypher.item.type-artifact .sheet-header {
+  /* Cypher and Artifact: the name over a double rule. */
+  .cypher.item.family-cypher .sheet-header {
     border-bottom: 3px double var(--cy-accent);
   }
   .cypher.item.family-cypher {
