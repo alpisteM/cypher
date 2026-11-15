@@ -353,15 +353,17 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   }
 
   /**
-   * Whether this sheet offers Roll level: an artifact whose level formula has a die, on a sheet the
-   * GM can edit (a locked compendium item can't take the result).
+   * Whether this sheet offers Roll level: an artifact whose level formula has a die and whose level
+   * is not fixed yet, on a sheet the GM can edit (a locked compendium item can't take the result).
+   * Clearing the Level field in Edit mode offers the roll again.
    * @returns {boolean}
    */
   #canRollLevel() {
-    const { levelFormula } = this.item.system;
+    const { level, levelFormula } = this.item.system;
     return (
       game.user.isGM &&
       this.isEditable &&
+      !(Number.isFinite(level) && level >= 1) &&
       levelFormulaRollable(levelFormula) &&
       foundry.dice.Roll.validate(levelFormula)
     );
