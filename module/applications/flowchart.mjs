@@ -115,13 +115,14 @@ function arrowMarker(id) {
     viewBox: "0 0 10 10",
     refX: "10",
     refY: "5",
-    markerWidth: "7",
-    markerHeight: "7",
+    markerWidth: "4.5",
+    markerHeight: "4.5",
     orient: "auto-start-reverse"
   };
   Object.entries(attrs).forEach(([key, value]) => marker.setAttribute(key, value));
   const head = document.createElementNS(SVG_NS, "path");
-  head.setAttribute("d", "M0,0 L10,5 L0,10 z");
+  // A slim head with a notched back.
+  head.setAttribute("d", "M0,1 L10,5 L0,9 L2.5,5 z");
   head.setAttribute("fill", "context-stroke");
   marker.append(head);
   defs.append(marker);

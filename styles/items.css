@@ -749,7 +749,7 @@
         stroke: var(--cy-gold);
       }
     }
-    /* Pointer on a box: the arrows into it (its prerequisites) stand out, the others fade. */
+    /* Pointer on a box: the arrows into it (its prerequisites) change colour, the others fade. */
     &.tracing > svg.flowchart-lines line {
       opacity: 0.2;
       &.outgoing {
@@ -757,7 +757,6 @@
       }
       &.incoming {
         stroke: var(--cy-gold-light);
-        stroke-width: 2.5;
         opacity: 1;
       }
     }
