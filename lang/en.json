@@ -1227,9 +1227,9 @@
       },
       "Expiry": {
         "TenMinutes": "Ten-minute or longer recovery",
-        "TenMinutesUntil": "until a ten-minute recovery",
+        "TenMinutesUntil": "until a ten-minute or longer recovery",
         "OneHour": "One-hour or longer recovery",
-        "OneHourUntil": "until a one-hour recovery",
+        "OneHourUntil": "until a one-hour or longer recovery",
         "TenHours": "Ten-hour recovery",
         "TenHoursUntil": "until a ten-hour recovery"
       },
