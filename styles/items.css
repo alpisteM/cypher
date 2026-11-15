@@ -6,10 +6,14 @@
       --cy-accent: #006fa0;
       --cy-accent-text: #5db8e6;
     }
-    &.type-type,
-    &.type-species {
+    &.type-type {
       --cy-accent: #8c6810;
       --cy-accent-text: #d9ac3a;
+    }
+    /* Species adds to the sentence like a descriptor but replaces no part of it: a colour of its own. */
+    &.type-species {
+      --cy-accent: #00796b;
+      --cy-accent-text: #4fd1b8;
     }
     &.type-focus {
       --cy-accent: #582980;
@@ -189,7 +193,7 @@
       }
       .item-kicker {
         min-height: var(--cy-frame-strip);
-        padding-right: 6.5rem;
+        padding-right: 7rem;
       }
     }
 
@@ -555,6 +559,10 @@
     pointer-events: none;
   }
   .cypher.item.family-cypher {
+    /* In Play mode the name takes only its width, so the book's icons follow it on the same line. */
+    .item-title h1.name {
+      flex: 0 1 auto;
+    }
     /* The book's icons beside a name. */
     .cy-item-icon {
       flex: none;

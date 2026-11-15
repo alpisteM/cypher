@@ -1228,7 +1228,6 @@
       "TurnOn": "Turn on",
       "TurnOff": "Turn off",
       "WhileEquipped": "while equipped",
-      "ItemHint": "A passive effect reaches whoever holds the item: for a weapon, armor or shield only while equipped, and never from a depleted artifact or a broken shield. An effect applied on use is copied to yourself or to the targets each time the item is used.",
       "Applies": "Applies",
       "AppliesPassive": "While held or equipped",
       "AppliesUse": "When used",

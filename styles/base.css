@@ -540,6 +540,8 @@
         background: none;
         box-shadow: none;
         color: var(--cy-muted);
+        /* No outline: core restores focus to the clicked control after a re-render, which would leave it ringed. */
+        outline: none;
         &:hover,
         &:focus-visible {
           color: #fff;
