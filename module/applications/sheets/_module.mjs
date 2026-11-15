@@ -1,3 +1,4 @@
+import CypherActiveEffectConfig from "./active-effect-config.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";
 import CharacterSheet from "./character-sheet.mjs";
 import CypherItemSheet from "./item-sheet.mjs";
@@ -5,7 +6,15 @@ import NPCSheet from "./npc-sheet.mjs";
 import PartySheet from "./party-sheet.mjs";
 import VehicleSheet from "./vehicle-sheet.mjs";
 
-export { CharacterSheet, CypherActorSheet, CypherItemSheet, NPCSheet, PartySheet, VehicleSheet };
+export {
+  CharacterSheet,
+  CypherActiveEffectConfig,
+  CypherActorSheet,
+  CypherItemSheet,
+  NPCSheet,
+  PartySheet,
+  VehicleSheet
+};
 
 /**
  * Register this system's sheets as the defaults for its Actor and Item types.
@@ -21,4 +30,5 @@ export function registerSheets() {
   DocumentSheetConfig.registerSheet(Actor, "cypher", PartySheet, { ...options, types: ["party"] });
   DocumentSheetConfig.registerSheet(Actor, "cypher", VehicleSheet, { ...options, types: ["vehicle"] });
   DocumentSheetConfig.registerSheet(Item, "cypher", CypherItemSheet, options);
+  DocumentSheetConfig.registerSheet(ActiveEffect, "cypher", CypherActiveEffectConfig, options);
 }

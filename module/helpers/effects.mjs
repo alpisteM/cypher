@@ -239,16 +239,13 @@ export function bindEffectMenu(sheet) {
 }
 
 /**
- * Offer the supported data paths on every change key of the core effect editor. Any other key can
- * still be typed.
- * @param {ActiveEffectConfig} app
- * @param {HTMLElement} element
+ * The supported change keys of an effect, each with its readable name: the data paths of the actor it
+ * reaches and, for a character, the rule change types' scopes.
+ * @param {ActiveEffect} effect
+ * @returns {{key: string, label: string}[]}
  */
-function addKeyList(app, element) {
-  const inputs = element.querySelectorAll('input[name$=".key"]');
-  if (!inputs.length) return;
+export function effectKeyEntries(effect) {
   const { effectKeys } = CONFIG.CYPHER;
-  const effect = app.document;
   const actor = effect.target?.documentName === "Actor" ? effect.target : (effect.parent?.actor ?? null);
   // An effect on an item nobody holds may end up on either kind of actor.
   const entries = actor ? [...(effectKeys[actor.type] ?? [])] : Object.values(effectKeys).flat();
@@ -258,15 +255,30 @@ function addKeyList(app, element) {
       entries.push({ key: scope, label: `CYPHER.Effect.Scope.${scope.replace(":", "-")}` });
     }
   }
+  return entries.map(({ key, label, nameKey }) => ({
+    key,
+    label: game.i18n.format(label, { name: nameKey ? game.i18n.localize(nameKey) : "" })
+  }));
+}
+
+/**
+ * Offer the supported data paths on every change key of the effect editor. Any other key can still be
+ * typed.
+ * @param {ActiveEffectConfig} app
+ * @param {HTMLElement} element
+ */
+function addKeyList(app, element) {
+  const inputs = element.querySelectorAll('input[name$=".key"]');
+  if (!inputs.length) return;
   const id = `${app.id}-cypher-effect-keys`;
   let list = element.querySelector(`datalist[id="${id}"]`);
   if (!list) {
     list = document.createElement("datalist");
     list.id = id;
-    for (const { key, label, nameKey } of entries) {
+    for (const { key, label } of effectKeyEntries(app.document)) {
       const option = document.createElement("option");
       option.value = key;
-      option.label = game.i18n.format(label, { name: nameKey ? game.i18n.localize(nameKey) : "" });
+      option.label = label;
       list.append(option);
     }
     element.append(list);

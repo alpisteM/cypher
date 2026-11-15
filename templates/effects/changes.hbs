@@ -1,0 +1,13 @@
+<section class="tab changes{{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+    <ol class="cy-changes scrollable" data-changes>
+        {{#each changes as |change|}}
+        {{{change}}}
+        {{/each}}
+    </ol>
+    {{#unless changes.length}}
+    <p class="hint cy-changes-empty">{{localize "CYPHER.Effect.NoChanges"}}</p>
+    {{/unless}}
+    <button type="button" class="cy-change-add" data-action="addChange">
+        <i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Effect.AddChange"}}
+    </button>
+</section>

@@ -1177,6 +1177,9 @@
     },
     "Effect": {
       "Title": "Effects",
+      "NoChanges": "No changes yet.",
+      "AddChange": "Add change",
+      "DeleteChange": "Delete change",
       "Active": "Active",
       "Inactive": "Inactive",
       "None": "No effects.",

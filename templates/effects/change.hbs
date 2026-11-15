@@ -1,0 +1,31 @@
+<li class="cy-change" data-index="{{index}}">
+    {{#if changeType}}
+    <div class="cy-change-field key">
+        <label for="{{rowId}}-key">{{localize "EFFECT.FIELDS.changes.element.key.label"}}</label>
+        {{formInput fields.key name=change.keyPath value=change.key id=(concat rowId "-key")}}
+        <span class="hint cy-change-key-name" data-key-name>{{keyName}}</span>
+    </div>
+    <div class="cy-change-field type">
+        <label for="{{rowId}}-type">{{localize "EFFECT.FIELDS.changes.element.type.label"}}</label>
+        {{formInput fields.type name=change.typePath value=change.type choices=changeTypes
+                    id=(concat rowId "-type")}}
+    </div>
+    <div class="cy-change-field value">
+        <label for="{{rowId}}-value">{{localize "EFFECT.FIELDS.changes.element.value.label"}}</label>
+        {{formInput fields.value name=change.valuePath value=change.value elementType="input"
+                    id=(concat rowId "-value")}}
+    </div>
+    <input type="hidden" name="{{change.phasePath}}" value="{{change.phase}}">
+    {{else}}
+    <div class="cy-change-field key unregistered notification warning">
+        {{localize "EFFECT.CHANGES.Unregistered" type=change.type}}
+    </div>
+    {{/if}}
+    <div class="cy-change-field priority">
+        <label for="{{rowId}}-priority">{{localize "EFFECT.FIELDS.changes.element.priority.label"}}</label>
+        {{formInput fields.priority name=change.priorityPath value=change.priority placeholder=defaultPriority
+                    disabled=(not changeType) id=(concat rowId "-priority")}}
+    </div>
+    <button type="button" class="cy-change-delete inline-control icon fa-solid fa-trash" data-action="deleteChange"
+            data-tooltip aria-label="{{localize "CYPHER.Effect.DeleteChange"}}"></button>
+</li>
