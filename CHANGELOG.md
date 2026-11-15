@@ -17,6 +17,7 @@
 
 ### Added
 
+- **`&Reference[key]{label}` text enricher:** links a rule reference page, showing the page as a tooltip on hover (capped height) and opening it on click. Keys are slugs or page names that content modules map to pages in their manifest (`flags.cypher.references`), or any journal page UUID. A missing or hidden page shows as plain text (with a tooltip for the GM).
 - Optional rule **Weakness** (Rules menu): the creation wizard's Pools step offers a weakness of 1 in one stat for +1 Edge in another, with warnings that never block. A negative Edge on any sheet is a weakness: actions of that stat that spend points cost that many more; free actions stay free.
 - Optional rule **Graduated Success** (Rules menu): the task card names the difficulty a roll beat when it is higher or lower than the one rolled against (not on attacks, defenses or routine tasks).
 - **Rules** menu (GM only) with the genre, Offer Every Genre, the optional rules (Desperate Actions, Action Wounds, Action Wound Treatment, Splitting XP, Rally Major Wounds) and the genre add-ons; these settings left the settings sidebar and keep their stored values. Each row cites its page.

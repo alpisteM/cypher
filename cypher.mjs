@@ -10,6 +10,7 @@ import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
 import { registerCombatDamage } from "./module/combat-damage.mjs";
 import { registerEffects } from "./module/helpers/effects.mjs";
+import { registerEnrichers } from "./module/enrichers.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
 import { registerHorrorMode } from "./module/horror-mode.mjs";
 import { registerKeybindings } from "./module/keybindings.mjs";
@@ -73,6 +74,7 @@ Hooks.once("init", () => {
 
   registerSettings();
   registerCanvas();
+  registerEnrichers();
   registerChat();
   registerCombatDamage();
   registerRollRequestCard();

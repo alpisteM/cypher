@@ -681,3 +681,46 @@
     text-underline-offset: 3px;
   }
 }
+
+/* &Reference links and their page tooltip. */
+@layer cypher.components {
+  .cypher-reference.unresolved {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    opacity: 0.8;
+  }
+
+  .cypher-reference-tooltip {
+    max-width: 28rem;
+    max-height: 22rem;
+    overflow: hidden;
+    text-align: left;
+    mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+
+    h3 {
+      margin: 0 0 0.25rem;
+      border-bottom: 1px solid currentColor;
+      font-size: var(--font-size-14);
+    }
+    .cypher-reference-body {
+      font-size: var(--font-size-12);
+      table {
+        font-size: var(--font-size-11);
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0.4rem 0 0.2rem;
+        border: none;
+        font-size: var(--font-size-13);
+      }
+      p,
+      ul,
+      ol,
+      table {
+        margin: 0 0 0.35rem;
+      }
+    }
+  }
+}

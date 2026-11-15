@@ -2208,6 +2208,11 @@
         "Savant": "Savant: skills",
         "Power": "Power: ability"
       }
+    },
+    "Enricher": {
+      "Reference": {
+        "Missing": "No reference page for “{key}”."
+      }
     }
   }
 }
