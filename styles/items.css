@@ -553,10 +553,12 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
+      /* Play mode reads "Label: value", one line each, like every other item. */
+      &:has(.item-fact) {
+        row-gap: 0.3rem;
+      }
       .item-fact {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
+        grid-column: 1 / -1;
         margin: 0;
       }
       .form-group {
@@ -657,6 +659,11 @@
       .item-fact[data-field="depletion"] {
         order: -1;
       }
+      /* A weapon artifact's blocks follow the depletion, across the width. */
+      .item-blocks {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
       .form-group {
         flex-flow: column nowrap;
         align-items: stretch;
@@ -682,8 +689,8 @@
     }
   }
 
-  /* Equipment: sober number blocks with a coloured bar on top; the value is the field itself. */
-  .cypher.item.family-equipment .item-details {
+  /* Equipment (and a weapon artifact's attack): sober number blocks with a coloured bar on top; the value is the field itself. */
+  .cypher.item:is(.family-equipment, .type-artifact) .item-details {
     .item-blocks {
       display: grid;
       grid-auto-columns: minmax(0, 1fr);

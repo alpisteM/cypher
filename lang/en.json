@@ -569,17 +569,17 @@
               "label": "Is a weapon"
             },
             "weight": {
-              "label": "Weapon weight"
+              "label": "Weapon Weight"
             },
             "damage": {
-              "label": "Weapon damage",
+              "label": "Weapon Damage",
               "hint": "Leave empty to use the weight's base damage (2/4/6)."
             },
             "range": {
-              "label": "Weapon range"
+              "label": "Weapon Range"
             },
             "families": {
-              "label": "Weapon families"
+              "label": "Weapon Families"
             }
           }
         },

@@ -145,7 +145,16 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   static SHOWN_ELSEWHERE = {
     ability: ["cost.value", "cost.pools", "cost.plus", "activation", "tier", "origin"],
     cypher: ["kind", "powerLevel", "powerBoost", "nonstandard"],
-    artifact: ["level", "levelFormula", "form"]
+    // A weapon artifact's damage, weight and range read as a weapon's blocks; the switch says nothing more.
+    artifact: [
+      "level",
+      "levelFormula",
+      "form",
+      "weapon.enabled",
+      "weapon.damage",
+      "weapon.weight",
+      "weapon.range"
+    ]
   };
 
   /**
@@ -291,6 +300,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       warning,
       ...header,
       ...this.#equipmentContext(),
+      weaponBlocks: this.#artifactWeaponBlocks(),
       enrichedDescription: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
         item.system.description,
         { secrets: item.isOwner, relativeTo: item }
@@ -412,6 +422,19 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       })),
       armorSteps: item.type === "armor" ? item.system.steps : null
     };
+  }
+
+  /**
+   * A weapon artifact's damage, weight and range as the blocks of a weapon sheet, with a weapon's labels.
+   * @returns {Array<{label: string, blockText: string}>|null}
+   */
+  #artifactWeaponBlocks() {
+    const { item } = this;
+    if (item.type !== "artifact" || !item._source.system.weapon?.enabled) return null;
+    return ["damage", "weight", "range"].map(key => {
+      const { text, placeholder } = this.#detail(`weapon.${key}`);
+      return { label: `CYPHER.Item.Weapon.FIELDS.${key}.label`, blockText: text || placeholder || "–" };
+    });
   }
 
   /**

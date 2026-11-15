@@ -10,6 +10,16 @@
   {{/if}}
   {{#if warning}}<p class="notification warning">{{warning}}</p>{{/if}}
   {{#if locked}}
+    {{#if weaponBlocks}}
+      <div class="item-blocks">
+        {{#each weaponBlocks as |block|}}
+          <div class="item-block">
+            <span class="item-block-value"><output>{{block.blockText}}</output></span>
+            <span class="item-block-label">{{localize block.label}}</span>
+          </div>
+        {{/each}}
+      </div>
+    {{/if}}
     {{#each facts as |fact|}}
       {{> "systems/cypher/templates/item/fact.hbs" fact}}
     {{/each}}
