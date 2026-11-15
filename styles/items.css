@@ -214,16 +214,24 @@
     .item-description {
       padding-bottom: 0.75rem;
     }
+    /* A label the text writes itself ("Effect:") looks like a field's label below. */
+    .item-description p > strong:first-child {
+      color: var(--cy-accent-text);
+    }
 
-    /* Play mode: a field as text, label then value. */
+    /* Play mode: a field as text, "Label: value", like a label written in the description. */
     .item-fact {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
       margin: 0 0 0.3rem;
+      .item-fact-label {
+        margin-right: 0.35rem;
+      }
+      .item-fact-chips {
+        display: inline-flex;
+      }
     }
     /* Long text goes under its label, one background per line. */
     .item-fact:is([data-field="bundleNotes"], [data-field="backgrounds"]) {
+      display: flex;
       flex-direction: column;
       gap: 0.15rem;
       margin-top: 0.5rem;
@@ -238,10 +246,14 @@
     }
     .item-fact-label {
       flex: none;
-      color: var(--cy-muted);
+      font-weight: 700;
+      color: var(--cy-accent-text);
+      &::after {
+        content: ":";
+      }
     }
     .item-fact-value {
-      font-weight: 600;
+      font-weight: 400;
     }
     .item-fact-chips {
       display: flex;
@@ -523,6 +535,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
       .item-fact {
+        display: flex;
         flex-direction: column;
         gap: 0;
         margin: 0;
@@ -574,16 +587,9 @@
       pointer-events: none;
     }
   }
-  /* Artifact: the name over a double rule, and depletion in a box with a bar. */
-  .cypher.item.type-artifact {
-    .sheet-header {
-      border-bottom: 3px double var(--cy-accent);
-    }
-    .item-details :is(.item-fact[data-field="depletion"], .form-group:has([name="system.depletion"])) {
-      padding: 0.35rem 0.6rem;
-      border-left: 3px solid var(--cy-accent);
-      background: color-mix(in srgb, var(--cy-accent) 12%, transparent);
-    }
+  /* Artifact: the name over a double rule. */
+  .cypher.item.type-artifact .sheet-header {
+    border-bottom: 3px double var(--cy-accent);
   }
   .cypher.item.family-cypher {
     /* In Play mode the name takes only its width, so the book's icons follow it on the same line. */
@@ -649,18 +655,13 @@
         order: -2;
         margin: 0;
       }
+      /* One line each, written like the description's own labels; depletion first. */
       .item-fact {
-        flex-direction: column;
-        gap: 0;
+        grid-column: 1 / -1;
         margin: 0;
       }
       .item-fact[data-field="depletion"] {
-        grid-column: 1 / -1;
         order: -1;
-        .item-fact-value {
-          font-size: var(--font-size-16);
-          font-weight: 700;
-        }
       }
       .form-group {
         flex-flow: column nowrap;
@@ -682,9 +683,6 @@
           font-weight: 700;
         }
       }
-    }
-    .item-description p > strong:first-child {
-      color: var(--cy-accent-text);
     }
   }
 

@@ -5,7 +5,7 @@
       {{> "systems/cypher/templates/item/fact.hbs" fact}}
     {{/each}}
   {{else}}
-    <h4 class="cy-heading">{{localize descriptionLabel}}</h4>
+    <h4 class="cy-heading">{{localize "CYPHER.Item.Base.FIELDS.description.label"}}</h4>
     {{formInput
       systemFields.description
       value=system._source.description

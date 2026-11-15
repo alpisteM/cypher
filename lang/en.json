@@ -563,9 +563,6 @@
           "form": {
             "label": "Form"
           },
-          "description": {
-            "label": "Effect"
-          },
           "depletion": {
             "label": "Depletion"
           },

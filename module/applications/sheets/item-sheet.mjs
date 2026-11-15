@@ -282,10 +282,6 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       detailsHidden: locked && !facts.length && !warning && !header.abilityTags,
       descriptionHidden: locked && !item.system.description && !genreFacts.length,
       genreFacts,
-      descriptionLabel:
-        item.type === "artifact"
-          ? "CYPHER.Item.Artifact.FIELDS.description.label"
-          : "CYPHER.Item.Base.FIELDS.description.label",
       grants: await this.#flowchartGrants(this.#prepareGrants(locked), locked),
       warning,
       ...header,
