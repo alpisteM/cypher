@@ -732,7 +732,8 @@
     display: grid;
     grid-template-columns: auto repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(var(--flowchart-rows, 6), auto);
-    gap: 1.1rem 0.4rem;
+    /* Wide enough for a same-tier double arrow between two boxes, narrower in a narrow sheet. */
+    gap: 1.1rem clamp(0.4rem, 3.5%, 1.4rem);
     padding: 0.25rem 0;
     > svg.flowchart-lines {
       position: absolute;
@@ -744,6 +745,9 @@
       line {
         stroke: var(--cy-muted);
         stroke-width: 1.5;
+        transition:
+          stroke 150ms ease,
+          opacity 150ms ease;
       }
       line.held {
         stroke: var(--cy-gold);
