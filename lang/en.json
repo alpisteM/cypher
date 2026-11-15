@@ -1612,7 +1612,7 @@
       "SharePrompt": "Choose who gets 1 of those XP:",
       "Shared": "{name} gave 1 XP to {recipient}.",
       "NoRecipient": "No other player has a character, so {name} keeps both.",
-      "Group": "A group intrusion: each character gains 1 XP, with nothing to pass on.",
+      "Group": "A group intrusion: each character gains 1 XP.",
       "React": "React: player intrusion (1 XP)",
       "Proposed": "{name} proposes a player intrusion for {xp} XP. Awaiting the GM.",
       "Accepted": "The GM accepted the intrusion; {name} spends {xp} XP.",
