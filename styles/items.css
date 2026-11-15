@@ -3,12 +3,12 @@
   /* Accent of each item family; ratios in tokens.css. */
   .cypher.item {
     &.type-descriptor {
-      --cy-accent: #006fa0;
-      --cy-accent-text: #5db8e6;
+      --cy-accent: #a30772;
+      --cy-accent-text: #ee6fc0;
     }
     &.type-type {
-      --cy-accent: #8c6810;
-      --cy-accent-text: #d9ac3a;
+      --cy-accent: #9a5b1e;
+      --cy-accent-text: #e8a55a;
     }
     /* Species adds to the sentence like a descriptor but replaces no part of it: a colour of its own. */
     &.type-species {
@@ -20,25 +20,25 @@
       --cy-accent-text: #b58be0;
     }
     &.family-ability {
-      --cy-accent: #ae1e22;
-      --cy-accent-text: #f2a3a3;
+      --cy-accent: #3d4db7;
+      --cy-accent-text: #9fa8f5;
     }
     &.family-skill {
-      --cy-accent: #00823f;
-      --cy-accent-text: #57cf8f;
+      --cy-accent: #5c7a0a;
+      --cy-accent-text: #b5d65a;
     }
     &.family-cypher {
       --cy-accent: #d91f1f;
       --cy-accent-text: #ff8080;
     }
-    /* An artifact lasts: bronze sets it apart from the one-use cypher in the same family. */
+    /* An artifact lasts: gold sets it apart from the one-use cypher in the same family. */
     &.type-artifact {
-      --cy-accent: #9a5b1e;
-      --cy-accent-text: #e8a55a;
+      --cy-accent: #8c6810;
+      --cy-accent-text: #d9ac3a;
     }
     &.family-equipment {
-      --cy-accent: #a30772;
-      --cy-accent-text: #ee6fc0;
+      --cy-accent: #006fa0;
+      --cy-accent-text: #5db8e6;
     }
   }
 

@@ -21,15 +21,15 @@
  *   line            #33293a   1.35 / 1.33   decorative separators only
  *
  * Item family accents (see items.css): white on the fill / accent text on --cy-panel #221c25:
- *   descriptor      #006fa0   5.55    #5db8e6  7.51
- *   type            #8c6810   5.12    #d9ac3a  7.86
+ *   descriptor      #a30772   7.42    #ee6fc0  6.08
+ *   type            #9a5b1e   5.40    #e8a55a  7.90
  *   species         #00796b   5.32    #4fd1b8  8.84
  *   focus           #582980  10.27    #b58be0  6.13
- *   ability         #ae1e22   6.98    #f2a3a3  8.36
- *   skill           #00823f   4.92    #57cf8f  8.51
+ *   ability         #3d4db7   7.13    #9fa8f5  7.45
+ *   skill           #5c7a0a   4.95    #b5d65a 10.10
  *   cypher          #d91f1f   5.04    #ff8080  6.86
- *   artifact        #9a5b1e   5.40    #e8a55a  7.90
- *   equipment       #a30772   7.42    #ee6fc0  6.08
+ *   artifact        #8c6810   5.12    #d9ac3a  7.86
+ *   equipment       #006fa0   5.55    #5db8e6  7.51
  */
 @layer cypher.tokens, cypher.base, cypher.components;
 
