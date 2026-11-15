@@ -727,6 +727,8 @@
      overlay after render (module/applications/flowchart.mjs). */
   .cypher .cy-flowchart {
     position: relative;
+    /* Its own stacking context: the boxes' z-index stays under the sheet's sticky header. */
+    isolation: isolate;
     display: grid;
     grid-template-columns: auto repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(var(--flowchart-rows, 6), auto);
@@ -745,6 +747,17 @@
       }
       line.held {
         stroke: var(--cy-gold);
+      }
+    }
+    /* Pointer on a box: the arrows into it (its prerequisites) stand out, the others fade. */
+    &.tracing > svg.flowchart-lines line {
+      opacity: 0.2;
+      &.outgoing {
+        opacity: 0.7;
+      }
+      &.incoming {
+        stroke: var(--cy-gold-light);
+        stroke-width: 2.5;
         opacity: 1;
       }
     }
