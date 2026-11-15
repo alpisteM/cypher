@@ -109,6 +109,9 @@
     <button type="button" class="cy-button roll-request" data-action="rollRequest">
       <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}} <span data-marked-count>{{#if markedCount}}({{markedCount}}){{/if}}</span>
     </button>
+    <button type="button" class="cy-button new-day" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDayHint">
+      <i class="fa-solid fa-sun" inert></i> {{localize "CYPHER.PartySheet.NewDay"}}
+    </button>
   </footer>
   {{/if}}
 </section>

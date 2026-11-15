@@ -1754,6 +1754,12 @@
       "NotCharacter": "Only a character can join the party.",
       "NoParty": "There is no party with one of your characters.",
       "NoToken": "A party can't be placed on a scene.",
+      "PlaceGMOnly": "Only the GM can place the party's members on a scene.",
+      "PlaceNone": "The party has no members to place.",
+      "PlaceSkipped": "Already on this scene: {names}.",
+      "NewDay": "New day",
+      "NewDayHint": "Start a new day for every member: all recoveries become available again",
+      "NewDayConfirm": "Start a new day for {names}? Each member's four recoveries become available again; roll any remaining recoveries first.",
       "PoolAbbr": {
         "might": "MGT",
         "speed": "SPD",

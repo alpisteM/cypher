@@ -54,7 +54,8 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       withdraw: PartySheet.#onClaimsAction,
       awardAll: PartySheet.#onClaimsAction,
       endAll: PartySheet.#onClaimsAction,
-      rollRequest: PartySheet.#onRollRequest
+      rollRequest: PartySheet.#onRollRequest,
+      newDay: PartySheet.#onNewDay
     }
   };
 
@@ -651,5 +652,23 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
    */
   static #onRollRequest() {
     RollRequest.open({ actorUuids: this.marked.map(actor => actor.uuid) });
+  }
+
+  /**
+   * Start a new day for every member, each with its own card. Players roll their remaining recoveries first.
+   * @this {PartySheet}
+   */
+  static async #onNewDay() {
+    const members = this.members;
+    if (!members.length) return;
+    const names = game.i18n
+      .getListFormatter()
+      .format(members.map(actor => foundry.utils.escapeHTML(actor.name)));
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "CYPHER.PartySheet.NewDay", icon: "fa-solid fa-sun" },
+      content: `<p>${game.i18n.format("CYPHER.PartySheet.NewDayConfirm", { names })}</p>`
+    });
+    if (!confirmed) return;
+    for (const actor of members) await actor.resetRecoveries();
   }
 }

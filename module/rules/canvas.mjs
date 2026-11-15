@@ -238,3 +238,27 @@ export function scrollingVisible({ mode, owner, visible, secret }) {
       return false;
   }
 }
+
+/**
+ * Where the members of a dropped Party go: the drop cell first, then the nearest free cells by distance, ties
+ * clockwise from the top. Cells are offsets from the drop cell in grid steps.
+ * @param {number} count                             How many tokens to place.
+ * @param {{col: number, row: number}[]} [occupied]  Cells already holding a token.
+ * @param {number} [maxRadius]                       How far out to look, in cells.
+ * @returns {{col: number, row: number}[]}  At most `count` cells; fewer when the area is full.
+ */
+export function partyDropCells(count, occupied = [], maxRadius = 10) {
+  if (!(count > 0)) return [];
+  const taken = new Set(occupied.map(({ col, row }) => `${col},${row}`));
+  const clockwise = (col, row) => {
+    const angle = Math.atan2(col, -row);
+    return angle < 0 ? angle + 2 * Math.PI : angle;
+  };
+  const cells = [];
+  for (let row = -maxRadius; row <= maxRadius; row++)
+    for (let col = -maxRadius; col <= maxRadius; col++)
+      if (!taken.has(`${col},${row}`) && col * col + row * row <= maxRadius * maxRadius)
+        cells.push({ col, row, distance: col * col + row * row, angle: clockwise(col, row) });
+  cells.sort((a, b) => a.distance - b.distance || a.angle - b.angle);
+  return cells.slice(0, count).map(({ col, row }) => ({ col, row }));
+}

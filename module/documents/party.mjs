@@ -1,7 +1,9 @@
 /**
  * Finding, creating and opening the Party actor. The world keeps one unless the GM makes more.
  */
+import { partyDropCells } from "../rules/canvas.mjs";
 import { PARTY_ICON, RETIRED_PARTY_ICONS } from "../rules/item-icons.mjs";
+import { partyMembers } from "../helpers/party.mjs";
 
 /**
  * @returns {Actor[]}  Every Party, in directory order.
@@ -79,4 +81,67 @@ export async function dropFromParties(actor) {
       "system.done": done.filter(id => id !== actor.id)
     });
   }
+}
+
+/**
+ * Place a dropped Party's members on the viewed scene, around the drop point: one token each from its
+ * prototype, members already on the scene skipped. Shift skips snapping and Alt hides the tokens, as core.
+ * @param {Actor} party
+ * @param {{x: number, y: number, elevation?: number}} point  The drop point, in canvas coordinates.
+ * @param {DragEvent} event
+ * @returns {Promise<TokenDocument[]>}
+ */
+export async function placeParty(party, point, event) {
+  const scene = canvas.scene;
+  if (!scene || !canvas.dimensions.rect.contains(point.x, point.y)) return [];
+  const characters = game.actors.filter(actor => actor.type === "character");
+  const members = partyMembers(characters, party.system.members);
+  const onScene = members.filter(actor => scene.tokens.some(token => token.actorId === actor.id));
+  const toPlace = members.filter(actor => !onScene.includes(actor));
+  const names = list => game.i18n.getListFormatter().format(list.map(actor => actor.name));
+  if (onScene.length)
+    ui.notifications.info("CYPHER.PartySheet.PlaceSkipped", { format: { names: names(onScene) } });
+  if (!toPlace.length) {
+    if (!onScene.length) ui.notifications.warn("CYPHER.PartySheet.PlaceNone", { localize: true });
+    return [];
+  }
+
+  // Cells are grid offsets from the drop cell; a gridless scene steps by the grid size from the point itself.
+  const { grid } = canvas;
+  const origin = grid.isGridless ? null : grid.getOffset(point);
+  const cellOf = center =>
+    origin
+      ? (({ i, j }) => ({ col: j - origin.j, row: i - origin.i }))(grid.getOffset(center))
+      : {
+          col: Math.round((center.x - point.x) / grid.size),
+          row: Math.round((center.y - point.y) / grid.size)
+        };
+  const centerOf = ({ col, row }) =>
+    origin
+      ? grid.getCenterPoint({ i: origin.i + row, j: origin.j + col })
+      : { x: point.x + col * grid.size, y: point.y + row * grid.size };
+  const occupied = scene.tokens.map(token => cellOf(token.getCenterPoint()));
+  const centers = partyDropCells(Infinity, occupied)
+    .map(centerOf)
+    .filter(center => canvas.dimensions.rect.contains(center.x, center.y));
+
+  const sort = Math.max(canvas.tokens.getMaxSort() + 1, 0);
+  const data = [];
+  for (const [index, actor] of toPlace.entries()) {
+    const center = centers[index];
+    if (!center) break;
+    const token = await actor.getTokenDocument(
+      { hidden: event.altKey, sort: sort + index },
+      { parent: scene }
+    );
+    const position = CONFIG.Token.objectClass._getDropActorPosition(
+      token,
+      { ...center, elevation: point.elevation },
+      { snap: !event.shiftKey }
+    );
+    token.updateSource(position);
+    data.push(token.toObject());
+  }
+  canvas.tokens.activate();
+  return scene.createEmbeddedDocuments("Token", data);
 }

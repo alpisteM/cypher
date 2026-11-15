@@ -9,6 +9,7 @@ import {
   scrollingSnapshot,
   scrollingVisible,
   shouldSnapshot,
+  partyDropCells,
   poolRingSegments,
   rangeCategory,
   rangeUnitSystem,
@@ -254,5 +255,33 @@ describe("scrollingDelays", () => {
 
   it("starts at once when the token's queue is free", () => {
     expect(scrollingDelays(5000, 1300, 2, 300)).toEqual({ delays: [0, 300], nextFree: 5600 });
+  });
+});
+
+describe("partyDropCells", () => {
+  it("starts at the drop cell and goes clockwise from the top", () => {
+    expect(partyDropCells(5)).toEqual([
+      { col: 0, row: 0 },
+      { col: 0, row: -1 },
+      { col: 1, row: 0 },
+      { col: 0, row: 1 },
+      { col: -1, row: 0 }
+    ]);
+  });
+
+  it("fills the diagonals after the sides", () => {
+    expect(partyDropCells(6).at(-1)).toEqual({ col: 1, row: -1 });
+  });
+
+  it("skips occupied cells", () => {
+    expect(partyDropCells(2, [{ col: 0, row: 0 }])).toEqual([
+      { col: 0, row: -1 },
+      { col: 1, row: 0 }
+    ]);
+  });
+
+  it("returns nothing for no tokens and stops at the radius", () => {
+    expect(partyDropCells(0)).toEqual([]);
+    expect(partyDropCells(20, [], 1)).toHaveLength(5);
   });
 });

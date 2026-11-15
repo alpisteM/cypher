@@ -630,6 +630,10 @@
           margin-left: auto;
           white-space: nowrap;
         }
+        .new-day {
+          flex: none;
+          white-space: nowrap;
+        }
       }
     }
   }
