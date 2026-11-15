@@ -31,6 +31,11 @@
       --cy-accent: #d91f1f;
       --cy-accent-text: #ff8080;
     }
+    /* An artifact lasts: bronze sets it apart from the one-use cypher in the same family. */
+    &.type-artifact {
+      --cy-accent: #9a5b1e;
+      --cy-accent-text: #e8a55a;
+    }
     &.family-equipment {
       --cy-accent: #a30772;
       --cy-accent-text: #ee6fc0;
@@ -545,18 +550,40 @@
   }
 
   /*
-   * Cypher and Artifact: the main item type. The window's own edge is its frame, so nothing is drawn
-   * under the controls; it lies over core's border and the content, which could cover it at a
-   * fractional display scale.
+   * Cypher: the window's top right corner is cut, and a red line lit at the cut fades along the top
+   * and right edges. It lies over core's border and the content, so nothing covers it.
    */
-  .application.cypher.item.family-cypher:not(.minimized)::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: 10;
-    border: 1px solid var(--cy-accent);
-    border-radius: inherit;
-    pointer-events: none;
+  .application.cypher.item.type-cypher:not(.minimized) {
+    --cy-cut: 14px;
+    clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, 0 100%);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      padding: 1.5px;
+      border-radius: inherit;
+      background: linear-gradient(to bottom left, var(--cy-accent), transparent 55%);
+      /* The diagonal of the cut, plus a ring along the edges (the full box less its content box). */
+      mask:
+        linear-gradient(to bottom left, transparent 50%, #000 0 calc(50% + 1.5px), transparent 0) top right /
+          var(--cy-cut) var(--cy-cut) no-repeat,
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: add, exclude;
+      pointer-events: none;
+    }
+  }
+  /* Artifact: the name over a double rule, and depletion in a box with a bar. */
+  .cypher.item.type-artifact {
+    .sheet-header {
+      border-bottom: 3px double var(--cy-accent);
+    }
+    .item-details :is(.item-fact[data-field="depletion"], .form-group:has([name="system.depletion"])) {
+      padding: 0.35rem 0.6rem;
+      border-left: 3px solid var(--cy-accent);
+      background: color-mix(in srgb, var(--cy-accent) 12%, transparent);
+    }
   }
   .cypher.item.family-cypher {
     /* In Play mode the name takes only its width, so the book's icons follow it on the same line. */

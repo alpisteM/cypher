@@ -28,6 +28,7 @@
  *   ability         #ae1e22   6.98    #f2a3a3  8.36
  *   skill           #00823f   4.92    #57cf8f  8.51
  *   cypher          #d91f1f   5.04    #ff8080  6.86
+ *   artifact        #9a5b1e   5.40    #e8a55a  7.90
  *   equipment       #a30772   7.42    #ee6fc0  6.08
  */
 @layer cypher.tokens, cypher.base, cypher.components;
