@@ -1154,7 +1154,7 @@
       "noAnswerer": "You need a character of your own to answer: be assigned one, or select its token.",
       "shieldBroken": "This shield is broken: it can't take wounds until it is repaired.",
       "notUsable": "Only a character's cyphers and artifacts can be used.",
-      "depletionEmpty": "No depletion set: this artifact never depletes.",
+      "depletionEmpty": "No depletion set: this artifact never depletes. Enter a range such as \"1 in 1d6\", or \"—\" if it truly never depletes.",
       "depletionUnknown": "Depletion not understood (use e.g. \"1 in 1d6\", \"1 in 1d00\", \"automatic\" or \"—\"): this artifact never depletes.",
       "artifactDepleted": "{name} is depleted.",
       "deadTableResult": "A table result links to a missing item: {name}.",

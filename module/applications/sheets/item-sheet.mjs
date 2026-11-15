@@ -368,8 +368,9 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
   }
 
   /**
-   * A warning shown above the details: a broken shield, or an artifact whose depletion is empty or
-   * unreadable (it never depletes).
+   * A warning shown above the details: a broken shield, or an artifact whose depletion is unreadable
+   * (it never depletes), or empty while the sheet is in Edit mode. A dash is the book's "never
+   * depletes" and needs no warning.
    * @returns {string|null}
    */
   #warning() {
@@ -377,9 +378,10 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     if (this.item.type === "equipment" && system.shield && system.broken)
       return game.i18n.localize("CYPHER.Warning.shieldBroken");
     if (this.item.type !== "artifact") return null;
-    const { unknown, never } = parseDepletion(this.item.system.depletion);
-    if (!never) return null;
-    return game.i18n.localize(unknown ? "CYPHER.Warning.depletionUnknown" : "CYPHER.Warning.depletionEmpty");
+    const { unknown, never } = parseDepletion(system.depletion);
+    if (unknown) return game.i18n.localize("CYPHER.Warning.depletionUnknown");
+    if (!never || this.#locked || system.depletion.trim()) return null;
+    return game.i18n.localize("CYPHER.Warning.depletionEmpty");
   }
 
   /**

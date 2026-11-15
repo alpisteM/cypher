@@ -5,10 +5,6 @@
     {{#if levelText}}
       <span class="item-level {{#if levelIsFormula}}formula{{/if}}">
         {{levelText}}
-        {{#if canRollLevel}}{{#if editable}}
-          <button type="button" class="icon roll-level fa-solid fa-dice-d6" data-action="rollArtifactLevel"
-            data-tooltip="{{localize 'CYPHER.Item.Artifact.RollLevel'}}" aria-label="{{localize 'CYPHER.Item.Artifact.RollLevel'}}"></button>
-        {{/if}}{{/if}}
       </span>
     {{/if}}
   </div>
@@ -18,6 +14,11 @@
     {{#if system.nonstandard}}
       <span class="cy-item-icon" data-tooltip="{{localize 'CYPHER.Item.Cypher.NonstandardHint'}}">{{localize "CYPHER.Item.Cypher.NonstandardIcon"}}</span>
     {{/if}}
+    {{!-- Not in the kicker: the window header lies over that strip and takes its clicks. --}}
+    {{#if canRollLevel}}{{#if editable}}
+      <button type="button" class="icon roll-level fa-solid fa-dice-d6" data-action="rollArtifactLevel"
+        data-tooltip="{{localize 'CYPHER.Item.Artifact.RollLevel'}}" aria-label="{{localize 'CYPHER.Item.Artifact.RollLevel'}}"></button>
+    {{/if}}{{/if}}
   </div>
   {{#if locked}}{{#if formText}}<p class="item-form">{{formText}}</p>{{/if}}{{/if}}
 </header>
