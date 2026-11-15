@@ -191,6 +191,23 @@
         text-transform: uppercase;
         color: var(--cy-muted);
       }
+      /* A physical item's quantity, small at the right of the name. */
+      .item-quantity {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+        margin-left: auto;
+        font-size: var(--font-size-14);
+        color: var(--cy-muted);
+        white-space: nowrap;
+        input {
+          width: 3rem;
+          height: auto;
+          padding: 0 0.2rem;
+          text-align: center;
+        }
+      }
     }
     /* In a window the kicker fills the top strip and stops short of the controls. */
     &.frameless .sheet-header {

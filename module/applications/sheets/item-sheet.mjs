@@ -129,7 +129,6 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       "form",
       "depletion",
       "depleted",
-      "quantity",
       "price",
       "weapon.enabled",
       "weapon.weight",
@@ -137,9 +136,9 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       "weapon.range",
       "weapon.families"
     ],
-    equipment: ["shield", "equipped", "quantity", "price"],
-    weapon: ["weight", "families", "damage", "range", "equipped", "inabilityCancelled", "quantity", "price"],
-    armor: ["weight", "equipped", "quantity", "price"]
+    equipment: ["shield", "equipped", "price"],
+    weapon: ["weight", "families", "damage", "range", "equipped", "inabilityCancelled", "price"],
+    armor: ["weight", "equipped", "price"]
   };
 
   /** Details the header (or the description's closing line) already shows in Play mode. */
@@ -217,7 +216,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     parts.header.template = `systems/cypher/templates/item/header/${family}.hbs`;
     parts.header.templates.push(
       "systems/cypher/templates/item/portrait.hbs",
-      "systems/cypher/templates/item/name.hbs"
+      "systems/cypher/templates/item/name.hbs",
+      "systems/cypher/templates/item/quantity.hbs"
     );
     if (family === "equipment")
       parts.details.template = "systems/cypher/templates/item/details-equipment.hbs";
@@ -279,6 +279,8 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       system: item.system,
       systemFields: item.system.schema.fields,
       typeLabel: game.i18n.localize(CONFIG.Item.typeLabels[item.type]),
+      // Physical items show their quantity in the header, not among the details.
+      quantityField: item.system.schema.fields.quantity,
       details: details.map(path => this.#detail(path)),
       facts,
       // A part must stay in the page, in its place, for when the mode changes: empty ones are only hidden.

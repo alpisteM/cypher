@@ -246,16 +246,12 @@ describe("equipmentLayout", () => {
   it("leads a weapon with damage, weight and range", () =>
     expect(equipmentLayout("weapon").blocks).toEqual(["damage", "weight", "range"]));
   it("leads armor with weight", () => expect(equipmentLayout("armor").blocks).toEqual(["weight"]));
-  it("leads gear with price and quantity", () =>
-    expect(equipmentLayout("equipment").blocks).toEqual(["price", "quantity"]));
+  it("leads gear with price", () => expect(equipmentLayout("equipment").blocks).toEqual(["price"]));
   it.each([
-    [
-      "weapon",
-      ["weight", "families", "damage", "range", "equipped", "quantity", "price", "inabilityCancelled"]
-    ],
-    ["armor", ["weight", "equipped", "quantity", "price"]],
-    ["equipment", ["shield", "equipped", "quantity", "price"]]
-  ])("loses no %s field", (type, fields) => {
+    ["weapon", ["weight", "families", "damage", "range", "equipped", "price", "inabilityCancelled"]],
+    ["armor", ["weight", "equipped", "price"]],
+    ["equipment", ["shield", "equipped", "price"]]
+  ])("loses no %s field but the quantity, which the header shows", (type, fields) => {
     const { blocks, rest } = equipmentLayout(type);
     expect([...blocks, ...rest].toSorted()).toEqual(fields.toSorted());
   });

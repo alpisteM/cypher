@@ -19,6 +19,7 @@
       <button type="button" class="icon roll-level fa-solid fa-dice-d6" data-action="rollArtifactLevel"
         data-tooltip="{{localize 'CYPHER.Item.Artifact.RollLevel'}}" aria-label="{{localize 'CYPHER.Item.Artifact.RollLevel'}}"></button>
     {{/if}}{{/if}}
+    {{> "systems/cypher/templates/item/quantity.hbs"}}
   </div>
   {{#if locked}}{{#if formText}}<p class="item-form">{{formText}}</p>{{/if}}{{/if}}
 </header>

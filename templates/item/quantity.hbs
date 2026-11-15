@@ -1,0 +1,11 @@
+{{!-- The quantity of a physical item, small at the right of the name: "× 3". --}}
+{{#if quantityField}}
+  {{#if locked}}
+    <span class="item-quantity" data-tooltip="{{localize quantityField.label}}">× {{system.quantity}}</span>
+  {{else}}
+    <label class="item-quantity" data-tooltip="{{localize quantityField.label}}">
+      ×
+      {{formInput quantityField value=item._source.system.quantity type="number"}}
+    </label>
+  {{/if}}
+{{/if}}

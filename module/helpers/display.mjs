@@ -243,6 +243,7 @@ export function factText(value, { choices, localize, yes }) {
 
 /**
  * Where an equipment family sheet shows each field: number blocks on top, the rest in a compact row.
+ * The quantity is not here: the header shows it, as on every physical item.
  * @param {string} type   "weapon", "armor" or "equipment".
  * @returns {{blocks: string[], rest: string[]}}
  */
@@ -250,10 +251,10 @@ export function equipmentLayout(type) {
   return {
     weapon: {
       blocks: ["damage", "weight", "range"],
-      rest: ["price", "quantity", "families", "equipped", "inabilityCancelled"]
+      rest: ["price", "families", "equipped", "inabilityCancelled"]
     },
-    armor: { blocks: ["weight"], rest: ["price", "quantity", "equipped"] },
-    equipment: { blocks: ["price", "quantity"], rest: ["shield", "equipped"] }
+    armor: { blocks: ["weight"], rest: ["price", "equipped"] },
+    equipment: { blocks: ["price"], rest: ["shield", "equipped"] }
   }[type];
 }
 
