@@ -743,26 +743,18 @@
       pointer-events: none;
       overflow: visible;
       line {
-        stroke: var(--cy-muted);
+        /* Dark grey: present but quiet; the hovered box's prerequisites light up. */
+        stroke: color-mix(in srgb, var(--cy-muted) 40%, var(--cy-bg));
         stroke-width: 1.5;
-        transition:
-          stroke 150ms ease,
-          opacity 150ms ease;
+        transition: stroke 150ms ease;
       }
       line.held {
         stroke: var(--cy-gold);
       }
     }
-    /* Pointer on a box: the arrows into it (its prerequisites) change colour, the others fade. */
-    &.tracing > svg.flowchart-lines line {
-      opacity: 0.2;
-      &.outgoing {
-        opacity: 0.7;
-      }
-      &.incoming {
-        stroke: var(--cy-gold-light);
-        opacity: 1;
-      }
+    /* Pointer on a box: only the arrows into it (its prerequisites) change colour. */
+    &.tracing > svg.flowchart-lines line.incoming {
+      stroke: var(--cy-gold-light);
     }
     .flowchart-box {
       position: relative;

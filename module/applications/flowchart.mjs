@@ -93,7 +93,6 @@ export function drawFlowchartLines(root) {
         Object.entries({ x1, y1, x2, y2 }).forEach(([key, value]) => line.setAttribute(key, String(value)));
         line.setAttribute("marker-end", `url(#${arrow})`);
         if (both) line.setAttribute("marker-start", `url(#${arrow})`);
-        line.dataset.from = both ? `${from} ${uuid}` : from;
         line.dataset.to = both ? `${from} ${uuid}` : uuid;
         if (box.dataset.state === "held" && source.dataset.state === "held") line.classList.add("held");
         svg.append(line);
@@ -159,7 +158,7 @@ function linePoints(from, to, origin) {
 }
 
 /**
- * While the pointer (or focus) is on a box, light the arrows into it (what opens it) and out of it.
+ * While the pointer (or focus) is on a box, light the arrows into it (what opens it).
  * @param {HTMLElement} chart
  */
 function bindTracing(chart) {
@@ -169,7 +168,6 @@ function bindTracing(chart) {
     chart.classList.toggle("tracing", !!uuid);
     for (const line of chart.querySelectorAll("svg line")) {
       line.classList.toggle("incoming", !!uuid && line.dataset.to.split(" ").includes(uuid));
-      line.classList.toggle("outgoing", !!uuid && line.dataset.from.split(" ").includes(uuid));
     }
   };
   const boxOf = event => event.target.closest?.("[data-uuid]")?.dataset.uuid ?? null;
