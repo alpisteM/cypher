@@ -57,11 +57,13 @@
         {{/if}}
       </div>
     {{/if}}
-    {{!-- A row like the advancements: the number sits where the Buy button does. --}}
-    <label class="cy-row resource-points">
-      <span class="name">{{localize "CYPHER.Actor.Character.FIELDS.resourcePoints.label"}}</span>
-      {{!-- A plain number: formInput turns a field with a max into a range slider. --}}
-      <input type="number" name="system.resourcePoints" value="{{systemSource.resourcePoints}}" min="0" max="99" step="1">
+    {{!-- A field of its own, not an advancement row: the number sits in a value block like Tier and Effort. --}}
+    <label class="resource-points">
+      <span class="resource-points-label">{{localize "CYPHER.Actor.Character.FIELDS.resourcePoints.label"}}</span>
+      <span class="cy-value cy-value--accent">
+        {{!-- A plain number: formInput turns a field with a max into a range slider. --}}
+        <input type="number" class="cy-value-number" name="system.resourcePoints" value="{{systemSource.resourcePoints}}" min="0" max="99" step="1">
+      </span>
     </label>
   </section>
 

@@ -543,28 +543,37 @@
       .advancement-list button {
         flex: 0 0 auto;
       }
-      /* Resource points: an advancement-like row; the number takes the Buy button's place. */
+      /* Resource points: a line of its own under the advancements, the number in a value block. */
       .resource-points {
-        justify-content: space-between;
-        min-height: 2rem;
-        margin-bottom: var(--cy-gap);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.75rem 0 var(--cy-gap);
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--cy-line);
         cursor: text;
-        input {
+        .cy-value {
           flex: none;
-          width: 2.6rem;
+          min-width: 3.2rem;
+          margin-left: auto;
+        }
+        input {
+          width: 2.4rem;
           height: 1.6rem;
           padding: 0;
-          border-color: transparent;
+          border: none;
           background: none;
-          color: var(--cy-red);
-          font-size: var(--font-size-18);
-          font-weight: 700;
+          color: var(--color-text-primary);
           text-align: center;
-          &:hover,
-          &:focus {
-            border-color: var(--cy-line);
-          }
         }
+      }
+      .resource-points-label {
+        font-size: var(--font-size-15);
+        font-stretch: condensed;
+        font-variant: small-caps;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: var(--cy-muted);
       }
       .pending {
         display: flex;
