@@ -555,6 +555,8 @@
         .cy-value {
           flex: none;
           min-width: 3.2rem;
+          /* Opaque: the page texture must not show through. */
+          background: var(--cy-panel);
         }
         input {
           width: 2.4rem;
