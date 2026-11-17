@@ -5,21 +5,52 @@ import { automation } from "../settings.mjs";
  * Combat for Cypher. A PC whose initiative equals an NPC's acts first.
  */
 export default class CypherCombat extends Combat {
+  /** Each character's initiative formula during a roll without the dialog, by combatant id. */
+  #formulas = new Map();
+
+  /**
+   * The formula a roll without the dialog prepared for this combatant, if any.
+   * @param {string} id
+   * @returns {string|undefined}
+   */
+  preparedInitiativeFormula(id) {
+    return this.#formulas.get(id);
+  }
+
   /**
    * A character rolling their own initiative can ease it with skill, assets and Speed Effort.
+   * Several at once (Roll All) take each character's fixed rows (armor, wounds, effects) without the dialog.
    * @override
    */
   async rollInitiative(ids, options = {}) {
     ids = typeof ids === "string" ? [ids] : ids;
     const actor = ids.length === 1 ? this.combatants.get(ids[0])?.actor : null;
     if (options.formula || actor?.type !== "character" || !actor.isOwner) {
-      const result = await super.rollInitiative(ids, options);
-      await this.#noteUncountedWounds(ids);
-      return result;
+      if (!options.formula) await this.#prepareFormulas(ids);
+      try {
+        const result = await super.rollInitiative(ids, options);
+        await this.#noteUncountedWounds(ids);
+        return result;
+      } finally {
+        this.#formulas.clear();
+      }
     }
     const formula = await actor.prepareInitiative();
     if (formula === null) return this;
     return super.rollInitiative(ids, { ...options, formula });
+  }
+
+  /**
+   * Prepare the initiative formula of every character combatant this user owns, without the dialog.
+   * @param {string[]} ids
+   */
+  async #prepareFormulas(ids) {
+    for (const id of ids) {
+      const actor = this.combatants.get(id)?.actor;
+      if (actor?.type !== "character" || !actor.isOwner) continue;
+      const formula = await actor.prepareInitiative({ dialog: false });
+      if (formula) this.#formulas.set(id, formula);
+    }
   }
 
   /**
