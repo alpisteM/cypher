@@ -32,10 +32,9 @@
       class="profile"
       src="{{actor.img}}"
       alt="{{actor.name}}"
-      data-action="editImage"
+      {{#if locked}}data-action="showPortrait"{{else}}data-action="editImage" data-edit="img"{{/if}}
       tabindex="0"
       role="button"
-      data-edit="img"
     />
     <div class="npc-vitals">
       <div class="npc-status">

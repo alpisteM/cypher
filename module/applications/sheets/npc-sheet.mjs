@@ -24,7 +24,8 @@ export default class NPCSheet extends CypherActorSheet {
       addModification: NPCSheet.#onAddModification,
       removeModification: NPCSheet.#onRemoveModification,
       resetHealth: NPCSheet.#onResetHealth,
-      attack: NPCSheet.#onAttack
+      attack: NPCSheet.#onAttack,
+      showPortrait: NPCSheet.#onShowPortrait
     }
   };
 
@@ -300,5 +301,17 @@ export default class NPCSheet extends CypherActorSheet {
    */
   static async #onAttack(_event, target) {
     await this.actor.attack(target.closest("[data-attack-id]").dataset.attackId);
+  }
+
+  /**
+   * Open the portrait in Foundry's image popout (Play mode and limited view); the GM can show it to
+   * the players from its header. Edit mode keeps the file picker.
+   * @this {NPCSheet}
+   */
+  static async #onShowPortrait() {
+    const { img, name, uuid } = this.actor;
+    await new foundry.applications.apps.ImagePopout({ src: img, uuid, window: { title: name } }).render({
+      force: true
+    });
   }
 }
