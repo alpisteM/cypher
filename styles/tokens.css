@@ -34,7 +34,9 @@
 @layer cypher.tokens, cypher.base, cypher.components;
 
 @layer cypher.tokens {
-  .cypher {
+  /* A chat message holding a system card is dark too (chat.css), so it gets the tokens. */
+  .cypher,
+  .chat-message:has(> .message-content > .cypher) {
     /* Surfaces and lines. */
     --cy-bg: #141118;
     --cy-column: #17131b;
@@ -42,11 +44,14 @@
     --cy-panel: #221c25;
     --cy-panel-deep: #17131a;
     --cy-button: #2b2330;
+    --cy-button-hover: #3a2f40;
     --cy-ember: #ff8a5c;
     --cy-ember-dark: #5c0f16;
     --cy-success: #6fdc8f;
     --cy-failure: #ff8a80;
     --cy-line: #33293a;
+    /* Dashed rules and button borders on --cy-panel (decorative, 1.9:1). */
+    --cy-line-strong: #4a3c4f;
     --cy-row: #19151c;
     --cy-row-alt: #1e1a21;
     /* A fine weave for page backgrounds only: background: var(--cy-texture), var(--cy-bg). Rows, buttons
@@ -95,6 +100,7 @@
 
     /* Type and shape. */
     --cy-font: Bahnschrift, Signika, sans-serif;
+    --cy-font-mono: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
     --cy-gap: 0.5rem;
     --cy-radius: 6px;
     --cy-cut: 8px;

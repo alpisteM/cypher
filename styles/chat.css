@@ -1,65 +1,112 @@
 /* Chat cards: tasks, intrusions, defense results. */
 @layer cypher.components {
   /*
-   * Shared frame for every system chat card. The card sits directly on Foundry's parchment, like a
-   * core roll: no background or border of its own, and the dark theme tokens are swapped for inks.
-   *
-   * Contrast (WCAG 2.x ratio) on a dark / light parchment tone, #d4cbb8 / #e8e0cf:
-   *   text      #2a2622  9.32 / 11.43    might, brand  #8f1d16  5.53 / 6.79
-   *   muted     #4f483f  5.59 /  6.86    speed         #175a30  5.13 / 6.29
-   *   gold      #6b4f12  4.74 /  5.81    intellect     #15507e  5.25 / 6.45
-   *   failure   #9c1f1f  4.96 /  6.08    success = speed
+   * Shared frame for every system chat card (spec 2026-11-20-dark-chat-cards): its own dark surface
+   * from the theme tokens, no outline, the same under Foundry's light and dark UI. Header, body, then
+   * the buttons as a darker band that reaches the card's edges.
    *
    * Contract: root has .cypher plus .cypher-card or .cypher-task; optional
-   * .card-might|speed|intellect picks --card-color (brand red otherwise); the header is
-   * .cypher-card-title or .cypher-card-head; buttons sit in .cypher-card-buttons as .cy-button.
+   * .card-might|speed|intellect picks --card-color (fills, borders) and --card-color-light (text),
+   * brand red otherwise; the header is .cypher-card-title or .cypher-card-head; buttons sit in
+   * .cypher-card-buttons as .cy-button.
    */
   .cypher:is(.cypher-card, .cypher-task) {
-    --cy-text: #2a2622;
-    --cy-muted: #4f483f;
-    --cy-line: rgb(0 0 0 / 25%);
-    --cy-gold: #6b4f12;
-    --card-color: #8f1d16;
-    --card-success: #175a30;
-    --card-failure: #9c1f1f;
+    --card-pad-block: 0.55rem;
+    --card-pad-inline: 0.7rem;
+    --card-color: var(--cy-red);
+    --card-color-light: var(--cy-might-light);
+    --card-success: var(--cy-success);
+    --card-failure: var(--cy-failure);
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.4rem;
+    padding: var(--card-pad-block) var(--card-pad-inline);
+    border-radius: var(--cy-radius);
+    background: var(--cy-panel);
     color: var(--cy-text);
+    font-family: var(--cy-font);
+    overflow: hidden;
     p,
     blockquote {
       margin: 0;
     }
     blockquote {
       padding-left: 0.5rem;
-      border-left: 2px solid var(--cy-line);
+      border-left: 2px solid var(--cy-line-strong);
       color: var(--cy-muted);
     }
     .hint {
       font-size: var(--font-size-12);
       color: var(--cy-muted);
     }
+    /* Inside its message the card is the message's body: the message carries the surface. */
+    .chat-message > .message-content > & {
+      padding-top: 0.3rem;
+      border-radius: 0;
+      background: none;
+    }
+    &.card-might {
+      --card-color: var(--cy-might);
+      --card-color-light: var(--cy-might-light);
+    }
     &.card-speed {
-      --card-color: #175a30;
+      --card-color: var(--cy-speed);
+      --card-color-light: var(--cy-speed-light);
     }
     &.card-intellect {
-      --card-color: #15507e;
+      --card-color: var(--cy-intellect);
+      --card-color-light: var(--cy-intellect-light);
     }
   }
 
-  /* Header: a rule in the card colour beside the title. */
-  .cypher .cypher-card-head,
-  .cypher.cypher-card .cypher-card-title,
-  .cypher.cypher-card .cypher-progress-changes {
-    padding-left: 0.5rem;
-    border-left: 3px solid var(--card-color);
+  /*
+   * The chat message around a system card takes the card's dark surface instead of core's
+   * parchment: no outline, the sender and time muted, the flavor (the task's name) as the title.
+   */
+  .chat-message:has(> .message-content > .cypher:is(.cypher-card, .cypher-task)) {
+    padding: 0;
+    border: none;
+    border-radius: var(--cy-radius);
+    background: var(--cy-panel);
+    color: var(--cy-text);
+    font-family: var(--cy-font);
+    overflow: hidden;
+    > .message-header {
+      padding: 0.5rem 0.7rem 0;
+      color: var(--cy-muted);
+      .message-sender {
+        color: var(--cy-muted);
+        font-size: var(--font-size-12);
+        font-weight: 400;
+      }
+      .message-metadata,
+      .message-metadata a {
+        color: var(--cy-muted);
+      }
+      .flavor-text {
+        margin-top: 0.15rem;
+        color: var(--cy-text);
+        font-size: var(--font-size-14, 0.875rem);
+        font-weight: 500;
+      }
+      .whisper-to {
+        color: var(--cy-muted);
+      }
+    }
+    > .message-content {
+      padding: 0;
+    }
   }
 
   .cypher .cypher-card-title,
   .cypher .cypher-task-label {
-    font-weight: 700;
+    font-weight: 500;
     font-size: var(--font-size-14, 0.875rem);
+    line-height: 1.3;
     color: var(--cy-text);
+    i {
+      color: var(--cy-gold-light);
+    }
   }
 
   .cypher-task {
@@ -67,12 +114,12 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.1rem var(--cy-gap);
+      margin-top: 0.1rem;
       font-size: var(--font-size-12);
       color: var(--cy-muted);
     }
     .cypher-task-stat {
-      font-weight: 700;
-      color: var(--card-color);
+      color: var(--card-color-light);
     }
     .cypher-task-choices {
       font-size: var(--font-size-12);
@@ -96,10 +143,11 @@
     .cypher-task-outcome {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      font-size: var(--font-size-16);
-      font-weight: 700;
+      gap: 0.35rem;
+      font-size: var(--font-size-14, 0.875rem);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       &.success {
         color: var(--card-success);
       }
@@ -107,35 +155,36 @@
         color: var(--card-failure);
       }
     }
-    .cypher-task-special,
-    .cypher-task-damage {
+    .cypher-task-special {
       text-align: center;
       font-size: var(--font-size-12);
-      color: var(--cy-gold);
-    }
-    .cypher-task-damage {
-      font-size: var(--font-size-13, 0.8125rem);
-      color: var(--cy-text);
+      color: var(--cy-gold-light);
+      &.hint {
+        color: var(--cy-muted);
+      }
+      &.intrusion {
+        font-weight: 500;
+        color: var(--cy-wound-major-text);
+      }
     }
   }
 
   /*
-   * Result row: the d20 total, the formula and the verdict on one line, the dice breakdown below.
-   * The dice block is display: contents so its parts sit in the row's grid; core's expandRoll action
-   * still toggles .expanded on it.
+   * Result block: the d20 total on the left in a monospaced face, the verdict and a line with the
+   * damage and the effect on the right, between dashed rules; the dice breakdown below. The formula
+   * (always 1d20) is hidden. The dice block is display: contents so its parts sit in the block's
+   * grid; core's expandRoll action still toggles .expanded on it.
    */
   .cypher-task .cypher-task-result {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-      "total formula verdict"
-      "tip tip tip";
+      "total verdict"
+      "tip tip";
     align-items: center;
-    column-gap: 0.4rem;
-    padding: 0.15rem 0.5rem;
-    border: 1px solid var(--cy-line);
-    border-radius: 3px;
-    background: rgb(0 0 0 / 5%);
+    column-gap: 0.7rem;
+    padding: 0.45rem 0.1rem;
+    border-block: 1px dashed var(--cy-line-strong);
   }
   .cypher-task .dice-result {
     display: contents;
@@ -144,55 +193,59 @@
     }
     .dice-total {
       grid-area: total;
+      min-width: 2ch;
       margin: 0;
-      padding: 0;
+      padding: 0 0 0 0.15rem;
       border: none;
       background: none;
       box-shadow: none;
-      font-size: var(--font-size-20, 1.25rem);
-      line-height: 1.3;
+      color: var(--cy-text);
+      font-family: var(--cy-font-mono);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1;
+      text-align: left;
     }
     .dice-formula {
-      grid-area: formula;
-      margin: 0;
-      padding: 0;
-      border: none;
-      background: none;
-      font-size: var(--font-size-11, 0.6875rem);
-      color: var(--cy-muted);
+      display: none;
     }
     .dice-tooltip {
       grid-area: tip;
     }
     &.expanded .dice-tooltip {
       grid-template-rows: 1fr;
+      margin-top: 0.4rem;
     }
   }
   .cypher-task .cypher-task-verdict {
     grid-area: verdict;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-    .cypher-task-outcome {
-      font-size: var(--font-size-14, 0.875rem);
-    }
+    align-items: flex-start;
+    gap: 0.1rem;
+    min-width: 0;
     .cypher-task-damage {
+      display: flex;
+      flex-wrap: wrap;
       font-size: var(--font-size-12);
+      color: var(--cy-muted);
+      > span + span::before {
+        content: "·";
+        padding: 0 0.3rem;
+        color: var(--cy-muted);
+      }
+    }
+    .cypher-task-effect {
+      color: var(--cy-gold-light);
     }
   }
-  /* A routine task has no die: the verdict fills the row. */
+  /* A routine task has no die: the verdict fills the block, centred. */
   .cypher-task .cypher-task-result:not(:has(.dice-result)) {
-    grid-template-areas: "verdict verdict verdict";
+    grid-template-areas: "verdict verdict";
     .cypher-task-verdict {
       align-items: center;
       text-align: center;
     }
-  }
-
-  .cypher-task .cypher-task-special.intrusion {
-    font-weight: bold;
-    color: var(--card-failure);
   }
 
   /* Horror Mode banner at the top of the sidebar chat log (module/horror-mode.mjs): core sidebar colours. */
@@ -233,13 +286,25 @@
   }
 
   /*
-   * Buttons: core's look on parchment. Text buttons share the row, two where they fit; secondary
-   * actions are square icon buttons (.cy-icon-button, with a tooltip and an aria-label) at the end.
+   * Buttons: a darker band that reaches the card's sides (and its bottom when it closes the card).
+   * Text buttons share the row, two where they fit; secondary actions are square icon buttons
+   * (.cy-icon-button, with a tooltip and an aria-label) at the end. An empty group takes no space.
    */
+  .cypher:is(.cypher-card, .cypher-task) > .cypher-card-buttons {
+    margin-inline: calc(-1 * var(--card-pad-inline));
+    padding: 0.45rem var(--card-pad-inline);
+    background: var(--cy-panel-deep);
+    &:last-child {
+      margin-bottom: calc(-1 * var(--card-pad-block));
+    }
+    &:not(:has(button, p)) {
+      display: none;
+    }
+  }
   .cypher .cypher-card-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.3rem;
     > * {
       flex: 1 1 100%;
     }
@@ -278,17 +343,29 @@
     }
   }
 
+  /* The main action of a task or cost card: its first text button, edged in the pool colour. */
+  .cypher.cypher-task > .cypher-card-buttons > .cy-button:not(.cy-icon-button):first-of-type {
+    border-color: var(--card-color);
+  }
+
   .cypher:is(.cypher-card, .cypher-task) .cy-button {
-    padding: 0 0.5rem;
-    border: 1px solid var(--cy-muted);
-    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0 0.55rem;
+    border: 1px solid var(--cy-line-strong);
+    border-radius: 4px;
     color: var(--cy-text);
-    background: rgb(0 0 0 / 8%);
+    background: var(--cy-button);
+    font-family: var(--cy-font);
+    box-shadow: none;
     clip-path: none;
     &:hover:not(:disabled),
     &:focus-visible {
       color: var(--cy-text);
-      background: rgb(0 0 0 / 18%);
+      background: var(--cy-button-hover);
+      border-color: var(--cy-muted);
     }
     &:focus-visible {
       outline: 2px solid var(--cy-text);

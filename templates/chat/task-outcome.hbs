@@ -18,13 +18,6 @@
 {{#if task.intruded}}<div class="cypher-task-special intrusion">{{localize
       "CYPHER.Intrusion.OnTask"
     }}</div>{{/if}}
-{{#if outcome.effect}}
-  <div class="cypher-task-special">
-    {{#if (eq outcome.effect "major")}}{{localize "CYPHER.Task.MajorEffect"}}{{else}}{{localize
-        "CYPHER.Task.MinorEffect"
-      }}{{/if}}
-  </div>
-{{/if}}
 {{#if task.refunded}}<div class="cypher-task-special">{{localize
       "CYPHER.Task.Refunded"
       cost=task.cost

@@ -6,7 +6,7 @@
     </div>
   {{else}}
     <div class="cypher-task-outcome {{outcomeClass}}"{{#if concealed}} data-gm-only{{/if}}>
-      <i class="fa-solid {{#if outcome.success}}fa-check{{else}}fa-xmark{{/if}}" inert></i>
+      <i class="fa-solid {{#if outcome.success}}fa-caret-up{{else}}fa-caret-down{{/if}}" inert></i>
       {{#if task.routine}}{{localize "CYPHER.Task.Routine"}}{{else if outcome.success}}{{localize
           "CYPHER.Task.Success"
         }}{{else}}{{localize "CYPHER.Task.Failure"}}{{/if}}
@@ -18,5 +18,12 @@
       {{localize "CYPHER.RollRequest.Awaiting"}}
     </div>
   {{/if}}
-  {{#if (ne damage null)}}<div class="cypher-task-damage">{{localize "CYPHER.Task.Damage" damage=damage}}</div>{{/if}}
+  {{#if (or (ne damage null) outcome.effect)}}
+    <div class="cypher-task-damage">
+      {{#if (ne damage null)}}<span>{{localize "CYPHER.Task.Damage" damage=damage}}</span>{{/if}}
+      {{#if outcome.effect}}<span class="cypher-task-effect">{{#if (eq outcome.effect "major")}}{{localize
+              "CYPHER.Task.MajorEffect"
+            }}{{else}}{{localize "CYPHER.Task.MinorEffect"}}{{/if}}</span>{{/if}}
+    </div>
+  {{/if}}
 </div>
