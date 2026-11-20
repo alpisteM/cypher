@@ -316,10 +316,13 @@
       font-size: var(--font-size-12);
       line-height: 1.5;
       width: auto;
+      /* A label never breaks inside a word: a button that does not fit moves to the next line. */
+      white-space: nowrap;
     }
-    /* Beside icon buttons, text buttons shrink so the whole set fits on one line. */
+    /* Beside icon buttons, text buttons start from their label's width so the set fits on one line. */
     &:has(.cy-icon-button) button {
-      flex-basis: 4rem;
+      flex-basis: auto;
+      padding-inline: 0.45rem;
     }
     button.cy-icon-button {
       flex: 0 0 auto;
