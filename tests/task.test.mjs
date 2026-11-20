@@ -14,6 +14,7 @@ import {
   pickedDifficulty,
   resolveTask,
   rollOutcome,
+  verdictNeeded,
   specialRoll,
   swapSkillAssets,
   targetNumber,
@@ -377,5 +378,21 @@ describe("limits (really impossible tasks and Superheroics)", () => {
     expect(validateEffort({ ease: 2, push: 2 }, 2)).toMatchObject({ valid: true, paid: 0, free: 2 });
     expect(validateEffort({ ease: 3, push: 2 }, 2)).toMatchObject({ valid: false, reason: "pushLimit" });
     expect(validateEffort({ ease: 3, free: 1, push: 2 }, 3)).toMatchObject({ valid: true, paid: 0, free: 3 });
+  });
+});
+
+describe("verdictNeeded", () => {
+  it("is false for a plain roll with nothing that depends on the verdict", () => {
+    expect(verdictNeeded({ stat: "might", damage: null, targets: [] })).toBe(false);
+    expect(verdictNeeded({})).toBe(false);
+  });
+
+  it("is true when damage, a defense, a treatment, targets or a roll request depend on it", () => {
+    expect(verdictNeeded({ damage: 0 })).toBe(true);
+    expect(verdictNeeded({ damage: 4 })).toBe(true);
+    expect(verdictNeeded({ defensePending: { defense: "speed" } })).toBe(true);
+    expect(verdictNeeded({ treatPending: { severity: "minor" } })).toBe(true);
+    expect(verdictNeeded({ targets: ["Actor.x"] })).toBe(true);
+    expect(verdictNeeded({ request: { id: "r1" } })).toBe(true);
   });
 });

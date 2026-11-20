@@ -3,7 +3,7 @@ import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
 import { applyButtonsShown, damageRaised, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
-import { graduatedDifficulty, hitDamage, rollOutcome } from "../rules/task.mjs";
+import { graduatedDifficulty, hitDamage, rollOutcome, verdictNeeded } from "../rules/task.mjs";
 
 /**
  * @typedef {object} TaskData
@@ -82,14 +82,16 @@ export default class TaskRoll extends Roll {
   static cardContext(task, outcome, die) {
     const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
     const unannounced = task.target === null;
-    const awaitingVerdict = outcome.success === null;
+    // A plain roll (nothing on the card depends on the verdict) shows its number without waiting.
+    const optionalVerdict = outcome.success === null && !verdictNeeded(task);
+    const awaitingVerdict = outcome.success === null && !optionalVerdict;
     const spent = spentLine(task, outcome);
     const heal = healChoice(task, outcome.success);
     const raised = damageRaised({ task, damage });
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     // The scale may reach 15 (really impossible tasks): the stored difficulty tells which one was in use.
     const graduated =
-      task.graduated && !task.routine && !awaitingVerdict
+      task.graduated && !task.routine && outcome.success !== null
         ? graduatedDifficulty(
             { die, difficulty: task.difficulty, base: task.base },
             {
@@ -106,8 +108,9 @@ export default class TaskRoll extends Roll {
       outcome,
       unannounced,
       awaitingVerdict,
-      canChangeVerdict: unannounced && !awaitingVerdict,
-      outcomeClass: awaitingVerdict ? "" : outcome.success ? "success" : "failure",
+      optionalVerdict,
+      canChangeVerdict: unannounced && outcome.success !== null,
+      outcomeClass: outcome.success === null ? "" : outcome.success ? "success" : "failure",
       stat: CONFIG.CYPHER.stats[task.stat],
       // A skill rolled from its row is already the card's title.
       skillName: task.skill === task.label ? null : task.skill,

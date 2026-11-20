@@ -61,9 +61,10 @@
 
   /*
    * The chat message around a system card takes the card's dark surface instead of core's
-   * parchment: no outline, the sender and time muted, the flavor (the task's name) as the title.
+   * parchment: a soft outline, the sender and time muted, the flavor (the task's name) as the title.
+   * Core dice rolls (a plain formula, initiative) wear the same frame.
    */
-  .chat-message:has(> .message-content > .cypher:is(.cypher-card, .cypher-task)) {
+  .chat-message:has(> .message-content > :is(.cypher:is(.cypher-card, .cypher-task), .dice-roll)) {
     padding: 0;
     /* A soft outline keeps one card apart from the next in the log. */
     border: 1px solid var(--cy-line-strong);
@@ -96,6 +97,60 @@
     }
     > .message-content {
       padding: 0;
+    }
+  }
+
+  /*
+   * A core dice roll in that frame: the total on the left in the task card's monospaced face, the
+   * formula muted beside it, between the same dashed rules; clicking still expands the dice.
+   */
+  .chat-message > .message-content > .dice-roll:not(.cypher) {
+    padding: 0.3rem 0.7rem 0.55rem;
+    color: var(--cy-text);
+    .dice-result {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "total formula"
+        "tip tip";
+      align-items: center;
+      column-gap: 0.7rem;
+      padding: 0.45rem 0.1rem;
+      border-block: 1px dashed var(--cy-line-strong);
+      cursor: pointer;
+    }
+    .dice-formula,
+    .dice-total {
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      text-align: left;
+    }
+    .dice-total {
+      grid-area: total;
+      min-width: 2ch;
+      padding-left: 0.15rem;
+      color: var(--cy-text);
+      font-family: var(--cy-font-mono);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+    .dice-formula {
+      grid-area: formula;
+      color: var(--cy-muted);
+      font-family: var(--cy-font-mono);
+      font-size: var(--font-size-13, 0.8125rem);
+    }
+    .dice-tooltip {
+      grid-area: tip;
+    }
+    .dice-result.expanded .dice-tooltip,
+    &.expanded .dice-tooltip {
+      margin-top: 0.4rem;
     }
   }
 

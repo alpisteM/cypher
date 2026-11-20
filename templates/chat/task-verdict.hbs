@@ -4,6 +4,8 @@
       <i class="fa-solid fa-hourglass-half" inert></i>
       {{localize "CYPHER.RollRequest.Awaiting"}}
     </div>
+  {{else if optionalVerdict}}
+    {{! A plain roll: the number speaks for itself; the GM may still rule from the buttons. }}
   {{else}}
     <div class="cypher-task-outcome {{outcomeClass}}"{{#if concealed}} data-gm-only{{/if}}>
       <i class="fa-solid {{#if outcome.success}}fa-caret-up{{else}}fa-caret-down{{/if}}" inert></i>

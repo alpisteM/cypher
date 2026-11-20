@@ -217,6 +217,23 @@ export function horrorIntrusion(die, range = 0) {
 }
 
 /**
+ * Whether the card of a task with no announced difficulty has to wait for the GM's verdict: only when
+ * something on the card depends on it (damage, a defense, a treatment, targets, or a GM's roll
+ * request). A plain roll just shows its number; the GM can still rule on it from the card.
+ * @param {object} task  The stored task data.
+ * @returns {boolean}
+ */
+export function verdictNeeded(task) {
+  return (
+    (task.damage ?? null) !== null ||
+    !!task.defensePending ||
+    !!task.treatPending ||
+    (task.targets?.length ?? 0) > 0 ||
+    !!task.request
+  );
+}
+
+/**
  * Outcome of a d20 roll against a target number. A routine task always succeeds;
  * a target above 20 is impossible even on a 20. With no announced difficulty there is no target: the
  * GM's verdict decides, and until then success is null. Special results depend only on the die.

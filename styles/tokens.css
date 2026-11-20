@@ -34,9 +34,9 @@
 @layer cypher.tokens, cypher.base, cypher.components;
 
 @layer cypher.tokens {
-  /* A chat message holding a system card is dark too (chat.css), so it gets the tokens. */
+  /* A chat message holding a system card or a core dice roll is dark too (chat.css): it gets the tokens. */
   .cypher,
-  .chat-message:has(> .message-content > .cypher) {
+  .chat-message:has(> .message-content > :is(.cypher, .dice-roll)) {
     /* Surfaces and lines. */
     --cy-bg: #141118;
     --cy-column: #17131b;

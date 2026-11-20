@@ -38,6 +38,22 @@
       {{localize "CYPHER.Task.Failure"}}
     </button>
   {{/if}}
+  {{#if optionalVerdict}}
+    <button
+      type="button"
+      class="cy-button cy-icon-button"
+      data-card-action="taskVerdict" data-verdict="success" data-visible="gm"
+      data-tooltip="CYPHER.Task.Success"
+      aria-label="{{localize 'CYPHER.Task.Success'}}"
+    ><i class="fa-solid fa-check" inert></i></button>
+    <button
+      type="button"
+      class="cy-button cy-icon-button"
+      data-card-action="taskVerdict" data-verdict="failure" data-visible="gm"
+      data-tooltip="CYPHER.Task.Failure"
+      aria-label="{{localize 'CYPHER.Task.Failure'}}"
+    ><i class="fa-solid fa-xmark" inert></i></button>
+  {{/if}}
   {{#if canChangeVerdict}}
     <button
       type="button"
