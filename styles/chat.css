@@ -65,7 +65,8 @@
    */
   .chat-message:has(> .message-content > .cypher:is(.cypher-card, .cypher-task)) {
     padding: 0;
-    border: none;
+    /* A soft outline keeps one card apart from the next in the log. */
+    border: 1px solid var(--cy-line-strong);
     border-radius: var(--cy-radius);
     background: var(--cy-panel);
     color: var(--cy-text);
@@ -419,18 +420,27 @@
         justify-content: space-between;
         flex-wrap: wrap;
         gap: var(--cy-gap);
-        padding: 0.15rem 0;
+        padding: 0.4rem 0 0.2rem;
         border-top: 1px solid var(--cy-line);
+        /* The text and the GM's reset button share the first line; the apply buttons wrap below. */
         span {
-          flex: 1 1 0;
+          flex: 1 1 calc(100% - 3rem);
+          min-width: 0;
+          font-size: var(--font-size-13, 0.8125rem);
+        }
+        > .cy-button {
+          order: 2;
+          flex: 1 1 8rem;
+          width: auto;
         }
       }
-      /* Take the attack has its own line under the text and the reset button. */
+      /* Take the attack has its own line under the text and the apply buttons. */
       button[data-card-action="takeAttack"] {
-        order: 1;
+        order: 3;
         flex: 1 1 100%;
       }
-      button.icon {
+      li > button.icon {
+        order: 1;
         flex: none;
         width: auto;
         min-height: 1.5rem;
