@@ -314,6 +314,8 @@ export default class CypherActor extends Actor {
     const task = {
       stat: config.stat,
       label: config.label,
+      // A defense's label already names its Pool (Block, Dodge, Intellect Defense): the card colours it.
+      isDefense: !!options.isDefense,
       skill: skill?.name ?? null,
       ...resolved,
       effort: { ...config.effort, free: effort.free },

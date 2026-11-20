@@ -100,6 +100,17 @@
     }
   }
 
+  /* A defense's title (Block, Dodge, Intellect Defense) names its Pool: it takes the Pool's colour. */
+  .chat-message:has(> .message-content > .cypher-defense.card-might) > .message-header .flavor-text {
+    color: var(--cy-might-light);
+  }
+  .chat-message:has(> .message-content > .cypher-defense.card-speed) > .message-header .flavor-text {
+    color: var(--cy-speed-light);
+  }
+  .chat-message:has(> .message-content > .cypher-defense.card-intellect) > .message-header .flavor-text {
+    color: var(--cy-intellect-light);
+  }
+
   /*
    * A core dice roll in that frame: the total on the left in the task card's monospaced face, the
    * formula muted beside it, between the same dashed rules; clicking still expands the dice.

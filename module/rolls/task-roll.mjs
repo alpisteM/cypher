@@ -9,6 +9,7 @@ import { graduatedDifficulty, hitDamage, rollOutcome, verdictNeeded } from "../r
  * @typedef {object} TaskData
  * @property {string} stat              Pool the task uses.
  * @property {string} [label]           What is being attempted.
+ * @property {boolean} [isDefense]       A defense roll: its label names the Pool, so the card shows no Pool line.
  * @property {number|null} base         Difficulty before easing and hindering; null if not announced.
  * @property {number} steps             Net steps eased (negative when hindered).
  * @property {number|null} difficulty   Final difficulty; null if not announced.

@@ -1,4 +1,4 @@
-<div class="cypher cypher-task{{#if task.stat}} card-{{task.stat}}{{/if}}">
+<div class="cypher cypher-task{{#if task.stat}} card-{{task.stat}}{{/if}}{{#if task.isDefense}} cypher-defense{{/if}}">
   <header class="cypher-card-head">
     {{#if flavor}}<div class="cypher-task-label">{{flavor}}</div>{{/if}}
     {{> "systems/cypher/templates/chat/task-summary.hbs"}}
