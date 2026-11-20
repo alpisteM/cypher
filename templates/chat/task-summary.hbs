@@ -1,14 +1,13 @@
-{{#if statTitle}}<div class="cypher-task-label">{{statTitle}}</div>{{/if}}
+{{#if statTitle}}<div class="cypher-task-label cypher-task-stat">{{statTitle}}</div>{{/if}}
 <div class="cypher-task-summary">
   {{#unless statTitle}}<span class="cypher-task-stat">{{localize stat}}{{#if skillName}} · {{skillName}}{{/if}}</span>{{/unless}}
-  {{#if unannounced}}
-    {{#if stepsLine}}<span>{{stepsLine}}</span>{{/if}}
-  {{else}}
+  {{! A routine task says "Automatic success" below: difficulty 0 and target 0 add nothing. }}
+  {{#unless (or unannounced task.routine)}}
     <span{{#if concealed}} data-gm-only{{/if}}>{{localize
         "CYPHER.Task.DifficultyShort"
         difficulty=task.difficulty
         target=task.target
       }}</span>
-  {{/if}}
-  {{#if (and concealed stepsLine)}}<span data-player-only>{{stepsLine}}</span>{{/if}}
+  {{/unless}}
+  {{#if stepsLine}}<span>{{stepsLine}}</span>{{/if}}
 </div>

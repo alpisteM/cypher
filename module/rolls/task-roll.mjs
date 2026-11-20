@@ -124,11 +124,16 @@ export default class TaskRoll extends Roll {
         : game.i18n.format("CYPHER.Task.StatRoll", {
             stat: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
           }),
-      // Shown only when the difficulty is not announced (an announced one already shows its steps); 0 says nothing.
+      // The net steps on the card ("3 steps eased"); Details lists where each came from. 0 says nothing.
       stepsLine: task.steps
-        ? game.i18n.format(task.steps > 0 ? "CYPHER.Task.StepsEasedLine" : "CYPHER.Task.StepsHinderedLine", {
-            steps: Math.abs(task.steps)
-          })
+        ? Math.abs(task.steps) === 1
+          ? game.i18n.localize(task.steps > 0 ? "CYPHER.Task.StepsEasedOne" : "CYPHER.Task.StepsHinderedOne")
+          : game.i18n.format(
+              task.steps > 0 ? "CYPHER.Task.StepsEasedLine" : "CYPHER.Task.StepsHinderedLine",
+              {
+                steps: Math.abs(task.steps)
+              }
+            )
         : null,
       // A skill rolled from its row is already the card's title.
       skillName: task.skill === task.label ? null : task.skill,
