@@ -1123,10 +1123,11 @@ export default class CypherActor extends Actor {
       "system.pools.might.value": result.might,
       ...this.#woundUpdate(result.wounds)
     });
-    await this.#chat("CYPHER.Notify.Rallied", {
-      wound: game.i18n.localize(CONFIG.CYPHER.wounds[severity].label),
-      cost: result.cost
-    });
+    await this.#chat(
+      "CYPHER.Notify.Rallied",
+      { wound: game.i18n.localize(CONFIG.CYPHER.wounds[severity].label), cost: result.cost },
+      "fa-hand-fist"
+    );
     return true;
   }
 
@@ -1394,10 +1395,14 @@ export default class CypherActor extends Actor {
     if (this.system.recoveries[key]) return this.#warn("CYPHER.Warning.recoveryUsed");
     if (stat && !(await this.rollDefense("stat", { stat }))) return null;
     await this.update({ [`system.recoveries.${key}`]: true });
-    await this.#chat("CYPHER.Sheet.NonRestRecoveryCard", {
-      name: foundry.utils.escapeHTML(this.name),
-      recovery: game.i18n.localize(CONFIG.CYPHER.recoveries[key])
-    });
+    await this.#chat(
+      "CYPHER.Sheet.NonRestRecoveryCard",
+      {
+        name: foundry.utils.escapeHTML(this.name),
+        recovery: game.i18n.localize(CONFIG.CYPHER.recoveries[key])
+      },
+      "fa-hourglass-half"
+    );
     return key;
   }
 
@@ -1625,10 +1630,12 @@ export default class CypherActor extends Actor {
    * @param {object} data
    * @returns {Promise<ChatMessage>}
    */
-  #chat(key, data) {
+  #chat(key, data, icon = "fa-circle-info") {
+    // A one-line system card, in the same dark frame as the others (styles/chat.css).
+    const text = game.i18n.format(key, data);
     return ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
-      content: `<p>${game.i18n.format(key, data)}</p>`
+      content: `<div class="cypher cypher-card"><div class="cypher-card-title"><i class="fa-solid ${icon}" inert></i> ${text}</div></div>`
     });
   }
 }

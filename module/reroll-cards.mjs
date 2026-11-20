@@ -96,12 +96,13 @@ export function renderRecoveryCard(card) {
     restored,
     removed: removed && game.i18n.format("CYPHER.RecoveryCard.Removed", { wounds: removed }),
     applyPending: !!card.applyPending,
-    applyText:
-      card.applyPending &&
-      game.i18n.format(preview ? "CYPHER.Card.Apply.RecoveryWounds" : "CYPHER.Card.Apply.RecoveryPoints", {
-        points: card.points,
-        wounds: preview
-      }),
+    // The points waiting for the click are on its button; the wounds the rest removes, in its tooltip.
+    applyLabel:
+      card.applyPending && game.i18n.format("CYPHER.RecoveryCard.ApplyPoints", { points: card.points }),
+    applyHint:
+      card.applyPending && preview
+        ? game.i18n.format("CYPHER.RecoveryCard.WoundsHint", { wounds: preview })
+        : "",
     pending: card.pending,
     lost: card.lost,
     effectsEnded:

@@ -11,10 +11,8 @@
     <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=die name=by}}</div>
   {{/each}}
   {{#if superheroics}}<p class="cypher-recovery-superheroics">{{superheroics}}</p>{{/if}}
-  {{#if applyText}}<p>{{applyText}}</p>{{/if}}
   {{#if restored}}<p>{{restored}}</p>{{/if}}
   {{#if removed}}<p>{{removed}}</p>{{/if}}
-  {{#if pending}}<p><strong>{{localize "CYPHER.RecoveryCard.Pending" points=pending}}</strong></p>{{/if}}
   {{#if majorStays}}<p>{{localize "CYPHER.RecoveryCard.MajorStays"}}</p>{{/if}}
   {{#if lost}}<p>{{localize "CYPHER.RecoveryCard.Lost" points=lost}}</p>{{/if}}
   {{#if effectsEnded}}<p>{{effectsEnded}}</p>{{/if}}
@@ -26,22 +24,32 @@
       </button>
     {{/if}}
     {{#if applyPending}}
-      <button type="button" class="cy-button" data-card-action="applyRecovery" data-visible="owner">
+      <button
+        type="button"
+        class="cy-button"
+        data-card-action="applyRecovery"
+        data-visible="owner"
+        {{#if applyHint}}data-tooltip="{{applyHint}}"{{/if}}
+      >
         <i class="fa-solid fa-heart-circle-check" inert></i>
-        {{localize "CYPHER.Card.Apply.Recovery"}}
+        {{applyLabel}}
       </button>
     {{/if}}
     {{#if pending}}
       <button type="button" class="cy-button" data-card-action="distributeRecovery" data-visible="owner">
         <i class="fa-solid fa-heart-circle-plus" inert></i>
-        {{localize "CYPHER.RecoveryCard.Distribute"}}
+        {{localize "CYPHER.RecoveryCard.DistributePoints" points=pending}}
       </button>
     {{/if}}
     {{#if canReroll}}
-      <button type="button" class="cy-button" data-card-action="rerollRecovery" data-visible="player">
-        <i class="fa-solid fa-rotate" inert></i>
-        {{localize "CYPHER.Card.Reroll"}}
-      </button>
+      <button
+        type="button"
+        class="cy-button cy-icon-button"
+        data-card-action="rerollRecovery"
+        data-visible="player"
+        data-tooltip="CYPHER.Card.Reroll"
+        aria-label="{{localize 'CYPHER.Card.Reroll'}}"
+      ><i class="fa-solid fa-rotate" inert></i></button>
     {{/if}}
   </div>
 </div>
