@@ -659,12 +659,12 @@ CYPHER.statusEffects = [
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 CYPHER.automationKeys = [
   "spendCosts",
-  "recoveryResults",
   "characterOptions",
   "advanceTier",
   "useCyphers",
   "endEffects",
   "applyEffects",
+  "recoveryResults",
   "defenseResults",
   "treatmentResults",
   "ruleRows",

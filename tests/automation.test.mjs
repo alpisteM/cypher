@@ -25,12 +25,12 @@ import {
 
 const KEYS = [
   "spendCosts",
-  "recoveryResults",
   "characterOptions",
   "advanceTier",
   "useCyphers",
   "endEffects",
   "applyEffects",
+  "recoveryResults",
   "defenseResults",
   "treatmentResults",
   "ruleRows",
@@ -68,13 +68,21 @@ describe("automation presets", () => {
       .map(([k]) => k);
     expect(on).toEqual([
       "spendCosts",
-      "recoveryResults",
       "characterOptions",
       "advanceTier",
       "useCyphers",
       "endEffects",
       "applyEffects"
     ]);
+  });
+
+  it("leaves the recovery's rolled points on the card's button for Assisted (a die result)", () => {
+    expect(levelPreset("assisted").recoveryResults).toBe(false);
+  });
+
+  it("turns every group off for Manual", () => {
+    expect(Object.values(levelPreset("manual")).every(v => v === false)).toBe(true);
+    expect(automationLevel(levelPreset("manual"))).toBe("manual");
   });
 
   it("turns every group on for Automated", () => {

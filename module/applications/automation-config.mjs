@@ -4,10 +4,10 @@ import { SYSTEM_ID, automation } from "../settings.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** The levels the menu offers. Custom is derived (the groups match neither) and is never picked. */
-const LEVELS = ["assisted", "automated"];
+const LEVELS = ["manual", "assisted", "automated"];
 
 /**
- * GM settings menu: which side effects the system writes on its own. A level (Assisted or Automated) sets
+ * GM settings menu: which side effects the system writes on its own. A level (Manual, Assisted or Automated) sets
  * every group at once; the groups can then be changed one by one, which shows Custom. Save writes them.
  */
 export default class AutomationConfig extends HandlebarsApplicationMixin(ApplicationV2) {

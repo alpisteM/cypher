@@ -9,10 +9,12 @@ import { attackWounds, poolDamageLands, shieldAllowed } from "./defense-card.mjs
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 export const AUTOMATION_KEYS = Object.freeze([...CYPHER.automationKeys]);
 
-/** The groups the Assisted level turns on: a click of yours carries its consequences to your own sheet. */
+/**
+ * The groups the Assisted level turns on: a click of yours carries its consequences to your own sheet.
+ * A recovery's points are a die result the player divides among the Pools: they wait for the card's button.
+ */
 const ASSISTED_ON = new Set([
   "spendCosts",
-  "recoveryResults",
   "characterOptions",
   "advanceTier",
   "useCyphers",
@@ -21,27 +23,20 @@ const ASSISTED_ON = new Set([
 ]);
 
 /**
- * Each level's value for every group. Assisted (the default) applies your own actions and leaves die
- * results on card buttons; Automated turns every group on. Manual is not a level: every value can always
- * be edited by hand and no button is ever required.
+ * Each level's value for every group. Manual turns every group off (everything waits for a button);
+ * Assisted (the default) applies your own actions and leaves die results on card buttons; Automated turns
+ * every group on. At every level each value can be edited by hand and no button is ever required.
  */
 export const AUTOMATION_PRESETS = Object.freeze({
+  manual: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, false]))),
   assisted: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, ASSISTED_ON.has(key)]))),
   automated: Object.freeze(Object.fromEntries(AUTOMATION_KEYS.map(key => [key, true])))
 });
 
 /** The Automation menu's sections, each with its groups in menu order. */
 export const AUTOMATION_SECTIONS = Object.freeze({
-  own: [
-    "spendCosts",
-    "recoveryResults",
-    "characterOptions",
-    "advanceTier",
-    "useCyphers",
-    "endEffects",
-    "applyEffects"
-  ],
-  results: ["defenseResults", "treatmentResults", "ruleRows", "depletion", "markDefeated"],
+  own: ["spendCosts", "characterOptions", "advanceTier", "useCyphers", "endEffects", "applyEffects"],
+  results: ["recoveryResults", "defenseResults", "treatmentResults", "ruleRows", "depletion", "markDefeated"],
   chained: ["damageOnHit", "promptDefense", "openRollRequests", "effectsOnTargets"]
 });
 
@@ -65,7 +60,7 @@ export function automationFlags(stored = {}) {
 
 /**
  * A level's value for every group.
- * @param {"assisted"|"automated"} level
+ * @param {"manual"|"assisted"|"automated"} level
  * @returns {Record<string, boolean>}
  */
 export function levelPreset(level) {
@@ -75,10 +70,10 @@ export function levelPreset(level) {
 /**
  * The level the groups make up: derived, never stored. Custom when they match neither preset.
  * @param {Record<string, boolean>} flags
- * @returns {"assisted"|"automated"|"custom"}
+ * @returns {"manual"|"assisted"|"automated"|"custom"}
  */
 export function automationLevel(flags = {}) {
-  for (const level of ["assisted", "automated"]) {
+  for (const level of ["manual", "assisted", "automated"]) {
     if (AUTOMATION_KEYS.every(key => !!flags[key] === AUTOMATION_PRESETS[level][key])) return level;
   }
   return "custom";

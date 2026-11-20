@@ -910,11 +910,13 @@
       "Automation": {
         "Name": "Automation",
         "Label": "Configure Automation",
-        "Hint": "What the system writes to sheets on its own. You can always edit any value by hand; buttons are never required. Assisted applies your own actions to your own sheet and leaves die results on card buttons. Automated also applies those results on its own, with a line on the card.",
+        "Hint": "What the system writes to sheets on its own. You can always edit any value by hand; buttons are never required. Manual leaves everything on card buttons. Assisted applies your own actions to your own sheet and leaves die results on card buttons. Automated also applies those results on its own, with a line on the card.",
         "Level": "Level",
+        "Manual": "Manual",
         "Assisted": "Assisted",
         "Automated": "Automated",
         "Custom": "Custom",
+        "ManualHint": "Every group off: nothing is written on its own, and every result and cost waits for a button on the card.",
         "AssistedHint": "Your own clicks carry their costs and choices to your sheet; results of rolls wait for a button on the card.",
         "AutomatedHint": "Every group on: results of rolls apply on their own, and attacks and requests open the next roll.",
         "Section": {

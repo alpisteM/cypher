@@ -891,8 +891,16 @@
     }
   }
 
+  /* The window fits the screen; the list of groups scrolls inside it, the Save button stays in view. */
   .application.cypher.automation-config {
+    max-height: calc(100vh - 2rem);
+    .window-content {
+      min-height: 0;
+    }
     .automation-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
