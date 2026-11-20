@@ -611,3 +611,38 @@ describe("diceLine", () => {
     expect(diceLine([6, 3])).toBe("6, 3 (keeps 6)");
   });
 });
+
+describe("taskChoices: base difficulty and spent cost", () => {
+  const options = {
+    t: key => key,
+    stats: { might: "Might" },
+    skillLevels: {}
+  };
+  const base = {
+    stat: "might",
+    skill: null,
+    cost: 2,
+    effort: { ease: 0, damage: 0, free: 0 },
+    choices: { skillLevel: null, assets: 0, ease: 0, hinder: 0, woundHindrance: 0, rules: [] }
+  };
+
+  it("lists the base difficulty first when it changed, and not when it did not", () => {
+    expect(taskChoices({ ...base, base: 4, difficulty: 1 }, options).rows[0]).toEqual({
+      label: "CYPHER.Task.BaseDifficulty",
+      value: "4"
+    });
+    const rows = taskChoices({ ...base, base: 3, difficulty: 3 }, options).rows;
+    expect(rows.map(row => row.label)).not.toContain("CYPHER.Task.BaseDifficulty");
+  });
+
+  it("labels the cost row Spent once the cost was spent", () => {
+    expect(taskChoices(base, { ...options, spent: true }).rows).toContainEqual({
+      label: "CYPHER.Task.SpentLabel",
+      value: "2 Might"
+    });
+    expect(taskChoices(base, options).rows).toContainEqual({
+      label: "CYPHER.Task.CostLabel",
+      value: "2 Might"
+    });
+  });
+});

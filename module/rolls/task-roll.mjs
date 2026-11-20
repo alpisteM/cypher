@@ -86,6 +86,12 @@ export default class TaskRoll extends Roll {
     const optionalVerdict = outcome.success === null && !verdictNeeded(task);
     const awaitingVerdict = outcome.success === null && !optionalVerdict;
     const spent = spentLine(task, outcome);
+    const choices = taskChoices(task, {
+      t: (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key)),
+      stats: CONFIG.CYPHER.stats,
+      skillLevels: CONFIG.CYPHER.skillLevels,
+      spent: !!spent
+    });
     const heal = healChoice(task, outcome.success);
     const raised = damageRaised({ task, damage });
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -126,9 +132,7 @@ export default class TaskRoll extends Roll {
         : null,
       // A skill rolled from its row is already the card's title.
       skillName: task.skill === task.label ? null : task.skill,
-      difficultyLabel: CONFIG.CYPHER.difficulties[task.difficulty],
-      difficultyChanged: task.base !== task.difficulty,
-      choices: taskChoices(task, { t, stats: CONFIG.CYPHER.stats, skillLevels: CONFIG.CYPHER.skillLevels }),
+      choices,
       unticked: untickedLine(task, t),
       // Spend costs off: the cost waits for its button, which a 20 (even after a reroll) takes away.
       spendCost: task.costPending && !outcome.free && task.cost > 0 ? task.cost : 0,
@@ -157,12 +161,14 @@ export default class TaskRoll extends Roll {
               pool: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
             })
           : null,
-      spentLine: spent
-        ? game.i18n.format("CYPHER.Card.Apply.SpentCost", {
-            amount: spent.amount,
-            pool: game.i18n.localize(CONFIG.CYPHER.stats[spent.stat])
-          })
-        : null,
+      // With a Details list the spent cost is its "Spent" row; the separate line is only for cards without one.
+      spentLine:
+        spent && !choices
+          ? game.i18n.format("CYPHER.Card.Apply.SpentCost", {
+              amount: spent.amount,
+              pool: game.i18n.localize(CONFIG.CYPHER.stats[spent.stat])
+            })
+          : null,
       poolTakenLine: poolTakenText(task.defensePending) || null,
       xpLine: task.xpSpent > 0 ? game.i18n.format("CYPHER.Card.XPSpent", { xp: task.xpSpent }) : null,
       // Superheroics push (p. 130): its wound stays on a 20 (INT-29); left on the card, it waits for a button.

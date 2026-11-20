@@ -3,19 +3,10 @@
   {{#unless statTitle}}<span class="cypher-task-stat">{{localize stat}}{{#if skillName}} · {{skillName}}{{/if}}</span>{{/unless}}
   {{#if unannounced}}
     {{#if stepsLine}}<span>{{stepsLine}}</span>{{/if}}
-  {{else if difficultyChanged}}
-    <span{{#if concealed}} data-gm-only{{/if}}>{{localize
-        "CYPHER.Task.DifficultyFromTo"
-        base=task.base
-        difficulty=task.difficulty
-        label=(localize difficultyLabel)
-        target=task.target
-      }}</span>
   {{else}}
     <span{{#if concealed}} data-gm-only{{/if}}>{{localize
-        "CYPHER.Task.DifficultyTarget"
+        "CYPHER.Task.DifficultyShort"
         difficulty=task.difficulty
-        label=(localize difficultyLabel)
         target=task.target
       }}</span>
   {{/if}}

@@ -329,7 +329,7 @@ export function stepSources(sources, options) {
 }
 
 /**
- * The collapsed list on a task's chat card: where the steps came from, the rest of the Effort, rules with
+ * The collapsed list on a task's chat card: the base difficulty when it changed, where the steps came from, the rest of the Effort, rules with
  * no steps and the cost. Values at zero are left out. Tasks stored before the choices were recorded have
  * no list; rules stored before they carried their steps show as plain rules.
  * @param {object} task                 The task data on the roll or the flag.
@@ -337,9 +337,10 @@ export function stepSources(sources, options) {
  * @param {(key: string, data?: object) => string} options.t   Turns a label key into text.
  * @param {Record<string, string>} options.stats               Label key of each Pool.
  * @param {Record<string, {label: string, steps: number}>} options.skillLevels
+ * @param {boolean} [options.spent=false]  The cost was spent: its row says so (the card has no other line).
  * @returns {{summary: string, rows: {label: string, value: string}[]}|null}
  */
-export function taskChoices(task, { t, stats, skillLevels }) {
+export function taskChoices(task, { t, stats, skillLevels, spent = false }) {
   const { choices } = task;
   if (!choices) return null;
   const { ease = 0, damage = 0, free = 0 } = task.effort ?? {};
@@ -349,7 +350,10 @@ export function taskChoices(task, { t, stats, skillLevels }) {
     ["CYPHER.Task.EffortDamage", damage],
     ["CYPHER.Task.FreeEffort", Math.min(free, ease + damage)]
   ];
+  // The card shows only the final difficulty; where it started goes here.
+  const eased = task.base != null && task.difficulty != null && task.base !== task.difficulty;
   const rows = [
+    ...(eased ? [{ label: t("CYPHER.Task.BaseDifficulty"), value: String(task.base) }] : []),
     ...stepSources(
       {
         skillName: task.skill,
@@ -370,7 +374,12 @@ export function taskChoices(task, { t, stats, skillLevels }) {
       .filter(rule => !hasSteps(rule))
       .map(rule => ({ label: t("CYPHER.Task.Rule"), value: t(rule.reason, rule.data) })),
     ...(task.cost > 0
-      ? [{ label: t("CYPHER.Task.CostLabel"), value: `${task.cost} ${t(stats[task.stat])}` }]
+      ? [
+          {
+            label: t(spent ? "CYPHER.Task.SpentLabel" : "CYPHER.Task.CostLabel"),
+            value: `${task.cost} ${t(stats[task.stat])}`
+          }
+        ]
       : [])
   ];
   return rows.length ? { summary: t("CYPHER.Task.Details"), rows } : null;
