@@ -246,7 +246,7 @@
    * (always 1d20) is hidden. The dice block is display: contents so its parts sit in the block's
    * grid; core's expandRoll action still toggles .expanded on it.
    */
-  .cypher-task .cypher-task-result {
+  .cypher .cypher-task-result {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
@@ -257,7 +257,7 @@
     padding: 0.45rem 0.1rem;
     border-block: 1px dashed var(--cy-line-strong);
   }
-  .cypher-task .dice-result {
+  .cypher .cypher-task-result > .dice-result {
     display: contents;
     &[data-action="expandRoll"] > * {
       cursor: pointer;
@@ -288,7 +288,15 @@
       margin-top: 0.4rem;
     }
   }
-  .cypher-task .cypher-task-verdict {
+  /* A recovery card's dice line, shown when its number is clicked. */
+  .cypher .cypher-recovery-dice {
+    margin: 0;
+    padding-top: 0.3rem;
+    color: var(--cy-muted);
+    font-family: var(--cy-font-mono);
+    font-size: var(--font-size-12);
+  }
+  .cypher .cypher-task-verdict {
     grid-area: verdict;
     display: flex;
     flex-direction: column;
@@ -311,7 +319,7 @@
     }
   }
   /* A routine task has no die: the verdict fills the block, centred. */
-  .cypher-task .cypher-task-result:not(:has(.dice-result)) {
+  .cypher .cypher-task-result:not(:has(.dice-result)) {
     grid-template-areas: "verdict verdict";
     .cypher-task-verdict {
       align-items: center;

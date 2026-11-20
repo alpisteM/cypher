@@ -85,10 +85,11 @@ export function renderRecoveryCard(card) {
   const preview = card.applyPending ? wounds(card.preview ?? {}) : "";
   return renderTemplate(CHAT_TEMPLATES.recovery, {
     title: game.i18n.format("CYPHER.RecoveryCard.Title", { recovery: recoveryName(card.key) }),
-    roll: game.i18n.format("CYPHER.RecoveryCard.Roll", {
+    // The points are the card's number; the formula and the dice open on a click, like a task's d20.
+    points: card.points,
+    roll: game.i18n.format("CYPHER.RecoveryCard.Dice", {
       formula: recoveryFormula(card.tier, card.bonus),
-      dice: diceLine(card.dice, die => game.i18n.format("CYPHER.RecoveryCard.Keeps", { die })),
-      points: card.points
+      dice: diceLine(card.dice, die => game.i18n.format("CYPHER.RecoveryCard.Keeps", { die }))
     }),
     majorStays: !!card.majorTried && !card.majorSuccess,
     rerolls: card.rerolls,

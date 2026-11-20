@@ -1,6 +1,12 @@
-<div class="cypher cypher-card cypher-recovery-card">
+<div class="cypher cypher-card cypher-recovery-card dice-roll">
   <div class="cypher-card-title"><i class="fa-solid fa-heart-pulse" inert></i> {{title}}</div>
-  <p class="cypher-card-details"><span>{{roll}}</span></p>
+  <div class="cypher-task-result">
+    <div class="dice-result" data-action="expandRoll">
+      <div class="dice-tooltip"><div class="wrapper"><p class="cypher-recovery-dice">{{roll}}</p></div></div>
+      <h4 class="dice-total">{{points}}</h4>
+    </div>
+    <div class="cypher-task-verdict"><div class="cypher-task-damage">{{localize "CYPHER.RecoveryCard.Points"}}</div></div>
+  </div>
   {{#each rerolls}}
     <div class="cypher-task-special">{{localize "CYPHER.Task.Rerolled" die=die name=by}}</div>
   {{/each}}
