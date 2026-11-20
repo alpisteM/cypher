@@ -309,6 +309,10 @@
     > * {
       flex: 1 1 100%;
     }
+    /* Past-tense lines (Spent, Refunded, XP...) sit under all the buttons, not between them. */
+    > p {
+      order: 1;
+    }
     button {
       flex: 1 1 7.5rem;
       height: auto;
