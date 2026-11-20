@@ -1039,7 +1039,7 @@
       "Stat": "Stat",
       "Difficulty": "Difficulty",
       "NotAnnounced": "Not announced",
-      "DifficultyNotAnnounced": "Difficulty not announced",
+      "StatRoll": "{stat} Roll",
       "NoSkill": "No skill",
       "Assets": "Asset steps",
       "AssetsHint": "At most 2. Someone using their action to help gives 1, or 2 if trained or better in the task, and none with an inability. A successful complementary action gives 1. Help with defenses counts on all defense tasks until the helper's next turn.",
@@ -1053,6 +1053,8 @@
       "Steps": "Steps",
       "StepsEased": "Steps eased",
       "StepsHindered": "Steps hindered",
+      "StepsEasedLine": "Steps eased: {steps}",
+      "StepsHinderedLine": "Steps hindered: {steps}",
       "TargetNumber": "Target number",
       "StatCost": "{stat} cost",
       "PoolLeft": "{left} left in the Pool",
@@ -1593,7 +1595,6 @@
       "WoundMany": "{count} {wound} wounds"
     },
     "RollRequest": {
-      "Steps": "Net steps eased: {steps}",
       "Awaiting": "Awaiting the GM",
       "Deleted": "{name}: no longer in the world",
       "NotRevealed": "Not revealed to the player yet",

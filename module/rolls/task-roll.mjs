@@ -112,6 +112,18 @@ export default class TaskRoll extends Roll {
       canChangeVerdict: unannounced && outcome.success !== null,
       outcomeClass: outcome.success === null ? "" : outcome.success ? "success" : "failure",
       stat: CONFIG.CYPHER.stats[task.stat],
+      // A plain Pool roll has no label of its own: the card names it ("Might Roll").
+      statTitle: task.label
+        ? null
+        : game.i18n.format("CYPHER.Task.StatRoll", {
+            stat: game.i18n.localize(CONFIG.CYPHER.stats[task.stat])
+          }),
+      // Shown only when the difficulty is not announced (an announced one already shows its steps); 0 says nothing.
+      stepsLine: task.steps
+        ? game.i18n.format(task.steps > 0 ? "CYPHER.Task.StepsEasedLine" : "CYPHER.Task.StepsHinderedLine", {
+            steps: Math.abs(task.steps)
+          })
+        : null,
       // A skill rolled from its row is already the card's title.
       skillName: task.skill === task.label ? null : task.skill,
       difficultyLabel: CONFIG.CYPHER.difficulties[task.difficulty],

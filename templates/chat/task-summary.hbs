@@ -1,8 +1,8 @@
+{{#if statTitle}}<div class="cypher-task-label">{{statTitle}}</div>{{/if}}
 <div class="cypher-task-summary">
-  <span class="cypher-task-stat">{{localize stat}}{{#if skillName}} · {{skillName}}{{/if}}</span>
+  {{#unless statTitle}}<span class="cypher-task-stat">{{localize stat}}{{#if skillName}} · {{skillName}}{{/if}}</span>{{/unless}}
   {{#if unannounced}}
-    <span>{{localize "CYPHER.Task.DifficultyNotAnnounced"}}</span>
-    <span>{{localize "CYPHER.RollRequest.Steps" steps=task.steps}}</span>
+    {{#if stepsLine}}<span>{{stepsLine}}</span>{{/if}}
   {{else if difficultyChanged}}
     <span{{#if concealed}} data-gm-only{{/if}}>{{localize
         "CYPHER.Task.DifficultyFromTo"
@@ -19,5 +19,5 @@
         target=task.target
       }}</span>
   {{/if}}
-  {{#if concealed}}<span data-player-only>{{localize "CYPHER.RollRequest.Steps" steps=task.steps}}</span>{{/if}}
+  {{#if (and concealed stepsLine)}}<span data-player-only>{{stepsLine}}</span>{{/if}}
 </div>

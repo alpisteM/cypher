@@ -173,6 +173,10 @@
       margin-top: 0.1rem;
       font-size: var(--font-size-12);
       color: var(--cy-muted);
+      /* A plain roll with no steps has nothing to add under its title. */
+      &:not(:has(span)) {
+        display: none;
+      }
     }
     .cypher-task-stat {
       color: var(--card-color-light);
