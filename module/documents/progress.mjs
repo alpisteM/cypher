@@ -27,7 +27,7 @@ const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localiz
  * @param {string} [card.title]  Without one, the icon sits beside the lines.
  * @param {string[]} [card.lines]
  * @param {string} [card.reason]
- * @param {string} [card.xp]     XP line, e.g. "−4 XP (3 left)".
+ * @param {string} [card.xp]     XP line, e.g. "−4 XP · 3 left".
  * @returns {Promise<ChatMessage>}
  */
 export async function postProgress({ actor, ...card }) {
@@ -43,7 +43,7 @@ export async function postProgress({ actor, ...card }) {
   });
 }
 
-/** "−4 XP (3 left)" or "+2 XP (5 total)". */
+/** "−4 XP · 3 left" or "+2 XP · 5 total". */
 function xpLine(change, total) {
   return t(change < 0 ? "CYPHER.Progress.XPSpent" : "CYPHER.Progress.XPGained", {
     xp: Math.abs(change),
@@ -89,8 +89,8 @@ export async function spendFreeXP(actor, amount, reason = "") {
   return postProgress({
     actor,
     icon: "fa-coins",
-    title: t("CYPHER.Progress.SpendsXP", { name: actor.name, xp: cost }),
-    reason: reason.trim(),
+    // The speaker already names the character: the reason (Reroll, lucky shot...) is the title.
+    title: reason.trim() || t("CYPHER.Progress.SpendsXP"),
     xp: xpLine(-cost, spent.xp)
   });
 }
