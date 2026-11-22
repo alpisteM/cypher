@@ -1,5 +1,5 @@
 import TaskDialog from "../applications/task-dialog.mjs";
-import { PARTY_ICON } from "../rules/item-icons.mjs";
+import { PARTY_ICON, PARTY_TOKEN } from "../rules/item-icons.mjs";
 import {
   autoApplyDamage,
   patchTask,
@@ -80,14 +80,14 @@ const ADVANCING = new Set();
  */
 export default class CypherActor extends Actor {
   /**
-   * A Party made by hand gets the same banner as the one the system creates, on its portrait and token. While
-   * the token keeps the banner, core moves it along with a new portrait.
+   * A Party made by hand gets the same images as the one the system creates: the emblem as portrait and its
+   * ring-ready cut as token.
    * @override
    */
   static getDefaultArtwork(actorData = {}) {
     const artwork = super.getDefaultArtwork(actorData);
     if (actorData.type !== "party") return artwork;
-    return { ...artwork, img: PARTY_ICON, texture: { ...artwork.texture, src: PARTY_ICON } };
+    return { ...artwork, img: PARTY_ICON, texture: { ...artwork.texture, src: PARTY_TOKEN } };
   }
 
   /**

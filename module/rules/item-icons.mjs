@@ -161,11 +161,17 @@ export const RETIRED_ICONS = [
   "icons/magic/perception/third-eye-blue-red.webp"
 ];
 
-/** The Party actor's image (transparent, so a dynamic token ring shows around it), and the ones it had before. */
-export const PARTY_ICON = "systems/cypher/assets/party/party-banner.svg";
+/** The Party actor's portrait, and the ones it had before (as portrait or token). */
+export const PARTY_ICON = "systems/cypher/assets/party/party-emblem.webp";
+/**
+ * The Party's token: the portrait cut to a smaller circle on a transparent background. Core draws a dynamic
+ * token ring behind the image, so an opaque square would hide it.
+ */
+export const PARTY_TOKEN = "systems/cypher/assets/party/party-emblem-token.webp";
 export const RETIRED_PARTY_ICONS = [
   "icons/environment/people/group.webp",
-  "icons/sundries/flags/banner-blue.webp"
+  "icons/sundries/flags/banner-blue.webp",
+  "systems/cypher/assets/party/party-banner.svg"
 ];
 
 /**

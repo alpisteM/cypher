@@ -2,7 +2,7 @@
  * Finding, creating and opening the Party actor. The world keeps one unless the GM makes more.
  */
 import { partyDropCells } from "../rules/canvas.mjs";
-import { PARTY_ICON, RETIRED_PARTY_ICONS } from "../rules/item-icons.mjs";
+import { PARTY_ICON, PARTY_TOKEN, RETIRED_PARTY_ICONS } from "../rules/item-icons.mjs";
 import { partyMembers } from "../helpers/party.mjs";
 
 /**
@@ -25,30 +25,44 @@ export async function ensureParty() {
     name: game.i18n.localize("CYPHER.PartySheet.Title"),
     type: "party",
     img: PARTY_ICON,
+    prototypeToken: { texture: { src: PARTY_TOKEN } },
     ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER },
     system: { members: characters.map(actor => actor.id) }
   });
 }
 
-/** A Party still showing an old default image, as portrait or token, gets the current one; a chosen image is kept. */
+/**
+ * A Party still showing an old default image gets the current one: the emblem as portrait, its ring-ready cut
+ * as token (also on tokens already placed, and as a stale ring subject). A chosen image is kept.
+ */
 export async function migratePartyIcon() {
   if (!game.user.isActiveGM) return;
   const retired = path => RETIRED_PARTY_ICONS.includes(path);
+  // The portrait as token is the square image that hides the ring.
+  const oldToken = path => retired(path) || path === PARTY_ICON;
+  /** The changes a token (or prototype token) source needs, with keys under the given prefix. */
+  const tokenUpdate = (source, prefix = "") => {
+    const update = {};
+    if (oldToken(source.texture.src)) update[`${prefix}texture.src`] = PARTY_TOKEN;
+    if (source.ring?.subject?.texture && oldToken(source.ring.subject.texture)) {
+      update[`${prefix}ring.subject.texture`] = null;
+    }
+    return update;
+  };
   const updates = [];
   for (const party of parties()) {
     const { img, prototypeToken } = party._source;
-    const update = {};
+    const update = tokenUpdate(prototypeToken, "prototypeToken.");
     if (retired(img)) update.img = PARTY_ICON;
-    if (retired(prototypeToken.texture.src)) update["prototypeToken.texture.src"] = update.img ?? img;
     if (Object.keys(update).length) updates.push({ _id: party.id, ...update });
   }
   if (updates.length) await Actor.implementation.updateDocuments(updates);
   // Party tokens already on a scene keep their own texture.
   for (const scene of game.scenes) {
-    const tokens = scene.tokens.filter(
-      token => token.actor?.type === "party" && retired(token._source.texture.src)
-    );
-    const tokenUpdates = tokens.map(token => ({ _id: token.id, "texture.src": token.actor.img }));
+    const tokenUpdates = scene.tokens
+      .filter(token => token.actor?.type === "party")
+      .map(token => ({ _id: token.id, ...tokenUpdate(token._source) }))
+      .filter(update => Object.keys(update).length > 1);
     if (tokenUpdates.length) await scene.updateEmbeddedDocuments("Token", tokenUpdates);
   }
 }
