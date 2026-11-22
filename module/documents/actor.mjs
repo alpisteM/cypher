@@ -747,11 +747,13 @@ export default class CypherActor extends Actor {
 
   /**
    * The modifications of the one NPC this user targets, as unticked task rows (labels localized for the
-   * dialog and the card). None with no target, several targets, or a target that isn't an NPC.
+   * dialog and the card). None with no target, several targets, or a target that isn't an NPC, and
+   * none for a player: an NPC's modifications are the GM's to reveal.
    * @param {{attack?: boolean}} config
    * @returns {object[]}
    */
   #targetModificationRules(config) {
+    if (!game.user?.isGM) return [];
     const targets = [...(game.user?.targets ?? [])];
     if (targets.length !== 1) return [];
     const npc = targets[0].actor;

@@ -1190,6 +1190,7 @@
       "Dead": "{name} has taken their last major wound.",
       "Rallied": "Rallied a {wound} wound for {cost} Might.",
       "DamageTaken": "{name} takes {taken} damage (health {health}).",
+      "DamageTakenHidden": "{name} takes {taken} damage.",
       "DamageDefeated": "{name} takes {taken} damage and is defeated.",
       "DamagePool": "{name} takes damage to {stat}.",
       "DamagePoolWound": "{name} takes damage to {stat} and a {wound} wound.",

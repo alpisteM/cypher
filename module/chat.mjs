@@ -1403,7 +1403,9 @@ const ACTIONS = {
           const wound = result.wound ? game.i18n.localize(CONFIG.CYPHER.wounds[result.wound].label) : "";
           ui.notifications.info(game.i18n.format(key, { name: result.name, stat, wound }));
         } else {
-          const key = result.defeated ? "CYPHER.Notify.DamageDefeated" : "CYPHER.Notify.DamageTaken";
+          // A player sees the damage, never the NPC's health left.
+          const taken = game.user.isGM ? "CYPHER.Notify.DamageTaken" : "CYPHER.Notify.DamageTakenHidden";
+          const key = result.defeated ? "CYPHER.Notify.DamageDefeated" : taken;
           ui.notifications.info(game.i18n.format(key, result));
         }
       }
