@@ -1822,6 +1822,11 @@
       "HinderedSteps": "Hindered {steps}",
       "NoPlayers": "Nobody is in the party yet. Drop a character here to add them.",
       "GroupIntrusion": "GM intrusion on the group (1 XP each)",
+      "GroupIntrusionShort": "Group intrusion",
+      "Actions": "Party actions",
+      "AwardXP": "Award XP",
+      "Selected": "{count} selected",
+      "SelectedNone": "None selected",
       "GroupIntrusionHint": "Each character picked gets 1 XP and shares none."
     },
     "Awards": {
@@ -1886,7 +1891,6 @@
       "ForceAdvancement": "10 or more XP: the GM may ask the player to spend some on an advancement.",
       "NoArc": "No active arc",
       "NoCharacters": "There are no characters.",
-      "StoryAward": "Story award to the selected:",
       "NoneSelected": "Select at least one character."
     },
     "Creator": {

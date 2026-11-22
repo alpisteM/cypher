@@ -1,4 +1,24 @@
 <section class="tab party-panel {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if isGM}}
+    <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
+      <span class="party-selected {{#if markedCount}}some{{/if}}" data-marked-count>{{selectedLabel}}</span>
+      <div class="party-group" role="group" aria-label="{{localize 'CYPHER.PartySheet.AwardXP'}}">
+        <span class="party-group-label"><i class="fa-solid fa-star" inert></i> {{localize "CYPHER.PartySheet.AwardXP"}}</span>
+        {{#each awards as |amount|}}
+          <button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
+        {{/each}}
+      </div>
+      <button type="button" class="party-action" data-action="rollRequest">
+        <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}}
+      </button>
+      <button type="button" class="party-action" data-action="groupIntrusion" data-tooltip="CYPHER.PartySheet.GroupIntrusion">
+        <i class="fa-solid fa-users-rays" inert></i> {{localize "CYPHER.PartySheet.GroupIntrusionShort"}}
+      </button>
+      <button type="button" class="party-action new-day" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDayHint">
+        <i class="fa-solid fa-sun" inert></i> {{localize "CYPHER.PartySheet.NewDay"}}
+      </button>
+    </div>
+  {{/if}}
   <div class="party-scroll">
     {{#if rows.length}}
       <table style="--wound-boxes: {{woundBoxes}}">
@@ -15,7 +35,7 @@
             <th class="recoveries">{{localize "CYPHER.Sheet.Recoveries"}}</th>
             <th class="cyphers">{{localize "CYPHER.Sheet.Tab.cyphers"}}</th>
             <th class="xp">{{localize "CYPHER.Actor.Character.FIELDS.xp.label"}}</th>
-            {{#if @root.isGM}}<th class="row-action"><button type="button" class="icon" data-action="groupIntrusion" data-tooltip="CYPHER.PartySheet.GroupIntrusion" aria-label="{{localize 'CYPHER.PartySheet.GroupIntrusion'}}"><i class="fa-solid fa-users-rays" inert></i></button></th>{{/if}}
+            {{#if @root.isGM}}<th class="row-action"></th>{{/if}}
             {{#if @root.managing}}<th class="row-action"></th>{{/if}}
           </tr>
         </thead>
@@ -100,18 +120,4 @@
       </p>
     {{/if}}
   </div>
-  {{#if isGM}}
-  <footer class="award">
-    <span>{{localize "CYPHER.XPManager.StoryAward"}}</span>
-    {{#each awards as |amount|}}
-      <button type="button" class="cy-button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
-    {{/each}}
-    <button type="button" class="cy-button roll-request" data-action="rollRequest">
-      <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}} <span data-marked-count>{{#if markedCount}}({{markedCount}}){{/if}}</span>
-    </button>
-    <button type="button" class="cy-button new-day" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDayHint">
-      <i class="fa-solid fa-sun" inert></i> {{localize "CYPHER.PartySheet.NewDay"}}
-    </button>
-  </footer>
-  {{/if}}
 </section>

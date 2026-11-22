@@ -185,7 +185,18 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     this.#dropUnlisted();
     context.isGM = game.user.isGM;
     context.markedCount = this.#marked.size;
+    context.selectedLabel = this.#selectedLabel();
     return context;
+  }
+
+  /**
+   * How many characters the toolbar's actions apply to.
+   * @returns {string}
+   */
+  #selectedLabel() {
+    const count = this.#marked.size;
+    if (!count) return game.i18n.localize("CYPHER.PartySheet.SelectedNone");
+    return game.i18n.format("CYPHER.PartySheet.Selected", { count });
   }
 
   /** @override */
@@ -493,9 +504,10 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     for (const box of this.element.querySelectorAll("input[data-select]")) {
       box.checked = this.#marked.has(box.dataset.select);
     }
-    const count = this.#marked.size;
     const label = this.element.querySelector("[data-marked-count]");
-    if (label) label.textContent = count ? `(${count})` : "";
+    if (!label) return;
+    label.textContent = this.#selectedLabel();
+    label.classList.toggle("some", this.#marked.size > 0);
   }
 
   /**
