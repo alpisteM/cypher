@@ -438,7 +438,7 @@
         flex: none;
         width: 56px;
         height: 56px;
-        border: 2px solid var(--cy-red);
+        border: 1px solid var(--cy-red);
         border-radius: 8px;
         object-fit: cover;
       }
@@ -757,15 +757,42 @@
         color: var(--cy-gold);
       }
     }
+    /* Title on the left, the buttons at the cell's end: each kind of button sits in the same place on
+       every arc, whatever the title's length. */
     .arc {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 0.5rem;
+      & + .arc {
+        margin-top: 0.25rem;
+      }
+    }
+    .arc-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      .name {
+        font-weight: 700;
+      }
+    }
+    .arc-buttons {
+      flex: none;
+      display: flex;
+      justify-content: flex-end;
       gap: 0.25rem;
       button {
-        flex: 0 0 auto;
-        min-height: 1.5rem;
-        line-height: 1.25rem;
+        flex: none;
+        width: 5.5rem;
+        min-height: 1.75rem;
+        height: 1.75rem;
+        padding: 0 0.5rem;
+        line-height: 1;
+        &.icon {
+          width: 1.75rem;
+          padding: 0;
+        }
       }
     }
   }

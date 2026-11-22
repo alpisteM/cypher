@@ -29,8 +29,11 @@
           <td>
             {{#each row.arcs as |arc|}}
               <div class="arc" data-arc-id="{{arc.id}}">
-                <span class="name">{{arc.name}}</span>
-                <span class="hint">{{localize "CYPHER.Sheet.ArcSteps" steps=arc.steps}}</span>
+                <span class="arc-title">
+                  <span class="name">{{arc.name}}</span>
+                  <span class="hint">{{localize "CYPHER.Sheet.ArcSteps" steps=arc.steps}}</span>
+                </span>
+                <span class="arc-buttons">
                 {{#if arc.active}}
                   <button type="button" data-action="arcEvent" data-event="step">{{localize "CYPHER.Sheet.ArcStep"}}</button>
                   <button type="button" class="icon" data-action="arcEvent" data-event="climaxSuccess"
@@ -41,6 +44,7 @@
                 {{#if arc.succeeded}}
                   <button type="button" data-action="arcEvent" data-event="resolution">{{localize "CYPHER.Sheet.ArcResolution"}}</button>
                 {{/if}}
+                </span>
               </div>
             {{else}}
               <span class="hint">{{localize "CYPHER.XPManager.NoArc"}}</span>
