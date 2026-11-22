@@ -1401,9 +1401,7 @@ const ACTIONS = {
           const stat = game.i18n.localize(CONFIG.CYPHER.stats[result.stat]);
           const key = result.wound ? "CYPHER.Notify.DamagePoolWound" : "CYPHER.Notify.DamagePool";
           const wound = result.wound ? game.i18n.localize(CONFIG.CYPHER.wounds[result.wound].label) : "";
-          ui.notifications.info(
-            game.i18n.format(key, { name: result.name, stat, wound, value: result.value })
-          );
+          ui.notifications.info(game.i18n.format(key, { name: result.name, stat, wound }));
         } else {
           const key = result.defeated ? "CYPHER.Notify.DamageDefeated" : "CYPHER.Notify.DamageTaken";
           ui.notifications.info(game.i18n.format(key, result));
