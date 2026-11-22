@@ -1829,8 +1829,7 @@
       "GroupIntrusion": "GM intrusion on the group (1 XP each)",
       "Actions": "Party actions",
       "AwardXP": "Award XP",
-      "MembersOne": "1 member",
-      "MembersMany": "{count} members",
+      "Name": "Party name",
       "GroupIntrusionHint": "Each character picked gets 1 XP and shares none."
     },
     "Awards": {

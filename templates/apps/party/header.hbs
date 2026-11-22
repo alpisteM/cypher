@@ -5,10 +5,11 @@
     {{else}}
       <img class="party-portrait" src="{{document.img}}" alt="{{document.name}}">
     {{/if}}
-    <div class="party-title">
-      <h1>{{document.name}}</h1>
-      <span class="party-members">{{memberCount}}</span>
-    </div>
+    {{#if isGM}}
+      <input type="text" class="party-name" value="{{document.name}}" data-party-name aria-label="{{localize 'CYPHER.PartySheet.Name'}}" data-tooltip="CYPHER.PartySheet.Name">
+    {{else}}
+      <h1 class="party-name">{{document.name}}</h1>
+    {{/if}}
     {{#if isGM}}
       <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
         <div class="party-group" role="group" aria-label="{{localize 'CYPHER.PartySheet.AwardXP'}}">

@@ -184,11 +184,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     const context = await super._prepareContext(options);
     this.#dropUnlisted();
     context.isGM = game.user.isGM;
-    const count = this.members.length;
-    context.memberCount =
-      count === 1
-        ? game.i18n.localize("CYPHER.PartySheet.MembersOne")
-        : game.i18n.format("CYPHER.PartySheet.MembersMany", { count });
     context.awards = [1, 2, 3];
     return context;
   }
@@ -475,6 +470,11 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       this.#syncSelection();
     } else if (target.matches("input[data-award-select]")) {
       this.#syncAwardSelection(this.#awards.select(target.dataset.awardSelect, target.checked));
+    } else if (target.matches("input[data-party-name]")) {
+      // An empty name keeps the current one.
+      const name = target.value.trim();
+      if (name && name !== this.document.name) this.document.update({ name });
+      else target.value = this.document.name;
     }
   }
 
