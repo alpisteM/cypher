@@ -1,14 +1,11 @@
 <section class="tab awards-panel {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
   {{#if isGM}}
     <header class="awards-tools">
-      <details class="party-menu" data-menu="add">
-        <summary class="cy-button"><i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Awards.Add"}}</summary>
-        <div class="party-menu-items">
-          <button type="button" data-action="draw"><i class="fa-solid fa-dice" inert></i> {{localize "CYPHER.Awards.Draw"}}</button>
-          <button type="button" data-action="choose"><i class="fa-solid fa-gem" inert></i> {{localize "CYPHER.Inventory.Choose"}}</button>
-          <button type="button" data-action="addItem"><i class="fa-solid fa-box-open" inert></i> {{localize "CYPHER.Inventory.AddItem"}}</button>
-        </div>
-      </details>
+      <div class="award-add" role="group" aria-label="{{localize 'CYPHER.Awards.Add'}}">
+        <button type="button" data-action="draw"><i class="fa-solid fa-dice" inert></i> {{localize "CYPHER.Awards.AddDraw"}}</button>
+        <button type="button" data-action="choose"><i class="fa-solid fa-gem" inert></i> {{localize "CYPHER.Awards.AddCypher"}}</button>
+        <button type="button" data-action="addItem"><i class="fa-solid fa-box-open" inert></i> {{localize "CYPHER.Awards.AddItem"}}</button>
+      </div>
       <button type="button" class="cy-button" data-action="reveal" data-reveal {{#unless selectedCount}}disabled{{/unless}}>
         <i class="fa-solid fa-eye" inert></i> <span>{{localize "CYPHER.Awards.RevealSelected" count=selectedCount}}</span>
       </button>

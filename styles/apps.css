@@ -910,6 +910,33 @@
         width: auto;
       }
     }
+    /* The ways to add an item, one group apart from what is done to the list. */
+    .award-add {
+      flex: none;
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--cy-line);
+      border-radius: 6px;
+      background: var(--cy-rail);
+      button {
+        flex: none;
+        width: auto;
+        min-height: 1.75rem;
+        padding: 0 0.6rem;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        box-shadow: none;
+        white-space: nowrap;
+        i {
+          color: var(--cy-gold);
+        }
+        &:hover {
+          background: var(--cy-button);
+        }
+      }
+    }
     table {
       margin: 0;
     }
