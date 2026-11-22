@@ -626,14 +626,21 @@
   }
 
   /* Each modification reads "Feats of raw strength [6]": the level boxed like the NPC's own level. */
+  /* The chips follow the label on its line, as Armor and Movement do; the note goes below. */
   .cypher.npc .npc-modifications {
     display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.5rem;
     padding-top: 0.35rem;
     border-top: 1px solid var(--cy-line);
+    > .npc-label {
+      flex: none;
+    }
   }
   .cypher.npc .npc-mod-list {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
@@ -665,6 +672,7 @@
     color: var(--cy-text);
   }
   .cypher.npc .npc-mod-note {
+    flex-basis: 100%;
     margin: 0.1rem 0 0;
     font-size: var(--font-size-11);
     line-height: 1.3;
