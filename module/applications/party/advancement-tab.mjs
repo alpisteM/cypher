@@ -1,3 +1,5 @@
+import { characterPlayers, playerColor } from "./players.mjs";
+
 /**
  * The Party Sheet's Advancement tab: every listed character with their tier, advancements of the tier
  * and arcs. The GM marks arc progress from here.
@@ -12,12 +14,13 @@ export default class AdvancementTab {
     const advancementKeys = Object.keys(CYPHER.advancements);
     const rows = members.map(actor => {
       const { system } = actor;
-      const players = game.users.filter(user => !user.isGM && actor.testUserPermission(user, "OWNER"));
+      const players = characterPlayers(actor);
       return {
         id: actor.id,
         name: actor.name,
         img: actor.img,
         players: players.map(user => user.name).join(", "),
+        playerColor: playerColor(actor),
         tier: system.tier,
         advancements: advancementKeys.map(key => ({
           label: CYPHER.advancements[key],

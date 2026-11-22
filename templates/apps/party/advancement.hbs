@@ -15,7 +15,7 @@
         <tr data-actor-id="{{row.id}}">
           <td class="character">
             <div class="who">
-              <img src="{{row.img}}" alt="" />
+              <img src="{{row.img}}" alt="" {{#if row.playerColor}}style="--player-color: {{row.playerColor}}"{{/if}} />
               <div class="names">
                 <button type="button" class="cy-link" data-action="openSheet">{{row.name}}</button>
                 {{#if row.players}}<span class="hint">{{row.players}}</span>{{/if}}

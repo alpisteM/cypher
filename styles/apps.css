@@ -438,7 +438,7 @@
         flex: none;
         width: 56px;
         height: 56px;
-        border: 1px solid var(--cy-red);
+        border: 1px solid var(--player-color, var(--cy-red));
         border-radius: 8px;
         object-fit: cover;
       }

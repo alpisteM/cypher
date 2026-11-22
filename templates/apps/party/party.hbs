@@ -42,7 +42,7 @@
               <tr data-actor-id="{{row.id}}">
                 <td class="character">
                   <div class="who">
-                    <img src="{{row.img}}" alt="" />
+                    <img src="{{row.img}}" alt="" {{#if row.playerColor}}style="--player-color: {{row.playerColor}}"{{/if}} />
                     <div class="names">
                       <div class="name-line"><span class="party-name">{{row.name}}</span></div>
                       <span class="hint">{{localize "CYPHER.Actor.Character.FIELDS.tier.label"}} {{row.tier}}{{#if row.players}} · {{row.players}}{{/if}}</span>
@@ -61,7 +61,7 @@
               {{#if @root.isGM}}<td class="select"><input type="checkbox" data-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" /></td>{{/if}}
               <td class="character">
                 <div class="who">
-                  <img src="{{row.img}}" alt="" />
+                  <img src="{{row.img}}" alt="" {{#if row.playerColor}}style="--player-color: {{row.playerColor}}"{{/if}} />
                   <div class="names">
                     <div class="name-line">
                       <button type="button" class="cy-link" data-action="openSheet">{{row.name}}</button>

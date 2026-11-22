@@ -10,6 +10,7 @@ import {
 import AdvancementTab from "../party/advancement-tab.mjs";
 import AwardsTab from "../party/awards-tab.mjs";
 import ClaimsTab from "../party/claims-tab.mjs";
+import { characterPlayers, playerColor } from "../party/players.mjs";
 import { addMember, awardRows, removeMember } from "../../party-awards.mjs";
 import RollRequest from "../roll-request.mjs";
 
@@ -263,6 +264,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       img: actor.img,
       tier: actor.system.tier,
       players: this.#playerNames(actor),
+      playerColor: playerColor(actor),
       selected: this.#marked.has(actor.id),
       tag,
       pools: row.pools.map(pool => ({
@@ -300,6 +302,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       img: actor.img,
       tier: system.tier,
       players: this.#playerNames(actor),
+      playerColor: playerColor(actor),
       sentence: system.needsCreation ? "" : this.#sentenceText(system.sentence),
       condition: `CYPHER.PartySheet.Condition.${partyCondition(system)}`,
       reduced: true
@@ -325,8 +328,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
    * @returns {string}  The names of the players who own a character.
    */
   #playerNames(actor) {
-    return game.users
-      .filter(user => !user.isGM && actor.testUserPermission(user, "OWNER"))
+    return characterPlayers(actor)
       .map(user => user.name)
       .join(", ");
   }
@@ -352,6 +354,10 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     listen(["createActor", "updateActor", "deleteActor"], onActor);
     listen(["createItem", "updateItem", "deleteItem"], onItem);
     listen(["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"], onEffect);
+    // A player's colour frames their character's portrait.
+    listen(["updateUser"], (_user, changes) => {
+      if ("color" in changes || "character" in changes) refresh();
+    });
   }
 
   /** @override */
