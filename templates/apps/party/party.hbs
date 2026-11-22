@@ -3,7 +3,7 @@
     <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
       <span class="party-selected {{#if markedCount}}some{{/if}}" data-marked-count>{{selectedLabel}}</span>
       <div class="party-group" role="group" aria-label="{{localize 'CYPHER.PartySheet.AwardXP'}}">
-        <span class="party-group-label"><i class="fa-solid fa-star" inert></i> {{localize "CYPHER.PartySheet.AwardXP"}}</span>
+        <span class="party-group-label"><i class="fa-solid fa-star" inert></i> {{localize "CYPHER.Actor.Character.FIELDS.xp.label"}}</span>
         {{#each awards as |amount|}}
           <button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
         {{/each}}
