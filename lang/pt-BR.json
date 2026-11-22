@@ -2,7 +2,9 @@
   "TYPES": {
     "Actor": {
       "character": "Personagem",
-      "npc": "PdM"
+      "npc": "PdM",
+      "party": "Grupo",
+      "vehicle": "Veículo"
     },
     "Item": {
       "type": "Tipo",
@@ -11,7 +13,7 @@
       "species": "Espécie",
       "ability": "Habilidade",
       "skill": "Perícia",
-      "cypher": "Cypher",
+      "cypher": "Cifra",
       "artifact": "Artefato",
       "equipment": "Equipamento",
       "weapon": "Arma",
@@ -20,8 +22,27 @@
   },
   "CYPHER": {
     "Actor": {
+      "Party": {
+        "FIELDS": {
+          "members": {
+            "label": "Membros"
+          },
+          "done": {
+            "label": "Terminou de escolher"
+          }
+        }
+      },
       "Character": {
         "FIELDS": {
+          "profession": {
+            "label": "Profissão"
+          },
+          "currency": {
+            "label": "Dinheiro"
+          },
+          "showCurrency": {
+            "label": "Mostrar dinheiro"
+          },
           "biography": {
             "label": "Biografia"
           },
@@ -29,7 +50,7 @@
             "label": "Anotações"
           },
           "tier": {
-            "label": "Patamar"
+            "label": "Grau"
           },
           "xp": {
             "label": "XP"
@@ -38,15 +59,15 @@
             "label": "Esforço"
           },
           "cypherLimit": {
-            "label": "Limite de Cyphers"
+            "label": "Limite de Cifras"
           },
           "resourcePoints": {
-            "label": "Pontos de Recurso"
+            "label": "Pontos de Recursos"
           },
           "pools": {
             "label": "Reservas",
             "might": {
-              "label": "Vigor",
+              "label": "Potência",
               "value": {
                 "label": "Atual"
               },
@@ -54,7 +75,7 @@
                 "label": "Máximo"
               },
               "edge": {
-                "label": "Vantagem"
+                "label": "Margem"
               }
             },
             "speed": {
@@ -66,7 +87,7 @@
                 "label": "Máximo"
               },
               "edge": {
-                "label": "Vantagem"
+                "label": "Margem"
               }
             },
             "intellect": {
@@ -78,7 +99,7 @@
                 "label": "Máximo"
               },
               "edge": {
-                "label": "Vantagem"
+                "label": "Margem"
               }
             }
           },
@@ -131,7 +152,7 @@
             }
           },
           "advancements": {
-            "label": "Avanços Neste Patamar",
+            "label": "Avanços Neste Grau",
             "capabilities": {
               "label": "Aumentar Capacidades"
             },
@@ -143,10 +164,68 @@
             },
             "skill": {
               "label": "Perícia"
+            },
+            "other": {
+              "label": "Outro"
+            },
+            "otherChoice": {
+              "label": "Outro Avanço"
             }
           },
-          "arc": {
-            "label": "Arco de Personagem"
+          "arcs": {
+            "label": "Arcos de Personagem",
+            "element": {
+              "id": {
+                "label": "ID"
+              },
+              "name": {
+                "label": "Nome"
+              },
+              "description": {
+                "label": "Descrição"
+              },
+              "steps": {
+                "label": "Etapas"
+              },
+              "status": {
+                "label": "Situação"
+              },
+              "free": {
+                "label": "Gratuito"
+              }
+            }
+          },
+          "proficiencies": {
+            "label": "Uso Livre",
+            "weapons": {
+              "label": "Armas"
+            },
+            "armor": {
+              "label": "Armadura"
+            }
+          },
+          "creation": {
+            "label": "Criação",
+            "extraPoints": {
+              "label": "Pontos Extras de Reserva",
+              "might": {
+                "label": "Potência"
+              },
+              "speed": {
+                "label": "Velocidade"
+              },
+              "intellect": {
+                "label": "Intelecto"
+              }
+            }
+          },
+          "superhero": {
+            "rank": {
+              "label": "Categoria"
+            },
+            "pool": {
+              "label": "Reserva de Super-heroísmo"
+            }
           }
         }
       },
@@ -162,7 +241,7 @@
             "label": "Anotações"
           },
           "health": {
-            "label": "Vida",
+            "label": "Vitalidade",
             "value": {
               "label": "Atual"
             },
@@ -177,7 +256,130 @@
             "label": "Movimento"
           },
           "modifications": {
+            "label": "Outras modificações",
+            "hint": "Texto livre mostrado como escrito na ficha; nunca oferecido nos testes."
+          },
+          "combat": {
+            "label": "Combate"
+          },
+          "attacks": {
+            "label": "Ataques"
+          },
+          "motive": {
+            "label": "Motivação"
+          },
+          "environment": {
+            "label": "Ambiente"
+          },
+          "movementNotes": {
+            "label": "Outro movimento",
+            "hint": "Uma segunda forma de se mover, mostrada após o movimento (voar, nadar, escavar)."
+          },
+          "modificationList": {
             "label": "Modificações"
+          },
+          "interaction": {
+            "label": "Interação"
+          },
+          "use": {
+            "label": "Uso"
+          },
+          "loot": {
+            "label": "Espólio"
+          },
+          "intrusion": {
+            "label": "Intromissão do Mestre"
+          }
+        },
+        "Attack": {
+          "BlockOrDodge": "Bloquear ou Esquivar",
+          "NoPoolDamage": "Sem dano de Reserva",
+          "NoWound": "Sem ferimento (apenas dano de Reserva)",
+          "FIELDS": {
+            "name": {
+              "label": "Nome"
+            },
+            "wound": {
+              "label": "Ferimento"
+            },
+            "area": {
+              "label": "Área"
+            },
+            "stat": {
+              "label": "Teste de defesa",
+              "hint": "Atributo que o alvo testa para se defender; Bloquear ou Esquivar se vazio."
+            },
+            "poolDamage": {
+              "label": "Dano de Reserva",
+              "amount": {
+                "label": "Quantidade de dano de Reserva"
+              },
+              "hint": "Pontos que o alvo perde de uma Reserva, além de qualquer ferimento (veneno, ataques psíquicos)."
+            },
+            "count": {
+              "label": "Ferimentos",
+              "hint": "Quantos ferimentos o ataque causa; uma defesa cobre todos."
+            },
+            "onDodge": {
+              "label": "Ferimento ao esquivar",
+              "hint": "Sofrido uma vez mesmo quando o alvo se esquiva. Vazio significa nenhum."
+            },
+            "ignoreArmor": {
+              "label": "Ignora Armadura"
+            },
+            "level": {
+              "label": "Nível do ataque",
+              "hint": "O nível próprio do ataque; 0 usa o nível do PdM."
+            }
+          },
+          "NoDodgeWound": "Sem ferimento ao esquivar"
+        },
+        "Modification": {
+          "attack": "Ataque",
+          "mightDefense": "Defesa de Potência",
+          "speedDefense": "Defesa de Velocidade",
+          "intellectDefense": "Defesa de Intelecto",
+          "perception": "Percepção",
+          "stealth": "Furtividade",
+          "interaction": "Interação",
+          "other": "Outro"
+        }
+      },
+      "Vehicle": {
+        "FIELDS": {
+          "level": {
+            "label": "Nível"
+          },
+          "armor": {
+            "label": "Armadura",
+            "hint": "Armadura do veículo, subtraída de cada acerto antes do nível próprio da parte."
+          },
+          "parts": {
+            "label": "Partes",
+            "element": {
+              "kind": {
+                "label": "Tipo"
+              },
+              "name": {
+                "label": "Nome"
+              },
+              "level": {
+                "label": "Nível próprio",
+                "hint": "Vazio: o nível do veículo."
+              },
+              "lost": {
+                "label": "Níveis perdidos"
+              },
+              "excess": {
+                "label": "Dano em 0"
+              }
+            }
+          },
+          "description": {
+            "label": "Descrição"
+          },
+          "notes": {
+            "label": "Anotações"
           }
         }
       }
@@ -187,6 +389,10 @@
         "FIELDS": {
           "description": {
             "label": "Descrição"
+          },
+          "genres": {
+            "label": "Gêneros",
+            "hint": "Gêneros a que este item pertence. Vazio: todos os gêneros."
           }
         }
       },
@@ -203,10 +409,18 @@
       "Skill": {
         "FIELDS": {
           "level": {
-            "label": "Grau"
+            "label": "Nível"
           },
           "stat": {
             "label": "Atributo"
+          },
+          "defense": {
+            "label": "Defesa",
+            "hint": "O tipo de defesa que esta perícia cobre. Já vem escolhida quando você testa essa defesa."
+          },
+          "assets": {
+            "label": "Recurso",
+            "hint": "Apenas recursos que sempre se aplicam a esta perícia, como o de uma habilidade. Já vêm preenchidos quando você a testa."
           }
         }
       },
@@ -218,7 +432,7 @@
               "label": "Custo"
             },
             "pools": {
-              "label": "Pago de"
+              "label": "Pago com"
             },
             "plus": {
               "label": "Pode Gastar Mais (+)"
@@ -228,68 +442,275 @@
             "label": "Ativação"
           },
           "tier": {
-            "label": "Patamar"
+            "label": "Grau"
           },
           "origin": {
             "label": "Origem"
+          },
+          "genreList": {
+            "label": "Lista de Habilidades do Gênero",
+            "hint": "Para habilidades de gênero: o gênero a cuja lista ela pertence."
           }
         }
       },
       "Weapon": {
         "FIELDS": {
+          "inabilityCancelled": {
+            "label": "Inaptidão cancelada",
+            "hint": "Esta arma é usada sem a dificuldade de uso não livre. Sem facilitação por treinamento."
+          },
           "weight": {
             "label": "Peso"
           },
           "damage": {
             "label": "Dano",
-            "hint": "Deixe vazio para usar o dano base do peso (2/4/6)."
+            "hint": "Deixe vazio para usar o dano básico do peso (2/4/6)."
           },
           "range": {
             "label": "Alcance"
           },
           "equipped": {
+            "label": "Equipada"
+          },
+          "families": {
+            "label": "Famílias de Armas"
+          }
+        }
+      },
+      "Equipment": {
+        "FIELDS": {
+          "shield": {
+            "label": "Escudo"
+          },
+          "equipped": {
             "label": "Equipado"
+          },
+          "wounds": {
+            "label": "Ferimentos",
+            "minor": {
+              "value": {
+                "label": "Ferimentos Leves"
+              },
+              "max": {
+                "label": "Capacidade Leve"
+              }
+            },
+            "moderate": {
+              "value": {
+                "label": "Ferimentos Moderados"
+              },
+              "max": {
+                "label": "Capacidade Moderada"
+              }
+            },
+            "major": {
+              "value": {
+                "label": "Ferimentos Graves"
+              },
+              "max": {
+                "label": "Capacidade Grave"
+              }
+            }
           }
         }
       },
       "Armor": {
+        "StepsLabel": "Passos de Bloquear / Esquivar",
         "FIELDS": {
           "weight": {
             "label": "Peso"
           },
           "equipped": {
-            "label": "Equipado"
+            "label": "Equipada"
           }
         }
       },
       "Cypher": {
         "FIELDS": {
           "kind": {
-            "label": "Gênero"
+            "label": "Tipo"
           },
           "level": {
             "label": "Nível"
           },
-          "levelFormula": {
-            "label": "Fórmula de Nível"
+          "powerLevel": {
+            "label": "Nível de Poder"
+          },
+          "powerBoost": {
+            "label": "Reforço de Poder"
+          },
+          "nonstandard": {
+            "label": "Fora do padrão"
           }
-        }
+        },
+        "NonstandardIcon": "FP",
+        "NonstandardHint": "Fora do padrão: esta cifra não segue as regras normais de cifras."
       },
       "Artifact": {
         "FIELDS": {
           "level": {
             "label": "Nível"
           },
+          "levelFormula": {
+            "label": "Fórmula de nível"
+          },
+          "form": {
+            "label": "Forma"
+          },
           "depletion": {
             "label": "Esgotamento"
+          },
+          "depleted": {
+            "label": "Esgotado"
+          },
+          "weapon": {
+            "label": "Arma",
+            "enabled": {
+              "label": "É uma arma"
+            },
+            "weight": {
+              "label": "Peso da Arma"
+            },
+            "damage": {
+              "label": "Dano da Arma",
+              "hint": "Deixe vazio para usar o dano básico do peso (2/4/6)."
+            },
+            "range": {
+              "label": "Alcance da Arma"
+            },
+            "families": {
+              "label": "Famílias de Armas"
+            }
+          }
+        },
+        "RollLevel": "Rolar nível (só o Mestre): rola a fórmula de nível e guarda o resultado",
+        "LevelRollFlavor": "{name}: nível"
+      },
+      "Sentence": {
+        "Benefits": "Benefícios",
+        "DropHint": "Solte itens aqui.",
+        "Remove": "Remover",
+        "FIELDS": {
+          "pools": {
+            "label": "Bônus de Reserva",
+            "might": {
+              "label": "Potência"
+            },
+            "speed": {
+              "label": "Velocidade"
+            },
+            "intellect": {
+              "label": "Intelecto"
+            }
+          },
+          "edge": {
+            "label": "Margem à Escolha"
+          },
+          "wounds": {
+            "label": "Ferimentos Extras",
+            "minor": {
+              "label": "Leve"
+            },
+            "moderate": {
+              "label": "Moderado"
+            },
+            "major": {
+              "label": "Grave"
+            }
+          },
+          "skills": {
+            "label": "Treinamento em Perícias",
+            "hint": "Uma perícia por linha. Separe alternativas com | (ex.: Escalar | Saltar)."
+          },
+          "abilities": {
+            "label": "Habilidades"
+          },
+          "poolChoices": {
+            "label": "Bônus de Reserva à Escolha",
+            "hint": "Pontos que o jogador soma a uma das Reservas oferecidas."
+          }
+        },
+        "Choice": "Escolha: {item}",
+        "ChoiceType": "Tipo de item",
+        "AddChoice": "Adicionar uma escolha",
+        "AddPoolChoice": "Adicionar escolha de Reserva",
+        "PoolChoicePoints": "Pontos",
+        "Superheroics": "Super-heroísmo",
+        "SuperheroicsHint": "Estes pontos vão para a Reserva escolhida para Super-heroísmo, perguntada uma vez junto com o tipo."
+      },
+      "Type": {
+        "FIELDS": {
+          "weapons": {
+            "label": "Armas de Uso Livre"
+          },
+          "armor": {
+            "label": "Armadura de Uso Livre"
+          },
+          "weaponChoices": {
+            "label": "Armas à Sua Escolha"
+          },
+          "bundleWeapons": {
+            "label": "Armas do Pacote"
+          },
+          "bundle": {
+            "label": "Pacote de Equipamento"
+          },
+          "bundleNotes": {
+            "label": "Notas do Pacote",
+            "hint": "Dinheiro e qualquer outra coisa do pacote que não seja um item."
+          },
+          "backgrounds": {
+            "label": "Opções de Histórico",
+            "hint": "Uma por linha."
+          },
+          "weaponFamilies": {
+            "label": "Famílias de Armas de Uso Livre"
+          },
+          "rank": {
+            "label": "Categoria de Super-herói",
+            "hint": "0 para um tipo que não é de super-herói. Aplicar o tipo define a categoria do personagem."
+          }
+        }
+      },
+      "Focus": {
+        "FIELDS": {
+          "equipment": {
+            "label": "Equipamento Adicional"
+          },
+          "abilities": {
+            "element": {
+              "links": {
+                "label": "Ligada a partir de",
+                "hint": "Habilidades de grau menor ou igual ligadas a esta por uma linha no fluxograma."
+              },
+              "requires": {
+                "label": "Também requer",
+                "hint": "Habilidades que o personagem também precisa ter para escolher esta."
+              },
+              "column": {
+                "label": "Coluna",
+                "hint": "Posição na linha do grau: 0, 2, 4 = esquerda, centro, direita; 1, 3 = entre elas. Vazio: a próxima posição livre."
+              },
+              "genreRestricted": {
+                "label": "Restrita ao gênero"
+              }
+            }
+          }
+        }
+      },
+      "Species": {
+        "FIELDS": {
+          "secondDescriptor": {
+            "label": "Segundo Descritor"
           }
         }
       }
     },
     "Stat": {
-      "Might": "Vigor",
+      "Might": "Potência",
       "Speed": "Velocidade",
-      "Intellect": "Intelecto"
+      "Intellect": "Intelecto",
+      "Any": "Qualquer"
     },
     "Difficulty": {
       "Routine": "Rotineira",
@@ -298,68 +719,1572 @@
       "Demanding": "Exigente",
       "Difficult": "Difícil",
       "Challenging": "Desafiadora",
-      "Intimidating": "Intimidadora",
+      "Intimidating": "Intimidante",
       "Formidable": "Formidável",
       "Heroic": "Heroica",
       "Immortal": "Imortal",
-      "Impossible": "Impossível"
+      "Impossible": "Impossível",
+      "Beyond1": "Além do impossível +1",
+      "Beyond2": "Além do impossível +2",
+      "Beyond3": "Além do impossível +3",
+      "Beyond4": "Além do impossível +4",
+      "Beyond5": "Além do impossível +5"
     },
     "Skill": {
       "Inability": "Inaptidão",
       "Practiced": "Praticado",
       "Trained": "Treinado",
       "Specialized": "Especializado",
-      "Expert": "Especialista"
+      "Expert": "Perito"
     },
     "Wound": {
+      "MinorHint": "Sem penalidade. Quando as caixas estiverem cheias, novos ferimentos leves viram moderados.",
+      "ModerateHint": "A última caixa dificulta todas as ações em 1. Quando as caixas estiverem cheias, novos ferimentos moderados viram graves.",
+      "MajorHint": "Cada um dificulta todas as ações em 1. A última caixa significa a morte.",
       "Minor": "Leve",
       "Moderate": "Moderado",
       "Major": "Grave"
+    },
+    "ScrollingText": {
+      "Pool": "{sign}{amount} {pool}",
+      "Wound": "{sign}ferimento {severity}",
+      "WoundMany": "{sign}ferimento {severity} ×{count}",
+      "Health": "{sign}{amount} vitalidade"
     },
     "Range": {
       "Immediate": "Imediato",
       "Short": "Curto",
       "Long": "Longo",
-      "VeryLong": "Muito Longo"
+      "VeryLong": "Muito Longo",
+      "Beyond": "Além",
+      "Label": "{range} · {distance}"
     },
     "Recovery": {
+      "ActionHint": "Não remove ferimentos. Como Última ação, o teste ganha +2.",
+      "TenMinutesHint": "Também remove todos os ferimentos leves.",
+      "OneHourHint": "Também remove um ferimento moderado ou todos os ferimentos leves.",
+      "TenHoursHint": "Também remove todos os ferimentos moderados, e você pode abrir mão de um deles para remover todos os leves. Uma tarefa de Potência de dificuldade 6 também remove um ferimento grave. Depois, começa um novo dia.",
       "Action": "Uma Ação",
       "TenMinutes": "Dez Minutos",
       "OneHour": "Uma Hora",
-      "TenHours": "Dez Horas"
+      "TenHours": "Dez Horas",
+      "Short": {
+        "action": "1 Ação",
+        "tenMinutes": "10 min",
+        "oneHour": "1 hora",
+        "tenHours": "10 horas"
+      }
     },
     "Advancement": {
+      "CapabilitiesHint": "+4 pontos nos máximos das suas Reservas, divididos como quiser.",
+      "PerfectionHint": "+1 em uma Margem à sua escolha.",
+      "EffortHint": "+1 no seu Esforço, até 6.",
+      "SkillHint": "Torne-se treinado em uma perícia ou escolha outra opção de perícia: cancelar uma inaptidão ou se especializar a partir do grau 2.",
+      "OtherHint": "Substitui um dos quatro: Recuperação, Foco, Armadura, Armas ou Gênero.",
       "Capabilities": "Aumentar Capacidades",
       "Perfection": "Rumo à Perfeição",
       "Effort": "Esforço Extra",
-      "Skill": "Perícia"
+      "Skill": "Perícia",
+      "Other": "Outro",
+      "OtherRecovery": "Recuperação",
+      "OtherFocus": "Foco",
+      "OtherArmor": "Armadura",
+      "OtherWeapons": "Armas",
+      "OtherGenre": "Gênero",
+      "SkillTrain": "Tornar-se treinado em uma perícia",
+      "SkillSpecialize": "De treinado a especializado em uma perícia",
+      "SkillCancelInability": "Remover uma inaptidão",
+      "SkillAbility": "Tornar-se treinado em uma das suas habilidades",
+      "OtherRecoveryHint": "+2 nos testes de recuperação.",
+      "OtherFocusHint": "Outra habilidade de foco do seu grau ou inferior.",
+      "OtherArmorHint": "Usar todos os tipos de armadura livremente.",
+      "OtherWeaponsHint": "Usar todos os tipos de arma livremente.",
+      "OtherGenreHint": "Outra habilidade de gênero (grau 3 ou superior)."
     },
     "Activation": {
       "Action": "Ação",
       "FirstAction": "Primeira Ação",
       "LastAction": "Última Ação",
-      "Enabler": "Facilitadora",
+      "Enabler": "Facilitador",
       "Time": "Minutos ou Horas",
       "Perpetual": "Perpétua"
     },
     "Origin": {
-      "Other": "Outra"
+      "Other": "Outra",
+      "Genre": "Gênero"
     },
     "Weight": {
       "Light": "Leve",
       "Medium": "Média",
-      "Heavy": "Pesada"
+      "Heavy": "Pesada",
+      "LightShort": "L",
+      "MediumShort": "M",
+      "HeavyShort": "P"
     },
     "CypherKind": {
-      "Subtle": "Sutil",
-      "Manifest": "Manifesto"
+      "Nonphysical": "Não física",
+      "Manifest": "Manifesta",
+      "Cypher": "Cifra",
+      "ManifestCypher": "Cifra Manifesta",
+      "PowerBoostCypher": "Cifra de Reforço de Poder"
     },
     "Price": {
       "Inexpensive": "Barato",
-      "Moderate": "Preço Moderado",
+      "Moderate": "Preço Modesto",
       "Expensive": "Caro",
       "VeryExpensive": "Muito Caro",
       "Exorbitant": "Exorbitante"
+    },
+    "Duration": {
+      "LastAction": "Última ação",
+      "OneMinute": "Um minuto",
+      "TenMinutes": "Dez minutos",
+      "OneHour": "Uma hora",
+      "OneWeek": "Uma semana"
+    },
+    "XPSplit": {
+      "Off": "Não usado",
+      "Half": "Metade e metade",
+      "Source": "Pela origem do XP",
+      "HalfHint": "Dividir XP: guarde metade do seu XP para refazer testes e intromissões de jogador e metade para avanços.",
+      "SourceHint": "Dividir XP: o XP de intromissões do mestre vai para refazer testes e intromissões de jogador; o XP de arcos de personagem e recompensas da história vai para avanços."
+    },
+    "Genre": {
+      "Standard": "Padrão",
+      "RealWorld": "Mundo real",
+      "DungeonFantasy": "Fantasia de masmorra",
+      "SwordsSorcery": "Espada e feitiçaria",
+      "EpicFantasy": "Fantasia épica",
+      "HardSciFi": "Ficção científica hard",
+      "SpaceOpera": "Ópera espacial",
+      "Postapocalypse": "Pós-apocalipse",
+      "Superhero": "Super-heróis"
+    },
+    "DefaultScene": {
+      "name": "Boas-vindas"
+    },
+    "Defense": {
+      "PromptTitle": "{npc}: {attack}",
+      "Prompt": "{name} está sendo atacado. Escolha uma defesa ou feche isto para usar os botões do cartão.",
+      "Block": "Bloquear",
+      "Dodge": "Esquivar",
+      "Might": "Defesa de Potência",
+      "Speed": "Defesa de Velocidade",
+      "Intellect": "Defesa de Intelecto",
+      "StatShort": "Defesa",
+      "Shield": {
+        "Title": "Bloquear com {shield}",
+        "Reduce": "Reduzir um passo",
+        "Absorb": "O escudo absorve",
+        "Broken": "{shield} está quebrado.",
+        "Content": "Seu bloqueio teve sucesso contra um ferimento {wound}. {shield} deve absorvê-lo, ou o ferimento é reduzido em um passo?"
+      }
+    },
+    "Setting": {
+      "TokenPoolRing": {
+        "Name": "Anel de Reservas nos tokens",
+        "Hint": "Mostra a Potência, a Velocidade e o Intelecto de cada personagem como um anel em volta do token, com o pior ferimento e uma sobreposição de morte. O anel segue a opção Exibir Barras do token. Desligado: os tokens de personagem mostram as barras padrão."
+      },
+      "RulerRanges": {
+        "Name": "Categorias de alcance na régua",
+        "Hint": "Rotula e colore as distâncias da régua como imediato, curto, longo, muito longo ou além, em cenas medidas em pés ou metros."
+      },
+      "ScrollingPoolText": {
+        "Name": "Texto flutuante nos tokens",
+        "Hint": "Mostra um texto curto flutuando sobre o token quando a Potência, a Velocidade, o Intelecto ou os ferimentos do personagem mudam, ou quando a vitalidade do PdM muda. O texto segue a opção Exibir Barras do token. A configuração padrão de Texto de Status Flutuante o desliga para todos."
+      },
+      "CurrencyName": {
+        "Name": "Nome do dinheiro",
+        "Hint": "Como o dinheiro se chama neste mundo (ex.: shins, créditos). Mostrado na ficha do personagem; vazio mostra \"Dinheiro\"."
+      },
+      "CypherTable": {
+        "Name": "Tabela de Cifras",
+        "Hint": "Tabela de rolagem em que o painel de Cifras abre; se vazia, uma tabela indicada por um módulo de conteúdo. Os resultados podem ligar itens de cifra ou ser texto simples."
+      },
+      "ContentSources": {
+        "Name": "Fontes de Conteúdo",
+        "Label": "Escolher Compêndios",
+        "Hint": "Compêndios de itens oferecidos ao criar e avançar personagens. Compêndios desmarcados continuam disponíveis na aba Compêndios.",
+        "None": "Não há compêndios de itens."
+      },
+      "Automation": {
+        "Name": "Automação",
+        "Label": "Configurar Automação",
+        "Hint": "O que o sistema escreve nas fichas por conta própria. Você sempre pode editar qualquer valor à mão; os botões nunca são obrigatórios. Manual deixa tudo nos botões dos cartões. Assistido aplica suas próprias ações à sua própria ficha e deixa os resultados dos dados nos botões dos cartões. Automatizado também aplica esses resultados por conta própria, com uma linha no cartão.",
+        "Level": "Nível",
+        "Manual": "Manual",
+        "Assisted": "Assistido",
+        "Automated": "Automatizado",
+        "Custom": "Personalizado",
+        "ManualHint": "Todos os grupos desligados: nada é escrito por conta própria, e todo resultado e custo espera um botão no cartão.",
+        "AssistedHint": "Seus próprios cliques levam seus custos e escolhas à sua ficha; os resultados dos testes esperam um botão no cartão.",
+        "AutomatedHint": "Todos os grupos ligados: os resultados dos testes se aplicam sozinhos, e ataques e pedidos abrem o próximo teste.",
+        "Section": {
+          "Own": "Suas próprias ações",
+          "Results": "Resultados dos testes",
+          "Chained": "Encadeado"
+        },
+        "SpendCosts": {
+          "Name": "Gastar custos nos testes",
+          "Hint": "A caixa Gastar da Reserva da janela de teste começa marcada: o custo (habilidade mais Esforço, menos Margem) é subtraído no teste, o cartão oferece um Reembolso, e um 20 o devolve. Desligado: a caixa começa desmarcada e o cartão mostra o custo com um botão Gastar."
+        },
+        "DefenseResults": {
+          "Name": "Aplicar resultados de defesa",
+          "Hint": "Aplica o ferimento, o escudo e o dano de Reserva que passam por uma defesa. Desligado: o cartão os mostra com botões para sofrê-los."
+        },
+        "RecoveryResults": {
+          "Name": "Aplicar resultados de recuperação",
+          "Hint": "Coloca os pontos recuperados nas Reservas (abrindo a janela de distribuição quando mais de uma Reserva tem espaço) e remove os ferimentos que um descanso cura. Desligado: o cartão mostra um botão Aplicar recuperação."
+        },
+        "CharacterOptions": {
+          "Name": "Aplicar opções de personagem",
+          "Hint": "Soltar um descritor, tipo, foco ou espécie aplica suas Reservas, Margem, ferimentos, perícias e habilidades. Desligado: o item é apenas adicionado, com um botão Aplicar benefícios na ficha."
+        },
+        "AdvanceTier": {
+          "Name": "Avançar de grau",
+          "Hint": "O quarto avanço de um grau aumenta o grau. Desligado: o cartão e a ficha mostram um botão Avançar para o grau."
+        },
+        "UseCyphers": {
+          "Name": "Remover cifras usadas",
+          "Hint": "Usar uma cifra (após a confirmação) a remove da ficha. Desligado: o cartão mostra um botão Remover cifra."
+        },
+        "EndEffects": {
+          "Name": "Encerrar efeitos numa recuperação",
+          "Hint": "Usar uma recuperação remove os efeitos que duram até essa recuperação ou uma mais curta, e o cartão os lista. Desligado: o cartão mostra um botão Encerrar efeitos."
+        },
+        "ApplyEffects": {
+          "Name": "Aplicar efeitos ao usar",
+          "Hint": "Usar uma habilidade, cifra ou artefato coloca na sua ficha os efeitos para você mesmo, e o cartão informa isso. Desligado: o cartão mostra um botão Aplicar efeito."
+        },
+        "TreatmentResults": {
+          "Name": "Aplicar resultados de tratamento",
+          "Hint": "Um Tratar bem-sucedido cura o ferimento do paciente. Desligado: o cartão mostra um botão Curar."
+        },
+        "RuleRows": {
+          "Name": "Pré-marcar linhas de regra",
+          "Hint": "As linhas de regra da janela de teste (peso da arma, armadura, ferimentos e outras) chegam marcadas. Desligado: chegam desmarcadas com o motivo, e o jogador marca o que se aplica."
+        },
+        "Depletion": {
+          "Name": "Rolar esgotamento de artefato",
+          "Hint": "Usar um artefato rola seu esgotamento e o marca como esgotado se der esgotamento. Desligado: o cartão mostra um botão Rolar esgotamento."
+        },
+        "MarkDefeated": {
+          "Name": "Marcar personagens mortos como derrotados",
+          "Hint": "Quando o último ferimento grave de um personagem é preenchido, seus combatentes são marcados como derrotados, e desmarcados se ele deixar de estar morto. Desligado: a marcação de derrotado no rastreador continua manual."
+        },
+        "DamageOnHit": {
+          "Name": "Aplicar dano ao acertar",
+          "Hint": "Um ataque bem-sucedido de um personagem aplica o dano aos PdMs e objetos alvejados, com um Desfazer no cartão. Personagens, veículos e um 19 ou 20 com escolha de efeito mantêm o botão Aplicar dano."
+        },
+        "PromptDefense": {
+          "Name": "Pedir defesa",
+          "Hint": "Um ataque de PdM a um personagem alvejado abre a escolha de defesa para o jogador desse personagem. Desligado: o cartão mostra os botões Bloquear, Esquivar e Não se defender."
+        },
+        "OpenRollRequests": {
+          "Name": "Abrir testes pedidos",
+          "Hint": "Um pedido de teste que nomeia personagens abre a janela de teste de cada um para o seu jogador. Desligado: o cartão mostra um botão para cada personagem."
+        },
+        "EffectsOnTargets": {
+          "Name": "Efeitos nos alvos",
+          "Hint": "Um efeito que um item coloca em outra criatura chega aos tokens alvejados no uso assim que a tarefa tem sucesso, ou de imediato quando o uso não rola nada. Desligado: o cartão mostra um botão Aplicar efeito."
+        }
+      }
+    },
+    "Rule": {
+      "Effect": {
+        "Ease": "{name}: facilitado em {value} ({scope}).",
+        "Hinder": "{name}: dificultado em {value} ({scope}).",
+        "Asset": "{name}: {value} recurso ({scope}).",
+        "Damage": "{name}: +{value} de dano ({scope})."
+      },
+      "Light": "Arma leve: facilitada em um passo; pode ser usada como Primeira ação.",
+      "Heavy": "Arma pesada: uma Última ação, usada com as duas mãos.",
+      "NotFreelyUsed": "Uso não livre: dificultado em um passo.",
+      "Area": "Ataque em área: o Esforço no dano soma menos por nível.",
+      "IgnoreArmor": "O dano ignora Armadura.",
+      "AllyHelps": "Um aliado ajuda: um recurso.",
+      "ArmorNotFreelyUsed": "Armadura de uso não livre dificulta tarefas de Velocidade.",
+      "ArmorBlock": "{name}: Bloquear facilitado em {steps}.",
+      "ArmorDodge": "{name}: Esquivar dificultado em {steps}.",
+      "AreaDodge": "Ataque em área: Esquivar dificultado em 1.",
+      "LuckyShot": "Tiro de sorte num inimigo não visto (1 XP): dificultado em 4.",
+      "Guarding": "Guardando: facilitado em 1.",
+      "Wounds": "Ferimentos: dificultado em {steps}.",
+      "TargetModification": "Alvo: {task} como nível {level}",
+      "Shift": {
+        "Accuracy": "Patamar de poder em Precisão: facilitado em {count}.",
+        "Dexterity": "Patamar de poder em Destreza: facilitado em {count}.",
+        "Intelligence": "Patamar de poder em Inteligência: facilitado em {count}.",
+        "Resilience": "Patamar de poder em Resiliência: facilitado em {count}.",
+        "Strength": "Patamar de poder em Força: facilitado em {count}.",
+        "StrengthDamage": "Patamar de poder em Força: +{damage} de dano (corpo a corpo ou arremesso).",
+        "PowerDamage": "Patamar de poder em Poder: +{damage} de dano nesta habilidade.",
+        "SingleAttack": "Patamar de poder em Ataque Único: facilitado em {count}, +{damage} de dano.",
+        "Savant": "Patamar de poder em Sábio: facilitado em {count}."
+      }
+    },
+    "RuleSource": {
+      "Light": "Arma leve",
+      "NotFreelyUsed": "Arma de uso não livre",
+      "AllyHelps": "Aliado",
+      "ArmorNotFreelyUsed": "Armadura de uso não livre",
+      "AreaDodge": "Ataque em área",
+      "LuckyShot": "Tiro de sorte (1 XP)",
+      "Guarding": "Guardando",
+      "Wounds": "Ferimentos",
+      "TargetModification": "Modificação do alvo"
+    },
+    "Task": {
+      "Rules": "Regras",
+      "Title": "Tarefa",
+      "Roll": "Rolar",
+      "Stat": "Atributo",
+      "Difficulty": "Dificuldade",
+      "NotAnnounced": "Não anunciada",
+      "StatRoll": "Teste de {stat}",
+      "NoSkill": "Sem perícia",
+      "Assets": "Passos de recurso",
+      "AssetsHint": "No máximo 2. Alguém que usa sua ação para ajudar dá 1, ou 2 se for treinado ou melhor na tarefa, e nenhum se tiver inaptidão. Uma ação complementar bem-sucedida dá 1. Ajuda em defesas conta em todas as tarefas de defesa até o próximo turno de quem ajuda.",
+      "EaseHint": "Passos vindos da situação. Por exemplo: defesas contra um inimigo distraído são facilitadas por uma rodada (no máximo 1 passo, não importa quantos o distraiam), e a tarefa de Velocidade de um personagem que está guardando para deter um inimigo é facilitada.",
+      "HinderHint": "Passos vindos da situação. Por exemplo: atacar um alvo que está guardando é dificultado em 1, assim como uma tarefa de Velocidade para passar por um PdM que está guardando.",
+      "EffortEase": "Esforço para facilitar",
+      "EffortDamage": "Esforço no dano",
+      "FreeEffort": "Esforço gratuito",
+      "FreeEffortHint": "Níveis gratuitos de Esforço vindos de habilidades ou cifras.",
+      "PipLabel": "{label}: {value}",
+      "Steps": "Passos",
+      "StepsEased": "Passos facilitados",
+      "StepsHindered": "Passos dificultados",
+      "StepsEasedLine": "{steps} passos facilitados",
+      "StepsEasedOne": "1 passo facilitado",
+      "StepsHinderedLine": "{steps} passos dificultados",
+      "StepsHinderedOne": "1 passo dificultado",
+      "TargetNumber": "Número-alvo",
+      "StatCost": "Custo de {stat}",
+      "PoolLeft": "{left} restantes na Reserva",
+      "SpendFromPool": "Gastar da Reserva",
+      "NotSpent": "Não gasto: o cartão oferece um botão Gastar",
+      "Ease": "Outros passos facilitando",
+      "Hinder": "Outros passos dificultando",
+      "Eased": "Facilitado {steps}",
+      "Hindered": "Dificultado {steps}",
+      "SourceAssets": "Recursos",
+      "SourceEffort": "Esforço",
+      "SourceWounds": "Ferimentos",
+      "SourceOther": "Outro",
+      "Rule": "Regra",
+      "NotTicked": "Não marcado: {rules}",
+      "Details": "Detalhes",
+      "CostLabel": "Custo",
+      "SpentLabel": "Gasto",
+      "BaseDifficulty": "Dificuldade base",
+      "DifficultyTarget": "Dificuldade {difficulty} ({label}), alvo {target}",
+      "DifficultyShort": "Dificuldade {difficulty} · alvo {target}",
+      "Success": "Sucesso",
+      "Failure": "Falha",
+      "Intrusion": "Intromissão do mestre!",
+      "HorrorIntrusion": "Intromissão do mestre! (Modo Horror, 1–{range})",
+      "MinorEffect": "Efeito menor (ou +3 de dano)",
+      "MajorEffect": "Efeito maior (ou +4 de dano)",
+      "Refunded": "A ação é gratuita: {cost} pontos não gastos.",
+      "Damage": "Dano: {damage}",
+      "Targets": "Alvos: {names}",
+      "Treatment": "Tratar um ferimento {wound} ({time})",
+      "RestMajor": "Descanso: remover um ferimento grave",
+      "Routine": "Sucesso automático",
+      "Desperate": "Ação desesperada: refazer um teste nesta rodada não custa XP (o Mestre o devolve).",
+      "Rerolled": "Teste refeito por 1 XP por {name}: {die}",
+      "Initiative": "Iniciativa",
+      "InitiativeFormula": "Iniciativa {formula}",
+      "Push": "Forçar-se (sofrer um ferimento moderado)",
+      "PushHint": "Super-heroísmo: dois níveis gratuitos de Esforço por um ferimento moderado, dentro do limite de Esforço desta Reserva.",
+      "PushMajor": "Super-heroísmo: dois níveis gratuitos de Esforço. Seus ferimentos moderados estão cheios, então o ferimento vira grave.",
+      "GraduatedHigher": "Também supera a dificuldade {difficulty} ({steps} acima)",
+      "GraduatedLower": "Teria superado a dificuldade {difficulty} ({steps} abaixo)"
+    },
+    "Initiative": {
+      "WoundsNotCounted": "Ferimentos não contados na iniciativa: {names}",
+      "WoundsEntry": "{name} (dificultado em {steps})"
+    },
+    "Macro": {
+      "Name": "{actor}: {label}",
+      "ItemMissing": "O item da macro não existe mais ou não está em um personagem.",
+      "ActorMissing": "O personagem da macro não existe mais.",
+      "NotOwner": "Você não é dono deste personagem.",
+      "CreateFailed": "Não foi possível criar a macro da barra de atalhos.",
+      "DragPool": "Clique para testar {stat}, arraste para a barra de atalhos para criar uma macro"
+    },
+    "Keybinding": {
+      "SkipRollDialog": {
+        "Name": "Rolar sem a janela",
+        "Hint": "Segure ao clicar numa Reserva, perícia, habilidade, arma ou defesa da ficha de personagem, ou numa macro da barra de atalhos, para rolar na hora: sem Esforço, sem recursos, com as linhas de regra sugeridas marcadas como a janela as marcaria."
+      },
+      "ToggleSheetMode": {
+        "Name": "Alternar Jogo / Edição",
+        "Hint": "Alterna a ficha em primeiro plano entre Jogo e Edição, onde você pode editá-la."
+      }
+    },
+    "Warning": {
+      "characterOnly": "Só personagens podem fazer isso.",
+      "realWorldGenre": "Um personagem do Mundo Real recebe uma perícia de gênero em vez disso.",
+      "notRollable": "Este item não pode ser rolado.",
+      "maxEffort": "O Esforço já está no máximo de 6.",
+      "effortScore": "Isso é mais Esforço do que o valor de Esforço do personagem.",
+      "tierNotComplete": "O grau não está completo: compre primeiro seus quatro avanços.",
+      "benefitsApplied": "Esses benefícios já foram aplicados.",
+      "cypherGone": "Essa cifra já foi removida.",
+      "itemGone": "Esse item não existe mais.",
+      "notEnoughPoints": "Pontos insuficientes nessa Reserva.",
+      "cannotRally": "Este ferimento não pode ser superado.",
+      "noWound": "Nenhum ferimento dessa gravidade.",
+      "notEnoughMight": "Potência insuficiente para superar.",
+      "noRecoveries": "Nenhuma recuperação restante hoje.",
+      "recoveryUsed": "Essa recuperação já foi usada hoje.",
+      "notEnoughXP": "XP insuficiente.",
+      "gmOnly": "Só o Mestre pode fazer isso.",
+      "needsGM": "Um Mestre precisa estar conectado para fazer isso.",
+      "notAllowed": "Você não pode fazer isso.",
+      "noTargets": "Alveje um ou mais tokens primeiro.",
+      "targetMissing": "Um alvo não existe mais e foi ignorado.",
+      "damageNPCOnly": "{name} não é um PdM: personagens sofrem ferimentos, não dano.",
+      "noCharacter": "Você precisa de um personagem seu para pagar por isso.",
+      "noDefender": "Você precisa de um personagem seu para se defender.",
+      "noTaker": "Selecione ou atribua um personagem para receber o ataque.",
+      "noAnswerer": "Você precisa de um personagem seu para responder: receba um atribuído ou selecione o token dele.",
+      "shieldBroken": "Este escudo está quebrado: não pode absorver ferimentos até ser consertado.",
+      "notUsable": "Só as cifras e os artefatos de um personagem podem ser usados.",
+      "depletionEmpty": "Sem esgotamento definido: este artefato nunca se esgota. Informe um intervalo como \"1 em 1d6\", ou \"—\" se ele realmente nunca se esgota.",
+      "depletionUnknown": "Esgotamento não entendido (use, por ex., \"1 em 1d6\", \"1 em 1d00\", \"automático\" ou \"—\"): este artefato nunca se esgota.",
+      "artifactDepleted": "{name} está esgotado.",
+      "deadTableResult": "Um resultado da tabela aponta para um item que não existe: {name}.",
+      "noCypherTable": "Não há tabela de rolagem de onde sortear cifras.",
+      "notAnAbility": "Só habilidades podem entrar nesta lista.",
+      "missingItem": "Não foi possível encontrar {uuid}; foi ignorado.",
+      "alreadyBought": "Este avanço já foi comprado neste grau.",
+      "otherTaken": "Um avanço \"Outro\" já foi comprado neste grau.",
+      "tierComplete": "Os quatro avanços deste grau foram comprados. Avance primeiro para o próximo grau.",
+      "unknownAdvancement": "Avanço desconhecido.",
+      "capabilityPoints": "Divida exatamente 4 pontos entre as Reservas.",
+      "chooseStat": "Escolha um atributo.",
+      "chooseSkill": "Escolha uma perícia.",
+      "chooseOption": "Escolha uma opção.",
+      "chooseAbility": "Escolha uma habilidade.",
+      "noPendingAbility": "Não há habilidade gratuita desse tipo para escolher.",
+      "arcName": "Dê um nome ao arco.",
+      "arcState": "O arco não pode fazer isso agora.",
+      "abilityTier": "Essa habilidade está acima do grau do personagem.",
+      "noFocus": "O personagem não tem foco.",
+      "changeTiming": "Nenhuma escolha gratuita de foco está pendente. Trocar ou adicionar um foco normalmente é feito ao chegar a um novo grau.",
+      "skillMaxed": "Essa perícia já é especializada; só uma habilidade pode torná-la perito.",
+      "npcOnly": "Só um PdM que não seja um objeto pode atacar.",
+      "unknownAttack": "Esse ataque não existe mais.",
+      "attackCharactersOnly": "Alvos que não são personagens foram deixados fora do ataque.",
+      "alreadyDefended": "Esse personagem já se defendeu deste ataque.",
+      "alreadyAnswered": "Este personagem já respondeu.",
+      "taskCardMissing": "O cartão de tarefa de {name} foi apagado. Reinicie a linha para pedir de novo.",
+      "noShield": "Seu personagem não tem um escudo equipado e inteiro.",
+      "vehicleNoPart": "{name} não tem uma parte que possa sofrer este dano.",
+      "pushLimit": "Forçar-se não pode levar a tarefa além do limite de Esforço desta Reserva."
+    },
+    "Notify": {
+      "Dead": "{name} sofreu seu último ferimento grave.",
+      "Rallied": "Superou um ferimento {wound} por {cost} de Potência.",
+      "DamageTaken": "{name} sofre {taken} de dano (vitalidade {health}).",
+      "DamageTakenHidden": "{name} sofre {taken} de dano.",
+      "DamageDefeated": "{name} sofre {taken} de dano e é derrotado.",
+      "DamagePool": "{name} sofre dano em {stat}.",
+      "DamagePoolWound": "{name} sofre dano em {stat} e um ferimento {wound}.",
+      "Rerolled": "Refez um {die}; mantém {kept}.",
+      "VehicleNoCombat": "Veículos não têm turnos em combate: adicione o piloto e a tripulação.",
+      "PartyNoCombat": "O token do grupo só marca onde o grupo está: adicione os membros ao combate.",
+      "DamageVehiclePart": "{name}, {part}: {taken} de dano (nível {current}).",
+      "DamageVehicleBroken": "{name}, {part}: {taken} de dano, quebrado.",
+      "DamageVehicleDestroyed": "{name}, {part}: {taken} de dano, destruído."
+    },
+    "Status": {
+      "Dazed": "Tonto",
+      "Stunned": "Atordoado",
+      "Poison": "Veneno",
+      "Disease": "Doença",
+      "Paralysis": "Paralisia"
+    },
+    "EffectCard": {
+      "Title": "Efeitos de {name}",
+      "Apply": "Aplicar efeito: {effect}",
+      "OnTargets": "Aplica-se aos tokens alvejados no uso, ou aos que você alvejar agora.",
+      "AppliedSelf": "{effect} aplicado.",
+      "Applied": "{effect} aplicado a {targets}."
+    },
+    "Effect": {
+      "Title": "Efeitos",
+      "NoChanges": "Nenhuma alteração ainda.",
+      "AddChange": "Adicionar alteração",
+      "DeleteChange": "Apagar alteração",
+      "Active": "Ativo",
+      "Inactive": "Inativo",
+      "None": "Nenhum efeito.",
+      "Create": "Adicionar efeito",
+      "Edit": "Editar",
+      "Switch": "{name}: ligar ou desligar",
+      "TurnOn": "Ligar",
+      "TurnOff": "Desligar",
+      "WhileEquipped": "enquanto equipado",
+      "Applies": "Aplica-se",
+      "AppliesPassive": "Enquanto carregado ou equipado",
+      "AppliesUse": "Ao usar",
+      "On": "Em",
+      "OnSelf": "Você mesmo",
+      "OnOther": "Outra criatura",
+      "PoolClamped": "Limitado enquanto um efeito reduz o máximo. Valor guardado: {stored}.",
+      "Reason": {
+        "unequipped": "não equipado",
+        "broken": "escudo quebrado",
+        "depleted": "esgotado",
+        "expired": "terminado",
+        "off": "desligado"
+      },
+      "Change": {
+        "ease": "Facilitar (linha de tarefa)",
+        "hinder": "Dificultar (linha de tarefa)",
+        "asset": "Recurso (linha de tarefa)",
+        "damage": "Dano (linha de ataque)"
+      },
+      "Scope": {
+        "all": "Todas as tarefas",
+        "might": "Tarefas de Potência",
+        "speed": "Tarefas de Velocidade",
+        "intellect": "Tarefas de Intelecto",
+        "defense": "Tarefas de defesa",
+        "defense-might": "Defesa de Potência",
+        "defense-speed": "Defesa de Velocidade",
+        "defense-intellect": "Defesa de Intelecto",
+        "defense-block": "Bloquear",
+        "defense-dodge": "Esquivar",
+        "attack": "Ataques",
+        "attack-melee": "Ataques corpo a corpo",
+        "attack-ranged": "Ataques à distância",
+        "attack-light": "Ataques com armas leves",
+        "attack-medium": "Ataques com armas médias",
+        "attack-heavy": "Ataques com armas pesadas",
+        "attack-axe": "Ataques com machados",
+        "attack-knife": "Ataques com facas",
+        "attack-sword": "Ataques com espadas",
+        "attack-bladed": "Ataques com armas de lâmina",
+        "attack-bow": "Ataques com arcos",
+        "attack-spear": "Ataques com lanças",
+        "attack-firearm": "Ataques com armas de fogo",
+        "attack-projectile": "Ataques com armas de projétil",
+        "attack-energy": "Ataques com armas de energia",
+        "attack-thrown": "Ataques com armas de arremesso",
+        "attack-unarmed": "Ataques desarmados",
+        "initiative": "Iniciativa",
+        "item": "Testes feitos com este item"
+      },
+      "Expiry": {
+        "TenMinutes": "Recuperação de dez minutos ou mais longa",
+        "TenMinutesUntil": "até uma recuperação de dez minutos ou mais longa",
+        "OneHour": "Recuperação de uma hora ou mais longa",
+        "OneHourUntil": "até uma recuperação de uma hora ou mais longa",
+        "TenHours": "Recuperação de dez horas",
+        "TenHoursUntil": "até uma recuperação de dez horas"
+      },
+      "Key": {
+        "PoolMax": "Máximo da Reserva de {name}",
+        "Edge": "Margem de {name}",
+        "Effort": "Esforço",
+        "WoundMax": "Caixas de ferimento {name}",
+        "RecoveryBonus": "Bônus no teste de recuperação",
+        "CypherLimit": "Limite de cifras",
+        "Level": "Nível",
+        "Armor": "Armadura",
+        "HealthMax": "Vitalidade máxima"
+      }
+    },
+    "Sheet": {
+      "ApplyBenefits": "Aplicar benefícios: {name}",
+      "ApplyBenefitsHint": "Adicionado sem seus benefícios. Escolha suas opções e adicione Reservas, Margem, ferimentos, perícias e habilidades.",
+      "Label": "Ficha Cypher",
+      "Details": "Detalhes",
+      "Tab": {
+        "abilities": "Habilidades",
+        "skills": "Perícias",
+        "cyphers": "Cifras",
+        "equipment": "Equipamento",
+        "advancement": "Arco e Avanço",
+        "notes": "Anotações",
+        "effects": "Efeitos"
+      },
+      "SentenceA": "Eu sou um(a)",
+      "SentenceAn": "Eu sou um(a)",
+      "Who": "que",
+      "FormerFocus": "Foco anterior: {name}",
+      "FormerFocusType": "Foco anterior",
+      "DropHint": "Arraste um item de {type} para a ficha.",
+      "Current": "Atual",
+      "Max": "Máx.",
+      "Edge": "Margem",
+      "PoolField": "{pool} · {field}",
+      "PoolTooltip": "Reserva de {pool}",
+      "PoolMaxTooltip": "Reserva máxima de {pool}",
+      "WeaponUse": "Uso de Armas",
+      "ArmorUse": "Uso de Armadura",
+      "FreeUseHint": "Tipos que você pode usar livremente, sem penalidade.",
+      "FreeUseAlso": "Também: {list}",
+      "Increase": "Aumentar {label}",
+      "Decrease": "Diminuir {label}",
+      "RollStat": "Testar {stat}",
+      "Dead": "Morto",
+      "Hindered": "Todas as tarefas dificultadas em {steps}",
+      "Rally": "Superar: gastar {cost} de Potência",
+      "Treat": "Tratar este ferimento",
+      "Recoveries": "Recuperações",
+      "ResetRecoveries": "Novo dia: reiniciar recuperações",
+      "NonRestRecovery": "Recuperação sem descanso",
+      "NonRestRecoveryHint": "Gaste uma recuperação contra um efeito contínuo: ela leva o seu tempo, mas não dá pontos nem remove ferimentos. Pode vir com uma nova defesa.",
+      "NonRestRecoveryCard": "{name} gasta a recuperação de {recovery} sem benefício, contra um efeito contínuo.",
+      "NonRestRecoveryKey": "Recuperação",
+      "NonRestDefense": "Defesa a tentar",
+      "NonRestNoDefense": "Nenhuma",
+      "NonRestSpend": "Gastar",
+      "RecoveryActionHint": "Fazer a recuperação como uma ação, ou como Última ação por +2 pontos?",
+      "LastActionBonus": "Última ação (+2)",
+      "RestChoiceHint": "Quais ferimentos este descanso remove?",
+      "Edit": "Editar",
+      "Delete": "Apagar",
+      "ItemMenu": "Ações do item",
+      "ItemExpand": "Expandir",
+      "ItemCollapse": "Recolher",
+      "ItemOpen": "Abrir item",
+      "ItemToChat": "Enviar ao chat",
+      "NoDescription": "Sem descrição.",
+      "Create": "Criar {type}",
+      "Character": "Personagem",
+      "Abilities": "Habilidades",
+      "UseAbility": "Usar esta habilidade",
+      "Skills": "Perícias",
+      "RollSkill": "Testar esta perícia",
+      "NoSkills": "Nenhuma perícia ainda.",
+      "OverLimit": "Acima do limite de cifras!",
+      "Cyphers": "Cifras",
+      "Artifacts": "Artefatos",
+      "Weapons": "Armas",
+      "Attack": "Atacar com esta arma",
+      "Armor": "Armadura",
+      "ArmorSteps": "Passos",
+      "ArmorEffects": "Bloquear facilitado {steps}, Esquivar dificultado {steps}",
+      "ArmorEffectsSpeed": "Bloquear facilitado {steps}, Esquivar dificultado {steps}, todas as tarefas de Velocidade dificultadas {speed}",
+      "SkillAssets": "x{count}",
+      "SkillAssetsHint": "Recursos permanentes: já vêm preenchidos quando você testa esta perícia.",
+      "Equipment": "Equipamento",
+      "Equip": "Equipar",
+      "Unequip": "Desequipar",
+      "AdvancementHint": "Modo Edição: marque ou desmarque à mão para corrigir erros. Nada é enviado ao chat.",
+      "TargetNumber": "Número-alvo",
+      "TargetNumberShort": "NA {target}",
+      "DamageInflicted": "Dano Causado",
+      "WoundInflicted": "Ferimento {wound}",
+      "PoolDamageInflicted": "{amount} {stat}",
+      "StatDefense": "Defesa de {stat}",
+      "UnnamedAttack": "Ataque",
+      "AddAttack": "Adicionar ataque",
+      "NoAttacks": "Nenhum ataque. Mude para o modo Edição para adicionar.",
+      "ApplyDamage": "Aplicar dano (a Armadura reduz)",
+      "ApplyDamageIgnoreArmor": "Aplicar dano, ignorando Armadura",
+      "DamageAmount": "Dano",
+      "SpendXP": "Gastar",
+      "SpendXPTitle": "Gastar XP",
+      "SpendXPAmount": "XP a gastar",
+      "SpendXPUses": {
+        "playerIntrusion": "Intromissão de jogador (1 XP)",
+        "reroll": "Refazer teste (1 XP)",
+        "luckyShot": "Tiro de sorte (1 XP)",
+        "other": "Outro"
+      },
+      "SpendXPUseReason": {
+        "reroll": "Refazer teste",
+        "luckyShot": "Tiro de sorte"
+      },
+      "CypherLimit": "Limite de cifras",
+      "RecoveryRoll": "teste de recuperação",
+      "RecoveryRollHint": "Teste de recuperação: 1d6 + grau + bônus de recuperação.",
+      "AdvancementsHint": "Quatro por grau, 4 XP cada, cada um uma vez por grau. O quarto leva você ao próximo grau.",
+      "UseCypher": "Usar cifra",
+      "UseArtifact": "Usar artefato",
+      "DepletedArtifact": "Esgotado",
+      "DepletedArtifactHint": "Esgotado: este artefato não pode mais ser usado.",
+      "ShieldBroken": "Quebrado",
+      "UseCypherConfirm": "Usar {name}? Ela é consumida e removida.",
+      "UseCypherConfirmKeep": "Usar {name}? O cartão oferece removê-la quando for consumida.",
+      "And": "e",
+      "ReplaceSentence": "Substituir",
+      "ChangeSentence": "Mudar a frase do personagem",
+      "ChangeSentenceHint": "{name} chega a um personagem que já tem um(a) {type}. Escolha como:",
+      "ChangeTarget": "Qual",
+      "ChangeMode": {
+        "replace": {
+          "label": "Substituir",
+          "hint": "Troca pelo atual e retira tudo o que ele deu. Use para corrigir uma escolha ou trocar de descritor."
+        },
+        "switch": {
+          "label": "Trocar de foco",
+          "hint": "O foco antigo fica como foco anterior, com suas habilidades. O novo foco oferece uma habilidade de um grau abaixo do grau do personagem."
+        },
+        "additional": {
+          "label": "Adicional",
+          "hint": "Mantém o atual e adiciona este com seus benefícios habituais.",
+          "focusHint": "Mantém o foco atual e adiciona este: escolha duas de suas habilidades de grau 1. As escolhas de foco seguintes podem vir de qualquer um dos focos."
+        }
+      },
+      "ReplaceSentenceHint": "Isto substitui o seguinte e retira o que deu ao personagem:",
+      "RemoveSentence": "Remover",
+      "RemoveSentenceHint": "Remover {name} e retirar o que deu ao personagem, incluindo:",
+      "PlayMode": "Jogo",
+      "EditMode": "Edição",
+      "Buy": "Comprar",
+      "BuyCost": "{xp} XP",
+      "PendingFocus": "Escolha uma habilidade de foco ({count})",
+      "PendingGenre": "Escolha uma habilidade de gênero ({count})",
+      "PendingSkill": "Escolha uma perícia de gênero ({count})",
+      "PendingSkillTitle": "Perícia de Gênero",
+      "PendingSkillHint": "Treinado, ou especializado se já for treinado. Algumas perícias podem exigir um grau maior: confira com o Mestre.",
+      "NewArc": "Novo Arco",
+      "NewArcHint": "Seu primeiro arco é gratuito; cada um depois custa 1 XP.",
+      "ArcSteps": "Etapas: {steps}",
+      "ArcStep": "+ Etapa",
+      "ArcClimaxSuccess": "Clímax: sucesso",
+      "ArcClimaxFailure": "Clímax: falha",
+      "ArcResolution": "Resolução",
+      "ArcAbandon": "Abandonar",
+      "RemoveArc": "Apagar arco",
+      "RemoveArcHint": "Apagar {arc}? O XP que ele rendeu ou custou não muda; corrija à mão se precisar.",
+      "ArcAbandonHint": "Abandonar {arc}? Um arco abandonado não rende mais XP e não pode ser reaberto.",
+      "NoArcs": "Nenhum arco de personagem ainda.",
+      "CreateCharacter": "Criar Personagem",
+      "CreateCharacterHint": "Monte este personagem passo a passo: frase, Reservas, perícias e equipamento.",
+      "WoundsInflicted": "{count} × ferimento {wound}",
+      "OnDodge": "mesmo ao esquivar: {wound}",
+      "IgnoresArmor": "ignora Armadura",
+      "AttackLevel": "nível {level}",
+      "ResetHealth": "Redefinir para nível × 3",
+      "AddModification": "Adicionar modificação",
+      "AttacksHint": "Cada ataque vira um botão no modo Jogo que ataca os personagens alvejados.",
+      "AttackNamePlaceholder": "Nome do ataque (mordida, garra, desintegrador)",
+      "ModificationsHint": "Tarefas que este PdM faz ou às quais resiste em outro nível. Um jogador que o alveje pode marcar a que se aplica na janela de tarefa.",
+      "ModificationTask": "Tarefa",
+      "ModificationOtherPlaceholder": "Qual tarefa?",
+      "AsLevel": "como nível",
+      "ModificationsTextPlaceholder": "Qualquer coisa que a lista acima não comporte",
+      "MovementNotesPlaceholder": "ex.: longo ao voar",
+      "WeaknessHint": "Fraqueza: ações deste atributo que gastam pontos custam {points} a mais.",
+      "NpcTab": {
+        "combat": "Combate",
+        "description": "Descrição",
+        "effects": "Efeitos",
+        "notes": "Anotações"
+      },
+      "NpcTabEmpty": "Nada aqui ainda."
+    },
+    "RecoveryCard": {
+      "Title": "Recuperação: {recovery}",
+      "Dice": "{formula}: {dice}",
+      "Points": "pontos recuperados",
+      "Keeps": "mantém {die}",
+      "MajorStays": "O ferimento grave continua: a tarefa de Potência falhou.",
+      "Removed": "Ferimentos removidos: {wounds}",
+      "Lost": "Pontos perdidos, sem espaço nas Reservas: {points}",
+      "DistributePoints": "Distribuir {points}",
+      "ApplyPoints": "Recuperar {points}",
+      "WoundsHint": "O descanso também remove {wounds}.",
+      "EffectsEnded": "Efeitos encerrados: {effects}",
+      "Left": "Pontos restantes a distribuir: {points}",
+      "Apply": "Aplicar",
+      "Superheroics": "Super-heroísmo: {pool} +{restored}.",
+      "SuperheroicsLost": "Super-heroísmo: {pool} +{restored} ({lost} perdidos, a Reserva está cheia).",
+      "SuperheroicsPending": "Super-heroísmo: +{points} em {pool}, com a recuperação."
+    },
+    "Card": {
+      "XPSpent": "Gastou {xp} XP: tiro de sorte.",
+      "Removed": "Removido de {actor}.",
+      "NotDepleted": "Não esgotado.",
+      "DepletionDie": "Esgotamento: {die}, ainda não rolado",
+      "DepletionAutomatic": "Esgotamento: automático",
+      "Apply": {
+        "RemoveCypher": "Remover cifra",
+        "RollDepletion": "Rolar esgotamento",
+        "MarkDepleted": "Marcar esgotado",
+        "AdvanceTier": "Avançar para o grau {tier}",
+        "EndEffects": "Encerrar efeitos: {effects}",
+        "PoolTaken": "{amount} de dano de {pool} sofrido",
+        "SpentCost": "Gastou {amount} de {pool}.",
+        "Refund": "Reembolsar",
+        "RefundHint": "Devolver os {amount} de {pool} que este teste gastou.",
+        "Refunded": "Reembolsou {amount} de {pool}.",
+        "DamageRaised": "O dano agora é {damage}; {applied} foi aplicado sozinho. Aplicar dano soma a diferença.",
+        "Heal": "Curar o ferimento {wound} de {patient}",
+        "Healed": "Curou o ferimento {wound} de {patient}.",
+        "NotApplied": "{text} · ainda não aplicado",
+        "TakeWound": "Sofrer {wound}",
+        "ShieldTakes": "{shield} absorve",
+        "TakePool": "Sofrer {amount} de dano de {pool}",
+        "Spend": "Gastar {amount} de {pool}",
+        "CostOf": "Custo: {amount} de {pool}",
+        "Spent": "Gasto.",
+        "CostFree": "Um 20: a ação é gratuita, então seu custo ({cost}) não é gasto.",
+        "PushWound": "Sofrer o ferimento de forçar-se (moderado)"
+      },
+      "ApplyDamage": "Aplicar {damage} de dano",
+      "ApplyDamageShort": "Aplicar",
+      "DamagePool": "Dano em {name}",
+      "DamagePoolLabel": "Reserva que sofre o dano",
+      "ApplyDamageEffect": "Aplicar {damage} e sofrer o efeito",
+      "Reroll": "Refazer teste (1 XP)",
+      "ChangeVerdict": "Mudar veredito",
+      "GMIntrusion": "Intromissão do mestre (2 XP)",
+      "AcceptIntrusion": "Aceitar (gasta o XP)",
+      "RefuseIntrusion": "Recusar",
+      "UsedCypher": "Usa {name}",
+      "ItemShown": "{name}",
+      "ReceivedCypher": "Recebe {name}",
+      "UsedArtifact": "Usa {name}",
+      "DepletionRoll": "Esgotamento {die}: {total}",
+      "LastUse": "Último uso: o artefato agora está esgotado.",
+      "Level": "Nível {level}",
+      "CostsAction": "Custa sua ação",
+      "DamagePart": "Dano em {name}",
+      "DamagePartLabel": "Parte atingida",
+      "Pushed": "Forçou-se: ferimento moderado sofrido."
+    },
+    "Undo": {
+      "Button": "Desfazer",
+      "Hint": "Devolver o que foi aplicado sozinho.",
+      "Done": "Desfeito.",
+      "Taken": "Outra pessoa recebeu este ataque: já foi devolvido.",
+      "ShieldByHand": "O medidor do escudo não é devolvido: corrija na ficha.",
+      "Line": {
+        "Hit": "Aplicado a {name} sozinho.",
+        "Damage": "{amount} de dano → {name} {before} → {after}."
+      }
+    },
+    "NPCAttack": {
+      "Title": "{npc} (nível {level}) ataca {target}",
+      "TitleUntargeted": "{npc} (nível {level}) ataca",
+      "Wound": "ferimento {wound}",
+      "NoWound": "sem ferimento",
+      "Difficulty": "dificuldade {difficulty}",
+      "Area": "área",
+      "PoolDamage": "{amount} de dano de {stat}",
+      "DefendStat": "Defender ({stat})",
+      "Defense": {
+        "shield": "Escudo",
+        "none": "Não se defender"
+      },
+      "AnyoneHint": "Nenhum personagem foi alvejado: qualquer um com personagem pode se defender uma vez.",
+      "Reset": "Reiniciar este resultado",
+      "ResetHint": "Limpa este resultado para o personagem poder se defender de novo. Um ferimento já sofrido não é desfeito: corrija na ficha.",
+      "Take": "Receber o ataque",
+      "TakeHint": "Coloque seu personagem na frente deste golpe. Ele acerta você automaticamente, com um ferimento leve a mais, e você não pode fazer isso de novo até o início do seu próximo turno.",
+      "TakeNotUndone": "Parte do golpe em {name} não pôde ser devolvida: corrija na ficha.",
+      "Result": {
+        "TakenBy": "{taker} recebeu o ataque no lugar de {name}, com um ferimento leve a mais",
+        "Undone": "{name}: o golpe foi desfeito",
+        "Pending": "{name} está se defendendo…",
+        "Avoided": "{name}: evitou ({defense})",
+        "Reduced": "{name}: reduzido a {wound} ({defense})",
+        "Taken": "{name}: sofreu {wound} ({defense})",
+        "Shield": "{name}: bloqueou, o escudo absorveu",
+        "Blocked": "{name}: bloqueou (sem ferimento)",
+        "None": "{name}: não se defendeu, sofreu {wound}",
+        "PoolTaken": "{name}: sofreu {amount} de dano de {stat} ({defense})",
+        "PoolNone": "{name}: não se defendeu, sofreu {amount} de dano de {stat}",
+        "DodgedWound": "{name}: esquivou, mas sofreu {wound} ({defense})"
+      },
+      "WoundCount": "{count} × ferimento {wound}",
+      "OnDodge": "mesmo ao esquivar: ferimento {wound}",
+      "IgnoresArmor": "O dano de Reserva ignora Armadura",
+      "WoundOne": "um ferimento {wound}",
+      "WoundMany": "{count} ferimentos {wound}"
+    },
+    "RollRequest": {
+      "Awaiting": "Aguardando o Mestre",
+      "Deleted": "{name}: não está mais no mundo",
+      "NotRevealed": "Ainda não revelado ao jogador",
+      "PoolChanged": "Pedido {requested}, rolado {rolled}",
+      "Who": "Quem testa",
+      "Anyone": "Ninguém escolhido: qualquer um com personagem pode responder.",
+      "AnyoneHint": "Ninguém foi escolhido: qualquer um com personagem pode responder uma vez.",
+      "Label": "Rótulo",
+      "Show": "Dificuldade mostrada",
+      "Visible": "Visível",
+      "Hint": "Indício",
+      "Hidden": "Oculta",
+      "HintEasy": "Fácil",
+      "HintAverage": "Média",
+      "HintDifficult": "Difícil",
+      "HintImpossible": "Impossível",
+      "Hazard": "Perigo",
+      "HazardHint": "O teste é uma defesa, e a falha tem uma consequência.",
+      "OnFailure": "Em caso de falha: {consequence}",
+      "NoConsequence": "Escolha um ferimento ou dano de Reserva para enviar este perigo.",
+      "AreaHint": "Esquivar é dificultado em 1 passo.",
+      "Wound": "Ferimento",
+      "NoWound": "Nenhum",
+      "PoolDamage": "Dano de Reserva",
+      "Area": "Área",
+      "Defense": "Defesa",
+      "BlockOrDodge": "Bloquear ou Esquivar",
+      "Request": "Pedir",
+      "Title": "Pedido de Teste",
+      "Row": "{name}: {text}",
+      "Roll": "Rolar",
+      "Rolling": "Rolando…",
+      "Rolled": "Rolado",
+      "Reveal": "Revelar",
+      "RevealAll": "Revelar todos",
+      "Reset": "Reiniciar",
+      "ResetHint": "Limpa este resultado para o personagem poder responder de novo. Uma consequência já aplicada não é desfeita: corrija na ficha."
+    },
+    "Intrusion": {
+      "GMTitle": "Intromissão do Mestre",
+      "PlayerTitle": "Intromissão de Jogador",
+      "OnTask": "O Mestre faz uma intromissão nesta tarefa.",
+      "Free": "Uma intromissão gratuita em {name}: nenhum XP é concedido.",
+      "Award": "{name} ganha {xp} XP.",
+      "SharePrompt": "Escolha quem recebe 1 desses XP:",
+      "Shared": "{name} deu 1 XP para {recipient}.",
+      "NoRecipient": "Nenhum outro jogador tem personagem, então {name} fica com os dois.",
+      "Group": "Uma intromissão no grupo: cada personagem ganha 1 XP.",
+      "React": "Reagir: intromissão de jogador (1 XP)",
+      "Proposed": "{name} propõe uma intromissão de jogador por {xp} XP. Aguardando o Mestre.",
+      "Accepted": "O Mestre aceitou a intromissão; {name} gasta {xp} XP.",
+      "Refused": "O Mestre recusou a intromissão; {name} fica com o XP."
+    },
+    "Arc": {
+      "Active": "Ativo",
+      "Succeeded": "Clímax bem-sucedido",
+      "Failed": "Clímax fracassado",
+      "Resolved": "Resolvido",
+      "Abandoned": "Abandonado"
+    },
+    "Choice": {
+      "Title": "Escolhas para {name}",
+      "Edge": "+1 de Margem em",
+      "Skill": "Treinado em",
+      "FocusPicks": "Habilidades de foco (escolha {count})",
+      "Tier": "grau {tier}",
+      "Picked": "{count}/{needed} escolhidas",
+      "NoAbilities": "Este foco ainda não tem habilidades para o seu grau.",
+      "Apply": "Aplicar",
+      "Pool": "+{points} na Reserva",
+      "SuperheroicsPool": "Reserva de Super-heroísmo"
+    },
+    "Progress": {
+      "XPSpent": "−{xp} XP",
+      "XPGained": "+{xp} XP",
+      "SpendsXP": "XP gasto",
+      "NewDay": "Novo dia",
+      "StoryAward": "Recompensa da história: +{xp} XP",
+      "AwardedTo": "Para {names}.",
+      "Bought": "Comprou {advancement}",
+      "PoolPoints": "+{points} {stat}",
+      "EdgeUp": "+1 de Margem de {stat}",
+      "EffortUp": "Esforço {effort}",
+      "SkillTrained": "Treinado em {skill}",
+      "SkillLevel": "{skill}: {level}",
+      "RecoveryBonus": "+{bonus} nos testes de recuperação",
+      "AllArmor": "Usa todas as armaduras livremente",
+      "AllWeapons": "Usa todas as armas livremente",
+      "AbilityGained": "Ganha {ability}",
+      "ResourcePoints": "+{points} pontos de recursos",
+      "NewTier": "Grau {tier} alcançado",
+      "PendingFocus": "Escolha uma nova habilidade de foco.",
+      "PendingGenre": "Escolha uma habilidade de gênero.",
+      "PendingSkill": "Escolha uma perícia de gênero.",
+      "GenreSkill": "Perícia de gênero ganha",
+      "FreeAbility": "Ganhou {ability}",
+      "ArcStarted": "Arco iniciado: {arc}",
+      "FirstArcFree": "Primeiro arco: gratuito",
+      "Arc": {
+        "step": "Progresso em {arc}",
+        "climaxSuccess": "Clímax de {arc}: sucesso",
+        "climaxFailure": "Clímax de {arc}: falha",
+        "resolution": "Resolveu {arc}",
+        "abandon": "Abandonou {arc}"
+      },
+      "Warning": {
+        "skillTier": "Normalmente não permitido neste grau, a menos que uma habilidade permita.",
+        "genreTier": "Habilidades de gênero deste avanço normalmente são para o grau 3 ou superior."
+      },
+      "ResourcePoint": "+{points} ponto de recursos"
+    },
+    "Dialog": {
+      "BuyAnyway": "Comprar mesmo assim?",
+      "CapabilitiesHint": "Divida {points} pontos entre suas Reservas.",
+      "EdgeStat": "+1 de Margem em",
+      "EffortHint": "Seu Esforço passa a ser {effort}.",
+      "SkillVariant": "Tipo",
+      "SkillName": "Nova perícia",
+      "SkillNameHint": "Para \"Tornar-se treinado em uma perícia\".",
+      "SkillExisting": "Perícia",
+      "SkillExistingHint": "Para se especializar ou remover uma inaptidão.",
+      "SkillAbility": "Habilidade",
+      "Combat": "Ataque ou defesa",
+      "CombatHint": "A perícia é de atacar ou defender, ou a habilidade é um ataque.",
+      "Choose": {
+        "focus": "Escolha uma Habilidade de Foco",
+        "genre": "Escolha uma Habilidade de Gênero"
+      }
+    },
+    "Picker": {
+      "DropHint": "Você também pode soltar um item aqui.",
+      "Choose": "Escolher",
+      "SelectHint": "Clique numa entrada para ler a descrição.",
+      "WrongType": "Esse item não pode entrar aqui.",
+      "NothingInGenre": "Nada aqui combina com o gênero deste mundo.",
+      "ShowAll": "Mostrar todos os gêneros",
+      "Genre": "Gênero",
+      "All": "Todos",
+      "Source": "Fonte",
+      "WorldItems": "Itens do mundo",
+      "Compendiums": "Compêndios",
+      "FromCompendium": "Compêndio: {name}",
+      "ItemType": "Tipo",
+      "NoMatch": "Nada corresponde a estes filtros."
+    },
+    "Browser": {
+      "Title": "Navegador de Compêndios",
+      "Open": "Navegar",
+      "Keybinding": "Abrir o Navegador de Compêndios",
+      "Sources": "Fontes de conteúdo",
+      "Search": "Buscar…",
+      "Empty": "Nada aqui que você possa ver.",
+      "ChooseCount": "{n} selecionados (escolha 1)",
+      "Category": {
+        "type": "Tipos",
+        "descriptor": "Descritores",
+        "focus": "Focos",
+        "species": "Espécies",
+        "ability": "Habilidades",
+        "skill": "Perícias",
+        "cypher": "Cifras",
+        "artifact": "Artefatos",
+        "equipment": "Equipamento"
+      },
+      "Filter": {
+        "CostPool": "Reserva do custo",
+        "Shield": "Escudo"
+      }
+    },
+    "PartySheet": {
+      "Title": "Grupo",
+      "Tab": {
+        "party": "Grupo",
+        "advancement": "Avanço e Arcos",
+        "awards": "Prêmios de Itens"
+      },
+      "Condition": {
+        "dead": "Morto",
+        "hindered": "Dificultado",
+        "wounded": "Ferido",
+        "unhurt": "Ileso"
+      },
+      "NotMembers": "Fora do grupo:",
+      "Remove": "Remover do grupo",
+      "GMIntrusion": "Intromissão do mestre em {name} (2 XP)",
+      "NotCharacter": "Só um personagem pode entrar no grupo.",
+      "NoParty": "Não há grupo com um dos seus personagens.",
+      "EditPortrait": "Mudar a imagem do grupo",
+      "PlaceNone": "O grupo não tem membros para posicionar.",
+      "PlaceSkipped": "Já estão nesta cena: {names}.",
+      "PlaceNoScene": "Veja uma cena para posicionar os tokens do grupo nela.",
+      "PlaceTokens": "Posicionar na cena",
+      "PlaceTokensHint": "Posiciona os tokens dos personagens marcados, ou de todos os membros quando nenhum estiver marcado, no meio da vista da cena. Shift ignora o encaixe na grade; Alt oculta os tokens.",
+      "DragHint": "Arraste para a cena para posicionar o token deste personagem",
+      "NewDay": "Novo dia",
+      "NewDayHint": "Começa um novo dia para todos os membros: todas as recuperações voltam a estar disponíveis",
+      "NewDayConfirm": "Começar um novo dia para {names}? As quatro recuperações de cada membro voltam a estar disponíveis; role antes as recuperações restantes.",
+      "PoolAbbr": {
+        "might": "POT",
+        "speed": "VEL",
+        "intellect": "INT"
+      },
+      "PoolLine": "{pool} {value} de {max}",
+      "AdvancementAbbr": {
+        "capabilities": "Cap",
+        "perfection": "Marg",
+        "effort": "Esf",
+        "skill": "Perícia",
+        "other": "Outro"
+      },
+      "RecoveryShort": {
+        "action": "1A",
+        "tenMinutes": "10M",
+        "oneHour": "1H",
+        "tenHours": "10H"
+      },
+      "Wounds": "Ferimentos",
+      "WoundLine": "{severity} {value} de {max}",
+      "RecoveryUsed": "{recovery}: usada",
+      "RecoveryAvailable": "{recovery}: disponível",
+      "Hindered": "Dificultado",
+      "HinderedSteps": "Dificultado {steps}",
+      "NoPlayers": "Ninguém está no grupo ainda. Solte um personagem aqui para adicioná-lo.",
+      "GroupIntrusion": "Intromissão do mestre no grupo (1 XP cada)",
+      "Actions": "Ações do grupo",
+      "AwardXP": "Conceder XP",
+      "Name": "Nome do grupo",
+      "GroupIntrusionHint": "Cada personagem escolhido recebe 1 XP e não divide nenhum."
+    },
+    "Awards": {
+      "Chose": "escolheu",
+      "Choosing": "escolhendo",
+      "BackToAwards": "Ninguém pediu: ocultado de novo ao premiar",
+      "Roll": "Rolar",
+      "RollAll": "Rolar todos os empates",
+      "Withdraw": "Ocultar de novo",
+      "Asked": "Pediram: {names}",
+      "Winner": "Vai para {name}",
+      "Want": "Eu quero",
+      "Done": "Terminei de escolher",
+      "NoClaims": "Nada está disponível para pedidos.",
+      "AwardMany": "Premiar {count} itens",
+      "AwardOne": "Premiar 1 item",
+      "EndClaims": "Encerrar pedidos",
+      "EndClaimsHint": "Tudo o que foi revelado volta a ficar oculto, e os pedidos são limpos.",
+      "Add": "Adicionar",
+      "AddDraw": "Sortear de uma tabela",
+      "AddCypher": "Adicionar cifra",
+      "AddItem": "Adicionar item",
+      "Draw": "Sortear de uma tabela",
+      "RevealSelected": "Revelar selecionados ({count})",
+      "RowMenuFor": "Mais ações para {name}",
+      "GiveTo": "Dar para…",
+      "Reroll": "Rolar de novo",
+      "Discard": "Descartar",
+      "DiscardAll": "Descartar todos",
+      "DiscardAllConfirm": "Descartar os {count} itens ocultos? Eles saem do grupo para sempre.",
+      "Empty": "Adicione itens aqui, ou solte um. Os jogadores não veem nada até você revelar.",
+      "Revealed": "{count} itens estão disponíveis para pedidos",
+      "RevealedOne": "1 item está disponível para pedidos",
+      "OpenClaims": "Abrir Prêmios de Itens",
+      "Claims": "Pedidos",
+      "Hidden": "Oculto",
+      "HiddenHint": "Só você vê isto até revelar.",
+      "SelectAllHidden": "Selecionar todos os itens ocultos",
+      "RollTitle": "Desempate",
+      "RollLine": "{item}: {rounds}. {winner} fica com ele.",
+      "AwardTitle": "Itens premiados",
+      "GotLine": "{item} vai para {actor}.",
+      "OverLimitLine": "{actor} está acima do limite de cifras.",
+      "GiveFailed": "Não foi possível dar {item} para {actor}. Fica com o grupo.",
+      "PartyGone": "Esse grupo não existe mais.",
+      "WhoClaims": "Para quem é isto?",
+      "Choose": "Escolher",
+      "NotMember": "Você não tem personagem neste grupo."
+    },
+    "Inventory": {
+      "Table": "Tabela",
+      "Count": "Quantos",
+      "Draw": "Sortear",
+      "Choose": "Escolha uma cifra",
+      "AddItem": "Adicionar um item",
+      "Item": "Item",
+      "Type": "Tipo",
+      "Level": "Nível",
+      "Give": "Dar a um personagem",
+      "GiveTitle": "Dar {name}",
+      "OverLimit": "Isto ultrapassa o limite de cifras do personagem: ele precisa usar ou descartar uma cifra antes.",
+      "NoResult": "Essa tabela não deu nenhuma cifra."
+    },
+    "XPManager": {
+      "Character": "Personagem",
+      "SelectAll": "Selecionar todos",
+      "ForceAdvancement": "10 XP ou mais: o Mestre pode pedir ao jogador que gaste parte num avanço.",
+      "NoArc": "Nenhum arco ativo",
+      "NoCharacters": "Não há personagens.",
+      "NoneSelected": "Selecione pelo menos um personagem."
+    },
+    "Creator": {
+      "Title": "Criar Personagem: {name}",
+      "RealWorld": "Personagem do Mundo Real",
+      "RealWorldHint": "Um descritor e uma profissão, sem tipo nem foco.",
+      "ProfessionName": "Profissão",
+      "ProfessionSkill": "Perícia da profissão",
+      "WeaponExceptionHint": "Para usar um tipo de arma sem a dificuldade, deixe uma perícia inicial em branco e ligue Inaptidão cancelada nas fichas dessas armas.",
+      "Step": {
+        "sentence": "1. Frase",
+        "pools": "2. Reservas",
+        "skills": "3. Perícias",
+        "equipment": "4. Equipamento",
+        "summary": "5. Resumo"
+      },
+      "Slot": {
+        "descriptor": "Descritor",
+        "descriptor2": "Segundo Descritor",
+        "species": "Espécie",
+        "type": "Tipo",
+        "focus": "Foco"
+      },
+      "SentenceHint": "Eu sou um(a) [descritor] [espécie] [tipo] que [foco].",
+      "Optional": "opcional",
+      "Choose": "Escolher…",
+      "Change": "Mudar",
+      "Clear": "Limpar",
+      "PointLess": "Remover um ponto",
+      "PointMore": "Adicionar um ponto",
+      "ChooseSlot": "Escolha um(a) {slot}",
+      "DropOrChoose": "Solte um item aqui ou escolha da lista.",
+      "FocusPicks": "Escolha 2 habilidades de grau 1.",
+      "PoolsHint": "Todas as Reservas começam em 8. Seu tipo e seu descritor somam pontos fixos; distribua mais 6 como quiser.",
+      "Base": "Base",
+      "Bonus": "Frase",
+      "Extra": "Extra",
+      "Total": "Total",
+      "PointsLeft": "Pontos extras restantes: {points}",
+      "SkillsHint": "Escolha duas perícias do seu gênero. A primeira é a sua perícia de histórico.",
+      "BackgroundSkill": "Perícia de histórico",
+      "CoreSkill": "Segunda perícia",
+      "OptionalSkill": "Terceira perícia (opcional)",
+      "OptionalSkillHint": "Receba uma terceira perícia em troca de uma inaptidão numa perícia importante.",
+      "ThirdSkill": "Terceira perícia",
+      "GrantedSkills": "Da sua frase",
+      "NoGrantedSkills": "Nenhuma ainda.",
+      "Bundle": "Pegar o pacote de equipamento do tipo",
+      "Manual": "Escolher os itens você mesmo",
+      "ManualHint": "Solte itens abaixo. O livro permite roupas, dinheiro para um item modesto e, no máximo:",
+      "NoBundle": "O tipo escolhido não tem itens de pacote.",
+      "Background": "Histórico",
+      "BackgroundPick": "Escolha um do seu tipo, ou escreva o seu abaixo.",
+      "NoSkillMatch": "Nenhuma perícia corresponde: o nome digitado é usado como está.",
+      "Warnings": "Confira antes de criar",
+      "WarningsHint": "São apenas avisos: o Mestre pode permitir exceções.",
+      "WarningCount": "Avisos: {count}",
+      "Back": "Voltar",
+      "Next": "Próximo",
+      "Create": "Criar",
+      "ChooseItem": "Escolher…",
+      "Weapon": "Arma do tipo",
+      "WeaponBundle": "Armas do pacote: {names}",
+      "WeaponChoice": "Armas à sua escolha",
+      "Weakness": "Fraqueza (opcional)",
+      "WeaknessHint": "Escolha um atributo com Margem 0 como sua fraqueza: gastar pontos dele custa 1 a mais. Você ganha +1 de Margem em outro atributo para compensar.",
+      "WeaknessStat": "Fraqueza em",
+      "WeaknessNone": "Nenhuma",
+      "WeaknessEdge": "+1 de Margem em",
+      "WeaknessOther": "Outra coisa (o Mestre decide)"
+    },
+    "Creation": {
+      "Warning": {
+        "missingDescriptor": "Nenhum descritor escolhido.",
+        "missingSecondDescriptor": "A espécie dá um segundo descritor, mas só um foi escolhido.",
+        "missingType": "Nenhum tipo escolhido.",
+        "missingFocus": "Nenhum foco escolhido.",
+        "missingProfession": "Nenhuma profissão informada.",
+        "missingProfessionSkill": "Nenhuma perícia de profissão informada.",
+        "extraPoints": "Os 6 pontos extras de Reserva não foram todos gastos (ou foram gastos demais).",
+        "duplicateSkill": "As perícias iniciais precisam ser todas diferentes.",
+        "overlappingSkill": "Uma perícia inicial já é treinada pela sua frase; no grau 1 uma perícia não pode ser especializada desta forma.",
+        "thirdSkillNoInability": "Uma terceira perícia exige uma inaptidão em troca.",
+        "focusPicks": "Escolha exatamente 2 habilidades de foco de grau 1.",
+        "bundleCount": "Mais itens do que o livro permite para algum preço, ou itens de outro preço.",
+        "bundleChoice": "Um item do pacote à sua escolha ainda não foi escolhido.",
+        "weaponChoice": "Uma arma do tipo à sua escolha ainda não foi escolhida.",
+        "weaknessNoEdge": "A fraqueza não dá Margem em troca (tudo bem se o Mestre deu outra coisa por ela).",
+        "weaknessWithEdge": "Uma fraqueza normalmente fica num atributo com Margem 0."
+      }
+    },
+    "GenreList": {
+      "Fantasy": "Fantasia",
+      "SciFi": "Ficção científica"
+    },
+    "WeaponFamily": {
+      "Axe": "Machados",
+      "Knife": "Facas",
+      "Sword": "Espadas",
+      "Bladed": "Armas de lâmina",
+      "Bow": "Arcos",
+      "Spear": "Lanças",
+      "Firearm": "Armas de fogo",
+      "Projectile": "Armas de projétil",
+      "Energy": "Armas de energia",
+      "Thrown": "Armas de arremesso",
+      "Unarmed": "Ataques desarmados"
+    },
+    "CypherPower": {
+      "Low": "Baixo",
+      "Medium": "Médio",
+      "Advanced": "Avançado",
+      "High": "Alto",
+      "Ultra": "Ultra",
+      "Icon": {
+        "Low": "BAIXO",
+        "Medium": "MÉD",
+        "Advanced": "AVAN",
+        "High": "ALTO",
+        "Ultra": "ULTRA"
+      }
+    },
+    "Vehicle": {
+      "Part": {
+        "body": "Carroceria",
+        "control": "Controle",
+        "power": "Fonte de energia",
+        "computer": "Computador",
+        "weapon": "Arma",
+        "shields": "Escudos"
+      },
+      "State": {
+        "intact": "Intacta",
+        "damaged": "Danificada",
+        "broken": "Quebrada",
+        "destroyed": "Destruída"
+      },
+      "Hint": {
+        "body": {
+          "broken": "Inoperante; fora de controle se estava em movimento. Todos a bordo testam Potência, dificuldade 5: um ferimento moderado em caso de falha, um ferimento leve em caso de sucesso (aplique os ferimentos à mão).",
+          "destroyed": "Se esta era a última parte de carroceria, o veículo é destruído e todos a bordo sofrem um ferimento grave (à mão). Uma parte de carroceria destruída pode deixar o veículo inoperante de qualquer forma: decisão do Mestre."
+        },
+        "control": {
+          "broken": "Com todas as partes de controle fora de ação: fora de controle, sem manobras, sem testes de defesa. Com algumas partes de controle restantes: controle dificultado em dois passos."
+        },
+        "power": {
+          "broken": "O veículo não pode se mover; fora de controle se estava em movimento."
+        },
+        "computer": {
+          "broken": "A função deste computador está perdida."
+        },
+        "weapon": {
+          "broken": "Não pode ser usada. Um atirador exposto testa Potência, dificuldade 5: um ferimento moderado em caso de falha, um ferimento leve em caso de sucesso (à mão)."
+        },
+        "shields": {
+          "broken": "As outras partes agora podem ser atacadas."
+        }
+      },
+      "Status": {
+        "bodyBroken": "Carroceria quebrada: inoperante",
+        "destroyed": "Veículo destruído",
+        "controlLost": "Controle perdido: sem manobras nem testes de defesa",
+        "controlHindered": "Controle dificultado em dois passos",
+        "powerBroken": "Fonte de energia quebrada: não pode se mover",
+        "computerBroken": "A função de um computador está perdida",
+        "weaponBroken": "Uma arma não pode ser usada",
+        "shieldsDown": "Escudos desligados: outras partes expostas a ataques"
+      },
+      "OutOfControl": "Um veículo em movimento fica fora de controle. O piloto pode tentar uma vez, com sua próxima ação, retomar a direção (dificuldade 6).",
+      "RequestMight": "Pedir teste de Potência",
+      "MightRollLabel": "{vehicle}: {part} quebrada, teste de Potência",
+      "CardTitle": "{vehicle}: {part}",
+      "CardState": "{kind}, agora {state}",
+      "NothingToHit": "Nenhuma parte restante para atingir.",
+      "CurrentLevel": "Nível atual / nível original",
+      "LowerLevel": "Baixar o nível da parte",
+      "RaiseLevel": "Subir o nível da parte (conserto)",
+      "ExcessHint": "Dano sofrido no nível 0; chegar ao nível original destrói a parte.",
+      "LessExcess": "Menos dano no nível 0",
+      "MoreExcess": "Mais dano no nível 0",
+      "RemovePart": "Remover parte",
+      "NoParts": "Sem partes: adicione uma abaixo.",
+      "AddPart": "Adicionar parte",
+      "Reference": {
+        "Title": "Referência",
+        "Attack": "Ataque ao veículo",
+        "AttackValue": "O nível do piloto",
+        "Exposed": "Ataque a um ocupante exposto",
+        "ExposedValue": "O nível dele, dificultado em um ou dois passos",
+        "Obstacle": "Desviar de um obstáculo",
+        "ObstacleValue": "4, um ou dois passos mais fácil devagar, mais difícil em alta velocidade",
+        "Tight": "Passar por um espaço apertado",
+        "TightValue": "5",
+        "Turn": "Curva muito fechada",
+        "TurnValue": "4 (falha: fora de controle)",
+        "Speed": "Forçar mais velocidade",
+        "SpeedValue": "5",
+        "Brakes": "Parada brusca",
+        "BrakesValue": "4 (falha: fora de controle)",
+        "Regain": "Retomar o controle, próxima ação",
+        "RegainValue": "6",
+        "Collision": "Evitar uma colisão",
+        "CollisionValue": "Como um obstáculo; dificultado se fora de controle; dois passos contra um veículo em movimento, três se ele pretende colidir"
+      }
+    },
+    "Combat": {
+      "Damage": "Aplicar dano",
+      "DamageTitle": "Dano em {name}",
+      "IgnoreArmor": "Ignorar Armadura",
+      "Apply": "Aplicar"
+    },
+    "Rules": {
+      "Name": "Regras",
+      "Label": "Configurar Regras",
+      "Hint": "O gênero do mundo, as regras opcionais e os complementos de gênero.",
+      "Section": {
+        "Genre": "Gênero",
+        "Core": "Regras opcionais",
+        "AddOns": "Complementos de gênero"
+      },
+      "Source": "Fonte: {page}.",
+      "Preset": {
+        "Title": "Regras para {genre}",
+        "Intro": "O gênero {genre} sugere estas regras. Nada muda a menos que você as aplique.",
+        "Setting": "Regra",
+        "Current": "Atual",
+        "Suggested": "Sugerida",
+        "Apply": "Aplicar",
+        "Keep": "Manter atual",
+        "On": "Ligada",
+        "Off": "Desligada"
+      },
+      "Magic": {
+        "Badge": "Magia",
+        "AbilityHint": "Marcada como Magia: o Mestre pode proibi-la em Espada e Feitiçaria, e em jogos Históricos sem o complemento Magia (Character Rulebook p. 35, 82).",
+        "ItemHint": "Oferecido em qualquer gênero enquanto o complemento Magia estiver ligado (GM's Guide p. 123).",
+        "Name": "Magia",
+        "Hint": "Adiciona magia a qualquer gênero: os seletores também oferecem as habilidades do gênero fantasia, os focos de magia e os artefatos de fantasia."
+      },
+      "Horror": {
+        "Name": "Horror",
+        "Hint": "Adiciona horror a qualquer gênero: uma faixa de Modo Horror acima do chat permite ao Mestre iniciar, aumentar e encerrar o Modo Horror, e os cartões de tarefa leem sua faixa de intromissão.",
+        "Banner": {
+          "Label": "Modo Horror",
+          "Off": "O Modo Horror está desligado",
+          "Range": "Modo Horror — intromissões em 1–{range}",
+          "Start": "Iniciar",
+          "Up": "Aumentar a faixa em 1",
+          "Down": "Diminuir a faixa em 1",
+          "End": "Encerrar"
+        },
+        "Chat": {
+          "Range": "Modo Horror: intromissões agora em 1–{range}.",
+          "End": "O Modo Horror termina: intromissões só num 1 de novo."
+        }
+      },
+      "Genre": {
+        "Name": "Gênero",
+        "Hint": "Define o tempo sugerido para tratar ferimentos e qual conteúdo de compêndio é oferecido ao criar e avançar personagens."
+      },
+      "ShowAllGenres": {
+        "Name": "Oferecer Todos os Gêneros",
+        "Hint": "Permite aos jogadores ver conteúdo de compêndio de todos os gêneros ao criar e avançar personagens, não só do gênero do mundo."
+      },
+      "DesperateActions": {
+        "Name": "Ações Desesperadas",
+        "Hint": "Regra opcional de Ação: um personagem com dois ferimentos moderados ou um ferimento grave pode refazer um teste por rodada sem gastar XP. O cartão mostra um lembrete; o Mestre devolve o XP à mão."
+      },
+      "ActionWounds": {
+        "Name": "Ferimentos de Ação",
+        "Hint": "Regra opcional de Ação: os personagens podem sofrer mais dois ferimentos leves e mais um ferimento moderado. O criador de personagem adiciona as caixas; para um personagem feito antes da mudança, rode o criador de novo ou edite as caixas de ferimento à mão."
+      },
+      "ActionTreatment": {
+        "Name": "Tratamento de Ferimentos de Ação",
+        "Hint": "Regra opcional de Ação: tratar um ferimento leva uma Última ação (leve), um minuto (moderado) ou dez minutos (grave), qualquer que seja o gênero."
+      },
+      "XpSplit": {
+        "Name": "Dividir XP",
+        "Hint": "Regra opcional: como o XP é dividido entre o uso em jogo (refazer testes, intromissões de jogador) e os avanços. A ficha mostra um lembrete; nada é bloqueado."
+      },
+      "MajorRally": {
+        "Name": "Superar Ferimentos Graves",
+        "Hint": "Os personagens podem superar um ferimento grave gastando 10 de Potência, como fazem os super-heróis."
+      },
+      "ReallyImpossible": {
+        "Name": "Tarefas Realmente Impossíveis",
+        "Hint": "Dificuldades e níveis de PdM vão até 15 em vez de 10, para jogos super-heroicos."
+      },
+      "Weakness": {
+        "Name": "Fraqueza",
+        "Hint": "O assistente de criação oferece uma fraqueza de 1 em um atributo (ações desse atributo que gastam pontos custam 1 a mais) em troca de +1 de Margem em outro. Uma Margem negativa numa ficha sempre funciona como fraqueza, com ou sem esta regra."
+      },
+      "GraduatedSuccess": {
+        "Name": "Sucesso Graduado",
+        "Hint": "Quando um teste supera uma dificuldade maior ou menor do que aquela contra a qual foi rolado, o cartão de tarefa indica essa dificuldade, para o Mestre poder dar um resultado maior ou parcial. Não aparece em ataques e defesas."
+      }
+    },
+    "PowerShift": {
+      "Accuracy": {
+        "Name": "Precisão",
+        "Hint": "Facilita todo teste de ataque em um passo por patamar."
+      },
+      "Dexterity": {
+        "Name": "Destreza",
+        "Hint": "Facilita esquivar, defesa de Velocidade, movimento, acrobacia e iniciativa em um passo por patamar."
+      },
+      "Flight": {
+        "Name": "Voo",
+        "Hint": "Especial: permite voar. Não é uma linha de tarefa; resolva à mão."
+      },
+      "Healing": {
+        "Name": "Cura",
+        "Hint": "Especial: uma recuperação extra de uma ação por dia. Desmarque à mão a caixa usada na ficha."
+      },
+      "IncreasedRange": {
+        "Name": "Alcance Aumentado",
+        "Hint": "Especial: uma habilidade alcança uma categoria de alcance mais longe. Resolva à mão."
+      },
+      "Intelligence": {
+        "Name": "Inteligência",
+        "Hint": "Facilita defesa de Intelecto e tarefas de conhecimento, ciência e criação em um passo por patamar."
+      },
+      "Power": {
+        "Name": "Poder",
+        "Hint": "Soma 3 de dano por patamar a uma habilidade escolhida (também aos seus efeitos, não ao teste de ataque)."
+      },
+      "Prodigy": {
+        "Name": "Prodígio",
+        "Hint": "Especial: troca habilidades de grau 1 por uma habilidade de foco de grau maior, combinada com o Mestre. Feito à mão."
+      },
+      "Resilience": {
+        "Name": "Resiliência",
+        "Hint": "Facilita bloquear, defesa de Potência e tarefas de resistência em um passo por patamar."
+      },
+      "Savant": {
+        "Name": "Sábio",
+        "Hint": "Facilita duas perícias escolhidas em um passo por patamar (não ataques nem defesas)."
+      },
+      "SingleAttack": {
+        "Name": "Ataque Único",
+        "Hint": "Facilita um tipo de ataque em um passo e soma 3 de dano a ele, por patamar."
+      },
+      "Strength": {
+        "Name": "Força",
+        "Hint": "Facilita atletismo e tarefas de força fora de combate em um passo, e soma 3 de dano corpo a corpo ou de arremesso, por patamar."
+      }
+    },
+    "Superhero": {
+      "Title": "Super-herói",
+      "RankPool": "Categoria {rank} · Reserva de Super-heroísmo:",
+      "NoPool": "Nenhuma escolhida",
+      "PowerShifts": "Patamares de poder",
+      "ShiftCount": "{count} de {expected} patamares de poder para esta categoria (o Mestre pode mudar o número).",
+      "Warning": {
+        "count": "Patamares de poder: {count}, a categoria dá {expected}.",
+        "category": "Mais de 3 patamares de poder em {category}."
+      },
+      "Target": {
+        "SingleAttack": "Ataque Único: tipo de ataque",
+        "Savant": "Sábio: perícias",
+        "Power": "Poder: habilidade"
+      }
+    },
+    "Enricher": {
+      "Reference": {
+        "Missing": "Nenhuma página de referência para “{key}”."
+      }
+    },
+    "Flowchart": {
+      "Requires": "Requer {names}",
+      "GenreRestricted": "Restrita ao gênero",
+      "State": {
+        "held": "Já possui",
+        "available": "Pode ser escolhida",
+        "unlinked": "Não ligada a uma habilidade que você tem",
+        "locked": "Acima do limite do seu grau"
+      },
+      "PickHint": "A partir do grau 2, uma habilidade de foco precisa estar ligada por uma linha a uma habilidade que você já tem.",
+      "AllowUnlinked": "Permitir não ligadas",
+      "AllowUnlinkedHint": "Permite escolher uma habilidade sem linha até uma que você tem, se o Mestre concordar. Habilidades acima do limite do seu grau ainda podem ser arrastadas do compêndio.",
+      "Confirm": "Escolher habilidade",
+      "UnlinkedLine": "Não ligada no fluxograma.",
+      "ShowList": "Mostrar como lista",
+      "ShowFlowchart": "Mostrar o fluxograma"
     }
   }
 }
