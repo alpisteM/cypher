@@ -348,7 +348,8 @@
       align-items: center;
       gap: 0.75rem;
       height: var(--party-hero);
-      padding: 0 0.75rem;
+      /* The right end stays clear for the window controls (mode toggle, menu, token, close). */
+      padding: 0 9.5rem 0 0.75rem;
       .party-portrait {
         flex: none;
         width: 52px;
