@@ -688,7 +688,7 @@
         font-weight: 700;
       }
     }
-    /* What the GM does to the marked characters, grouped by kind; New day is for everyone. */
+    /* What the GM does to the marked characters, grouped by kind; New day (last) is for everyone. */
     .party-actions {
       flex: none;
       display: flex;
@@ -714,8 +714,18 @@
         min-width: 1.75rem;
         padding: 0 0.45rem;
       }
+      /* New day is for every member, not the marked ones: a thin rule sets it apart. */
       .new-day {
-        margin-left: auto;
+        margin-left: 0.2rem;
+        position: relative;
+        &::before {
+          content: "";
+          position: absolute;
+          left: calc(-0.3rem - 1px);
+          top: 15%;
+          height: 70%;
+          border-left: 1px solid var(--cy-line);
+        }
       }
     }
     .party-selected {
