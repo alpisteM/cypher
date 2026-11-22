@@ -1673,8 +1673,8 @@
       "SuperheroicsPool": "Superheroics Pool"
     },
     "Progress": {
-      "XPSpent": "−{xp} XP · {total} left",
-      "XPGained": "+{xp} XP · {total} total",
+      "XPSpent": "−{xp} XP",
+      "XPGained": "+{xp} XP",
       "SpendsXP": "XP spent",
       "NewDay": "New day",
       "StoryAward": "Story award: +{xp} XP",

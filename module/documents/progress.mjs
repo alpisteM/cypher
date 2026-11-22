@@ -43,12 +43,9 @@ export async function postProgress({ actor, ...card }) {
   });
 }
 
-/** "−4 XP · 3 left" or "+2 XP · 5 total". */
-function xpLine(change, total) {
-  return t(change < 0 ? "CYPHER.Progress.XPSpent" : "CYPHER.Progress.XPGained", {
-    xp: Math.abs(change),
-    total
-  });
+/** "−4 XP" or "+2 XP". The card is public, so it never shows how much XP the character has. */
+function xpLine(change) {
+  return t(change < 0 ? "CYPHER.Progress.XPSpent" : "CYPHER.Progress.XPGained", { xp: Math.abs(change) });
 }
 
 /* -------------------------------------------- */
@@ -91,7 +88,7 @@ export async function spendFreeXP(actor, amount, reason = "") {
     icon: "fa-coins",
     // The speaker already names the character: the reason (Reroll, lucky shot...) is the title.
     title: reason.trim() || t("CYPHER.Progress.SpendsXP"),
-    xp: xpLine(-cost, spent.xp)
+    xp: xpLine(-cost)
   });
 }
 
@@ -206,7 +203,7 @@ export async function buyAdvancement(actor, key, choice = {}) {
     icon: "fa-arrow-trend-up",
     title: t("CYPHER.Progress.Bought", { name: actor.name, advancement: name }),
     lines,
-    xp: xpLine(-CYPHER.advancementCost, xp),
+    xp: xpLine(-CYPHER.advancementCost),
     advanceTo: complete && !advance ? actor.system.tier + 1 : null
   });
   if (advance) await advanceTier(actor);
@@ -432,7 +429,7 @@ export async function startArc(actor, { name, description = "" }) {
     actor,
     icon: "fa-route",
     title: t("CYPHER.Progress.ArcStarted", { name: actor.name, arc: name.trim() }),
-    xp: cost ? xpLine(-cost, spent.xp) : t("CYPHER.Progress.FirstArcFree")
+    xp: cost ? xpLine(-cost) : t("CYPHER.Progress.FirstArcFree")
   });
 }
 
@@ -474,7 +471,7 @@ export async function arcEvent(actor, id, event) {
     actor,
     icon: event === "abandon" ? "fa-xmark" : "fa-route",
     title: t(`CYPHER.Progress.Arc.${event}`, { name: actor.name, arc: arc.name }),
-    xp: xp ? xpLine(xp, total) : ""
+    xp: xp ? xpLine(xp) : ""
   });
 }
 
