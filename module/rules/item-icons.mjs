@@ -161,9 +161,12 @@ export const RETIRED_ICONS = [
   "icons/magic/perception/third-eye-blue-red.webp"
 ];
 
-/** The Party actor's image, and the one it had before. */
-export const PARTY_ICON = "icons/sundries/flags/banner-blue.webp";
-export const RETIRED_PARTY_ICONS = ["icons/environment/people/group.webp"];
+/** The Party actor's image (transparent, so a dynamic token ring shows around it), and the ones it had before. */
+export const PARTY_ICON = "systems/cypher/assets/party/party-banner.svg";
+export const RETIRED_PARTY_ICONS = [
+  "icons/environment/people/group.webp",
+  "icons/sundries/flags/banner-blue.webp"
+];
 
 /**
  * Is this image one the system set by itself (Foundry's bag, or an icon of this module, current or retired)?

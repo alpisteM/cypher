@@ -43,6 +43,14 @@ export async function migratePartyIcon() {
     if (Object.keys(update).length) updates.push({ _id: party.id, ...update });
   }
   if (updates.length) await Actor.implementation.updateDocuments(updates);
+  // Party tokens already on a scene keep their own texture.
+  for (const scene of game.scenes) {
+    const tokens = scene.tokens.filter(
+      token => token.actor?.type === "party" && retired(token._source.texture.src)
+    );
+    const tokenUpdates = tokens.map(token => ({ _id: token.id, "texture.src": token.actor.img }));
+    if (tokenUpdates.length) await scene.updateEmbeddedDocuments("Token", tokenUpdates);
+  }
 }
 
 /**
