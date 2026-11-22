@@ -80,12 +80,14 @@ const ADVANCING = new Set();
  */
 export default class CypherActor extends Actor {
   /**
-   * A Party made by hand gets the same banner as the one the system creates.
+   * A Party made by hand gets the same banner as the one the system creates, on its portrait and token. While
+   * the token keeps the banner, core moves it along with a new portrait.
    * @override
    */
   static getDefaultArtwork(actorData = {}) {
     const artwork = super.getDefaultArtwork(actorData);
-    return actorData.type === "party" ? { ...artwork, img: PARTY_ICON } : artwork;
+    if (actorData.type !== "party") return artwork;
+    return { ...artwork, img: PARTY_ICON, texture: { ...artwork.texture, src: PARTY_ICON } };
   }
 
   /**

@@ -12,6 +12,7 @@ import AwardsTab from "../party/awards-tab.mjs";
 import ClaimsTab from "../party/claims-tab.mjs";
 import { characterPlayers, playerColor } from "../party/players.mjs";
 import { addMember, awardRows, removeMember } from "../../party-awards.mjs";
+import { placeParty, viewCenter } from "../../documents/party.mjs";
 import RollRequest from "../roll-request.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -57,6 +58,8 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       awardAll: PartySheet.#onClaimsAction,
       endAll: PartySheet.#onClaimsAction,
       rollRequest: PartySheet.#onRollRequest,
+      placeTokens: PartySheet.#onPlaceTokens,
+      editPortrait: PartySheet.#onEditPortrait,
       newDay: PartySheet.#onNewDay
     }
   };
@@ -142,14 +145,9 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     );
   }
 
-  /**
-   * A Party has no token of its own.
-   * @override
-   */
+  /** @override */
   _getHeaderControls() {
-    const controls = super
-      ._getHeaderControls()
-      .filter(control => control.action !== "configurePrototypeToken");
+    const controls = super._getHeaderControls();
     if (game.user.isGM) {
       controls.unshift({
         action: "toggleManage",
@@ -380,6 +378,15 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       },
       true
     );
+    // A member's portrait and name drag the character, so a drop on the canvas makes its token as core does.
+    this.element.addEventListener("dragstart", event => {
+      const handle = event.target.closest?.("[data-drag-actor]");
+      if (!handle) return;
+      const actor = game.actors.get(handle.dataset.dragActor);
+      if (!actor) return;
+      event.stopPropagation();
+      event.dataTransfer.setData("text/plain", JSON.stringify(actor.toDragData()));
+    });
     // An open menu closes with a click anywhere else, or with Escape, which would close the sheet.
     this.element.addEventListener("pointerdown", event => this.#closeMenus(event.target));
     this.element.addEventListener("keydown", event => {
@@ -699,6 +706,35 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
    */
   static #onRollRequest() {
     RollRequest.open({ actorUuids: this.marked.map(actor => actor.uuid) });
+  }
+
+  /**
+   * Place the marked characters' tokens, or every member's when none is marked, in the middle of the viewed
+   * scene. Shift skips snapping and Alt hides the tokens.
+   * @this {PartySheet}
+   * @param {PointerEvent} event
+   */
+  static async #onPlaceTokens(event) {
+    const point = viewCenter();
+    if (!point) return ui.notifications.warn("CYPHER.PartySheet.PlaceNoScene", { localize: true });
+    const marked = this.marked;
+    await this.#attempt(() => placeParty(this.document, point, event, marked.length ? marked : this.members));
+  }
+
+  /**
+   * Choose the Party's image. The sheet submits nothing, so the choice is saved here.
+   * @this {PartySheet}
+   */
+  static #onEditPortrait() {
+    if (!this.document.isOwner) return;
+    const { img } = CONFIG.Actor.documentClass.getDefaultArtwork({ type: "party" });
+    new foundry.applications.apps.FilePicker.implementation({
+      current: this.document._source.img,
+      type: "image",
+      redirectToRoot: [img],
+      document: this.document,
+      callback: path => this.document.update({ img: path })
+    }).render({ force: true });
   }
 
   /**

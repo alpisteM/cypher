@@ -342,6 +342,25 @@
       padding: 0 0.5rem;
       border-bottom: 1px solid var(--cy-line);
       pointer-events: none;
+      .party-portrait {
+        flex: none;
+        align-self: center;
+        width: calc(var(--cy-frame-strip) - 6px);
+        height: calc(var(--cy-frame-strip) - 6px);
+        margin-right: 0.5rem;
+        object-fit: cover;
+        border: 1px solid var(--cy-line);
+        border-radius: 3px;
+        &.editable {
+          cursor: pointer;
+          pointer-events: auto;
+          &:hover,
+          &:focus-visible {
+            border-color: var(--cy-gold);
+            outline: none;
+          }
+        }
+      }
       nav.tabs {
         display: flex;
         gap: 0.125rem;
@@ -441,6 +460,9 @@
         border: 1px solid var(--player-color, var(--cy-red));
         border-radius: 8px;
         object-fit: cover;
+      }
+      &[draggable="true"] img {
+        cursor: grab;
       }
     }
     /* The award stays below the rows, so only they scroll. */

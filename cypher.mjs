@@ -18,13 +18,7 @@ import { registerMacros, rollItem, rollPool } from "./module/macros.mjs";
 import { CYPHER } from "./module/config.mjs";
 import * as dataModels from "./module/data/_module.mjs";
 import * as documents from "./module/documents/_module.mjs";
-import {
-  dropFromParties,
-  ensureParty,
-  migratePartyIcon,
-  openParty,
-  placeParty
-} from "./module/documents/party.mjs";
+import { dropFromParties, ensureParty, migratePartyIcon, openParty } from "./module/documents/party.mjs";
 import { migratePartyInventory, registerPartyAwards } from "./module/party-awards.mjs";
 import { registerRerollCards } from "./module/reroll-cards.mjs";
 import { registerEffectCards } from "./module/effect-cards.mjs";
@@ -148,27 +142,17 @@ Hooks.on("createActor", (actor, options, userId) => {
   CharacterCreator.open(actor);
 });
 
-/** The GM drops a Party on a scene to place its members around the drop point; the Party itself stays off. */
-Hooks.on("dropCanvasData", (board, data, event) => {
-  if (data.type !== "Actor" || !data.uuid) return;
-  const actor = fromUuidSync(data.uuid);
-  if (actor?.type !== "party") return;
-  if (game.user.isGM) placeParty(actor, data, event);
-  else ui.notifications.warn("CYPHER.PartySheet.PlaceGMOnly", { localize: true });
-  return false;
-});
-
-/** A Party never goes on a canvas: that also keeps it out of combat and targeting. */
+/** A Party's token marks where the group is on a map: it is always the Party itself, never a copy. */
 Hooks.on("preCreateToken", document => {
   if (game.actors.get(document.actorId)?.type !== "party") return;
-  ui.notifications.warn("CYPHER.PartySheet.NoToken", { localize: true });
-  return false;
+  document.updateSource({ actorLink: true });
 });
 
-/** A vehicle takes no turns: its driver and crew act on their own. */
+/** A vehicle takes no turns: its driver and crew act on their own. A Party's token only marks a position. */
 Hooks.on("preCreateCombatant", combatant => {
-  if (combatant.actor?.type !== "vehicle") return;
-  ui.notifications.info("CYPHER.Notify.VehicleNoCombat", { localize: true });
+  const key = { vehicle: "VehicleNoCombat", party: "PartyNoCombat" }[combatant.actor?.type];
+  if (!key) return;
+  ui.notifications.info(`CYPHER.Notify.${key}`, { localize: true });
   return false;
 });
 

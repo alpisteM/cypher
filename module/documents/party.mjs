@@ -30,12 +30,18 @@ export async function ensureParty() {
   });
 }
 
-/** A Party still showing the old default image gets the current one; a chosen image is kept. */
+/** A Party still showing an old default image, as portrait or token, gets the current one; a chosen image is kept. */
 export async function migratePartyIcon() {
   if (!game.user.isActiveGM) return;
-  const updates = parties()
-    .filter(party => RETIRED_PARTY_ICONS.includes(party._source.img))
-    .map(party => ({ _id: party.id, img: PARTY_ICON }));
+  const retired = path => RETIRED_PARTY_ICONS.includes(path);
+  const updates = [];
+  for (const party of parties()) {
+    const { img, prototypeToken } = party._source;
+    const update = {};
+    if (retired(img)) update.img = PARTY_ICON;
+    if (retired(prototypeToken.texture.src)) update["prototypeToken.texture.src"] = update.img ?? img;
+    if (Object.keys(update).length) updates.push({ _id: party.id, ...update });
+  }
   if (updates.length) await Actor.implementation.updateDocuments(updates);
 }
 
@@ -84,18 +90,19 @@ export async function dropFromParties(actor) {
 }
 
 /**
- * Place a dropped Party's members on the viewed scene, around the drop point: one token each from its
- * prototype, members already on the scene skipped. Shift skips snapping and Alt hides the tokens, as core.
+ * Place a Party's members on the viewed scene, around a point: one token each from its prototype, members
+ * already on the scene skipped. Shift skips snapping and Alt hides the tokens, as core.
  * @param {Actor} party
- * @param {{x: number, y: number, elevation?: number}} point  The drop point, in canvas coordinates.
- * @param {DragEvent} event
+ * @param {{x: number, y: number, elevation?: number}} point  The point, in canvas coordinates.
+ * @param {DragEvent|PointerEvent} event
+ * @param {Actor[]} [actors]  The members to place; all of them when omitted.
  * @returns {Promise<TokenDocument[]>}
  */
-export async function placeParty(party, point, event) {
+export async function placeParty(party, point, event, actors) {
   const scene = canvas.scene;
   if (!scene || !canvas.dimensions.rect.contains(point.x, point.y)) return [];
   const characters = game.actors.filter(actor => actor.type === "character");
-  const members = partyMembers(characters, party.system.members);
+  const members = actors ?? partyMembers(characters, party.system.members);
   const onScene = members.filter(actor => scene.tokens.some(token => token.actorId === actor.id));
   const toPlace = members.filter(actor => !onScene.includes(actor));
   const names = list => game.i18n.getListFormatter().format(list.map(actor => actor.name));
@@ -144,4 +151,17 @@ export async function placeParty(party, point, event) {
   }
   canvas.tokens.activate();
   return scene.createEmbeddedDocuments("Token", data);
+}
+
+/**
+ * The middle of the viewed scene, where the Party sheet's Place on scene button puts the tokens: the centre
+ * of the view, or of the scene when the view is off it.
+ * @returns {{x: number, y: number}|null}  Null when no scene is viewed.
+ */
+export function viewCenter() {
+  if (!canvas.ready || !canvas.scene) return null;
+  const { x, y } = canvas.stage.pivot;
+  const { sceneRect } = canvas.dimensions;
+  if (sceneRect.contains(x, y)) return { x, y };
+  return { x: sceneRect.x + sceneRect.width / 2, y: sceneRect.y + sceneRect.height / 2 };
 }

@@ -1,4 +1,9 @@
 <header class="party-bar">
+  {{#if isGM}}
+    <img class="party-portrait editable" src="{{document.img}}" alt="{{document.name}}" data-action="editPortrait" data-tooltip="CYPHER.PartySheet.EditPortrait" role="button" tabindex="0">
+  {{else}}
+    <img class="party-portrait" src="{{document.img}}" alt="{{document.name}}">
+  {{/if}}
   <nav class="tabs" role="tablist" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
     {{#each tabs as |tab|}}
       <button type="button" class="{{tab.cssClass}}" data-action="tab" data-group="{{tab.group}}" data-tab="{{tab.id}}" role="tab" aria-selected="{{tab.active}}"><i class="{{tab.icon}}" inert></i> {{localize tab.label}}{{#if tab.count}} ({{tab.count}}){{/if}}</button>

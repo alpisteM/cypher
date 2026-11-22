@@ -11,6 +11,9 @@
       <button type="button" class="party-action" data-action="rollRequest">
         <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}}
       </button>
+      <button type="button" class="party-action" data-action="placeTokens" data-tooltip="CYPHER.PartySheet.PlaceTokensHint">
+        <i class="fa-solid fa-street-view" inert></i> {{localize "CYPHER.PartySheet.PlaceTokens"}}
+      </button>
       <button type="button" class="party-action new-day" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDayHint">
         <i class="fa-solid fa-sun" inert></i> {{localize "CYPHER.PartySheet.NewDay"}}
       </button>
@@ -60,8 +63,8 @@
             <tr data-actor-id="{{row.id}}">
               {{#if @root.isGM}}<td class="select"><input type="checkbox" data-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" /></td>{{/if}}
               <td class="character">
-                <div class="who">
-                  <img src="{{row.img}}" alt="" {{#if row.playerColor}}style="--player-color: {{row.playerColor}}"{{/if}} />
+                <div class="who" draggable="true" data-drag-actor="{{row.id}}">
+                  <img src="{{row.img}}" alt="" data-tooltip="CYPHER.PartySheet.DragHint" {{#if row.playerColor}}style="--player-color: {{row.playerColor}}"{{/if}} />
                   <div class="names">
                     <div class="name-line">
                       <button type="button" class="cy-link" data-action="openSheet">{{row.name}}</button>
