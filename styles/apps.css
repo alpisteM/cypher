@@ -674,7 +674,6 @@
       }
       .cypher-count {
         font-weight: 700;
-        color: var(--cy-gold-light);
         &.over {
           color: var(--cy-failure);
         }
@@ -710,6 +709,10 @@
         &:hover {
           background: color-mix(in srgb, var(--cy-red) 45%, var(--cy-button));
         }
+      }
+      .icon {
+        min-width: 1.75rem;
+        padding: 0 0.45rem;
       }
       .new-day {
         margin-left: auto;

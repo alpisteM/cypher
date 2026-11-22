@@ -8,14 +8,19 @@
           <button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
         {{/each}}
       </div>
-      <button type="button" class="party-action" data-action="rollRequest">
-        <i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.RollRequest.Title"}}
+      <button type="button" class="party-action icon" data-action="rollRequest"
+        data-tooltip="CYPHER.RollRequest.Title" aria-label="{{localize 'CYPHER.RollRequest.Title'}}">
+        <i class="fa-solid fa-dice-d20" inert></i>
       </button>
-      <button type="button" class="party-action" data-action="placeTokens" data-tooltip="CYPHER.PartySheet.PlaceTokensHint">
-        <i class="fa-solid fa-street-view" inert></i> {{localize "CYPHER.PartySheet.PlaceTokens"}}
+      <button type="button" class="party-action icon" data-action="placeTokens"
+        data-tooltip-html="<strong>{{localize 'CYPHER.PartySheet.PlaceTokens'}}</strong><br>{{localize 'CYPHER.PartySheet.PlaceTokensHint'}}"
+        aria-label="{{localize 'CYPHER.PartySheet.PlaceTokens'}}">
+        <i class="fa-solid fa-street-view" inert></i>
       </button>
-      <button type="button" class="party-action new-day" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDayHint">
-        <i class="fa-solid fa-sun" inert></i> {{localize "CYPHER.PartySheet.NewDay"}}
+      <button type="button" class="party-action icon new-day" data-action="newDay"
+        data-tooltip-html="<strong>{{localize 'CYPHER.PartySheet.NewDay'}}</strong><br>{{localize 'CYPHER.PartySheet.NewDayHint'}}"
+        aria-label="{{localize 'CYPHER.PartySheet.NewDay'}}">
+        <i class="fa-solid fa-sun" inert></i>
       </button>
     </div>
   {{/if}}
