@@ -23,17 +23,27 @@
     border: none;
   }
 
-  /* Band: a dark panel with a red rule; the bottom-left corner is cut at 45 degrees. */
+  /* Band: a dark panel with a red rule that folds up at 45 degrees in the bottom-left corner. The fold is
+     drawn, not cut, so the corner keeps the panel's colour instead of showing the scene. */
   .cypher.npc .npc-band {
+    --fold: 14px;
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    /* The top strip is left to the window controls. */
-    padding: calc(0.45rem + var(--cy-frame-strip, 0px)) 0.75rem 0.45rem;
-    border-bottom: 2px solid var(--cy-red);
-    background: var(--cy-panel);
+    /* The top strip is left to the window controls; the bottom 2px are the rule. */
+    padding: calc(0.45rem + var(--cy-frame-strip, 0px)) 0.75rem calc(0.45rem + 2px);
+    background:
+      linear-gradient(
+          45deg,
+          transparent calc(var(--fold) * 0.7071),
+          var(--cy-red) calc(var(--fold) * 0.7071),
+          var(--cy-red) calc(var(--fold) * 0.7071 + 2px),
+          transparent calc(var(--fold) * 0.7071 + 2px)
+        )
+        left bottom / calc(var(--fold) + 4px) calc(var(--fold) + 4px) no-repeat,
+      linear-gradient(var(--cy-red), var(--cy-red)) right bottom / calc(100% - var(--fold)) 2px no-repeat,
+      var(--cy-panel);
     color: #fff;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 
     .profile {
       flex: none;
