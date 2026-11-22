@@ -1,29 +1,4 @@
 <section class="tab party-panel {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  {{#if isGM}}
-    <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
-      <span class="party-selected {{#if markedCount}}some{{/if}}" data-marked-count>{{selectedLabel}}</span>
-      <div class="party-group" role="group" aria-label="{{localize 'CYPHER.PartySheet.AwardXP'}}">
-        <span class="party-group-label"><i class="fa-solid fa-star" inert></i> {{localize "CYPHER.Actor.Character.FIELDS.xp.label"}}</span>
-        {{#each awards as |amount|}}
-          <button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>
-        {{/each}}
-      </div>
-      <button type="button" class="party-action icon" data-action="rollRequest"
-        data-tooltip="CYPHER.RollRequest.Title" aria-label="{{localize 'CYPHER.RollRequest.Title'}}">
-        <i class="fa-solid fa-dice-d20" inert></i>
-      </button>
-      <button type="button" class="party-action icon" data-action="placeTokens"
-        data-tooltip-html="<strong>{{localize 'CYPHER.PartySheet.PlaceTokens'}}</strong><br>{{localize 'CYPHER.PartySheet.PlaceTokensHint'}}"
-        aria-label="{{localize 'CYPHER.PartySheet.PlaceTokens'}}">
-        <i class="fa-solid fa-street-view" inert></i>
-      </button>
-      <button type="button" class="party-action icon new-day" data-action="newDay"
-        data-tooltip-html="<strong>{{localize 'CYPHER.PartySheet.NewDay'}}</strong><br>{{localize 'CYPHER.PartySheet.NewDayHint'}}"
-        aria-label="{{localize 'CYPHER.PartySheet.NewDay'}}">
-        <i class="fa-solid fa-sun" inert></i>
-      </button>
-    </div>
-  {{/if}}
   <div class="party-scroll">
     {{#if rows.length}}
       <table style="--wound-boxes: {{woundBoxes}}">

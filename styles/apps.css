@@ -306,8 +306,11 @@
 
   /* ---- Party sheet ---- */
   .application.cypher.party-sheet {
-    /* The tabs share the window's top strip with the controls, so it is a little taller here. */
+    /* The header (portrait, name, the GM's actions) fills the window's top strip and below; the tabs sit
+       under it. The window controls stay in the strip, top right. */
     --cy-frame-strip: 32px;
+    --party-hero: 64px;
+    --party-tabs: 32px;
     min-width: 760px;
     max-height: 90vh;
     .window-content {
@@ -318,9 +321,9 @@
       /* Core's blur makes the content a layer below the header, which would cover the tabs. The window
          is opaque, so the blur showed nothing. */
       backdrop-filter: none;
-      /* The tab row's band, painted here so the window controls stay on top of it. */
+      /* The header's band, painted here so the window controls stay on top of it. */
       background-image: linear-gradient(var(--cy-rail), var(--cy-rail));
-      background-size: 100% var(--cy-frame-strip);
+      background-size: 100% calc(var(--party-hero) + var(--party-tabs));
       background-repeat: no-repeat;
     }
     section.tab {
@@ -328,29 +331,32 @@
       min-height: 0;
       overflow-y: auto;
     }
-    /* Lies over the window header: only the tabs take clicks, the rest of the strip still drags the
+    /* Lies over the window header: only the controls take clicks, the rest of the strip still drags the
        window and reaches its controls. */
     .party-bar {
       position: relative;
       z-index: 6;
       flex: none;
       display: flex;
-      align-items: stretch;
-      height: var(--cy-frame-strip);
+      flex-direction: column;
       /* Edge to edge, like the Compendium Browser's tab row. */
       margin: 0 -1rem 0.5rem;
-      padding: 0 0.5rem;
-      border-bottom: 1px solid var(--cy-line);
       pointer-events: none;
+    }
+    .party-hero {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      height: var(--party-hero);
+      padding: 0 0.75rem;
       .party-portrait {
         flex: none;
-        align-self: center;
-        width: calc(var(--cy-frame-strip) - 6px);
-        height: calc(var(--cy-frame-strip) - 6px);
-        margin-right: 0.5rem;
+        width: 52px;
+        height: 52px;
         object-fit: cover;
         border: 1px solid var(--cy-line);
-        border-radius: 3px;
+        border-radius: 6px;
+        background: rgb(0 0 0 / 25%);
         &.editable {
           cursor: pointer;
           pointer-events: auto;
@@ -361,10 +367,35 @@
           }
         }
       }
+      .party-title {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        h1 {
+          margin: 0;
+          border: none;
+          font-size: var(--font-size-20);
+          line-height: 1.2;
+          color: var(--cy-gold-light);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+      .party-members {
+        font-size: var(--font-size-12);
+        color: var(--cy-muted);
+      }
+    }
+    .party-bar {
       nav.tabs {
         display: flex;
+        justify-content: flex-start;
         gap: 0.125rem;
+        height: var(--party-tabs);
+        padding: 0 0.5rem;
         border: none;
+        border-bottom: 1px solid var(--cy-line);
         /* Core gives button.active an outline and a glow; the tab marks itself with an underline instead. */
         button {
           flex: none;
@@ -688,14 +719,17 @@
         font-weight: 700;
       }
     }
-    /* What the GM does to the marked characters, grouped by kind; New day (last) is for everyone. */
+    /* What the GM does to the marked characters, grouped by kind; New day is for everyone. Low in the
+       header, clear of the window controls above. */
     .party-actions {
       flex: none;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 0.4rem;
-      margin-bottom: 0.5rem;
+      margin-left: auto;
+      align-self: flex-end;
+      margin-bottom: 6px;
+      pointer-events: auto;
       button {
         flex: none;
         width: auto;
@@ -713,28 +747,6 @@
       .icon {
         min-width: 1.75rem;
         padding: 0 0.45rem;
-      }
-      /* New day is for every member, not the marked ones: a thin rule sets it apart. */
-      .new-day {
-        margin-left: 0.2rem;
-        position: relative;
-        &::before {
-          content: "";
-          position: absolute;
-          left: calc(-0.3rem - 1px);
-          top: 15%;
-          height: 70%;
-          border-left: 1px solid var(--cy-line);
-        }
-      }
-    }
-    .party-selected {
-      flex: none;
-      min-width: 6.5rem;
-      font-size: var(--font-size-12);
-      color: var(--cy-muted);
-      &.some {
-        color: var(--cy-gold-light);
       }
     }
     .party-group {

@@ -1829,8 +1829,8 @@
       "GroupIntrusion": "GM intrusion on the group (1 XP each)",
       "Actions": "Party actions",
       "AwardXP": "Award XP",
-      "Selected": "{count} selected",
-      "SelectedNone": "None selected",
+      "MembersOne": "1 member",
+      "MembersMany": "{count} members",
       "GroupIntrusionHint": "Each character picked gets 1 XP and shares none."
     },
     "Awards": {

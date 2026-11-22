@@ -184,19 +184,13 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     const context = await super._prepareContext(options);
     this.#dropUnlisted();
     context.isGM = game.user.isGM;
-    context.markedCount = this.#marked.size;
-    context.selectedLabel = this.#selectedLabel();
+    const count = this.members.length;
+    context.memberCount =
+      count === 1
+        ? game.i18n.localize("CYPHER.PartySheet.MembersOne")
+        : game.i18n.format("CYPHER.PartySheet.MembersMany", { count });
+    context.awards = [1, 2, 3];
     return context;
-  }
-
-  /**
-   * How many characters the toolbar's actions apply to.
-   * @returns {string}
-   */
-  #selectedLabel() {
-    const count = this.#marked.size;
-    if (!count) return game.i18n.localize("CYPHER.PartySheet.SelectedNone");
-    return game.i18n.format("CYPHER.PartySheet.Selected", { count });
   }
 
   /** @override */
@@ -214,7 +208,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
         label,
         abbr: `CYPHER.PartySheet.PoolAbbr.${key}`
       }));
-      context.awards = [1, 2, 3];
       if (game.user.isGM) {
         const characters = game.actors.filter(actor => actor.type === "character");
         context.notMembers = nonMembers(characters, this.document.system.members);
@@ -546,10 +539,6 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     for (const box of this.element.querySelectorAll("input[data-select]")) {
       box.checked = this.#marked.has(box.dataset.select);
     }
-    const label = this.element.querySelector("[data-marked-count]");
-    if (!label) return;
-    label.textContent = this.#selectedLabel();
-    label.classList.toggle("some", this.#marked.size > 0);
   }
 
   /**
