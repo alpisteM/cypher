@@ -13,9 +13,14 @@
     <tbody>
       {{#each rows as |row|}}
         <tr data-actor-id="{{row.id}}">
-          <td class="who">
-            <button type="button" class="cy-link" data-action="openSheet"><img src="{{row.img}}" alt="" /> {{row.name}}</button>
-            {{#if row.players}}<span class="hint">{{row.players}}</span>{{/if}}
+          <td class="character">
+            <div class="who">
+              <img src="{{row.img}}" alt="" />
+              <div class="names">
+                <button type="button" class="cy-link" data-action="openSheet">{{row.name}}</button>
+                {{#if row.players}}<span class="hint">{{row.players}}</span>{{/if}}
+              </div>
+            </div>
           </td>
           <td class="number">{{row.tier}}</td>
           {{#each row.advancements as |adv|}}

@@ -43,6 +43,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       addItem: PartySheet.#onAwardsAction,
       reroll: PartySheet.#onAwardsAction,
       discard: PartySheet.#onAwardsAction,
+      discardAll: PartySheet.#onAwardsAction,
       give: PartySheet.#onAwardsAction,
       reveal: PartySheet.#onAwardsAction,
       selectAllAwards: PartySheet.#onSelectAllAwards,

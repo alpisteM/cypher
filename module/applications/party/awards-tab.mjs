@@ -246,6 +246,21 @@ export default class AwardsTab {
   }
 
   /**
+   * Discard every hidden row, once the GM confirms.
+   * @param {Actor} party
+   */
+  async discardAll(party) {
+    const itemIds = awardRows(party, "hidden").map(row => row.item.id);
+    if (!itemIds.length) return;
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "CYPHER.Awards.DiscardAll", icon: "fa-solid fa-trash" },
+      content: `<p>${game.i18n.format("CYPHER.Awards.DiscardAllConfirm", { count: itemIds.length })}</p>`
+    });
+    if (!confirmed) return;
+    for (const itemId of itemIds) await this.discard(party, itemId);
+  }
+
+  /**
    * Ask who gets the item. A hidden item goes to them at once, in private; a revealed one marks them as
    * the winner, so it goes out with the others on Award's public card.
    * @param {Actor} party

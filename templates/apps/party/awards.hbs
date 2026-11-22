@@ -12,6 +12,9 @@
       <button type="button" class="cy-button" data-action="reveal" data-reveal {{#unless selectedCount}}disabled{{/unless}}>
         <i class="fa-solid fa-eye" inert></i> <span>{{localize "CYPHER.Awards.RevealSelected" count=selectedCount}}</span>
       </button>
+      {{#if hiddenRows.length}}
+        <button type="button" class="cy-button" data-action="discardAll"><i class="fa-solid fa-trash" inert></i> {{localize "CYPHER.Awards.DiscardAll"}}</button>
+      {{/if}}
     </header>
     {{#if strip.length}}
       <ul class="claims-strip">
