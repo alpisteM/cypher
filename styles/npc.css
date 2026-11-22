@@ -692,30 +692,47 @@
     }
   }
 
-  /* NPC tabs across the top, as the Party sheet draws them. */
+  /* NPC tabs across the top, drawn like the Compendium Browser's and the Party sheet's. */
   .cypher.npc nav.tabs {
     display: flex;
     flex: none;
-    gap: 0.25rem;
-    padding: 0 0.9rem;
+    justify-content: flex-start;
+    gap: 0.125rem;
+    padding: 0 0.5rem;
     border: none;
-    border-bottom: 2px solid var(--cy-red);
+    border-bottom: 1px solid var(--cy-line);
+    background: var(--cy-rail);
+    /* Core gives button.active an outline and a glow; the tab marks itself with an underline instead. */
     button,
     a {
       flex: none;
-      min-height: 1.75rem;
-      padding: 0 0.75rem;
+      width: auto;
+      min-height: 2.1rem;
+      margin-bottom: -1px;
+      padding: 0 0.7rem;
       border: none;
+      border-bottom: 2px solid transparent;
       border-radius: 0;
-      background: none;
+      outline: none;
+      box-shadow: none;
+      background: transparent;
       color: var(--cy-muted);
+      transition:
+        color 0.15s,
+        background-color 0.15s,
+        border-color 0.15s;
       &:hover {
+        border-bottom-color: var(--cy-line);
         color: var(--cy-text);
       }
       &.active {
-        background: var(--cy-red);
-        color: #fff;
-        clip-path: polygon(0 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% 100%, 0 100%);
+        border-bottom-color: var(--cy-red);
+        background: linear-gradient(to top, rgb(196 35 44 / 18%), transparent 85%);
+        color: var(--cy-gold-light);
+      }
+      &:focus-visible {
+        outline: 1px solid var(--cy-gold);
+        outline-offset: -3px;
       }
     }
   }
