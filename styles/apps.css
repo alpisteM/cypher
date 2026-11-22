@@ -318,6 +318,10 @@
       /* Core's blur makes the content a layer below the header, which would cover the tabs. The window
          is opaque, so the blur showed nothing. */
       backdrop-filter: none;
+      /* The tab row's band, painted here so the window controls stay on top of it. */
+      background-image: linear-gradient(var(--cy-rail), var(--cy-rail));
+      background-size: 100% var(--cy-frame-strip);
+      background-repeat: no-repeat;
     }
     section.tab {
       flex: 1;
@@ -333,32 +337,47 @@
       display: flex;
       align-items: stretch;
       height: var(--cy-frame-strip);
-      margin-bottom: 0.5rem;
+      /* Edge to edge, like the Compendium Browser's tab row. */
+      margin: 0 -1rem 0.5rem;
+      padding: 0 0.5rem;
       border-bottom: 1px solid var(--cy-line);
       pointer-events: none;
       nav.tabs {
         display: flex;
-        gap: 2px;
+        gap: 0.125rem;
         border: none;
+        /* Core gives button.active an outline and a glow; the tab marks itself with an underline instead. */
         button {
           flex: none;
+          width: auto;
           min-height: 0;
-          height: 100%;
-          padding: 0 0.75rem;
+          height: calc(100% + 1px);
+          margin-bottom: -1px;
+          padding: 0 0.7rem;
           border: none;
           border-bottom: 2px solid transparent;
           border-radius: 0;
-          background: none;
+          outline: none;
           box-shadow: none;
+          background: transparent;
           color: var(--cy-muted);
-          font-weight: 700;
           pointer-events: auto;
+          transition:
+            color 0.15s,
+            background-color 0.15s,
+            border-color 0.15s;
           &:hover {
+            border-bottom-color: var(--cy-line);
             color: var(--cy-text);
           }
           &.active {
             border-bottom-color: var(--cy-red);
-            color: var(--cy-text);
+            background: linear-gradient(to top, rgb(196 35 44 / 18%), transparent 85%);
+            color: var(--cy-gold-light);
+          }
+          &:focus-visible {
+            outline: 1px solid var(--cy-gold);
+            outline-offset: -3px;
           }
         }
       }
