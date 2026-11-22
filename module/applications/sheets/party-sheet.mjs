@@ -1,4 +1,5 @@
 import { sentenceParts } from "../../helpers/display.mjs";
+import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import {
   keepListed,
   nonMembers,
@@ -37,7 +38,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       arcEvent: PartySheet.#onArcEvent,
       addMember: PartySheet.#onAddMember,
       removeMember: PartySheet.#onRemoveMember,
-      toggleManage: PartySheet.#onToggleManage,
+      toggleMode: PartySheet.#onToggleMode,
       gmIntrusion: PartySheet.#onGMIntrusion,
       groupIntrusion: PartySheet.#onGroupIntrusion,
       draw: PartySheet.#onAwardsAction,
@@ -97,8 +98,8 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   /** Hooks registered while the sheet is open. */
   #hooks = [];
 
-  /** Whether the Party tab shows the buttons that take a member out. */
-  #managing = false;
+  /** Edit mode (GM only): rename the Party, change its portrait, add and remove members. */
+  #editing = false;
 
   /** The Advancement tab. */
   #advancement = new AdvancementTab();
@@ -145,17 +146,10 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     );
   }
 
-  /** @override */
-  _getHeaderControls() {
-    const controls = super._getHeaderControls();
-    if (game.user.isGM) {
-      controls.unshift({
-        action: "toggleManage",
-        icon: "fa-solid fa-user-pen",
-        label: "CYPHER.PartySheet.ManageMembers"
-      });
-    }
-    return controls;
+  /** @inheritDoc */
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    return game.user.isGM ? addModeToggle(frame) : frame;
   }
 
   /**
@@ -184,6 +178,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     const context = await super._prepareContext(options);
     this.#dropUnlisted();
     context.isGM = game.user.isGM;
+    context.editing = game.user.isGM && this.#editing;
     context.awards = [1, 2, 3];
     return context;
   }
@@ -197,13 +192,12 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
         game.user.isGM || actor.isOwner ? this.#row(actor) : this.#reducedRow(actor)
       );
       context.woundBoxes = woundColumnBoxes(context.rows);
-      context.managing = this.#managing;
       context.poolHeads = Object.entries(CONFIG.CYPHER.stats).map(([key, label]) => ({
         key,
         label,
         abbr: `CYPHER.PartySheet.PoolAbbr.${key}`
       }));
-      if (game.user.isGM) {
+      if (context.editing) {
         const characters = game.actors.filter(actor => actor.type === "character");
         context.notMembers = nonMembers(characters, this.document.system.members);
       }
@@ -349,6 +343,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    updateModeToggle(this.element, !this.#editing);
     if (!options.isFirstRender) return;
     this.element.addEventListener("change", event => this.#onChange(event));
     // The toggle event doesn't bubble, so it is caught on the way down.
@@ -523,7 +518,7 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     super._onClose(options);
     for (const [hook, id] of this.#hooks) Hooks.off(hook, id);
     this.#hooks = [];
-    this.#managing = false;
+    this.#editing = false;
   }
 
   /** @override */
@@ -607,12 +602,12 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
   }
 
   /**
-   * Show or hide the buttons that take a member out.
+   * Switch between Play and Edit mode.
    * @this {PartySheet}
    */
-  static #onToggleManage() {
-    this.#managing = !this.#managing;
-    this.render({ parts: ["party"] });
+  static #onToggleMode() {
+    this.#editing = !this.#editing;
+    this.render({ parts: ["header", "party"] });
   }
 
   /**

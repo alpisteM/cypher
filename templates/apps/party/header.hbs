@@ -1,11 +1,11 @@
 <header class="party-bar">
   <div class="party-hero">
-    {{#if isGM}}
+    {{#if editing}}
       <img class="party-portrait editable" src="{{document.img}}" alt="{{document.name}}" data-action="editPortrait" data-tooltip="CYPHER.PartySheet.EditPortrait" role="button" tabindex="0">
     {{else}}
       <img class="party-portrait" src="{{document.img}}" alt="{{document.name}}">
     {{/if}}
-    {{#if isGM}}
+    {{#if editing}}
       <input type="text" class="party-name" value="{{document.name}}" data-party-name aria-label="{{localize 'CYPHER.PartySheet.Name'}}" data-tooltip="CYPHER.PartySheet.Name">
     {{else}}
       <h1 class="party-name">{{document.name}}</h1>

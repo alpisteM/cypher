@@ -16,7 +16,7 @@
             <th class="cyphers">{{localize "CYPHER.Sheet.Tab.cyphers"}}</th>
             <th class="xp">{{localize "CYPHER.Actor.Character.FIELDS.xp.label"}}</th>
             {{#if @root.isGM}}<th class="row-action"><button type="button" class="icon" data-action="groupIntrusion" data-tooltip="CYPHER.PartySheet.GroupIntrusion" aria-label="{{localize 'CYPHER.PartySheet.GroupIntrusion'}}"><i class="fa-solid fa-users-rays" inert></i></button></th>{{/if}}
-            {{#if @root.managing}}<th class="row-action"></th>{{/if}}
+            {{#if @root.editing}}<th class="row-action"></th>{{/if}}
           </tr>
         </thead>
         <tbody>
@@ -81,7 +81,7 @@
               </td>
               {{#if @root.isGM}}
                 <td class="row-action"><button type="button" class="icon" data-action="gmIntrusion" data-tooltip="{{localize 'CYPHER.PartySheet.GMIntrusion' name=row.name}}" aria-label="{{localize 'CYPHER.PartySheet.GMIntrusion' name=row.name}}"><i class="fa-solid fa-bolt-lightning" inert></i></button></td>
-                {{#if @root.managing}}<td class="row-action"><button type="button" class="icon" data-action="removeMember" aria-label="{{localize 'CYPHER.PartySheet.Remove'}}"><i class="fa-solid fa-user-minus" inert></i></button></td>{{/if}}
+                {{#if @root.editing}}<td class="row-action"><button type="button" class="icon" data-action="removeMember" aria-label="{{localize 'CYPHER.PartySheet.Remove'}}"><i class="fa-solid fa-user-minus" inert></i></button></td>{{/if}}
               {{/if}}
             </tr>
             {{/if}}

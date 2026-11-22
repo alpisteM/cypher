@@ -1786,7 +1786,6 @@
       },
       "NotMembers": "Not in the party:",
       "Remove": "Remove from the party",
-      "ManageMembers": "Show or hide Remove from the party",
       "GMIntrusion": "GM intrusion on {name} (2 XP)",
       "NotCharacter": "Only a character can join the party.",
       "NoParty": "There is no party with one of your characters.",
