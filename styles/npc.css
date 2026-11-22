@@ -571,6 +571,8 @@
     align-items: flex-start;
     gap: 0.8rem;
     padding: 0.7rem 0.9rem;
+    /* Its own panel, continuing the band above: the scene no longer shows through. */
+    background: linear-gradient(180deg, var(--cy-panel), var(--cy-panel-deep));
 
     .profile {
       flex: none;
