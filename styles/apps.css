@@ -872,9 +872,10 @@
         outline-offset: 1px;
       }
     }
+    /* Placed by the sheet over the window, so the scrolling list doesn't cut it. */
     .party-menu-items {
-      position: absolute;
-      z-index: 2;
+      position: fixed;
+      z-index: 10;
       display: flex;
       flex-direction: column;
       gap: 0.15rem;
@@ -889,17 +890,10 @@
         white-space: nowrap;
       }
     }
-    &.end .party-menu-items {
-      right: 0;
-    }
   }
 
   /* ---- Party sheet: Item Awards tab ---- */
   .application.cypher.party-sheet .awards-panel {
-    /* An open menu fits even with few rows. */
-    &.active {
-      min-height: 13rem;
-    }
     .awards-tools {
       display: flex;
       align-items: center;

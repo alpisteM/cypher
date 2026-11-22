@@ -369,6 +369,10 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
     this.element.addEventListener(
       "toggle",
       event => {
+        if (event.target.matches("details.party-menu")) {
+          if (event.target.open) this.#placeMenu(event.target);
+          return;
+        }
         if (!event.target.matches("details[data-description]")) return;
         const { rowId } = event.target.closest("[data-row-id]").dataset;
         if (event.target.open) this.#openRows.add(rowId);
@@ -383,6 +387,30 @@ export default class PartySheet extends HandlebarsApplicationMixin(ActorSheetV2)
       event.stopPropagation();
       this.#closeMenus();
     });
+    // A menu floats where it opened, so it closes when the list under it scrolls.
+    this.element.addEventListener(
+      "scroll",
+      event => {
+        if (!event.target.closest?.(".party-menu-items")) this.#closeMenus();
+      },
+      true
+    );
+  }
+
+  /**
+   * Float an open menu over the window, so the scrolling list doesn't cut it: below its button, or above
+   * it when there is no room below, lined up with the button's right edge for a row's menu.
+   * @param {HTMLDetailsElement} menu
+   */
+  #placeMenu(menu) {
+    const items = menu.querySelector(".party-menu-items");
+    const button = menu.querySelector("summary").getBoundingClientRect();
+    const { width, height } = items.getBoundingClientRect();
+    const gap = 2;
+    const below = button.bottom + gap + height <= window.innerHeight;
+    const left = menu.classList.contains("end") ? button.right - width : button.left;
+    items.style.left = `${Math.max(left, 0)}px`;
+    items.style.top = `${below ? button.bottom + gap : Math.max(button.top - gap - height, 0)}px`;
   }
 
   /**
