@@ -1,10 +1,11 @@
 /**
  * First and Last actions in the combat tracker (pp. 298–299). Each row the user can change (the GM: all; a
- * player: their own) gets a button that cycles Normal → First → Last; the row's context menu offers the
- * three. The order moves (CypherCombat#_sortCombatants); a First action shows a Follow-up badge for the
- * rest of the round. Marks last one round. It is the player's choice: a click at every automation level.
+ * player: their own) gets two buttons, First (bolt) and Last (hourglass): a click marks it, a second click
+ * removes it, and marking one removes the other. The row's context menu offers the same. The order moves
+ * (CypherCombat#_sortCombatants); a First action shows a Follow-up badge for the rest of the round. Marks
+ * last one round. It is the player's choice: a click at every automation level.
  */
-import { nextActionTiming } from "./rules/combat.mjs";
+import { toggleActionTiming } from "./rules/combat.mjs";
 
 /** Icon and label of each timing. */
 const TIMINGS = {
@@ -24,7 +25,7 @@ function canMark(combat, combatant) {
 }
 
 /**
- * The `renderCombatTracker` hook: the timing button and the Follow-up badge on each row.
+ * The `renderCombatTracker` hook: the First and Last buttons and the Follow-up badge on each row.
  * @param {foundry.applications.sidebar.tabs.CombatTracker} app
  * @param {HTMLElement} html
  */
@@ -45,23 +46,26 @@ function onRenderCombatTracker(app, html) {
     }
     const controls = row.querySelector(".combatant-controls");
     if (!controls || controls.querySelector(".cypher-timing") || !canMark(combat, combatant)) continue;
-    const next = nextActionTiming(timing);
-    const label = game.i18n.format("CYPHER.Combat.Timing.Button", {
-      timing: game.i18n.localize(TIMINGS[timing].label),
-      next: game.i18n.localize(TIMINGS[next].label)
-    });
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `inline-control combatant-control icon fa-solid ${TIMINGS[timing].icon} cypher-timing`;
-    button.classList.toggle("active", timing !== "normal");
-    button.dataset.timing = timing;
-    button.dataset.tooltip = label;
-    button.setAttribute("aria-label", label);
-    button.addEventListener("click", event => {
-      event.stopPropagation();
-      combatant.setTiming(next);
-    });
-    controls.prepend(button);
+    // Prepended in reverse, so the row reads First, Last, then core's controls.
+    for (const kind of ["last", "first"]) {
+      const marked = timing === kind;
+      const label = game.i18n.format(marked ? "CYPHER.Combat.Timing.Unmark" : "CYPHER.Combat.Timing.Mark", {
+        timing: game.i18n.localize(TIMINGS[kind].label)
+      });
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `inline-control combatant-control icon fa-solid ${TIMINGS[kind].icon} cypher-timing`;
+      button.classList.toggle("active", marked);
+      button.dataset.timing = kind;
+      button.dataset.tooltip = label;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", String(marked));
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        combatant.setTiming(toggleActionTiming(timing, kind));
+      });
+      controls.prepend(button);
+    }
   }
 }
 

@@ -135,12 +135,14 @@ export function actionTiming(timing, round) {
 }
 
 /**
- * The next timing for the tracker's button: Normal → First → Last → Normal.
- * @param {"first"|"normal"|"last"} timing
+ * The timing after a click on the tracker's First or Last button: the clicked one, or Normal when it was
+ * already marked (a second click removes the mark).
+ * @param {"first"|"normal"|"last"} timing  The current timing.
+ * @param {"first"|"last"} clicked
  * @returns {"first"|"normal"|"last"}
  */
-export function nextActionTiming(timing) {
-  return { normal: "first", first: "last", last: "normal" }[timing] ?? "first";
+export function toggleActionTiming(timing, clicked) {
+  return timing === clicked ? "normal" : clicked;
 }
 
 /**

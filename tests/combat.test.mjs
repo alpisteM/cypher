@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   actionTiming,
   compareTurns,
-  nextActionTiming,
+  toggleActionTiming,
   canShieldBlock,
   damageNPC,
   damageObject,
@@ -157,10 +157,11 @@ describe("First and Last actions", () => {
     expect(actionTiming({ action: "", round: 2 }, 2)).toBe("normal");
     expect(actionTiming(undefined, 1)).toBe("normal");
   });
-  it("cycles Normal, First, Last", () => {
-    expect(nextActionTiming("normal")).toBe("first");
-    expect(nextActionTiming("first")).toBe("last");
-    expect(nextActionTiming("last")).toBe("normal");
+  it("toggles the clicked timing, switching from the other one", () => {
+    expect(toggleActionTiming("normal", "first")).toBe("first");
+    expect(toggleActionTiming("first", "first")).toBe("normal");
+    expect(toggleActionTiming("first", "last")).toBe("last");
+    expect(toggleActionTiming("last", "last")).toBe("normal");
   });
   it("puts First actions first and Last actions last, each in initiative order", () => {
     const turn = (id, initiative, timing = "normal", pc = true) => ({ id, initiative, timing, pc });
