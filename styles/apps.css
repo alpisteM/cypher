@@ -900,7 +900,8 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 0.5rem;
-      padding-top: 0.5rem;
+      /* Sits at the right end of the tools row, above the list. */
+      margin-left: auto;
       button {
         flex: none;
         width: auto;

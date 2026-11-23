@@ -12,6 +12,15 @@
       {{#if hiddenRows.length}}
         <button type="button" class="cy-button" data-action="discardAll"><i class="fa-solid fa-trash" inert></i> {{localize "CYPHER.Awards.DiscardAll"}}</button>
       {{/if}}
+      {{#if rows.length}}
+        <div class="claims-actions">
+          {{#if anyTie}}
+            <button type="button" class="cy-button" data-action="rollAll"><i class="fa-solid fa-dice" inert></i> {{localize "CYPHER.Awards.RollAll"}}</button>
+          {{/if}}
+          <button type="button" class="cy-button" data-action="awardAll" {{#unless canAward}}disabled{{/unless}}><i class="fa-solid fa-gift" inert></i> {{awardLabel}}</button>
+          <button type="button" class="cy-button" data-action="endAll"><i class="fa-solid fa-xmark" inert></i> {{localize "CYPHER.Awards.EndClaims"}}</button>
+        </div>
+      {{/if}}
     </header>
     {{#if strip.length}}
       <ul class="claims-strip">
@@ -20,6 +29,12 @@
         {{/each}}
       </ul>
     {{/if}}
+  {{else if (and rows.length canClaim)}}
+    <header class="awards-tools">
+      <div class="claims-actions">
+        <button type="button" class="cy-button want" data-action="done" aria-pressed="{{isDone}}"><i class="fa-solid fa-check" inert></i> {{localize "CYPHER.Awards.Done"}}</button>
+      </div>
+    </header>
   {{/if}}
   <table>
     <thead>
@@ -115,17 +130,4 @@
       {{/unless}}
     </tbody>
   </table>
-  {{#if rows.length}}
-    <footer class="claims-actions">
-      {{#if isGM}}
-        {{#if anyTie}}
-          <button type="button" class="cy-button" data-action="rollAll"><i class="fa-solid fa-dice" inert></i> {{localize "CYPHER.Awards.RollAll"}}</button>
-        {{/if}}
-        <button type="button" class="cy-button" data-action="awardAll" {{#unless canAward}}disabled{{/unless}}><i class="fa-solid fa-gift" inert></i> {{awardLabel}}</button>
-        <button type="button" class="cy-button" data-action="endAll"><i class="fa-solid fa-xmark" inert></i> {{localize "CYPHER.Awards.EndClaims"}}</button>
-      {{else if canClaim}}
-        <button type="button" class="cy-button want" data-action="done" aria-pressed="{{isDone}}"><i class="fa-solid fa-check" inert></i> {{localize "CYPHER.Awards.Done"}}</button>
-      {{/if}}
-    </footer>
-  {{/if}}
 </section>
