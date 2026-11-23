@@ -4,7 +4,7 @@
     {{#if system.dead}}
       <span class="dead">{{localize "CYPHER.Sheet.Dead"}}</span>
     {{else if system.hindrance}}
-      <span class="hindrance">{{localize "CYPHER.Sheet.Hindered" steps=system.hindrance}}</span>
+      <span class="hindrance" data-tooltip="{{localize "CYPHER.Sheet.Hindered" steps=system.hindrance}}">{{localize "CYPHER.Sheet.HinderedShort" steps=system.hindrance}}</span>
     {{/if}}
   </h4>
   <div class="wounds">

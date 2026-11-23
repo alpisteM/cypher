@@ -1336,6 +1336,7 @@
       "RollStat": "Roll {stat}",
       "Dead": "Dead",
       "Hindered": "All tasks hindered by {steps}",
+      "HinderedShort": "Hindered by {steps}",
       "Rally": "Rally: spend {cost} Might",
       "Treat": "Treat this wound",
       "Recoveries": "Recoveries",

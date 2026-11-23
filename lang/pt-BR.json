@@ -1336,6 +1336,7 @@
       "RollStat": "Testar {stat}",
       "Dead": "Morto",
       "Hindered": "Todas as tarefas dificultadas em {steps}",
+      "HinderedShort": "Dificultado em {steps}",
       "Rally": "Superar: gastar {cost} de Potência",
       "Treat": "Tratar este ferimento",
       "Recoveries": "Recuperações",
