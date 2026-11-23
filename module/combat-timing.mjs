@@ -4,6 +4,7 @@
  * removes it, and marking one removes the other. The row's context menu offers the same. The order moves
  * (CypherCombat#_sortCombatants); a First action shows a Follow-up badge for the rest of the round. Marks
  * last one round. It is the player's choice: a click at every automation level.
+ * A player does not see an NPC's initiative (its target number): only its place in the order.
  */
 import { toggleActionTiming } from "./rules/combat.mjs";
 
@@ -25,16 +26,21 @@ function canMark(combat, combatant) {
 }
 
 /**
- * The `renderCombatTracker` hook: the First and Last buttons and the Follow-up badge on each row.
+ * The `renderCombatTracker` hook: the First and Last buttons and the Follow-up badge on each row; for a
+ * player, NPC rows they do not own lose their initiative number (the order still shows it).
  * @param {foundry.applications.sidebar.tabs.CombatTracker} app
  * @param {HTMLElement} html
  */
 function onRenderCombatTracker(app, html) {
   const combat = app.viewed;
-  if (!combat?.started) return;
+  if (!combat) return;
   for (const row of html.querySelectorAll("[data-combatant-id]")) {
     const combatant = combat.combatants.get(row.dataset.combatantId);
     if (!combatant) continue;
+    if (!game.user.isGM && !combatant.isOwner && combatant.actor?.type === "npc") {
+      row.querySelector(".token-initiative")?.replaceChildren();
+    }
+    if (!combat.started) continue;
     const timing = combatant.timing;
     const name = row.querySelector(".token-name .name");
     if (timing === "first" && name && !row.querySelector(".cypher-follow-up")) {
@@ -49,9 +55,7 @@ function onRenderCombatTracker(app, html) {
     // Prepended in reverse, so the row reads First, Last, then core's controls.
     for (const kind of ["last", "first"]) {
       const marked = timing === kind;
-      const label = game.i18n.format(marked ? "CYPHER.Combat.Timing.Unmark" : "CYPHER.Combat.Timing.Mark", {
-        timing: game.i18n.localize(TIMINGS[kind].label)
-      });
+      const label = game.i18n.localize(TIMINGS[kind].label);
       const button = document.createElement("button");
       button.type = "button";
       button.className = `inline-control combatant-control icon fa-solid ${TIMINGS[kind].icon} cypher-timing`;

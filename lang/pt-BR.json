@@ -2112,8 +2112,6 @@
         "Normal": "Ordem normal",
         "First": "Primeira ação",
         "Last": "Última ação",
-        "Mark": "{timing}: clique para marcar nesta rodada.",
-        "Unmark": "{timing} nesta rodada: clique para voltar à ordem normal.",
         "FollowUp": "Continuação",
         "FollowUpHint": "Usou uma primeira ação: depois que todos agirem, pode fazer uma ação de continuação (uma atividade menor, sem ataque).",
         "AbilityFirst": "Primeira ação: pode agir no início da rodada (marque no rastreador de combate).",

@@ -2112,8 +2112,6 @@
         "Normal": "Normal order",
         "First": "First action",
         "Last": "Last action",
-        "Mark": "{timing}: click to mark it for this round.",
-        "Unmark": "{timing} this round: click to go back to the normal order.",
         "FollowUp": "Follow-up",
         "FollowUpHint": "Took a First action: after everyone has acted, may take a Follow-up action (a minor activity, not an attack).",
         "AbilityFirst": "First action: may act at the start of the round (mark it in the combat tracker).",
