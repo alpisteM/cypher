@@ -267,6 +267,8 @@ export default class CypherItem extends Item {
         return {
           stat,
           abilityCost: system.cost.value,
+          // A First or Last action ability says so in the dialog (pp. 298–299); the tracker marks it.
+          timing: system.activation,
           context: { kind: "ability", stat, itemName: this.name, itemId: this.id }
         };
       }

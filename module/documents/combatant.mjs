@@ -1,3 +1,4 @@
+import { actionTiming } from "../rules/combat.mjs";
 import { initiativeFormula, npcInitiative } from "../rules/task.mjs";
 import { automation, currentLimits } from "../settings.mjs";
 
@@ -9,6 +10,25 @@ import { automation, currentLimits } from "../settings.mjs";
  * off those rows arrive unticked, and Roll All whispers the GMs who was left unhindered by wounds.
  */
 export default class CypherCombatant extends Combatant {
+  /**
+   * This round's action timing (pp. 298–299): "first", "last" or "normal". The mark is stored with its
+   * round and stops counting when the round changes.
+   * @type {"first"|"normal"|"last"}
+   */
+  get timing() {
+    return actionTiming(this.getFlag("cypher", "timing"), this.parent?.round ?? 0);
+  }
+
+  /**
+   * Declare a First or Last action for this round, or go back to the normal order. The player's choice:
+   * the owner or the GM clicks it in the tracker; the initiative itself is not changed.
+   * @param {"first"|"normal"|"last"} timing
+   */
+  async setTiming(timing) {
+    const action = timing === "first" || timing === "last" ? timing : "";
+    await this.setFlag("cypher", "timing", { action, round: this.parent?.round ?? 0 });
+  }
+
   /**
    * An NPC's initiative is a fixed number, not a roll: set it on creation. Rolling still gives the same
    * number, and the GM can edit it in the tracker.

@@ -1,8 +1,10 @@
+import { actionTiming, compareTurns } from "../rules/combat.mjs";
 import { woundedInitiative } from "../rules/task.mjs";
 import { automation } from "../settings.mjs";
 
 /**
- * Combat for Cypher. A PC whose initiative equals an NPC's acts first.
+ * Combat for Cypher. A PC whose initiative equals an NPC's acts first. Combatants marked for a First action
+ * this round act at the start, and those marked for a Last action at the end (see CypherCombatant#timing).
  */
 export default class CypherCombat extends Combat {
   /** Each character's initiative formula during a roll without the dialog, by combatant id. */
@@ -76,11 +78,67 @@ export default class CypherCombat extends Combat {
     });
   }
 
-  /** @override */
+  /**
+   * Core calls this unbound, so the round comes from the combatants' own combat.
+   * @override
+   */
   _sortCombatants(a, b) {
-    const ia = Number.isNumeric(a.initiative) ? a.initiative : -Infinity;
-    const ib = Number.isNumeric(b.initiative) ? b.initiative : -Infinity;
-    const pc = combatant => (combatant.actor?.type === "character" ? 1 : 0);
-    return ib - ia || pc(b) - pc(a) || (a.id > b.id ? 1 : -1);
+    const round = a.parent?.round ?? 0;
+    return compareTurns(CypherCombat.turnEntry(a, round), CypherCombat.turnEntry(b, round));
+  }
+
+  /**
+   * What the turn order reads from a combatant in a given round.
+   * @param {Combatant} combatant
+   * @param {number} round
+   * @returns {{initiative: number|null, pc: boolean, timing: string, id: string}}
+   */
+  static turnEntry(combatant, round) {
+    return {
+      initiative: Number.isNumeric(combatant.initiative) ? Number(combatant.initiative) : null,
+      pc: combatant.actor?.type === "character",
+      timing: actionTiming(combatant.getFlag("cypher", "timing"), round),
+      id: combatant.id
+    };
+  }
+
+  /**
+   * The order the turns would have in a round.
+   * @param {number} round
+   * @returns {Combatant[]}
+   */
+  #turnsFor(round) {
+    return this.combatants.contents.sort((a, b) =>
+      compareTurns(CypherCombat.turnEntry(a, round), CypherCombat.turnEntry(b, round))
+    );
+  }
+
+  /**
+   * Last round's First and Last marks no longer count: pick the first turn of the new round from the
+   * new order (core reads the current one, e.g. to skip the defeated).
+   * @override
+   */
+  async nextRound() {
+    const current = this.turns;
+    this.turns = this.#turnsFor(this.round + 1);
+    try {
+      return await super.nextRound();
+    } catch (error) {
+      this.turns = current;
+      throw error;
+    }
+  }
+
+  /**
+   * A new round changes the order on its own (old marks stop counting), but core only sorts again when
+   * combatants change: sort before core reads the current turn.
+   * @override
+   */
+  _onUpdate(changed, options, userId) {
+    if ("round" in changed && !("combatants" in changed)) {
+      this.turns = this.#turnsFor(this.round);
+      if (this.turn !== null) this.turns.forEach((combatant, index) => (combatant.turnNumber = index));
+    }
+    super._onUpdate(changed, options, userId);
   }
 }

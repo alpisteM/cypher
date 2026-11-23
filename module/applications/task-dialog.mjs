@@ -88,6 +88,10 @@ export default class TaskDialog {
       stats,
       difficulties,
       openDifficulty,
+      timingHint: {
+        firstAction: "CYPHER.Combat.Timing.AbilityFirst",
+        lastAction: "CYPHER.Combat.Timing.AbilityLast"
+      }[defaults.timing],
       // Set by the GM's request: the player reads it, with no row of choices.
       setDifficulty:
         defaults.dialogLock?.difficulty === "locked"

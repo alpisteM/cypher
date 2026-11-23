@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionTiming,
+  compareTurns,
+  nextActionTiming,
   canShieldBlock,
   damageNPC,
   damageObject,
@@ -143,5 +146,44 @@ describe("resolveTargets", () => {
 
   it("is empty when there is nothing anywhere", () => {
     expect(resolveTargets(undefined, [])).toEqual([]);
+  });
+});
+
+describe("First and Last actions", () => {
+  it("counts a mark only in the round it was made", () => {
+    expect(actionTiming({ action: "first", round: 2 }, 2)).toBe("first");
+    expect(actionTiming({ action: "last", round: 2 }, 2)).toBe("last");
+    expect(actionTiming({ action: "first", round: 2 }, 3)).toBe("normal");
+    expect(actionTiming({ action: "", round: 2 }, 2)).toBe("normal");
+    expect(actionTiming(undefined, 1)).toBe("normal");
+  });
+  it("cycles Normal, First, Last", () => {
+    expect(nextActionTiming("normal")).toBe("first");
+    expect(nextActionTiming("first")).toBe("last");
+    expect(nextActionTiming("last")).toBe("normal");
+  });
+  it("puts First actions first and Last actions last, each in initiative order", () => {
+    const turn = (id, initiative, timing = "normal", pc = true) => ({ id, initiative, timing, pc });
+    const turns = [
+      turn("a", 18),
+      turn("b", 4, "first"),
+      turn("c", 12, "last"),
+      turn("d", 9, "normal", false),
+      turn("e", 15, "first"),
+      turn("f", 20, "last"),
+      turn("g", null)
+    ];
+    expect(turns.sort(compareTurns).map(t => t.id)).toEqual(["e", "b", "a", "d", "g", "f", "c"]);
+  });
+  it("keeps a PC before an NPC with the same initiative", () => {
+    const pc = { id: "z", initiative: 9, timing: "normal", pc: true };
+    const npc = { id: "a", initiative: 9, timing: "normal", pc: false };
+    expect([npc, pc].sort(compareTurns).map(t => t.id)).toEqual(["z", "a"]);
+  });
+  it("falls back to the id between two PCs or two NPCs, and ignores marks before the combat starts", () => {
+    const one = { id: "b", initiative: 9, timing: "first", pc: false };
+    const two = { id: "a", initiative: 9, timing: "first", pc: false };
+    expect([one, two].sort(compareTurns).map(t => t.id)).toEqual(["a", "b"]);
+    expect(actionTiming({ action: "first", round: 0 }, 1)).toBe("normal");
   });
 });

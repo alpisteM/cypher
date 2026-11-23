@@ -9,6 +9,7 @@ import CompendiumBrowser from "./module/applications/compendium-browser.mjs";
 import RollRequest from "./module/applications/roll-request.mjs";
 import { registerChat } from "./module/chat.mjs";
 import { registerCombatDamage } from "./module/combat-damage.mjs";
+import { registerCombatTiming } from "./module/combat-timing.mjs";
 import { registerEffects } from "./module/helpers/effects.mjs";
 import { registerEnrichers } from "./module/enrichers.mjs";
 import { registerDefaultScene } from "./module/default-scene.mjs";
@@ -77,6 +78,7 @@ Hooks.once("init", () => {
   registerEnrichers();
   registerChat();
   registerCombatDamage();
+  registerCombatTiming();
   registerRollRequestCard();
   registerUndoCard();
   registerVehicleCard();

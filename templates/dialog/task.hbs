@@ -1,4 +1,5 @@
 <div class="cypher cypher-task-dialog">
+  {{#if timingHint}}<p class="hint">{{localize timingHint}}</p>{{/if}}
   {{#unless initiative}}
     <div class="form-group">
       <span class="cypher-task-name" id="cypher-task-stat">{{localize "CYPHER.Task.Stat"}}</span>

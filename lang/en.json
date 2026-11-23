@@ -2108,6 +2108,16 @@
       }
     },
     "Combat": {
+      "Timing": {
+        "Normal": "Normal order",
+        "First": "First action",
+        "Last": "Last action",
+        "Button": "{timing}. Click: {next}.",
+        "FollowUp": "Follow-up",
+        "FollowUpHint": "Took a First action: after everyone has acted, may take a Follow-up action (a minor activity, not an attack).",
+        "AbilityFirst": "First action: may act at the start of the round (mark it in the combat tracker).",
+        "AbilityLast": "Last action: resolved at the end of the round, with nothing else that round (mark it in the combat tracker)."
+      },
       "Damage": "Apply damage",
       "DamageTitle": "Damage to {name}",
       "IgnoreArmor": "Ignore Armor",

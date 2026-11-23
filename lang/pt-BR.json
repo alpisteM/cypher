@@ -2108,6 +2108,16 @@
       }
     },
     "Combat": {
+      "Timing": {
+        "Normal": "Ordem normal",
+        "First": "Primeira ação",
+        "Last": "Última ação",
+        "Button": "{timing}. Clique: {next}.",
+        "FollowUp": "Continuação",
+        "FollowUpHint": "Usou uma primeira ação: depois que todos agirem, pode fazer uma ação de continuação (uma atividade menor, sem ataque).",
+        "AbilityFirst": "Primeira ação: pode agir no início da rodada (marque no rastreador de combate).",
+        "AbilityLast": "Última ação: resolvida no fim da rodada, sem fazer mais nada nela (marque no rastreador de combate)."
+      },
       "Damage": "Aplicar dano",
       "DamageTitle": "Dano em {name}",
       "IgnoreArmor": "Ignorar Armadura",

@@ -118,3 +118,46 @@ export function shieldTakesWound(track, severity) {
 export function resolveTargets(stored, selected) {
   return stored?.length ? [...stored] : [...(selected ?? [])];
 }
+
+/** Where each action timing puts a combatant in the round (p. 298–299): First actions, the rest, Last actions. */
+const TIMING_GROUPS = { first: 0, normal: 1, last: 2 };
+
+/**
+ * A combatant's action timing this round. A mark only counts in the round it was made, so a new round
+ * clears every mark without writing to anyone's combatant.
+ * @param {{action?: string, round?: number}|null|undefined} timing  The stored mark.
+ * @param {number} round  The combat's current round.
+ * @returns {"first"|"normal"|"last"}
+ */
+export function actionTiming(timing, round) {
+  if (!timing || timing.round !== round) return "normal";
+  return timing.action === "first" || timing.action === "last" ? timing.action : "normal";
+}
+
+/**
+ * The next timing for the tracker's button: Normal → First → Last → Normal.
+ * @param {"first"|"normal"|"last"} timing
+ * @returns {"first"|"normal"|"last"}
+ */
+export function nextActionTiming(timing) {
+  return { normal: "first", first: "last", last: "normal" }[timing] ?? "first";
+}
+
+/**
+ * Turn order: First actions, then the normal order, then Last actions; within each, initiative from high to
+ * low (none rolled at the end), a PC before an NPC with the same number (INT-04), then by id.
+ * @param {{initiative: number|null, pc: boolean, timing: string, id: string}} a
+ * @param {{initiative: number|null, pc: boolean, timing: string, id: string}} b
+ * @returns {number}
+ */
+export function compareTurns(a, b) {
+  const group = turn => TIMING_GROUPS[turn.timing] ?? TIMING_GROUPS.normal;
+  const initiative = turn => (Number.isFinite(turn.initiative) ? turn.initiative : -Infinity);
+  const byInitiative = initiative(b) - initiative(a);
+  return (
+    group(a) - group(b) ||
+    (Number.isNaN(byInitiative) ? 0 : byInitiative) ||
+    Number(b.pc) - Number(a.pc) ||
+    (a.id > b.id ? 1 : a.id < b.id ? -1 : 0)
+  );
+}
