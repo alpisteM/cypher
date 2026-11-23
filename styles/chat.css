@@ -60,11 +60,11 @@
   }
 
   /*
-   * The chat message around a system card takes the card's dark surface instead of core's
-   * parchment: a soft outline, the sender and time muted, the flavor (the task's name) as the title.
-   * Core dice rolls (a plain formula, initiative) wear the same frame.
+   * Every chat message takes the cards' dark surface instead of core's parchment: a soft outline,
+   * the sender and time muted, the flavor (the task's name) as the title. System cards, core dice
+   * rolls (a plain formula, initiative) and plain messages (typed text, a dropped link) share it.
    */
-  .chat-message:has(> .message-content > :is(.cypher:is(.cypher-card, .cypher-task), .dice-roll)) {
+  .chat-message {
     padding: 0;
     /* A soft outline keeps one card apart from the next in the log. */
     border: 1px solid var(--cy-line-strong);
@@ -96,7 +96,26 @@
       }
     }
     > .message-content {
-      padding: 0;
+      padding: 0.3rem 0.7rem 0.55rem;
+      &:has(> :is(.cypher:is(.cypher-card, .cypher-task), .dice-roll)) {
+        padding: 0;
+      }
+      a:is(.content-link, .inline-roll) {
+        border: 1px solid var(--cy-line-strong);
+        border-radius: 3px;
+        background: var(--cy-button);
+        color: var(--cy-text);
+        i {
+          color: var(--cy-muted);
+        }
+        &:hover {
+          background: var(--cy-button-hover);
+        }
+      }
+    }
+    /* A whisper or a blind roll keeps a mark of its own: the outline in the Intellect blue. */
+    &:is(.whisper, .blind) {
+      border-color: var(--cy-intellect);
     }
   }
 
