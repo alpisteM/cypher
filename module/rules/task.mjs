@@ -330,13 +330,16 @@ export function woundedInitiative(entries) {
 }
 
 /**
- * NPC initiative: their target number.
+ * NPC initiative: their target number, or the target number of their initiative modification
+ * ("initiative as level 4") when they have one; the first such row counts.
  * @param {number} level
  * @param {TaskLimits} [limits]
+ * @param {Array<{task: string, level: number}>} [modifications]
  * @returns {number}
  */
-export function npcInitiative(level, limits) {
-  return targetNumber(level, limits);
+export function npcInitiative(level, limits, modifications = []) {
+  const modified = modifications.find(mod => mod.task === "initiative");
+  return targetNumber(modified ? modified.level : level, limits);
 }
 
 /**

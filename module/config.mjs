@@ -404,6 +404,7 @@ CYPHER.npcModificationTasks = Object.fromEntries(
     "mightDefense",
     "speedDefense",
     "intellectDefense",
+    "initiative",
     "perception",
     "stealth",
     "interaction",

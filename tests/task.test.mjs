@@ -301,6 +301,17 @@ describe("initiative", () => {
     expect(pcInitiative(12, -1)).toBe(9);
     expect(npcInitiative(2)).toBe(6);
   });
+  it("uses an NPC's initiative modification when it has one", () => {
+    const detective = [
+      { task: "perception", level: 4 },
+      { task: "initiative", level: 4 }
+    ];
+    expect(npcInitiative(3, undefined, detective)).toBe(12);
+    expect(npcInitiative(3, undefined, [{ task: "perception", level: 4 }])).toBe(9);
+    expect(npcInitiative(12, { maxDifficulty: 15, maxEffort: 8 }, [{ task: "initiative", level: 13 }])).toBe(
+      39
+    );
+  });
 });
 
 describe("initiativeSteps", () => {

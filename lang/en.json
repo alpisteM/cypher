@@ -339,6 +339,7 @@
           "mightDefense": "Might defense",
           "speedDefense": "Speed defense",
           "intellectDefense": "Intellect defense",
+          "initiative": "Initiative",
           "perception": "Perception",
           "stealth": "Stealth",
           "interaction": "Interaction",
