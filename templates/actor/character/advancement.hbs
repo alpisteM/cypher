@@ -77,6 +77,34 @@
     </h4>
     <ol class="plain arc-list">
       {{#each arcs as |arc|}}
+        {{#unless @root.locked}}
+          {{!-- Edit mode: every value a button changes can be fixed by hand. --}}
+          <li class="arc arc-edit {{arc.status}}" data-arc-id="{{arc.id}}">
+            <div class="arc-header">
+              <input type="text" name="system.arcs.{{@index}}.name" value="{{arc.name}}"
+                aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.name.label'}}"
+                placeholder="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.name.label'}}">
+              <button type="button" class="arc-remove" data-action="removeArc"
+                data-tooltip="CYPHER.Sheet.RemoveArc" aria-label="{{localize 'CYPHER.Sheet.RemoveArc'}}"
+              ><i class="fa-solid fa-trash" inert></i></button>
+            </div>
+            <textarea name="system.arcs.{{@index}}.description" rows="2"
+              aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.description.label'}}"
+              placeholder="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.description.label'}}">{{arc.description}}</textarea>
+            <div class="arc-fields">
+              <label>
+                <span>{{localize "CYPHER.Actor.Character.FIELDS.arcs.element.status.label"}}</span>
+                <select name="system.arcs.{{@index}}.status">
+                  {{selectOptions @root.config.arcStatuses selected=arc.status localize=true}}
+                </select>
+              </label>
+              <label>
+                <span>{{localize "CYPHER.Actor.Character.FIELDS.arcs.element.steps.label"}}</span>
+                <input type="number" name="system.arcs.{{@index}}.steps" value="{{arc.steps}}" min="0" step="1">
+              </label>
+            </div>
+          </li>
+        {{else}}
         <li class="arc {{arc.status}}" data-arc-id="{{arc.id}}">
           <div class="arc-header">
             <strong>{{arc.name}}</strong>
@@ -99,6 +127,7 @@
             {{/if}}
           </div>
         </li>
+        {{/unless}}
       {{else}}
         <li class="hint">{{localize "CYPHER.Sheet.NoArcs"}}</li>
       {{/each}}

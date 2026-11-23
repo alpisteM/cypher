@@ -614,6 +614,34 @@
         justify-content: space-between;
         gap: 0.5rem;
       }
+      .arc-edit {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        .arc-header input {
+          flex: 1;
+        }
+        .arc-remove {
+          flex: 0 0 auto;
+          width: auto;
+        }
+        textarea {
+          resize: vertical;
+        }
+      }
+      .arc-fields {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        label {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+        }
+        input[type="number"] {
+          width: 3.5rem;
+        }
+      }
       .arc-controls {
         display: flex;
         flex-wrap: wrap;

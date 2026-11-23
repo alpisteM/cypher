@@ -69,6 +69,7 @@ export default class CharacterSheet extends CypherActorSheet {
       pickFreeAbility: CharacterSheet.#onPickFreeAbility,
       newArc: CharacterSheet.#onNewArc,
       arcEvent: CharacterSheet.#onArcEvent,
+      removeArc: CharacterSheet.#onRemoveArc,
       openCreator: CharacterSheet.#onOpenCreator,
       applyBenefits: CharacterSheet.#onApplyBenefits,
       advanceTier: CharacterSheet.#onAdvanceTier
@@ -1124,7 +1125,52 @@ export default class CharacterSheet extends CypherActorSheet {
    * @param {HTMLElement} target
    */
   static async #onArcEvent(_event, target) {
-    await this.actor.arcEvent(target.closest("[data-arc-id]").dataset.arcId, target.dataset.event);
+    const id = target.closest("[data-arc-id]").dataset.arcId;
+    const event = target.dataset.event;
+    // Abandoning can't be undone on the sheet, so a misclick must not do it.
+    if (event === "abandon") {
+      const arc = this.actor.system.arcs.find(a => a.id === id);
+      const confirmed = await DialogV2.confirm({
+        window: { title: "CYPHER.Sheet.ArcAbandon", icon: "fa-solid fa-xmark" },
+        classes: ["cypher", "themed", "theme-dark"],
+        content: `<p>${game.i18n.format("CYPHER.Sheet.ArcAbandonHint", { arc: foundry.utils.escapeHTML(arc?.name ?? "") })}</p>`
+      });
+      if (!confirmed) return;
+    }
+    await this.actor.arcEvent(id, event);
+  }
+
+  /**
+   * Edit mode: delete an arc, e.g. one opened by mistake. XP is not refunded; it is fixed by hand.
+   * @this {CharacterSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onRemoveArc(_event, target) {
+    const id = target.closest("[data-arc-id]").dataset.arcId;
+    const arcs = this.actor.system.toObject().arcs;
+    const arc = arcs.find(a => a.id === id);
+    if (!arc) return;
+    const confirmed = await DialogV2.confirm({
+      window: { title: "CYPHER.Sheet.RemoveArc", icon: "fa-solid fa-trash" },
+      classes: ["cypher", "themed", "theme-dark"],
+      content: `<p>${game.i18n.format("CYPHER.Sheet.RemoveArcHint", { arc: foundry.utils.escapeHTML(arc.name) })}</p>`
+    });
+    if (confirmed) await this.actor.update({ "system.arcs": arcs.filter(a => a.id !== id) });
+  }
+
+  /**
+   * Edit mode sends arcs as `system.arcs.<index>.<field>`: merge them into the stored list, so the
+   * fields the form doesn't show (id, free) are kept.
+   * @override
+   */
+  _processFormData(event, form, formData) {
+    const data = super._processFormData(event, form, formData);
+    const edited = data.system?.arcs;
+    if (edited && !Array.isArray(edited)) {
+      data.system.arcs = this.actor.system.toObject().arcs.map((arc, i) => ({ ...arc, ...edited[i] }));
+    }
+    return data;
   }
 
   /**

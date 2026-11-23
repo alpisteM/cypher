@@ -416,7 +416,8 @@ export async function startArc(actor, { name, description = "" }) {
   const cost = newArcCost({ first });
   const spent = spendXP(actor.system.xp, cost);
   if (!spent.ok) return warn(`CYPHER.Warning.${spent.reason}`);
-  arcs.push({
+  // Newest first, so the arc just opened is at the top of the list.
+  arcs.unshift({
     id: foundry.utils.randomID(),
     name: name.trim(),
     description,
