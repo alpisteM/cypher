@@ -76,6 +76,7 @@
               <img src="{{ability.img}}" alt="" />
               <span class="ability-name">{{ability.name}}</span>
               {{#each ability.tags as |tag|}}<span class="attack-detail">{{tag}}</span>{{/each}}
+              {{#if ability.effects}}<span class="attack-detail" data-tooltip="CYPHER.Effect.Title"><i class="fa-solid fa-wand-magic-sparkles" inert></i></span>{{/if}}
               {{#if ability.inText}}<span class="attack-detail in-text">{{localize "CYPHER.CreatureAbility.Sheet.InText"}}</span>{{/if}}
             </summary>
             {{#if ability.description}}<div class="npc-prose">{{{ability.description}}}</div>{{/if}}

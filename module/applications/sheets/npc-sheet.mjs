@@ -168,6 +168,8 @@ export default class NPCSheet extends CypherActorSheet {
           inText: linked.has(item.id),
           open: this.#openAbilities.has(item.id),
           tags: this.#abilityTags(item),
+          // Its effects show as an icon, as on attack rows: their names repeat the ability's.
+          effects: item.effects.some(effect => !effect.transfer && templateTarget(effect.flags) === "other"),
           description: item.system.description ? await this._enrich(item.system.description) : ""
         }))
     );
@@ -303,10 +305,6 @@ export default class NPCSheet extends CypherActorSheet {
         );
       }
     }
-    const effects = item.effects.filter(
-      effect => !effect.transfer && templateTarget(effect.flags) === "other"
-    );
-    if (effects.length) tags.push(effects.map(effect => effect.name).join(", "));
     return tags;
   }
 
