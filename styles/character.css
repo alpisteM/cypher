@@ -125,6 +125,70 @@
     scrollbar-gutter: stable;
   }
 
+  /* The icon of an item with an action (character lists, NPC attacks and abilities): on hover or keyboard
+     focus it shows what a click does. Same weight as the list rules it sits beside. */
+  .cypher.sheet :is(.item-list, .npc-attacks, .npc-abilities) button.item-act {
+    position: relative;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    color: #fff;
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+      transition:
+        filter 120ms ease,
+        transform 120ms ease;
+    }
+    /* Covers the whole icon: core gives button icons a fixed width, which left a dark strip on one side. */
+    i {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: auto;
+      height: auto;
+      margin: 0;
+      font-size: var(--font-size-14);
+      line-height: 1;
+      background: radial-gradient(circle, rgb(196 35 44 / 55%) 0%, rgb(20 10 14 / 45%) 75%);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+      border-radius: inherit;
+      text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+      opacity: 0;
+      transform: scale(0.7);
+      transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    }
+    &:hover:not(:disabled),
+    &:focus-visible {
+      img {
+        filter: brightness(0.7) saturate(0.8);
+        transform: scale(1.08);
+      }
+      i {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cy-gold);
+      outline-offset: -2px;
+    }
+    &:disabled {
+      cursor: default;
+      img {
+        filter: grayscale(1);
+        opacity: 0.6;
+      }
+    }
+  }
+
   /* Item lists in the character tabs: heading, column labels, striped rows. */
   .cypher.sheet .item-list {
     container-type: inline-size;
@@ -243,68 +307,6 @@
       font-size: var(--font-size-11);
       color: #ff8a82;
       background: rgb(192 53 47 / 25%);
-    }
-    /* The icon of an item with an action: on hover or keyboard focus it shows what a click does. */
-    button.item-act {
-      position: relative;
-      display: block;
-      min-height: 0;
-      padding: 0;
-      overflow: hidden;
-      color: #fff;
-      img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border: none;
-        object-fit: cover;
-        transition:
-          filter 120ms ease,
-          transform 120ms ease;
-      }
-      /* Covers the whole icon: core gives button icons a fixed width, which left a dark strip on one side. */
-      i {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        width: auto;
-        height: auto;
-        margin: 0;
-        font-size: var(--font-size-14);
-        line-height: 1;
-        background: radial-gradient(circle, rgb(196 35 44 / 55%) 0%, rgb(20 10 14 / 45%) 75%);
-        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
-        border-radius: inherit;
-        text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
-        opacity: 0;
-        transform: scale(0.7);
-        transition:
-          opacity 120ms ease,
-          transform 120ms ease;
-      }
-      &:hover:not(:disabled),
-      &:focus-visible {
-        img {
-          filter: brightness(0.7) saturate(0.8);
-          transform: scale(1.08);
-        }
-        i {
-          opacity: 1;
-          transform: none;
-        }
-      }
-      &:focus-visible {
-        outline: 2px solid var(--cy-gold);
-        outline-offset: -2px;
-      }
-      &:disabled {
-        cursor: default;
-        img {
-          filter: grayscale(1);
-          opacity: 0.6;
-        }
-      }
     }
     /* The open description takes a line of its own below the row, starting under the name. */
     .item.cy-row {

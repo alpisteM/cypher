@@ -684,6 +684,23 @@
   }
 }
 
+/* @Ability links in an NPC's text: the phrase itself, set apart by line and slant rather than colour. */
+@layer cypher.components {
+  a.cypher-ability-link {
+    color: inherit;
+    font-style: italic;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      color: inherit;
+      text-decoration-thickness: 2px;
+      text-shadow: none;
+    }
+  }
+}
+
 /* &Reference links and their page tooltip. */
 @layer cypher.components {
   .cypher-reference.unresolved {

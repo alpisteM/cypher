@@ -71,9 +71,22 @@
       </h4>
       {{#each abilityRows as |ability|}}
         <div class="ability-row {{#if ability.usable}}usable{{/if}}" data-item-id="{{ability.id}}">
+          {{#if (and @root.locked ability.usable)}}
+            <button
+              type="button"
+              class="item-img item-act"
+              data-action="useAbility"
+              data-tooltip="CYPHER.CreatureAbility.Sheet.Use"
+              aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Use'}}"
+            >
+              <img src="{{ability.img}}" alt="" />
+              <i class="fa-solid fa-dice-d20" inert></i>
+            </button>
+          {{else}}
+            <img class="item-img" src="{{ability.img}}" alt="" />
+          {{/if}}
           <details {{#if ability.open}}open{{/if}}>
             <summary>
-              <img src="{{ability.img}}" alt="" />
               <span class="ability-name">{{ability.name}}</span>
               {{#each ability.tags as |tag|}}<span class="attack-detail">{{tag}}</span>{{/each}}
               {{#if ability.effects}}<span class="attack-detail" data-tooltip="CYPHER.Effect.Title"><i class="fa-solid fa-wand-magic-sparkles" inert></i></span>{{/if}}
@@ -81,17 +94,7 @@
             </summary>
             {{#if ability.description}}<div class="npc-prose">{{{ability.description}}}</div>{{/if}}
           </details>
-          {{#if @root.locked}}
-            {{#if ability.usable}}
-              <button
-                type="button"
-                class="icon fa-solid fa-burst"
-                data-action="useAbility"
-                data-tooltip="CYPHER.CreatureAbility.Sheet.Use"
-                aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Use'}}"
-              ></button>
-            {{/if}}
-          {{else}}
+          {{#unless @root.locked}}
             <button
               type="button"
               class="icon fa-solid fa-pen-to-square"
@@ -106,7 +109,7 @@
               data-tooltip="CYPHER.Sheet.Delete"
               aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
             ></button>
-          {{/if}}
+          {{/unless}}
         </div>
       {{else}}
         <p class="hint">{{localize "CYPHER.CreatureAbility.Sheet.Empty"}}</p>

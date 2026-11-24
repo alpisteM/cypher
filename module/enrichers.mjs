@@ -128,10 +128,7 @@ async function enrichAbility(match, { relativeTo } = {}) {
     link.classList.add("cypher-ability-link");
     link.dataset.abilityUuid = item.uuid;
     link.dataset.tooltipText = item.name;
-    const icon = document.createElement("i");
-    icon.className = "fa-solid fa-burst";
-    icon.inert = true;
-    link.append(icon, ` ${text}`);
+    link.textContent = text;
     return link;
   }
   const span = document.createElement("span");

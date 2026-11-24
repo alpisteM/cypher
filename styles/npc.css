@@ -719,6 +719,14 @@
     &.usable {
       border-left-color: var(--cy-red);
     }
+    /* The ability's icon: a click uses it (Play), as on the character sheet. */
+    > .item-img {
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: none;
+      border-radius: 3px;
+    }
     > details,
     > .ability-summary {
       flex: 1;

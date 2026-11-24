@@ -109,7 +109,7 @@ export default class NPCSheet extends CypherActorSheet {
   static TABS = {
     primary: {
       tabs: [
-        { id: "combat", icon: "fa-solid fa-burst" },
+        { id: "combat", icon: "fa-solid fa-hand-fist" },
         { id: "description", icon: "fa-solid fa-book-open" },
         { id: "effects", icon: "fa-solid fa-wand-magic-sparkles" },
         { id: "notes", icon: "fa-solid fa-book" }
