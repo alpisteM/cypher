@@ -53,7 +53,7 @@ import {
   woundRule
 } from "../rules/attack.mjs";
 import { effectRules, endedByRecovery, templateCopy, templateTarget } from "../rules/effects.mjs";
-import { abilityHazard, followUpsOf } from "../rules/creature-ability.mjs";
+import { abilityHazard, attackItemData, followUpsOf } from "../rules/creature-ability.mjs";
 import { postItemEffects } from "../effect-cards.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
@@ -162,6 +162,38 @@ export default class CypherActor extends Actor {
         .map(combatant => ({ _id: combatant.id, defeated }));
       if (updates.length) await combat.updateEmbeddedDocuments("Combatant", updates);
     }
+  }
+
+  /**
+   * Turn the attacks of old NPCs (`system.attacks`, before 0.2) into attack items, once, on the active GM:
+   * world actors and unlinked tokens. The item keeps the attack's id, so cards and links still find it.
+   * @returns {Promise<void>}
+   */
+  static async migrateNpcAttacks() {
+    if (!game.user.isActiveGM) return;
+    const unnamed = game.i18n.localize("CYPHER.Sheet.UnnamedAttack");
+    const actors = [
+      ...game.actors.filter(actor => actor.type === "npc"),
+      // Unlinked tokens whose own data still holds old attacks.
+      ...game.scenes.contents.flatMap(scene =>
+        scene.tokens
+          .filter(token => !token.actorLink && token.delta?._source.system?.attacks?.length)
+          .map(token => token.actor)
+          .filter(actor => actor?.type === "npc")
+      )
+    ];
+    let count = 0;
+    for (const actor of actors) {
+      const legacy = actor._source.system.attacks ?? [];
+      if (!legacy.length) continue;
+      const items = legacy
+        .filter(attack => !actor.items.has(attack.id))
+        .map((attack, index) => attackItemData(attack, index, unnamed));
+      if (items.length) await actor.createEmbeddedDocuments("Item", items, { keepId: true });
+      await actor.update({ "system.attacks": [] });
+      count++;
+    }
+    if (count) console.log(`Cypher | migrated the attacks of ${count} NPCs to attack items`);
   }
 
   /**
@@ -928,55 +960,37 @@ export default class CypherActor extends Actor {
   /* -------------------------------------------- */
 
   /**
-   * Make one of this NPC's attacks. A card goes out for each targeted character, with the defenses
-   * its owner can roll (difficulty = this NPC's level, editable in the dialog); without a character
-   * targeted, one card any character can defend against, once each. The card names the creature
-   * abilities that follow the attack on a defender it hurt (or touched).
+   * Make one of this NPC's attacks: its creature ability of that id (see `useAbility`). Kept for macros
+   * and calls made before attacks became items; the id of a migrated attack is its item's id.
    * @param {string} attackId
-   * @param {object} [options]
-   * @param {Iterable<Token|TokenDocument|Actor>} [options.targets]  The current user's targets by default.
+   * @param {object} [options]  As `useAbility`.
    * @returns {Promise<ChatMessage[]>}
    */
-  async attack(attackId, { targets = [...(game.user.targets ?? [])] } = {}) {
+  async attack(attackId, options = {}) {
     if (this.type !== "npc") {
       this.#warn("CYPHER.Warning.npcOnly");
       return [];
     }
-    const attack = this.system.attacks.find(a => a.id === attackId);
-    if (!attack) {
+    const item = this.items.get(attackId);
+    if (item?.type !== "creatureAbility") {
       this.#warn("CYPHER.Warning.unknownAttack");
       return [];
     }
-    const abilities = this.items.filter(item => item.type === "creatureAbility");
-    return this.#postHazard(
-      {
-        id: attack.id,
-        name: attack.name,
-        wound: attack.wound,
-        count: attack.count,
-        onDodge: attack.onDodge || null,
-        ignoreArmor: attack.ignoreArmor,
-        level: attack.level,
-        area: attack.area,
-        stat: attack.stat,
-        poolDamage: { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
-      },
-      targets,
-      { then: followUpsOf(attack.then, abilities), thenOn: attack.thenOn }
-    );
+    return this.useAbility(item, options);
   }
 
   /**
-   * Use one of this NPC's creature abilities. One with a defense goes out as an attack card per targeted
-   * character, holding copies of its effects for another creature (they reach a defender who fails);
-   * one without posts its text, and its effects card if it has templates. Its effects for itself reach
-   * this NPC as any item's do.
+   * Use one of this NPC's attacks or creature abilities. One with a defense goes out as an attack card per
+   * targeted character, naming the items that follow it and holding copies of its effects for another
+   * creature (they reach a defender who fails); one without posts its text, and its effects card if it
+   * has templates. Its effects for itself reach this NPC as any item's do.
    * @param {Item} item  A creature ability of this NPC.
    * @param {object} [options]
    * @param {Iterable<Token|TokenDocument|Actor>} [options.targets]  The current user's targets by default.
+   * @param {string[]} [options.chain]  Items already used in this chain of follow-ups (never offered again).
    * @returns {Promise<ChatMessage[]>}
    */
-  async useAbility(item, { targets = [...(game.user.targets ?? [])] } = {}) {
+  async useAbility(item, { targets = [...(game.user.targets ?? [])], chain = [] } = {}) {
     if (this.type !== "npc" || item?.type !== "creatureAbility" || item.parent !== this) {
       this.#warn("CYPHER.Warning.abilityNotUsable");
       return [];
@@ -1004,7 +1018,16 @@ export default class CypherActor extends Actor {
       {
         ability: item.uuid,
         text,
-        effects
+        effects,
+        // The sibling items that follow it on a defender it hurt or touched (INT-37), never one already
+        // in this chain of follow-ups.
+        chain: [...chain, item.id],
+        then: followUpsOf(
+          item.system.then,
+          this.items.filter(other => other.type === "creatureAbility"),
+          [...chain, item.id]
+        ),
+        thenOn: item.system.thenOn
       }
     );
     // Its effects for this NPC; those for another creature are on the attack cards.

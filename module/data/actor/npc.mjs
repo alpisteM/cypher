@@ -1,4 +1,5 @@
 import { CYPHER } from "../../config.mjs";
+import { attackItemData } from "../../rules/creature-ability.mjs";
 import { hazardFields, integerField as integer } from "../fields.mjs";
 
 const { ArrayField, HTMLField, SchemaField, StringField } = foundry.data.fields;
@@ -35,6 +36,8 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
       ),
       modifications: new StringField({ required: true, blank: true }),
       combat: new HTMLField(),
+      // Deprecated: attacks are creature ability items of kind "attack" now. Kept only so the migration
+      // (CypherActor.migrateNpcAttacks) can read old data; never shown or written. Remove in 0.3.
       attacks: new ArrayField(
         new SchemaField({
           id: new StringField({ required: true, blank: false, initial: () => foundry.utils.randomID() }),
@@ -69,11 +72,21 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
   }
 
   /**
-   * Health defaults to the NPC's target number (level × 3) unless the creation data sets it.
+   * Health defaults to the NPC's target number (level × 3) unless the creation data sets it. Attacks in
+   * the old format (an NPC from an older compendium or file) arrive as attack items.
    * @override
    */
   async _preCreate(data, options, user) {
     if ((await super._preCreate(data, options, user)) === false) return false;
+    const legacy = this._source.attacks ?? [];
+    if (legacy.length) {
+      const unnamed = game.i18n.localize("CYPHER.Sheet.UnnamedAttack");
+      const existing = this.parent._source.items ?? [];
+      const taken = new Set(existing.map(item => item._id));
+      const converted = legacy.filter(a => !taken.has(a.id)).map((a, i) => attackItemData(a, i, unnamed));
+      const items = [...existing, ...converted];
+      this.parent.updateSource({ items, "system.attacks": [] });
+    }
     if (foundry.utils.hasProperty(data, "system.health")) return;
     const health = this.level * 3;
     this.updateSource({ health: { value: health, max: health } });

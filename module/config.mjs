@@ -657,8 +657,9 @@ CYPHER.statusEffects = [
   { id: "paralyzed", core: "paralysis", name: "CYPHER.Status.Paralysis" }
 ];
 
-/** Kinds of creature ability: an action the NPC uses, or a passive one that is only read. */
+/** Kinds of creature ability: an attack or an action the NPC uses, or a passive one that is only read. */
 CYPHER.creatureAbilityKinds = {
+  attack: "CYPHER.CreatureAbility.Kind.attack",
   action: "CYPHER.CreatureAbility.Kind.action",
   passive: "CYPHER.CreatureAbility.Kind.passive"
 };

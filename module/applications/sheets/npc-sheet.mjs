@@ -1,6 +1,5 @@
-import { labelChoices } from "../../data/fields.mjs";
 import { ringPercent } from "../../helpers/display.mjs";
-import { canFollow, followUpsOf } from "../../rules/creature-ability.mjs";
+import { followUpsOf, linkedAbilityIds } from "../../rules/creature-ability.mjs";
 import { templateTarget } from "../../rules/effects.mjs";
 import { defaultHealth, defaultWound } from "../../rules/npc.mjs";
 import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../helpers/effects.mjs";
@@ -22,7 +21,6 @@ export default class NPCSheet extends CypherActorSheet {
       ...EFFECT_ACTIONS,
       toggleMode: NPCSheet.#onToggleMode,
       addAttack: NPCSheet.#onAddAttack,
-      removeAttack: NPCSheet.#onRemoveAttack,
       addModification: NPCSheet.#onAddModification,
       removeModification: NPCSheet.#onRemoveModification,
       resetHealth: NPCSheet.#onResetHealth,
@@ -96,7 +94,11 @@ export default class NPCSheet extends CypherActorSheet {
   static PARTS = {
     header: { template: `${this.TEMPLATES}/actor/npc/header.hbs` },
     tabs: { template: "templates/generic/tab-navigation.hbs" },
-    combat: { template: `${this.TEMPLATES}/actor/npc/combat.hbs`, scrollable: [""] },
+    combat: {
+      template: `${this.TEMPLATES}/actor/npc/combat.hbs`,
+      templates: [`${this.TEMPLATES}/actor/npc/attack-tags.hbs`],
+      scrollable: [""]
+    },
     description: { template: `${this.TEMPLATES}/actor/npc/description.hbs`, scrollable: [""] },
     effects: { template: `${this.TEMPLATES}/actor/npc/effects.hbs`, scrollable: [""] },
     notes: { template: `${this.TEMPLATES}/actor/npc/notes.hbs`, scrollable: [""] },
@@ -140,56 +142,34 @@ export default class NPCSheet extends CypherActorSheet {
     const context = await super._prepareContext(options);
     const { system } = this.actor;
     const { CYPHER } = CONFIG;
-    const abilities = this.actor.items
+    const items = this.actor.items
       .filter(item => item.type === "creatureAbility")
       .sort((a, b) => a.sort - b.sort);
-    this.#mode ??= system.attacks.length || abilities.length ? "play" : "edit";
+    this.#mode ??= items.length ? "play" : "edit";
     const localize = key => game.i18n.localize(key);
-    const attackRows = system.attacks.map(attack => {
-      const follows = followUpsOf(attack.then, abilities).map(entry => entry.name);
-      const { amount, stat } = attack.poolDamage;
-      const wound = attack.wound ? localize(CYPHER.wounds[attack.wound].label) : "";
-      return {
-        id: attack.id,
-        name: attack.name,
-        area: attack.area,
-        wound: attack.wound,
-        woundLabel: attack.wound
-          ? attack.count > 1
-            ? game.i18n.format("CYPHER.Sheet.WoundsInflicted", { count: attack.count, wound })
-            : game.i18n.format("CYPHER.Sheet.WoundInflicted", { wound })
-          : "",
-        onDodgeLabel: attack.onDodge
-          ? game.i18n.format("CYPHER.Sheet.OnDodge", { wound: localize(CYPHER.wounds[attack.onDodge].label) })
-          : "",
-        ignoreArmor: attack.ignoreArmor,
-        levelLabel: attack.level ? game.i18n.format("CYPHER.Sheet.AttackLevel", { level: attack.level }) : "",
-        poolLabel:
-          amount && stat
-            ? game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
-                amount,
-                stat: localize(CYPHER.stats[stat])
-              })
-            : "",
-        // Block or Dodge is the default defense, so only a stat defense needs saying.
-        defenseLabel: attack.stat
-          ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[attack.stat]) })
-          : "",
-        thenLabel: follows.length
-          ? game.i18n.format("CYPHER.CreatureAbility.Sheet.Then", { names: follows.join(", ") })
-          : ""
-      };
-    });
+    const locked = this.#locked;
+    // Abilities the NPC's text links are used from the text: Play mode leaves them out of the list.
+    const linked = linkedAbilityIds(
+      system.combat,
+      system.intrusion,
+      ...items.map(item => item.system.description)
+    );
+    const attackRows = items
+      .filter(item => item.system.kind === "attack")
+      .map(item => this.#attackRow(item, items));
     const abilityRows = await Promise.all(
-      abilities.map(async item => ({
-        id: item.id,
-        name: item.name,
-        img: item.img,
-        usable: item.system.usable,
-        open: this.#openAbilities.has(item.id),
-        tags: this.#abilityTags(item),
-        description: item.system.description ? await this._enrich(item.system.description) : ""
-      }))
+      items
+        .filter(item => item.system.kind !== "attack" && !(locked && linked.has(item.id)))
+        .map(async item => ({
+          id: item.id,
+          name: item.name,
+          img: item.img,
+          usable: item.system.usable,
+          inText: linked.has(item.id),
+          open: this.#openAbilities.has(item.id),
+          tags: this.#abilityTags(item),
+          description: item.system.description ? await this._enrich(item.system.description) : ""
+        }))
     );
     const enriched = {
       description: await this._enrich(system.description),
@@ -225,16 +205,9 @@ export default class NPCSheet extends CypherActorSheet {
       healthPct: ringPercent(system.health.value, system.health.max),
       attackRows,
       abilityRows,
-      showAbilities: abilityRows.length > 0 || !this.#locked,
-      followOptions: Object.fromEntries(
-        abilities.filter(item => canFollow(item.system)).map(item => [item.id, item.name])
-      ),
-      hasFollowOptions: abilities.some(item => canFollow(item.system)),
-      thenOnOptions: CYPHER.followUpTriggers,
-      locked: this.#locked,
+      showAbilities: abilityRows.length > 0 || !locked,
+      locked,
       movementLabel: localize(CYPHER.ranges[system.movement]),
-      woundOptions: labelChoices(CYPHER.wounds),
-      statOptions: CYPHER.stats,
       enriched,
       loreFields,
       intrusion: proseField("intrusion"),
@@ -245,6 +218,56 @@ export default class NPCSheet extends CypherActorSheet {
         loreFields.some(field => field.value)
       )
     });
+  }
+
+  /**
+   * An attack item as a row of the Attacks list: its name, wound and what else it does.
+   * @param {Item} item
+   * @param {Item[]} items  The NPC's creature abilities, for its follow-ups.
+   * @returns {object}
+   */
+  #attackRow(item, items) {
+    const { CYPHER } = CONFIG;
+    const localize = key => game.i18n.localize(key);
+    const attack = item.system.defense;
+    const { amount, stat } = attack.poolDamage;
+    const wound = attack.wound ? localize(CYPHER.wounds[attack.wound].label) : "";
+    const follows = followUpsOf(
+      item.system.then,
+      items.filter(other => other.id !== item.id)
+    ).map(e => e.name);
+    return {
+      id: item.id,
+      name: item.name,
+      img: item.img,
+      area: attack.area,
+      wound: attack.wound,
+      woundLabel: attack.wound
+        ? attack.count > 1
+          ? game.i18n.format("CYPHER.Sheet.WoundsInflicted", { count: attack.count, wound })
+          : game.i18n.format("CYPHER.Sheet.WoundInflicted", { wound })
+        : "",
+      onDodgeLabel: attack.onDodge
+        ? game.i18n.format("CYPHER.Sheet.OnDodge", { wound: localize(CYPHER.wounds[attack.onDodge].label) })
+        : "",
+      ignoreArmor: attack.ignoreArmor,
+      levelLabel: attack.level ? game.i18n.format("CYPHER.Sheet.AttackLevel", { level: attack.level }) : "",
+      poolLabel:
+        amount && stat
+          ? game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
+              amount,
+              stat: localize(CYPHER.stats[stat])
+            })
+          : "",
+      // Block or Dodge is the default defense, so only a stat defense needs saying.
+      defenseLabel: attack.stat
+        ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[attack.stat]) })
+        : "",
+      effects: item.effects.some(effect => !effect.transfer),
+      thenLabel: follows.length
+        ? game.i18n.format("CYPHER.CreatureAbility.Sheet.Then", { names: follows.join(", ") })
+        : ""
+    };
   }
 
   /**
@@ -313,39 +336,18 @@ export default class NPCSheet extends CypherActorSheet {
   }
 
   /**
-   * Append an empty attack row.
+   * Create an attack item with the usual wound for the NPC's level (GM p. 156) and open its sheet.
    * @this {NPCSheet}
    */
   static async #onAddAttack() {
-    const attacks = foundry.utils.deepClone(this.actor._source.system.attacks);
-    attacks.push({
-      id: foundry.utils.randomID(),
-      name: "",
-      // The usual wound for the NPC's level (GM p. 156); the GM changes it if the entry says otherwise.
-      wound: defaultWound(this.actor.system.level),
-      count: 1,
-      onDodge: "",
-      ignoreArmor: false,
-      level: 0,
-      area: false,
-      stat: "",
-      poolDamage: { stat: "", amount: 0 },
-      then: [],
-      thenOn: "damage"
-    });
-    await this.actor.update({ "system.attacks": attacks });
-  }
-
-  /**
-   * Remove the attack row in the closest `data-attack-id`.
-   * @this {NPCSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
-  static async #onRemoveAttack(_event, target) {
-    const { attackId } = target.closest("[data-attack-id]").dataset;
-    const attacks = this.actor._source.system.attacks.filter(attack => attack.id !== attackId);
-    await this.actor.update({ "system.attacks": attacks });
+    const [item] = await this.actor.createEmbeddedDocuments("Item", [
+      {
+        type: "creatureAbility",
+        name: game.i18n.localize("CYPHER.Sheet.UnnamedAttack"),
+        system: { kind: "attack", defense: { roll: true, wound: defaultWound(this.actor.system.level) } }
+      }
+    ]);
+    item?.sheet.render({ force: true, editing: true });
   }
 
   /**
@@ -392,7 +394,8 @@ export default class NPCSheet extends CypherActorSheet {
    * @param {HTMLElement} target
    */
   static async #onAttack(_event, target) {
-    await this.actor.attack(target.closest("[data-attack-id]").dataset.attackId);
+    const item = this._getItem(target);
+    if (item) await this.actor.useAbility(item);
   }
 
   /**

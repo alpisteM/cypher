@@ -21,6 +21,7 @@ import {
   parseDepletion,
   rolledLevel
 } from "../../rules/artifact.mjs";
+import { canFollow } from "../../rules/creature-ability.mjs";
 import { hasFlowchart } from "../../rules/focus-flowchart.mjs";
 import { FLOWCHART_TEMPLATE, flowchartContext, watchFlowcharts } from "../flowchart.mjs";
 
@@ -150,7 +151,9 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
       "defense.poolDamage.amount",
       "defense.poolDamage.stat",
       "defense.ignoreArmor",
-      "defense.area"
+      "defense.area",
+      "then",
+      "thenOn"
     ]
   };
 
@@ -292,12 +295,9 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const locked = this.#locked;
     // A weapon artifact's weapon fields show only while its weapon block is on.
     const weaponOff = item.type === "artifact" && !item._source.system.weapon?.enabled;
-    // A creature ability's defense fields show only while it calls for a defense.
-    const defenseOff = item.type === "creatureAbility" && !item._source.system.defense?.roll;
     const details = (this.constructor.DETAILS[item.type] ?? []).filter(
       path =>
-        !(weaponOff && path.startsWith("weapon.") && path !== "weapon.enabled") &&
-        !(defenseOff && path.startsWith("defense.") && path !== "defense.roll")
+        !(weaponOff && path.startsWith("weapon.") && path !== "weapon.enabled") && this.#abilityShows(path)
     );
     const shownElsewhere = this.constructor.SHOWN_ELSEWHERE[item.type] ?? [];
     const facts = this.#facts(details.filter(path => !shownElsewhere.includes(path)));
@@ -331,6 +331,36 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         { secrets: item.isOwner, relativeTo: item }
       )
     });
+  }
+
+  /**
+   * Whether a creature ability shows a field: the defense only while it calls for one (an attack always
+   * does, so its switch is hidden), the follow-ups only on an NPC's item that has a defense.
+   * @param {string} path
+   * @returns {boolean}
+   */
+  #abilityShows(path) {
+    const { item } = this;
+    if (item.type !== "creatureAbility") return true;
+    const { kind, defense } = item.system;
+    if (path === "defense.roll") return kind === "action";
+    if (path.startsWith("defense.")) return defense.roll;
+    if (path === "then") return defense.roll && !!item.parent;
+    // When they follow says nothing without follow-ups, except while editing.
+    if (path === "thenOn")
+      return defense.roll && !!item.parent && (!this.#locked || !!item.system.then.length);
+    return true;
+  }
+
+  /**
+   * The items of its NPC an item can name as follow-ups: attacks and actions with a defense, not itself.
+   * @returns {Item[]}
+   */
+  #followOptions() {
+    const { item } = this;
+    return (item.parent?.items ?? []).filter(
+      other => other.type === "creatureAbility" && other.id !== item.id && canFollow(other.system)
+    );
   }
 
   /**
@@ -478,6 +508,17 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     if (this.item.type === "weapon" && path === "damage") detail.placeholder = String(system.effectiveDamage);
     if (this.item.type === "artifact" && path === "weapon.damage" && system.attack) {
       detail.placeholder = String(system.attack.effectiveDamage);
+    }
+    // A creature ability's follow-ups: the sibling items by name.
+    if (this.item.type === "creatureAbility" && path === "then") {
+      const options = this.#followOptions();
+      detail.options = options.map(other => ({ value: other.id, label: other.name }));
+      // core's formGroup draws no input for a list field: the template draws a multi-select.
+      detail.multi = `system.${path}`;
+      detail.text = options
+        .filter(other => value.includes(other.id))
+        .map(other => other.name)
+        .join(", ");
     }
     // "Any" stands for every Pool in the selector; the stored value still lists them.
     if (this.item.type === "ability" && path === "cost.pools") {

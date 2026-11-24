@@ -22,23 +22,68 @@ export function abilityHazard({ id, name, defense }) {
 }
 
 /**
- * Whether an ability can follow an attack: an action that calls for a defense.
+ * Whether an item can follow another on a defender: an attack, or an action that calls for a defense.
  * @param {{kind: string, defense: {roll: boolean}}} system
  * @returns {boolean}
  */
 export function canFollow(system) {
-  return system?.kind === "action" && !!system.defense?.roll;
+  return system?.kind === "attack" || (system?.kind === "action" && !!system.defense?.roll);
+}
+
+/** The fields of a legacy NPC attack that become the item's defense. */
+const LEGACY_DEFENSE = ["wound", "count", "onDodge", "ignoreArmor", "level", "area", "stat"];
+
+/**
+ * The creature ability item an NPC's legacy attack (`system.attacks`, before 0.2) becomes: an attack whose
+ * defense holds the attack's fields, with the same id so cards and links that named it still find it.
+ * @param {object} attack  A legacy attack row.
+ * @param {number} index  Its place in the list, for the item's sort.
+ * @param {string} unnamed  The name of an attack that had none (localized by the caller).
+ * @returns {object}  Item creation data.
+ */
+export function attackItemData(attack, index, unnamed) {
+  const defense = { roll: true };
+  for (const key of LEGACY_DEFENSE) if (attack[key] !== undefined) defense[key] = attack[key];
+  defense.onDodge = attack.onDodge || "";
+  defense.poolDamage = { stat: attack.poolDamage?.stat ?? "", amount: attack.poolDamage?.amount ?? 0 };
+  return {
+    // A malformed id (not 16 letters and digits) would make Foundry drop the item: a new one is made.
+    ...(/^[a-zA-Z0-9]{16}$/.test(attack.id ?? "") ? { _id: attack.id } : {}),
+    name: attack.name || unnamed,
+    type: "creatureAbility",
+    sort: (index + 1) * 100000,
+    system: { kind: "attack", defense, then: [...(attack.then ?? [])], thenOn: attack.thenOn ?? "damage" }
+  };
+}
+
+/** `@Ability[itemId]{label}`: a link in an NPC's text that uses one of its creature abilities. */
+export const ABILITY_PATTERN = /@Ability\[([^\]]+)\](?:\{([^}]*)\})?/g;
+
+/**
+ * The ids of the abilities a text links with `@Ability[...]`.
+ * @param {...string} texts  HTML or Markdown.
+ * @returns {Set<string>}
+ */
+export function linkedAbilityIds(...texts) {
+  const ids = new Set();
+  for (const text of texts)
+    for (const match of String(text ?? "").matchAll(ABILITY_PATTERN)) ids.add(match[1]);
+  return ids;
 }
 
 /**
- * The follow-ups an attack names that the NPC still has, in the attack's order.
+ * The follow-ups an item names that the NPC still has, in the item's order, leaving out the items of the
+ * chain that led to this use (itself included), so follow-ups never loop (A → B → A).
  * @param {string[]} then  Item ids.
  * @param {Array<{id: string, name: string, system: object}>} abilities  The NPC's creature abilities.
+ * @param {string[]} [chain]  Ids of the items already used in this chain.
  * @returns {{id: string, name: string}[]}
  */
-export function followUpsOf(then = [], abilities = []) {
+export function followUpsOf(then = [], abilities = [], chain = []) {
   const byId = new Map(abilities.map(item => [item.id, item]));
+  const used = new Set(chain);
   return [...new Set(then)]
+    .filter(id => !used.has(id))
     .map(id => byId.get(id))
     .filter(item => item && canFollow(item.system))
     .map(({ id, name }) => ({ id, name }));

@@ -8,131 +8,50 @@
 
   <section class="npc-attacks">
     <h4 class="npc-label">
-      {{#if locked}}{{localize "CYPHER.Sheet.DamageInflicted"}}:{{else}}{{localize systemFields.attacks.label}}{{/if}}
+      {{localize "CYPHER.CreatureAbility.Sheet.Attacks"}}{{#if locked}}:{{/if}}
       {{#unless locked}}
         <button
           type="button"
           class="cy-add"
           data-action="addAttack"
+          data-tooltip="CYPHER.Sheet.AddAttack"
           aria-label="{{localize 'CYPHER.Sheet.AddAttack'}}"
         ><i class="fa-solid fa-plus" inert></i></button>
       {{/unless}}
     </h4>
-    {{#if locked}}
-      {{#each attackRows as |attack|}}
-        <button type="button" class="attack-row wound-{{attack.wound}}" data-action="attack" data-attack-id="{{attack.id}}">
+    {{#each attackRows as |attack|}}
+      {{#if @root.locked}}
+        <button type="button" class="attack-row wound-{{attack.wound}}" data-action="attack" data-item-id="{{attack.id}}">
           <i class="fa-solid fa-burst" inert></i>
-          <span class="attack-name">{{#if attack.name}}{{attack.name}}{{else}}{{localize "CYPHER.Sheet.UnnamedAttack"}}{{/if}}</span>
-          {{#if attack.woundLabel}}<span class="attack-wound">{{attack.woundLabel}}</span>{{/if}}
-          {{#if attack.onDodgeLabel}}<span class="attack-detail">{{attack.onDodgeLabel}}</span>{{/if}}
-          {{#if attack.levelLabel}}<span class="attack-detail">{{attack.levelLabel}}</span>{{/if}}
-          {{#if attack.poolLabel}}<span class="attack-detail">{{attack.poolLabel}}</span>{{/if}}
-          {{#if attack.ignoreArmor}}<span class="attack-detail">{{localize "CYPHER.Sheet.IgnoresArmor"}}</span>{{/if}}
-          {{#if attack.area}}<span class="attack-detail">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.area.label"}}</span>{{/if}}
-          {{#if attack.defenseLabel}}<span class="attack-detail">{{attack.defenseLabel}}</span>{{/if}}
-          {{#if attack.thenLabel}}<span class="attack-detail">{{attack.thenLabel}}</span>{{/if}}
+          <span class="attack-name">{{attack.name}}</span>
+          {{> "systems/cypher/templates/actor/npc/attack-tags.hbs" attack}}
         </button>
       {{else}}
-        <p class="hint">{{localize "CYPHER.Sheet.NoAttacks"}}</p>
-      {{/each}}
-    {{else}}
-      <p class="hint">{{localize "CYPHER.Sheet.AttacksHint"}}</p>
-      {{#each systemSource.attacks as |attack i|}}
-        {{! One card per attack: the name on top, then each setting under its own caption. }}
-        <div class="attack-editor" data-attack-id="{{attack.id}}">
-          <input type="hidden" name="system.attacks.{{i}}.id" value="{{attack.id}}" />
-          <div class="attack-editor-head">
-            <input
-              type="text"
-              name="system.attacks.{{i}}.name"
-              value="{{attack.name}}"
-              placeholder="{{localize 'CYPHER.Sheet.AttackNamePlaceholder'}}"
-              aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.name.label'}}"
-            />
-            <button
-              type="button"
-              class="icon fa-solid fa-trash"
-              data-action="removeAttack"
-              data-tooltip="CYPHER.Sheet.Delete"
-              aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
-            ></button>
+        <div class="ability-row attack-edit-row wound-{{attack.wound}}" data-item-id="{{attack.id}}">
+          <div class="ability-summary">
+            <img src="{{attack.img}}" alt="" />
+            <span class="ability-name">{{attack.name}}</span>
+            {{> "systems/cypher/templates/actor/npc/attack-tags.hbs" attack}}
           </div>
-          <div class="npc-grid">
-            <label>
-              <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.wound.label"}}</span>
-              <select name="system.attacks.{{i}}.wound">
-                {{selectOptions @root.woundOptions selected=attack.wound blank=(localize "CYPHER.Actor.NPC.Attack.NoWound") localize=true}}
-              </select>
-            </label>
-            <label data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.count.hint">
-              <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.count.label"}}</span>
-              <input type="number" min="1" max="5" step="1" name="system.attacks.{{i}}.count" value="{{attack.count}}" />
-            </label>
-            <label data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.onDodge.hint">
-              <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.onDodge.label"}}</span>
-              <select name="system.attacks.{{i}}.onDodge">
-                {{selectOptions @root.woundOptions selected=attack.onDodge blank=(localize "CYPHER.Actor.NPC.Attack.NoDodgeWound") localize=true}}
-              </select>
-            </label>
-            <label data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.stat.hint">
-              <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.stat.label"}}</span>
-              <select name="system.attacks.{{i}}.stat">
-                {{selectOptions @root.statOptions selected=attack.stat blank=(localize "CYPHER.Actor.NPC.Attack.BlockOrDodge") localize=true}}
-              </select>
-            </label>
-            <label data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.level.hint">
-              <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.level.label"}}</span>
-              <input type="number" min="0" max="{{@root.maxLevel}}" step="1" name="system.attacks.{{i}}.level" value="{{attack.level}}" />
-            </label>
-            <div class="npc-grid-cell" data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.hint">
-              <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.label"}}</span>
-              <div class="npc-pair">
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  name="system.attacks.{{i}}.poolDamage.amount"
-                  value="{{attack.poolDamage.amount}}"
-                  aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.amount.label'}}"
-                />
-                <select
-                  name="system.attacks.{{i}}.poolDamage.stat"
-                  aria-label="{{localize 'CYPHER.Actor.NPC.Attack.FIELDS.poolDamage.label'}}"
-                >
-                  {{selectOptions @root.statOptions selected=attack.poolDamage.stat blank=(localize "CYPHER.Actor.NPC.Attack.NoPoolDamage") localize=true}}
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="attack-editor-flags">
-            <label class="checkbox">
-              <input type="checkbox" name="system.attacks.{{i}}.area" {{checked attack.area}} />
-              {{localize "CYPHER.Actor.NPC.Attack.FIELDS.area.label"}}
-            </label>
-            <label class="checkbox">
-              <input type="checkbox" name="system.attacks.{{i}}.ignoreArmor" {{checked attack.ignoreArmor}} />
-              {{localize "CYPHER.Actor.NPC.Attack.FIELDS.ignoreArmor.label"}}
-            </label>
-          </div>
-          {{#if @root.hasFollowOptions}}
-            <div class="npc-grid attack-follow">
-              <label class="wide" data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.then.hint">
-                <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.then.label"}}</span>
-                <multi-select name="system.attacks.{{i}}.then">
-                  {{selectOptions @root.followOptions selected=attack.then}}
-                </multi-select>
-              </label>
-              <label>
-                <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.thenOn.label"}}</span>
-                <select name="system.attacks.{{i}}.thenOn">
-                  {{selectOptions @root.thenOnOptions selected=attack.thenOn localize=true}}
-                </select>
-              </label>
-            </div>
-          {{/if}}
+          <button
+            type="button"
+            class="icon fa-solid fa-pen-to-square"
+            data-action="editItem"
+            data-tooltip="CYPHER.Sheet.Edit"
+            aria-label="{{localize 'CYPHER.Sheet.Edit'}}"
+          ></button>
+          <button
+            type="button"
+            class="icon fa-solid fa-trash"
+            data-action="deleteItem"
+            data-tooltip="CYPHER.Sheet.Delete"
+            aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+          ></button>
         </div>
-      {{/each}}
-    {{/if}}
+      {{/if}}
+    {{else}}
+      <p class="hint">{{localize "CYPHER.Sheet.NoAttacks"}}</p>
+    {{/each}}
   </section>
 
   {{#if showAbilities}}
@@ -157,6 +76,7 @@
               <img src="{{ability.img}}" alt="" />
               <span class="ability-name">{{ability.name}}</span>
               {{#each ability.tags as |tag|}}<span class="attack-detail">{{tag}}</span>{{/each}}
+              {{#if ability.inText}}<span class="attack-detail in-text">{{localize "CYPHER.CreatureAbility.Sheet.InText"}}</span>{{/if}}
             </summary>
             {{#if ability.description}}<div class="npc-prose">{{{ability.description}}}</div>{{/if}}
           </details>

@@ -294,8 +294,6 @@
         },
         "Attack": {
           "BlockOrDodge": "Bloquear ou Esquivar",
-          "NoPoolDamage": "Sem dano de Reserva",
-          "NoWound": "Sem ferimento (apenas dano de Reserva)",
           "FIELDS": {
             "name": {
               "label": "Nome"
@@ -339,8 +337,7 @@
             "thenOn": {
               "label": "Segue quando"
             }
-          },
-          "NoDodgeWound": "Sem ferimento ao esquivar"
+          }
         },
         "Modification": {
           "attack": "Ataque",
@@ -759,6 +756,13 @@
                 "label": "Reserva atingida"
               }
             }
+          },
+          "then": {
+            "label": "Em seguida",
+            "hint": "Ataques e habilidades deste PdM que o seguem contra o defensor, cada um com seu próprio card."
+          },
+          "thenOn": {
+            "label": "Segue quando"
           }
         }
       }
@@ -1447,7 +1451,6 @@
       "AdvancementHint": "Modo Edição: marque ou desmarque à mão para corrigir erros. Nada é enviado ao chat.",
       "TargetNumber": "Número-alvo",
       "TargetNumberShort": "NA {target}",
-      "DamageInflicted": "Dano Causado",
       "WoundInflicted": "Ferimento {wound}",
       "PoolDamageInflicted": "{amount} {stat}",
       "StatDefense": "Defesa de {stat}",
@@ -1532,8 +1535,6 @@
       "AttackLevel": "nível {level}",
       "ResetHealth": "Redefinir para nível × 3",
       "AddModification": "Adicionar modificação",
-      "AttacksHint": "Cada ataque vira um botão no modo Jogo que ataca os personagens alvejados.",
-      "AttackNamePlaceholder": "Nome do ataque (mordida, garra, desintegrador)",
       "ModificationsHint": "Tarefas que este PdM faz ou às quais resiste em outro nível. Um jogador que o alveje pode marcar a que se aplica na janela de tarefa.",
       "ModificationTask": "Tarefa",
       "ModificationOtherPlaceholder": "Qual tarefa?",
@@ -2341,6 +2342,9 @@
     "Enricher": {
       "Reference": {
         "Missing": "Nenhuma página de referência para “{key}”."
+      },
+      "Ability": {
+        "Missing": "Habilidade não encontrada"
       }
     },
     "Flowchart": {
@@ -2362,6 +2366,7 @@
     },
     "CreatureAbility": {
       "Kind": {
+        "attack": "Ataque",
         "action": "Ação",
         "passive": "Passiva"
       },
@@ -2375,7 +2380,9 @@
         "Add": "Adicionar habilidade",
         "Use": "Usar",
         "Empty": "Solte uma habilidade de criatura aqui, ou adicione uma.",
-        "Then": "Em seguida: {names}"
+        "Then": "Em seguida: {names}",
+        "Attacks": "Ataques",
+        "InText": "No texto"
       },
       "Card": {
         "Effects": "Efeito numa falha: {effects}",

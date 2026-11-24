@@ -138,7 +138,7 @@ const ACTIONS = {
         if (!item || !defender) throw new Error("CYPHER.Warning.abilityNotUsable");
         // Marked first, so a second click or run finds it done.
         await writeRow(message, state.card, actor, { followed: [...(state.stored.followed ?? []), ability] });
-        await npc.useAbility(item, { targets: [defender] });
+        await npc.useAbility(item, { targets: [defender], chain: state.card.chain ?? [] });
       })
   }
 };

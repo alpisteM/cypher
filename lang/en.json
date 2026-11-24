@@ -294,8 +294,6 @@
         },
         "Attack": {
           "BlockOrDodge": "Block or Dodge",
-          "NoPoolDamage": "No Pool damage",
-          "NoWound": "No wound (Pool damage only)",
           "FIELDS": {
             "name": {
               "label": "Name"
@@ -339,8 +337,7 @@
             "thenOn": {
               "label": "Follows when"
             }
-          },
-          "NoDodgeWound": "No wound on a dodge"
+          }
         },
         "Modification": {
           "attack": "Attack",
@@ -759,6 +756,13 @@
                 "label": "Pool damaged"
               }
             }
+          },
+          "then": {
+            "label": "Then",
+            "hint": "Attacks and abilities of this NPC that follow it on the defender, each with its own card."
+          },
+          "thenOn": {
+            "label": "Follows when"
           }
         }
       }
@@ -1447,7 +1451,6 @@
       "AdvancementHint": "Edit mode: tick or untick by hand to correct mistakes. Nothing is posted to chat.",
       "TargetNumber": "Target number",
       "TargetNumberShort": "TN {target}",
-      "DamageInflicted": "Damage Inflicted",
       "WoundInflicted": "{wound} wound",
       "PoolDamageInflicted": "{amount} {stat}",
       "StatDefense": "{stat} defense",
@@ -1532,8 +1535,6 @@
       "AttackLevel": "level {level}",
       "ResetHealth": "Reset to level × 3",
       "AddModification": "Add modification",
-      "AttacksHint": "Each attack becomes a button in Play mode that attacks the targeted characters.",
-      "AttackNamePlaceholder": "Attack name (bite, claw, blaster)",
       "ModificationsHint": "Tasks this NPC makes or resists at a different level. A player targeting it can tick the one that applies in the task dialog.",
       "ModificationTask": "Task",
       "ModificationOtherPlaceholder": "Which task?",
@@ -2341,6 +2342,9 @@
     "Enricher": {
       "Reference": {
         "Missing": "No reference page for “{key}”."
+      },
+      "Ability": {
+        "Missing": "Ability not found"
       }
     },
     "Flowchart": {
@@ -2362,6 +2366,7 @@
     },
     "CreatureAbility": {
       "Kind": {
+        "attack": "Attack",
         "action": "Action",
         "passive": "Passive"
       },
@@ -2375,7 +2380,9 @@
         "Add": "Add ability",
         "Use": "Use",
         "Empty": "Drop a creature ability here, or add one.",
-        "Then": "Then: {names}"
+        "Then": "Then: {names}",
+        "Attacks": "Attacks",
+        "InText": "In text"
       },
       "Card": {
         "Effects": "Effect on a failure: {effects}",

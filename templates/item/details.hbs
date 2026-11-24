@@ -25,6 +25,17 @@
     {{/each}}
   {{else}}
     {{#each details as |detail|}}
+      {{#if detail.multi}}
+        <div class="form-group">
+          <label>{{localize detail.field.label}}</label>
+          <div class="form-fields">
+            <multi-select name="{{detail.multi}}">
+              {{selectOptions detail.options selected=detail.value valueAttr="value" labelAttr="label"}}
+            </multi-select>
+          </div>
+          {{#if detail.field.hint}}<p class="hint">{{localize detail.field.hint}}</p>{{/if}}
+        </div>
+      {{else}}
       {{formGroup
         detail.field
         value=detail.value
@@ -33,6 +44,7 @@
         placeholder=detail.placeholder
         localize=true
       }}
+      {{/if}}
     {{/each}}
   {{/if}}
 </section>

@@ -412,82 +412,12 @@
     }
   }
 
-  /* Edit mode: each setting stacked under a small caption, in as many columns as fit. */
-  .cypher.npc .npc-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-    gap: 0.4rem 0.6rem;
-    > label,
-    > .npc-grid-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      min-width: 0;
-    }
-    > .wide {
-      grid-column: span 2;
-    }
-    input[type="number"] {
-      text-align: center;
-    }
-    select,
-    input {
-      width: 100%;
-    }
-  }
-
   .cypher.npc .npc-caption {
     font-size: var(--font-size-11);
     letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--cy-muted);
     white-space: nowrap;
-  }
-
-  .cypher.npc .npc-pair {
-    display: flex;
-    gap: 0.25rem;
-    input[type="number"] {
-      flex: none;
-      width: 3rem;
-    }
-    select {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
-  .cypher.npc .attack-editor {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.45rem 0.6rem;
-    border-left: 3px solid var(--cy-line);
-    background: var(--cy-panel);
-  }
-
-  .cypher.npc .attack-editor-head {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    input[type="text"] {
-      flex: 1;
-      font-weight: 700;
-    }
-    button {
-      flex: none;
-      width: 1.6rem;
-    }
-  }
-
-  .cypher.npc .attack-editor-flags {
-    display: flex;
-    gap: 1rem;
-    .checkbox {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
   }
 
   .cypher.npc .npc-modification-list {
@@ -789,11 +719,26 @@
     &.usable {
       border-left-color: var(--cy-red);
     }
-    > details {
+    > details,
+    > .ability-summary {
       flex: 1;
       min-width: 0;
     }
-    summary {
+    /* An attack's row in Edit mode keeps the wound colour of its Play button. */
+    &.wound-minor {
+      border-left-color: var(--cy-wound-minor);
+    }
+    &.wound-moderate {
+      border-left-color: var(--cy-wound-moderate);
+    }
+    &.wound-major {
+      border-left-color: var(--cy-wound-major);
+    }
+    .in-text {
+      font-style: italic;
+    }
+    summary,
+    .ability-summary {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -819,9 +764,5 @@
       height: 1.75rem;
       margin: 0;
     }
-  }
-
-  .cypher.npc .attack-follow {
-    margin-top: 0.2rem;
   }
 }

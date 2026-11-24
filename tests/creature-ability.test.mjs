@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  ABILITY_PATTERN,
   abilityHazard,
+  attackItemData,
   canFollow,
+  linkedAbilityIds,
   defenseFailed,
   followUpReady,
   followUpsOf,
@@ -54,6 +57,12 @@ describe("followUpsOf", () => {
       { id: "grab", name: "GRAB" },
       { id: "venom", name: "VENOM" }
     ]);
+  });
+
+  it("leaves out the items already in the chain, so follow-ups never loop", () => {
+    const abilities = [ability("bite", "attack", false), ability("venom", "action", true)];
+    expect(followUpsOf(["venom", "bite"], abilities, ["bite"])).toEqual([{ id: "venom", name: "VENOM" }]);
+    expect(followUpsOf(["bite"], abilities, ["bite", "venom"])).toEqual([]);
   });
 
   it("drops missing abilities, passives and actions without a defense", () => {
@@ -141,5 +150,77 @@ describe("rowExtras", () => {
       followUps: []
     });
     expect(rowExtras(row({}), {})).toEqual({ effects: false, followUps: [] });
+  });
+});
+
+describe("attackItemData", () => {
+  it("turns a legacy attack row into an attack item with the same id", () => {
+    const row = {
+      id: "atk1atk1atk1atk1",
+      name: "Bite",
+      wound: "minor",
+      count: 1,
+      onDodge: "",
+      ignoreArmor: false,
+      level: 0,
+      area: false,
+      stat: "",
+      poolDamage: { stat: "", amount: 0 },
+      then: ["venom"],
+      thenOn: "touch"
+    };
+    expect(attackItemData(row, 1, "Attack")).toEqual({
+      _id: "atk1atk1atk1atk1",
+      name: "Bite",
+      type: "creatureAbility",
+      sort: 200000,
+      system: {
+        kind: "attack",
+        defense: {
+          roll: true,
+          wound: "minor",
+          count: 1,
+          onDodge: "",
+          ignoreArmor: false,
+          level: 0,
+          area: false,
+          stat: "",
+          poolDamage: { stat: "", amount: 0 }
+        },
+        then: ["venom"],
+        thenOn: "touch"
+      }
+    });
+  });
+
+  it("names an unnamed attack and fills what older rows lack", () => {
+    const item = attackItemData({ id: "a", name: "", wound: "major", onDodge: null }, 0, "Attack");
+    expect(item.name).toBe("Attack");
+    // "a" is no valid id: Foundry makes a new one.
+    expect(item).not.toHaveProperty("_id");
+    expect(item.system.then).toEqual([]);
+    expect(item.system.thenOn).toBe("damage");
+    expect(item.system.defense.onDodge).toBe("");
+    expect(item.system.defense.poolDamage).toEqual({ stat: "", amount: 0 });
+  });
+});
+
+describe("canFollow", () => {
+  it("lets an attack follow, and an action only with a defense", () => {
+    expect(canFollow({ kind: "attack", defense: { roll: false } })).toBe(true);
+    expect(canFollow({ kind: "action", defense: { roll: true } })).toBe(true);
+    expect(canFollow({ kind: "action", defense: { roll: false } })).toBe(false);
+  });
+});
+
+describe("linkedAbilityIds", () => {
+  it("collects the ids an NPC's texts link, with or without a label", () => {
+    const combat = "<p>The bite: @Ability[v1]{make a Might defense roll} and @Ability[g2].</p>";
+    expect([...linkedAbilityIds(combat, null, "<p>@Ability[v1]{again}</p>")]).toEqual(["v1", "g2"]);
+  });
+
+  it("matches the enricher's pattern", () => {
+    const [match] = "x @Ability[abc]{the phrase} y".matchAll(ABILITY_PATTERN);
+    expect([match[1], match[2]]).toEqual(["abc", "the phrase"]);
   });
 });

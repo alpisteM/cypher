@@ -4,13 +4,16 @@ import {
   parseReference,
   resolveReference
 } from "./rules/references.mjs";
+import { ABILITY_PATTERN } from "./rules/creature-ability.mjs";
 
 const REFERENCE_ID = "cypherReference";
+const ABILITY_ID = "cypherAbility";
 const TOOLTIP_CLASS = "cypher-reference-tooltip";
 
 /**
  * Register the system's text enrichers: `&Reference[key]{label}` links a rule page from a content
  * module (flags.cypher.references in its manifest) or any page UUID, with the page as its tooltip.
+ * `@Ability[itemId]{label}` in an NPC's text uses one of its creature abilities (`useAbility`).
  */
 export function registerEnrichers() {
   CONFIG.CYPHER.references ??= {};
@@ -19,6 +22,12 @@ export function registerEnrichers() {
     pattern: REFERENCE_PATTERN,
     enricher: enrichReference,
     onRender: renderReference
+  });
+  CONFIG.TextEditor.enrichers.push({
+    id: ABILITY_ID,
+    pattern: ABILITY_PATTERN,
+    enricher: enrichAbility,
+    onRender: renderAbility
   });
   // Entries a world or macro added at init win over the modules' maps.
   Hooks.once("setup", () => {
@@ -92,4 +101,64 @@ async function referenceTooltip(uuid) {
     secrets: page.isOwner
   });
   return `<h3>${foundry.utils.escapeHTML(page.name)}</h3><div class="cypher-reference-body">${body}</div>`;
+}
+
+/**
+ * The NPC a text belongs to: the document it is enriched for, or that document's actor.
+ * @param {Document|undefined} relativeTo
+ * @returns {Actor|null}
+ */
+function abilityOwner(relativeTo) {
+  const actor = relativeTo?.documentName === "Actor" ? relativeTo : relativeTo?.actor;
+  return actor?.type === "npc" ? actor : null;
+}
+
+/**
+ * A link that uses the ability for whoever owns the NPC; plain text for anyone else or a missing ability.
+ * @param {RegExpMatchArray} match
+ * @param {{relativeTo?: Document}} [options]
+ * @returns {Promise<HTMLElement>}
+ */
+async function enrichAbility(match, { relativeTo } = {}) {
+  const [, id, label] = match;
+  const item = abilityOwner(relativeTo)?.items.get(id);
+  const text = label || item?.name || id;
+  if (item?.type === "creatureAbility" && item.actor.isOwner) {
+    const link = document.createElement("a");
+    link.classList.add("cypher-ability-link");
+    link.dataset.abilityUuid = item.uuid;
+    link.dataset.tooltipText = item.name;
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-burst";
+    icon.inert = true;
+    link.append(icon, ` ${text}`);
+    return link;
+  }
+  const span = document.createElement("span");
+  span.classList.add("cypher-ability-link", "unresolved");
+  span.textContent = text;
+  if (!item && game.user.isGM)
+    span.dataset.tooltipText = game.i18n.localize("CYPHER.Enricher.Ability.Missing");
+  return span;
+}
+
+/**
+ * A click on the link uses the ability, at the user's current targets.
+ * @param {HTMLElement} element   The enriched-content wrapper.
+ * @param {{signal: AbortSignal}} options
+ */
+function renderAbility(element, { signal }) {
+  const link = element.querySelector("a.cypher-ability-link[data-ability-uuid]");
+  if (!link) return;
+  link.addEventListener(
+    "click",
+    async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const item = await fromUuid(link.dataset.abilityUuid).catch(() => null);
+      // A link baked into a chat card reaches every reader: only the NPC's owners use it.
+      if (item?.actor?.isOwner) await item.actor.useAbility(item);
+    },
+    { signal }
+  );
 }
