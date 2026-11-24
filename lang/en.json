@@ -2380,7 +2380,6 @@
         "Add": "Add ability",
         "Use": "Use",
         "Empty": "Drop a creature ability here, or add one.",
-        "Then": "Then: {names}",
         "Attacks": "Attacks",
         "InText": "In text"
       },

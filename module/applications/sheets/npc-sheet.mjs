@@ -1,5 +1,5 @@
 import { ringPercent } from "../../helpers/display.mjs";
-import { followUpsOf, linkedAbilityIds } from "../../rules/creature-ability.mjs";
+import { linkedAbilityIds } from "../../rules/creature-ability.mjs";
 import { templateTarget } from "../../rules/effects.mjs";
 import { defaultHealth, defaultWound } from "../../rules/npc.mjs";
 import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../helpers/effects.mjs";
@@ -154,9 +154,7 @@ export default class NPCSheet extends CypherActorSheet {
       system.intrusion,
       ...items.map(item => item.system.description)
     );
-    const attackRows = items
-      .filter(item => item.system.kind === "attack")
-      .map(item => this.#attackRow(item, items));
+    const attackRows = items.filter(item => item.system.kind === "attack").map(item => this.#attackRow(item));
     const abilityRows = await Promise.all(
       items
         .filter(item => item.system.kind !== "attack" && !(locked && linked.has(item.id)))
@@ -167,7 +165,7 @@ export default class NPCSheet extends CypherActorSheet {
           usable: item.system.usable,
           inText: linked.has(item.id),
           open: this.#openAbilities.has(item.id),
-          tags: this.#abilityTags(item, items),
+          tags: this.#abilityTags(item),
           // Its effects show as an icon, as on attack rows: their names repeat the ability's.
           effects: item.effects.some(effect => !effect.transfer && templateTarget(effect.flags) === "other"),
           description: item.system.description ? await this._enrich(item.system.description) : ""
@@ -225,19 +223,14 @@ export default class NPCSheet extends CypherActorSheet {
   /**
    * An attack item as a row of the Attacks list: its name, wound and what else it does.
    * @param {Item} item
-   * @param {Item[]} items  The NPC's creature abilities, for its follow-ups.
    * @returns {object}
    */
-  #attackRow(item, items) {
+  #attackRow(item) {
     const { CYPHER } = CONFIG;
     const localize = key => game.i18n.localize(key);
     const attack = item.system.defense;
     const { amount, stat } = attack.poolDamage;
     const wound = attack.wound ? localize(CYPHER.wounds[attack.wound].label) : "";
-    const follows = followUpsOf(
-      item.system.then,
-      items.filter(other => other.id !== item.id)
-    ).map(e => e.name);
     return {
       id: item.id,
       name: item.name,
@@ -265,20 +258,16 @@ export default class NPCSheet extends CypherActorSheet {
       defenseLabel: attack.stat
         ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[attack.stat]) })
         : "",
-      effects: item.effects.some(effect => !effect.transfer),
-      thenLabel: follows.length
-        ? game.i18n.format("CYPHER.CreatureAbility.Sheet.Then", { names: follows.join(", ") })
-        : ""
+      effects: item.effects.some(effect => !effect.transfer)
     };
   }
 
   /**
    * The short tags of a creature ability row: passive, or what its defense and effects do.
    * @param {Item} item
-   * @param {Item[]} items  The NPC's creature abilities, for its follow-ups.
    * @returns {string[]}
    */
-  #abilityTags(item, items) {
+  #abilityTags(item) {
     const { CYPHER } = CONFIG;
     const localize = key => game.i18n.localize(key);
     const { kind, defense } = item.system;
@@ -286,7 +275,7 @@ export default class NPCSheet extends CypherActorSheet {
     if (kind === "passive") tags.push(localize(CYPHER.creatureAbilityKinds.passive));
     if (defense.roll) {
       // The same facts as an attack row, the defense first since Block or Dodge isn't assumed here.
-      const row = this.#attackRow(item, items);
+      const row = this.#attackRow(item);
       tags.push(row.defenseLabel || localize("CYPHER.Actor.NPC.Attack.BlockOrDodge"));
       tags.push(
         ...[
@@ -295,8 +284,7 @@ export default class NPCSheet extends CypherActorSheet {
           row.levelLabel,
           row.poolLabel,
           row.ignoreArmor ? localize("CYPHER.Sheet.IgnoresArmor") : "",
-          row.area ? localize("CYPHER.Actor.NPC.Attack.FIELDS.area.label") : "",
-          row.thenLabel
+          row.area ? localize("CYPHER.Actor.NPC.Attack.FIELDS.area.label") : ""
         ].filter(Boolean)
       );
     }
