@@ -39,11 +39,12 @@ const KEYS = [
   "damageOnHit",
   "promptDefense",
   "openRollRequests",
-  "effectsOnTargets"
+  "effectsOnTargets",
+  "followUps"
 ];
 
 describe("automation keys", () => {
-  it("lists the sixteen groups in menu order", () => {
+  it("lists the seventeen groups in menu order", () => {
     expect(AUTOMATION_KEYS).toEqual(KEYS);
   });
 

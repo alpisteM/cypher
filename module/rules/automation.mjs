@@ -37,7 +37,7 @@ export const AUTOMATION_PRESETS = Object.freeze({
 export const AUTOMATION_SECTIONS = Object.freeze({
   own: ["spendCosts", "characterOptions", "advanceTier", "useCyphers", "endEffects", "applyEffects"],
   results: ["recoveryResults", "defenseResults", "treatmentResults", "ruleRows", "depletion", "markDefeated"],
-  chained: ["damageOnHit", "promptDefense", "openRollRequests", "effectsOnTargets"]
+  chained: ["damageOnHit", "promptDefense", "openRollRequests", "effectsOnTargets", "followUps"]
 });
 
 /**

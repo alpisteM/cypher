@@ -17,7 +17,8 @@
       "artifact": "Artifact",
       "equipment": "Equipment",
       "weapon": "Weapon",
-      "armor": "Armor"
+      "armor": "Armor",
+      "creatureAbility": "Creature ability"
     }
   },
   "CYPHER": {
@@ -330,6 +331,13 @@
             "level": {
               "label": "Attack level",
               "hint": "The attack's own level; 0 uses the NPC's level."
+            },
+            "then": {
+              "label": "Then",
+              "hint": "Creature abilities that follow the attack on the defender, each with its own card."
+            },
+            "thenOn": {
+              "label": "Follows when"
             }
           },
           "NoDodgeWound": "No wound on a dodge"
@@ -705,6 +713,54 @@
             "label": "Second Descriptor"
           }
         }
+      },
+      "CreatureAbility": {
+        "FIELDS": {
+          "kind": {
+            "label": "Kind"
+          },
+          "defense": {
+            "label": "Defense",
+            "roll": {
+              "label": "Calls for a defense",
+              "hint": "Each target rolls a defense; a failure costs what is set below."
+            },
+            "stat": {
+              "label": "Defense roll",
+              "hint": "Stat the target rolls to defend; Block or Dodge if blank."
+            },
+            "level": {
+              "label": "Level",
+              "hint": "The ability's own level; 0 uses the NPC's level."
+            },
+            "wound": {
+              "label": "Wound"
+            },
+            "count": {
+              "label": "Wounds",
+              "hint": "How many wounds it inflicts; one defense covers them all."
+            },
+            "onDodge": {
+              "label": "Wound on a dodge",
+              "hint": "Taken once even when the target dodges. Blank means none."
+            },
+            "ignoreArmor": {
+              "label": "Ignores Armor"
+            },
+            "area": {
+              "label": "Area"
+            },
+            "poolDamage": {
+              "label": "Pool damage",
+              "amount": {
+                "label": "Pool damage amount"
+              },
+              "stat": {
+                "label": "Pool damaged"
+              }
+            }
+          }
+        }
       }
     },
     "Stat": {
@@ -988,6 +1044,10 @@
         "EffectsOnTargets": {
           "Name": "Effects on targets",
           "Hint": "An effect an item puts on another creature reaches the tokens targeted at the use once the task succeeds, or at once when the use rolls nothing. Off: the card shows an Apply effect button."
+        },
+        "FollowUps": {
+          "Name": "Follow-ups",
+          "Hint": "An NPC attack's follow-up abilities (venom, a grab) go out on their own at a defender once the attack hurt them, or touched them for a touch attack. Off: the card shows a button with the ability's name."
         }
       }
     },
@@ -1185,7 +1245,10 @@
       "taskCardMissing": "The task card of {name} was deleted. Reset the row to ask again.",
       "noShield": "Your character has no equipped, unbroken shield.",
       "vehicleNoPart": "{name} has no part that can take this damage.",
-      "pushLimit": "Pushing can't take the task past this Pool's Effort limit."
+      "pushLimit": "Pushing can't take the task past this Pool's Effort limit.",
+      "creatureAbilityNpcOnly": "A creature ability belongs to an NPC.",
+      "npcAbilitiesOnly": "An NPC holds only creature abilities.",
+      "abilityNotUsable": "Only an NPC's action abilities can be used."
     },
     "Notify": {
       "Dead": "{name} has taken their last major wound.",
@@ -2296,6 +2359,29 @@
       "UnlinkedLine": "Not linked on the flowchart.",
       "ShowList": "Show as a list",
       "ShowFlowchart": "Show the flowchart"
+    },
+    "CreatureAbility": {
+      "Kind": {
+        "action": "Action",
+        "passive": "Passive"
+      },
+      "Then": {
+        "damage": "The attack damages",
+        "touch": "The attack touches"
+      },
+      "Used": "{name}",
+      "Sheet": {
+        "Title": "Abilities",
+        "Add": "Add ability",
+        "Use": "Use",
+        "Empty": "Drop a creature ability here, or add one.",
+        "Then": "Then: {names}"
+      },
+      "Card": {
+        "Effects": "Effect on a failure: {effects}",
+        "EffectsApplied": "{effects} applied.",
+        "Followed": "{name} follows."
+      }
     }
   }
 }

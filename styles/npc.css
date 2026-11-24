@@ -328,7 +328,7 @@
     min-height: 2rem;
   }
 
-  .cypher.npc .npc-attacks {
+  .cypher.npc :is(.npc-attacks, .npc-abilities) {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -776,5 +776,52 @@
     prose-mirror.inactive {
       min-height: 2rem;
     }
+  }
+
+  /* Creature abilities: a row per ability, its text opening under the name; actions have a Use button. */
+  .cypher.npc .ability-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem;
+    border-left: 3px solid var(--cy-line);
+    background: var(--cy-panel);
+    &.usable {
+      border-left-color: var(--cy-red);
+    }
+    > details {
+      flex: 1;
+      min-width: 0;
+    }
+    summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.2rem 0.6rem;
+      min-height: 1.5rem;
+      cursor: pointer;
+      img {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: none;
+      }
+    }
+    .ability-name {
+      font-weight: 700;
+    }
+    .npc-prose {
+      margin: 0.3rem 0 0.2rem;
+    }
+    > button.icon {
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin: 0;
+    }
+  }
+
+  .cypher.npc .attack-follow {
+    margin-top: 0.2rem;
   }
 }

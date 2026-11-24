@@ -51,6 +51,18 @@ export default class CypherItem extends Item {
   }
 
   /**
+   * A creature ability belongs to an NPC (or stands alone in the world or a compendium).
+   * @override
+   */
+  async _preCreate(data, options, user) {
+    if ((await super._preCreate(data, options, user)) === false) return false;
+    if (this.type === "creatureAbility" && this.parent && this.parent.type !== "npc") {
+      ui.notifications.warn("CYPHER.Warning.creatureAbilityNpcOnly", { localize: true });
+      return false;
+    }
+  }
+
+  /**
    * An ability's cost as shown on sheets, e.g. "2+ Speed or Intellect".
    * @returns {{text: string, stat: string}|null} The text, and the Pool key when only one Pool pays it.
    */
@@ -97,11 +109,13 @@ export default class CypherItem extends Item {
   /**
    * Use a cypher or an artifact owned by an actor. A cypher is posted to chat and removed from its
    * owner, since cyphers are used up; using one isn't an action, and any roll it affects is made
-   * separately. An artifact is posted and rolls its depletion die (see `#useArtifact`).
-   * @returns {Promise<ChatMessage|null>}
+   * separately. An artifact is posted and rolls its depletion die (see `#useArtifact`). A creature
+   * ability is used by its NPC (`CypherActor#useAbility`).
+   * @returns {Promise<ChatMessage|ChatMessage[]|null>}
    */
   async use() {
     if (this.type === "artifact" && this.actor) return this.#useArtifact();
+    if (this.type === "creatureAbility" && this.actor) return this.actor.useAbility(this);
     if (this.type !== "cypher" || !this.actor) {
       ui.notifications.warn(game.i18n.localize("CYPHER.Warning.notUsable"));
       return null;
@@ -121,9 +135,11 @@ export default class CypherItem extends Item {
 
   /**
    * Show this item in chat: its name, type and description. Nothing is spent or rolled.
+   * @param {object} [options]
+   * @param {string} [options.action]  Localization key of the card's action line.
    * @returns {Promise<ChatMessage>}
    */
-  async toChat() {
+  async toChat({ action = "CYPHER.Card.ItemShown" } = {}) {
     const details = [game.i18n.localize(`TYPES.Item.${this.type}`)];
     if (this.type === "cypher") details.push(game.i18n.localize(this.system.kindLabel));
     if (["cypher", "artifact"].includes(this.type) && this.system.level) {
@@ -131,7 +147,7 @@ export default class CypherItem extends Item {
     }
     const content = await renderTemplate(CHAT_TEMPLATES.item, {
       item: this,
-      action: "CYPHER.Card.ItemShown",
+      action,
       details,
       description: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
         this.system.description,

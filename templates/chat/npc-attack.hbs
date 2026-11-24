@@ -3,6 +3,7 @@
   <div class="cypher-card-details">
     {{#each details as |detail|}}<span>{{detail}}</span>{{/each}}
   </div>
+  {{#if text}}<div class="cypher-card-description">{{{text}}}</div>{{/if}}
   {{#if buttons.length}}
     <div class="cypher-card-buttons">
       {{#each buttons as |button|}}
@@ -19,6 +20,32 @@
       {{#each results as |result|}}
         <li>
           <span>{{result.text}}</span>
+          {{#each result.lines as |line|}}<span class="cypher-result-line">{{line}}</span>{{/each}}
+          {{#if result.effectButton}}
+            <button
+              type="button"
+              class="cy-button"
+              data-card-action="applyAbilityEffect"
+              data-actor="{{result.actor}}"
+              data-visible="owner"
+            >
+              <i class="fa-solid fa-wand-magic-sparkles" inert></i>
+              {{result.effectButton}}
+            </button>
+          {{/if}}
+          {{#each result.followUps as |follow|}}
+            <button
+              type="button"
+              class="cy-button"
+              data-card-action="followUp"
+              data-actor="{{result.actor}}"
+              data-ability="{{follow.id}}"
+              data-visible="owner"
+            >
+              <i class="fa-solid fa-burst" inert></i>
+              {{follow.name}}
+            </button>
+          {{/each}}
           {{#each result.apply as |button|}}
             <button
               type="button"

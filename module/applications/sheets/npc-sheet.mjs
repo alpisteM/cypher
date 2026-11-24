@@ -1,5 +1,7 @@
 import { labelChoices } from "../../data/fields.mjs";
 import { ringPercent } from "../../helpers/display.mjs";
+import { canFollow, followUpsOf } from "../../rules/creature-ability.mjs";
+import { templateTarget } from "../../rules/effects.mjs";
 import { defaultHealth, defaultWound } from "../../rules/npc.mjs";
 import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../helpers/effects.mjs";
 import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
@@ -25,6 +27,7 @@ export default class NPCSheet extends CypherActorSheet {
       removeModification: NPCSheet.#onRemoveModification,
       resetHealth: NPCSheet.#onResetHealth,
       attack: NPCSheet.#onAttack,
+      useAbility: NPCSheet.#onUseAbility,
       showPortrait: NPCSheet.#onShowPortrait
     }
   };
@@ -39,10 +42,20 @@ export default class NPCSheet extends CypherActorSheet {
   /** Health bar fill as last drawn, so a re-render can animate from it. */
   #healthFill = null;
 
+  /** Creature abilities whose text is open, kept across renders. */
+  #openAbilities = new Set();
+
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
     updateModeToggle(this.element, this.#locked);
+    for (const details of this.element.querySelectorAll(".ability-row > details")) {
+      details.addEventListener("toggle", () => {
+        const { itemId } = details.closest("[data-item-id]").dataset;
+        if (details.open) this.#openAbilities.add(itemId);
+        else this.#openAbilities.delete(itemId);
+      });
+    }
     // A re-render replaces the bar, so start it from the previous fill and let the CSS transition run.
     const fill = this.element.querySelector(".health-bar i");
     if (!fill) return;
@@ -127,9 +140,13 @@ export default class NPCSheet extends CypherActorSheet {
     const context = await super._prepareContext(options);
     const { system } = this.actor;
     const { CYPHER } = CONFIG;
-    this.#mode ??= system.attacks.length ? "play" : "edit";
+    const abilities = this.actor.items
+      .filter(item => item.type === "creatureAbility")
+      .sort((a, b) => a.sort - b.sort);
+    this.#mode ??= system.attacks.length || abilities.length ? "play" : "edit";
     const localize = key => game.i18n.localize(key);
     const attackRows = system.attacks.map(attack => {
+      const follows = followUpsOf(attack.then, abilities).map(entry => entry.name);
       const { amount, stat } = attack.poolDamage;
       const wound = attack.wound ? localize(CYPHER.wounds[attack.wound].label) : "";
       return {
@@ -157,9 +174,23 @@ export default class NPCSheet extends CypherActorSheet {
         // Block or Dodge is the default defense, so only a stat defense needs saying.
         defenseLabel: attack.stat
           ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[attack.stat]) })
+          : "",
+        thenLabel: follows.length
+          ? game.i18n.format("CYPHER.CreatureAbility.Sheet.Then", { names: follows.join(", ") })
           : ""
       };
     });
+    const abilityRows = await Promise.all(
+      abilities.map(async item => ({
+        id: item.id,
+        name: item.name,
+        img: item.img,
+        usable: item.system.usable,
+        open: this.#openAbilities.has(item.id),
+        tags: this.#abilityTags(item),
+        description: item.system.description ? await this._enrich(item.system.description) : ""
+      }))
+    );
     const enriched = {
       description: await this._enrich(system.description),
       combat: await this._enrich(system.combat),
@@ -193,6 +224,13 @@ export default class NPCSheet extends CypherActorSheet {
       modificationTaskOptions: CYPHER.npcModificationTasks,
       healthPct: ringPercent(system.health.value, system.health.max),
       attackRows,
+      abilityRows,
+      showAbilities: abilityRows.length > 0 || !this.#locked,
+      followOptions: Object.fromEntries(
+        abilities.filter(item => canFollow(item.system)).map(item => [item.id, item.name])
+      ),
+      hasFollowOptions: abilities.some(item => canFollow(item.system)),
+      thenOnOptions: CYPHER.followUpTriggers,
       locked: this.#locked,
       movementLabel: localize(CYPHER.ranges[system.movement]),
       woundOptions: labelChoices(CYPHER.wounds),
@@ -207,6 +245,58 @@ export default class NPCSheet extends CypherActorSheet {
         loreFields.some(field => field.value)
       )
     });
+  }
+
+  /**
+   * The short tags of a creature ability row: passive, or what its defense and effects do.
+   * @param {Item} item
+   * @returns {string[]}
+   */
+  #abilityTags(item) {
+    const { CYPHER } = CONFIG;
+    const localize = key => game.i18n.localize(key);
+    const { kind, defense } = item.system;
+    const tags = [];
+    if (kind === "passive") tags.push(localize(CYPHER.creatureAbilityKinds.passive));
+    if (defense.roll) {
+      tags.push(
+        defense.stat
+          ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[defense.stat]) })
+          : localize("CYPHER.Actor.NPC.Attack.BlockOrDodge")
+      );
+      if (defense.wound) {
+        tags.push(
+          game.i18n.format("CYPHER.Sheet.WoundInflicted", {
+            wound: localize(CYPHER.wounds[defense.wound].label)
+          })
+        );
+      }
+      if (defense.poolDamage.stat && defense.poolDamage.amount) {
+        tags.push(
+          game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
+            amount: defense.poolDamage.amount,
+            stat: localize(CYPHER.stats[defense.poolDamage.stat])
+          })
+        );
+      }
+    }
+    const effects = item.effects.filter(
+      effect => !effect.transfer && templateTarget(effect.flags) === "other"
+    );
+    if (effects.length) tags.push(effects.map(effect => effect.name).join(", "));
+    return tags;
+  }
+
+  /**
+   * An NPC holds only creature abilities: other items have no place on its sheet.
+   * @override
+   */
+  async _onDropItem(event, item) {
+    if (item.type !== "creatureAbility") {
+      ui.notifications.warn("CYPHER.Warning.npcAbilitiesOnly", { localize: true });
+      return null;
+    }
+    return super._onDropItem(event, item);
   }
 
   /* -------------------------------------------- */
@@ -239,7 +329,9 @@ export default class NPCSheet extends CypherActorSheet {
       level: 0,
       area: false,
       stat: "",
-      poolDamage: { stat: "", amount: 0 }
+      poolDamage: { stat: "", amount: 0 },
+      then: [],
+      thenOn: "damage"
     });
     await this.actor.update({ "system.attacks": attacks });
   }
@@ -301,6 +393,17 @@ export default class NPCSheet extends CypherActorSheet {
    */
   static async #onAttack(_event, target) {
     await this.actor.attack(target.closest("[data-attack-id]").dataset.attackId);
+  }
+
+  /**
+   * Use one of this NPC's creature abilities against the targeted characters (CypherActor#useAbility).
+   * @this {NPCSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onUseAbility(_event, target) {
+    const item = this._getItem(target);
+    if (item) await this.actor.useAbility(item);
   }
 
   /**

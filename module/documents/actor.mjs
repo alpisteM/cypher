@@ -52,7 +52,9 @@ import {
   weaponStats,
   woundRule
 } from "../rules/attack.mjs";
-import { effectRules, endedByRecovery } from "../rules/effects.mjs";
+import { effectRules, endedByRecovery, templateCopy, templateTarget } from "../rules/effects.mjs";
+import { abilityHazard, followUpsOf } from "../rules/creature-ability.mjs";
+import { postItemEffects } from "../effect-cards.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
 import { attackDifficulty, deadStatusChange } from "../rules/npc.mjs";
@@ -928,10 +930,11 @@ export default class CypherActor extends Actor {
   /**
    * Make one of this NPC's attacks. A card goes out for each targeted character, with the defenses
    * its owner can roll (difficulty = this NPC's level, editable in the dialog); without a character
-   * targeted, one card any character can defend against, once each.
+   * targeted, one card any character can defend against, once each. The card names the creature
+   * abilities that follow the attack on a defender it hurt (or touched).
    * @param {string} attackId
    * @param {object} [options]
-   * @param {Iterable<Token|TokenDocument>} [options.targets]  The current user's targets by default.
+   * @param {Iterable<Token|TokenDocument|Actor>} [options.targets]  The current user's targets by default.
    * @returns {Promise<ChatMessage[]>}
    */
   async attack(attackId, { targets = [...(game.user.targets ?? [])] } = {}) {
@@ -944,19 +947,9 @@ export default class CypherActor extends Actor {
       this.#warn("CYPHER.Warning.unknownAttack");
       return [];
     }
-    const characters = new Map();
-    let skipped = false;
-    for (const token of targets) {
-      const actor = token.actor;
-      if (actor?.type === "character") characters.set(actor.uuid, actor);
-      else skipped = true;
-    }
-    if (skipped) this.#warn("CYPHER.Warning.attackCharactersOnly");
-
-    const base = {
-      npc: this.uuid,
-      npcName: this.name,
-      attack: {
+    const abilities = this.items.filter(item => item.type === "creatureAbility");
+    return this.#postHazard(
+      {
         id: attack.id,
         name: attack.name,
         wound: attack.wound,
@@ -968,9 +961,87 @@ export default class CypherActor extends Actor {
         stat: attack.stat,
         poolDamage: { stat: attack.poolDamage.stat, amount: attack.poolDamage.amount }
       },
+      targets,
+      { then: followUpsOf(attack.then, abilities), thenOn: attack.thenOn }
+    );
+  }
+
+  /**
+   * Use one of this NPC's creature abilities. One with a defense goes out as an attack card per targeted
+   * character, holding copies of its effects for another creature (they reach a defender who fails);
+   * one without posts its text, and its effects card if it has templates. Its effects for itself reach
+   * this NPC as any item's do.
+   * @param {Item} item  A creature ability of this NPC.
+   * @param {object} [options]
+   * @param {Iterable<Token|TokenDocument|Actor>} [options.targets]  The current user's targets by default.
+   * @returns {Promise<ChatMessage[]>}
+   */
+  async useAbility(item, { targets = [...(game.user.targets ?? [])] } = {}) {
+    if (this.type !== "npc" || item?.type !== "creatureAbility" || item.parent !== this) {
+      this.#warn("CYPHER.Warning.abilityNotUsable");
+      return [];
+    }
+    if (!item.system.usable) {
+      this.#warn("CYPHER.Warning.abilityNotUsable");
+      return [];
+    }
+    if (!item.system.defense.roll) {
+      const shown = await item.toChat({ action: "CYPHER.CreatureAbility.Used" });
+      const effects = await postItemEffects(item);
+      return [shown, effects].filter(Boolean);
+    }
+    const source = { uuid: item.uuid, name: item.name };
+    const effects = item.effects
+      .filter(effect => !effect.transfer && templateTarget(effect.flags) === "other")
+      .map(effect => ({ id: effect.id, name: effect.name, data: templateCopy(effect.toObject(), source) }));
+    const text = await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description, {
+      relativeTo: item,
+      secrets: false
+    });
+    const cards = await this.#postHazard(
+      abilityHazard({ id: item.id, name: item.name, defense: item.system.defense }),
+      targets,
+      {
+        ability: item.uuid,
+        text,
+        effects
+      }
+    );
+    // Its effects for this NPC; those for another creature are on the attack cards.
+    const own = await postItemEffects(item, { target: "self" });
+    return own ? [...cards, own] : cards;
+  }
+
+  /**
+   * Post an attack card per targeted character (one any character can answer without a target).
+   * @param {object} attack     The hazard, shaped like an NPC attack.
+   * @param {Iterable<Token|TokenDocument|Actor>} targets
+   * @param {object} [extra]    More of the card: `then`, `thenOn`, `ability`, `text`, `effects`.
+   * @returns {Promise<ChatMessage[]>}
+   */
+  async #postHazard(attack, targets, extra = {}) {
+    const characters = new Map();
+    let skipped = false;
+    for (const target of targets) {
+      const actor = target instanceof Actor ? target : target.actor;
+      if (actor?.type === "character") characters.set(actor.uuid, actor);
+      else skipped = true;
+    }
+    if (skipped) this.#warn("CYPHER.Warning.attackCharactersOnly");
+
+    const base = {
+      npc: this.uuid,
+      npcName: this.name,
+      attack,
       difficulty: attackDifficulty(attack, this.system.level),
       // Prompt for defense, read at the post: a targeted character's player gets the choice on their own.
       prompt: automation("promptDefense"),
+      // Read at the post: what a row does on its own once its result is known.
+      auto: { effects: automation("effectsOnTargets"), followUps: automation("followUps") },
+      then: [],
+      thenOn: "damage",
+      effects: [],
+      ...extra,
       results: {}
     };
     const cards = characters.size

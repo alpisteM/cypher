@@ -30,6 +30,7 @@
           {{#if attack.ignoreArmor}}<span class="attack-detail">{{localize "CYPHER.Sheet.IgnoresArmor"}}</span>{{/if}}
           {{#if attack.area}}<span class="attack-detail">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.area.label"}}</span>{{/if}}
           {{#if attack.defenseLabel}}<span class="attack-detail">{{attack.defenseLabel}}</span>{{/if}}
+          {{#if attack.thenLabel}}<span class="attack-detail">{{attack.thenLabel}}</span>{{/if}}
         </button>
       {{else}}
         <p class="hint">{{localize "CYPHER.Sheet.NoAttacks"}}</p>
@@ -113,10 +114,84 @@
               {{localize "CYPHER.Actor.NPC.Attack.FIELDS.ignoreArmor.label"}}
             </label>
           </div>
+          {{#if @root.hasFollowOptions}}
+            <div class="npc-grid attack-follow">
+              <label class="wide" data-tooltip="CYPHER.Actor.NPC.Attack.FIELDS.then.hint">
+                <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.then.label"}}</span>
+                <multi-select name="system.attacks.{{i}}.then">
+                  {{selectOptions @root.followOptions selected=attack.then}}
+                </multi-select>
+              </label>
+              <label>
+                <span class="npc-caption">{{localize "CYPHER.Actor.NPC.Attack.FIELDS.thenOn.label"}}</span>
+                <select name="system.attacks.{{i}}.thenOn">
+                  {{selectOptions @root.thenOnOptions selected=attack.thenOn localize=true}}
+                </select>
+              </label>
+            </div>
+          {{/if}}
         </div>
       {{/each}}
     {{/if}}
   </section>
+
+  {{#if showAbilities}}
+    <section class="npc-abilities">
+      <h4 class="npc-label">
+        {{localize "CYPHER.CreatureAbility.Sheet.Title"}}{{#if locked}}:{{/if}}
+        {{#unless locked}}
+          <button
+            type="button"
+            class="cy-add"
+            data-action="createItem"
+            data-type="creatureAbility"
+            data-tooltip="CYPHER.CreatureAbility.Sheet.Add"
+            aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Add'}}"
+          ><i class="fa-solid fa-plus" inert></i></button>
+        {{/unless}}
+      </h4>
+      {{#each abilityRows as |ability|}}
+        <div class="ability-row {{#if ability.usable}}usable{{/if}}" data-item-id="{{ability.id}}">
+          <details {{#if ability.open}}open{{/if}}>
+            <summary>
+              <img src="{{ability.img}}" alt="" />
+              <span class="ability-name">{{ability.name}}</span>
+              {{#each ability.tags as |tag|}}<span class="attack-detail">{{tag}}</span>{{/each}}
+            </summary>
+            {{#if ability.description}}<div class="npc-prose">{{{ability.description}}}</div>{{/if}}
+          </details>
+          {{#if @root.locked}}
+            {{#if ability.usable}}
+              <button
+                type="button"
+                class="icon fa-solid fa-burst"
+                data-action="useAbility"
+                data-tooltip="CYPHER.CreatureAbility.Sheet.Use"
+                aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Use'}}"
+              ></button>
+            {{/if}}
+          {{else}}
+            <button
+              type="button"
+              class="icon fa-solid fa-pen-to-square"
+              data-action="editItem"
+              data-tooltip="CYPHER.Sheet.Edit"
+              aria-label="{{localize 'CYPHER.Sheet.Edit'}}"
+            ></button>
+            <button
+              type="button"
+              class="icon fa-solid fa-trash"
+              data-action="deleteItem"
+              data-tooltip="CYPHER.Sheet.Delete"
+              aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+            ></button>
+          {{/if}}
+        </div>
+      {{else}}
+        <p class="hint">{{localize "CYPHER.CreatureAbility.Sheet.Empty"}}</p>
+      {{/each}}
+    </section>
+  {{/if}}
 
   {{#if locked}}
     {{#if system.combat}}

@@ -95,6 +95,9 @@
       },
       "armor": {
         "htmlFields": ["description"]
+      },
+      "creatureAbility": {
+        "htmlFields": ["description"]
       }
     }
   },

@@ -1,7 +1,7 @@
 import { CYPHER } from "../../config.mjs";
-import { integerField as integer, labelChoices } from "../fields.mjs";
+import { hazardFields, integerField as integer } from "../fields.mjs";
 
-const { ArrayField, BooleanField, HTMLField, SchemaField, StringField } = foundry.data.fields;
+const { ArrayField, HTMLField, SchemaField, StringField } = foundry.data.fields;
 
 /**
  * Non-player character data. NPCs have a level instead of stat Pools.
@@ -39,31 +39,14 @@ export default class NPCData extends foundry.abstract.TypeDataModel {
         new SchemaField({
           id: new StringField({ required: true, blank: false, initial: () => foundry.utils.randomID() }),
           name: new StringField({ required: true, blank: true }),
-          // Blank means the attack deals no wound, only its Pool damage (disease, poison, psychic).
-          wound: new StringField({
+          ...hazardFields(),
+          // Creature abilities of this NPC that follow the attack on the defender, each its own card.
+          then: new ArrayField(new StringField({ required: true, blank: false })),
+          // When they follow: once the attack hurt the defender, or also when it only touched (p. 306; INT-37).
+          thenOn: new StringField({
             required: true,
-            blank: true,
-            choices: () => labelChoices(CYPHER.wounds),
-            initial: "minor"
-          }),
-          // Wounds the attack inflicts; one defense covers them all (GM p. 156).
-          count: integer(1, { min: 1, max: 5 }),
-          // A wound taken even on a successful dodge, once (INT-24). Blank means none.
-          onDodge: new StringField({
-            required: true,
-            blank: true,
-            choices: () => labelChoices(CYPHER.wounds),
-            initial: ""
-          }),
-          ignoreArmor: new BooleanField(),
-          // The attack's own level; 0 means the NPC's level.
-          level: integer(0, { max: CYPHER.limits.maxLevelSchema }),
-          area: new BooleanField(),
-          // Blank means the target defends with Block or Dodge instead of rolling a stat.
-          stat: new StringField({ required: true, blank: true, choices: () => CYPHER.stats, initial: "" }),
-          poolDamage: new SchemaField({
-            stat: new StringField({ required: true, blank: true, choices: () => CYPHER.stats, initial: "" }),
-            amount: integer(0)
+            choices: () => CYPHER.followUpTriggers,
+            initial: "damage"
           })
         })
       ),

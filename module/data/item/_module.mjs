@@ -1,6 +1,7 @@
 import AbilityData from "./ability.mjs";
 import ArmorData from "./armor.mjs";
 import ArtifactData from "./artifact.mjs";
+import CreatureAbilityData from "./creature-ability.mjs";
 import ItemBaseData from "./base.mjs";
 import CypherData from "./cypher.mjs";
 import EquipmentData from "./equipment.mjs";
@@ -13,6 +14,7 @@ export {
   AbilityData,
   ArmorData,
   ArtifactData,
+  CreatureAbilityData,
   CypherData,
   DescriptorData,
   EquipmentData,
@@ -40,5 +42,6 @@ export const config = {
   artifact: ArtifactData,
   equipment: EquipmentData,
   weapon: WeaponData,
-  armor: ArmorData
+  armor: ArmorData,
+  creatureAbility: CreatureAbilityData
 };

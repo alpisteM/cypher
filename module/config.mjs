@@ -657,6 +657,21 @@ CYPHER.statusEffects = [
   { id: "paralyzed", core: "paralysis", name: "CYPHER.Status.Paralysis" }
 ];
 
+/** Kinds of creature ability: an action the NPC uses, or a passive one that is only read. */
+CYPHER.creatureAbilityKinds = {
+  action: "CYPHER.CreatureAbility.Kind.action",
+  passive: "CYPHER.CreatureAbility.Kind.passive"
+};
+
+/**
+ * When an attack's follow-up abilities start on a defender: once the attack hurt them, or also when it
+ * only touched them (blocked but not dodged), since a touch attack's extra effects survive a block (p. 306).
+ */
+CYPHER.followUpTriggers = {
+  damage: "CYPHER.CreatureAbility.Then.damage",
+  touch: "CYPHER.CreatureAbility.Then.touch"
+};
+
 /** The automation groups, in the menu's order. Each one is a world setting `automation.<key>`. */
 CYPHER.automationKeys = [
   "spendCosts",
@@ -674,7 +689,8 @@ CYPHER.automationKeys = [
   "damageOnHit",
   "promptDefense",
   "openRollRequests",
-  "effectsOnTargets"
+  "effectsOnTargets",
+  "followUps"
 ];
 
 /** The Automation menu's groups (see module/rules/automation.mjs): labels and hints, in menu order. */

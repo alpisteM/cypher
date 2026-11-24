@@ -44,12 +44,17 @@ export function registerEffectCards() {
  * Post the card of an item's templates after it was used, applying what applies on its own. Does
  * nothing for an item with none. Called before a used cypher is removed.
  * @param {Item} item
- * @param {{messageId?: string|null}} [options]  The use's task card.
+ * @param {object} [options]
+ * @param {string|null} [options.messageId]  The use's task card.
+ * @param {"self"|"other"} [options.target]  Only the templates for this target (a creature ability's
+ *   templates for another creature ride on its attack card instead).
  * @returns {Promise<ChatMessage|null>}
  */
-export async function postItemEffects(item, { messageId = null } = {}) {
+export async function postItemEffects(item, { messageId = null, target = null } = {}) {
   const actor = item.actor;
-  const templates = item.effects.filter(effect => !effect.transfer);
+  const templates = item.effects.filter(
+    effect => !effect.transfer && (!target || templateTarget(effect.flags) === target)
+  );
   if (!actor || !templates.length) return null;
   const source = { uuid: item.uuid, name: item.name };
   /** @type {EffectsCard} */
@@ -92,7 +97,7 @@ export async function postItemEffects(item, { messageId = null } = {}) {
  * @param {object} data  From `templateCopy`.
  * @returns {Promise<void>}
  */
-async function putEffect(actor, data) {
+export async function putEffect(actor, data) {
   const effects = actor.effects.map(effect => ({
     id: effect.id,
     origin: effect.origin,

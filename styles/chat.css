@@ -538,6 +538,13 @@
           width: auto;
         }
       }
+      /* What the row's ability effects and follow-ups did: muted lines under the result. */
+      li > span.cypher-result-line {
+        order: 2;
+        flex: 1 1 100%;
+        color: var(--cy-muted, inherit);
+        font-size: var(--font-size-12);
+      }
       /* Take the attack has its own line under the text and the apply buttons. */
       button[data-card-action="takeAttack"] {
         order: 3;

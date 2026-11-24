@@ -138,7 +138,28 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     ],
     equipment: ["shield", "equipped", "price"],
     weapon: ["weight", "families", "damage", "range", "equipped", "inabilityCancelled", "price"],
-    armor: ["weight", "equipped", "price"]
+    armor: ["weight", "equipped", "price"],
+    creatureAbility: [
+      "kind",
+      "defense.roll",
+      "defense.stat",
+      "defense.level",
+      "defense.wound",
+      "defense.count",
+      "defense.onDodge",
+      "defense.poolDamage.amount",
+      "defense.poolDamage.stat",
+      "defense.ignoreArmor",
+      "defense.area"
+    ]
+  };
+
+  /** Values that say nothing in Play mode (the default), by path: left out of the facts. */
+  static QUIET_FACTS = {
+    assets: "0",
+    "defense.level": "0",
+    "defense.count": "1",
+    "defense.poolDamage.amount": "0"
   };
 
   /** Details the header (or the description's closing line) already shows in Play mode. */
@@ -212,7 +233,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const { type } = options.document;
     const family = itemFamily(type);
     options.classes.push(`family-${family}`, `type-${type}`);
-    if (family === "skill") options.position.height = 420;
+    if (type === "skill") options.position.height = 420;
     return options;
   }
 
@@ -271,8 +292,12 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
     const locked = this.#locked;
     // A weapon artifact's weapon fields show only while its weapon block is on.
     const weaponOff = item.type === "artifact" && !item._source.system.weapon?.enabled;
+    // A creature ability's defense fields show only while it calls for a defense.
+    const defenseOff = item.type === "creatureAbility" && !item._source.system.defense?.roll;
     const details = (this.constructor.DETAILS[item.type] ?? []).filter(
-      path => !(weaponOff && path.startsWith("weapon.") && path !== "weapon.enabled")
+      path =>
+        !(weaponOff && path.startsWith("weapon.") && path !== "weapon.enabled") &&
+        !(defenseOff && path.startsWith("defense.") && path !== "defense.roll")
     );
     const shownElsewhere = this.constructor.SHOWN_ELSEWHERE[item.type] ?? [];
     const facts = this.#facts(details.filter(path => !shownElsewhere.includes(path)));
@@ -319,7 +344,7 @@ export default class CypherItemSheet extends HandlebarsApplicationMixin(ItemShee
         const { field, text } = this.#detail(path);
         return { path, label: game.i18n.localize(field.label), text };
       })
-      .filter(fact => fact.text && !(fact.path === "assets" && fact.text === "0"));
+      .filter(fact => fact.text && !(this.constructor.QUIET_FACTS[fact.path] === fact.text));
   }
 
   /**

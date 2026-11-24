@@ -113,7 +113,8 @@ export const ITEM_FAMILIES = Object.freeze({
   artifact: "cypher",
   equipment: "equipment",
   weapon: "equipment",
-  armor: "equipment"
+  armor: "equipment",
+  creatureAbility: "skill"
 });
 
 /** Sheet parts in the order each family shows them. */

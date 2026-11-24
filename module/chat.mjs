@@ -32,6 +32,7 @@ import {
   resultKey
 } from "./rules/defense-card.mjs";
 import { tierComplete } from "./rules/advancement.mjs";
+import { rowExtras } from "./rules/creature-ability.mjs";
 import { healChoice } from "./rules/recovery.mjs";
 import { rerollOpen, runsOnThisClient } from "./rules/roll-request.mjs";
 import { hitDamage } from "./rules/task.mjs";
@@ -473,6 +474,15 @@ export function resultText(result, attack) {
 }
 
 /**
+ * Names joined as running text ("A, B and C").
+ * @param {string[]} names
+ * @returns {string}
+ */
+function listFormat(names) {
+  return new Intl.ListFormat(game.i18n.lang, { type: "conjunction" }).format(names);
+}
+
+/**
  * Content of an NPC attack card from its flag. A card for a target hides the defense buttons once
  * the target has a result; an untargeted card keeps them for the other characters.
  * @param {object} card  The `npcAttack` flag.
@@ -524,19 +534,50 @@ export function renderAttackCard(card) {
         icon: DEFENSE_ICONS[key],
         label: defenseLabel(key, attack)
       }));
+  if (card.effects?.length) {
+    details.push(
+      game.i18n.format("CYPHER.CreatureAbility.Card.Effects", {
+        effects: listFormat(card.effects.map(effect => effect.name))
+      })
+    );
+  }
+  const followNames = new Map((card.then ?? []).map(entry => [entry.id, entry.name]));
   const results = Object.values(card.results ?? {}).map(stored => {
     const result = currentResult(stored);
     const apply = resultApplyButtons(stored);
+    const extras = rowExtras(result, card);
+    // What the row's ability effects and follow-ups did, in the past tense.
+    const lines = [];
+    if (stored.effectsApplied) {
+      lines.push(
+        game.i18n.format("CYPHER.CreatureAbility.Card.EffectsApplied", {
+          effects: listFormat(card.effects.map(effect => effect.name))
+        })
+      );
+    }
+    for (const id of stored.followed ?? []) {
+      lines.push(
+        game.i18n.format("CYPHER.CreatureAbility.Card.Followed", { name: followNames.get(id) ?? "?" })
+      );
+    }
     return {
       actor: result.actor,
       text: pendingResultText(resultText(result, attack), apply, stored.apply),
+      lines,
       takeable: canTakeAttack(result),
-      apply
+      apply,
+      effectButton: extras.effects
+        ? game.i18n.format("CYPHER.EffectCard.Apply", {
+            effect: listFormat(card.effects.map(effect => effect.name))
+          })
+        : null,
+      followUps: extras.followUps
     };
   });
   return renderTemplate(CHAT_TEMPLATES.npcAttack, {
     title,
     details,
+    text: card.text || "",
     buttons,
     results,
     untargeted: !card.target
@@ -1042,6 +1083,9 @@ function applyResultDefense(message, { actor, choice }) {
       content: await target.render({ ...card, results: { ...card.results, [key]: changed } }),
       [`flags.${SYSTEM_ID}.${target.flag}.results.${key}`]: changed
     });
+    // The row's ability effects and follow-ups, if they go on their own: not awaited, so their writes
+    // queue behind this one.
+    if (target === ATTACK_CARD) Hooks.callAll(`${SYSTEM_ID}.attackRow`, message, actor);
     return true;
   });
 }
@@ -1752,6 +1796,8 @@ const ACTIONS = {
         // Apply defense results off: what the row's buttons apply, from the card's own attack.
         ...(apply ? { apply: pendingApply(defense, attack, apply) } : {})
       });
+      // The row's ability effects and follow-ups, if they go on their own (ability-cards.mjs).
+      Hooks.callAll(`${SYSTEM_ID}.attackRow`, message, actor);
       // Apply defense results on: the hit landed with no click, so the card offers to undo it.
       if (!apply && hitLanded(hit)) {
         await addUndo(message, {

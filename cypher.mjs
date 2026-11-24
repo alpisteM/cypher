@@ -22,6 +22,7 @@ import * as documents from "./module/documents/_module.mjs";
 import { dropFromParties, ensureParty, migratePartyIcon, openParty } from "./module/documents/party.mjs";
 import { migratePartyInventory, registerPartyAwards } from "./module/party-awards.mjs";
 import { registerRerollCards } from "./module/reroll-cards.mjs";
+import { registerAbilityCards } from "./module/ability-cards.mjs";
 import { registerEffectCards } from "./module/effect-cards.mjs";
 import { registerRollRequestCard } from "./module/roll-request-card.mjs";
 import { registerUndoCard } from "./module/undo-card.mjs";
@@ -85,6 +86,7 @@ Hooks.once("init", () => {
   registerPartyAwards();
   registerRerollCards();
   registerEffectCards();
+  registerAbilityCards();
   registerDefaultScene();
   registerHorrorMode();
   registerMacros();

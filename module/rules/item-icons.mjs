@@ -19,7 +19,8 @@ export const TYPE_ICONS = {
   artifact: "icons/magic/perception/orb-crystal-ball-scrying-blue.webp",
   equipment: "icons/containers/bags/pack-simple-leather-tan.webp",
   weapon: "icons/weapons/swords/shortsword-guard.webp",
-  armor: "icons/equipment/chest/breastplate-banded-steel.webp"
+  armor: "icons/equipment/chest/breastplate-banded-steel.webp",
+  creatureAbility: "icons/creatures/claws/claw-curved-jagged-gray.webp"
 };
 
 /** A weapon in a weapon family. */

@@ -27,6 +27,11 @@
       --cy-accent: #5c7a0a;
       --cy-accent-text: #b5d65a;
     }
+    /* A creature's ability: the NPC sheet's red. */
+    &.type-creatureAbility {
+      --cy-accent: #a32020;
+      --cy-accent-text: #f08080;
+    }
     &.family-cypher {
       --cy-accent: #d91f1f;
       --cy-accent-text: #ff8080;

@@ -17,7 +17,8 @@
       "artifact": "Artefato",
       "equipment": "Equipamento",
       "weapon": "Arma",
-      "armor": "Armadura"
+      "armor": "Armadura",
+      "creatureAbility": "Habilidade de criatura"
     }
   },
   "CYPHER": {
@@ -330,6 +331,13 @@
             "level": {
               "label": "Nível do ataque",
               "hint": "O nível próprio do ataque; 0 usa o nível do PdM."
+            },
+            "then": {
+              "label": "Em seguida",
+              "hint": "Habilidades de criatura que seguem o ataque contra o defensor, cada uma com seu próprio card."
+            },
+            "thenOn": {
+              "label": "Segue quando"
             }
           },
           "NoDodgeWound": "Sem ferimento ao esquivar"
@@ -705,6 +713,54 @@
             "label": "Segundo Descritor"
           }
         }
+      },
+      "CreatureAbility": {
+        "FIELDS": {
+          "kind": {
+            "label": "Tipo"
+          },
+          "defense": {
+            "label": "Defesa",
+            "roll": {
+              "label": "Exige uma defesa",
+              "hint": "Cada alvo rola uma defesa; uma falha custa o que está definido abaixo."
+            },
+            "stat": {
+              "label": "Rolagem de defesa",
+              "hint": "Atributo que o alvo rola para se defender; Bloquear ou Esquivar se vazio."
+            },
+            "level": {
+              "label": "Nível",
+              "hint": "O nível próprio da habilidade; 0 usa o nível do PdM."
+            },
+            "wound": {
+              "label": "Ferimento"
+            },
+            "count": {
+              "label": "Ferimentos",
+              "hint": "Quantos ferimentos causa; uma defesa cobre todos."
+            },
+            "onDodge": {
+              "label": "Ferimento ao esquivar",
+              "hint": "Sofrido uma vez mesmo quando o alvo esquiva. Vazio significa nenhum."
+            },
+            "ignoreArmor": {
+              "label": "Ignora Armadura"
+            },
+            "area": {
+              "label": "Área"
+            },
+            "poolDamage": {
+              "label": "Dano à Reserva",
+              "amount": {
+                "label": "Quantidade de dano à Reserva"
+              },
+              "stat": {
+                "label": "Reserva atingida"
+              }
+            }
+          }
+        }
       }
     },
     "Stat": {
@@ -988,6 +1044,10 @@
         "EffectsOnTargets": {
           "Name": "Efeitos nos alvos",
           "Hint": "Um efeito que um item coloca em outra criatura chega aos tokens alvejados no uso assim que a tarefa tem sucesso, ou de imediato quando o uso não rola nada. Desligado: o cartão mostra um botão Aplicar efeito."
+        },
+        "FollowUps": {
+          "Name": "Sequências de ataque",
+          "Hint": "As habilidades que seguem um ataque de PdM (veneno, agarrar) saem sozinhas contra o defensor assim que o ataque o fere, ou o toca num ataque de toque. Desligado: o card mostra um botão com o nome da habilidade."
         }
       }
     },
@@ -1185,7 +1245,10 @@
       "taskCardMissing": "O cartão de tarefa de {name} foi apagado. Reinicie a linha para pedir de novo.",
       "noShield": "Seu personagem não tem um escudo equipado e inteiro.",
       "vehicleNoPart": "{name} não tem uma parte que possa sofrer este dano.",
-      "pushLimit": "Forçar-se não pode levar a tarefa além do limite de Esforço desta Reserva."
+      "pushLimit": "Forçar-se não pode levar a tarefa além do limite de Esforço desta Reserva.",
+      "creatureAbilityNpcOnly": "Uma habilidade de criatura pertence a um PdM.",
+      "npcAbilitiesOnly": "Um PdM só guarda habilidades de criatura.",
+      "abilityNotUsable": "Só as habilidades de ação de um PdM podem ser usadas."
     },
     "Notify": {
       "Dead": "{name} sofreu seu último ferimento grave.",
@@ -2296,6 +2359,29 @@
       "UnlinkedLine": "Não ligada no fluxograma.",
       "ShowList": "Mostrar como lista",
       "ShowFlowchart": "Mostrar o fluxograma"
+    },
+    "CreatureAbility": {
+      "Kind": {
+        "action": "Ação",
+        "passive": "Passiva"
+      },
+      "Then": {
+        "damage": "O ataque causa dano",
+        "touch": "O ataque toca"
+      },
+      "Used": "{name}",
+      "Sheet": {
+        "Title": "Habilidades",
+        "Add": "Adicionar habilidade",
+        "Use": "Usar",
+        "Empty": "Solte uma habilidade de criatura aqui, ou adicione uma.",
+        "Then": "Em seguida: {names}"
+      },
+      "Card": {
+        "Effects": "Efeito numa falha: {effects}",
+        "EffectsApplied": "{effects} aplicado.",
+        "Followed": "{name} em seguida."
+      }
     }
   }
 }
