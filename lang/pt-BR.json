@@ -1113,7 +1113,7 @@
       "ActorMissing": "O personagem da macro não existe mais.",
       "NotOwner": "Você não é dono deste personagem.",
       "CreateFailed": "Não foi possível criar a macro da barra de atalhos.",
-      "DragPool": "Clique para testar {stat}, arraste para a barra de atalhos para criar uma macro"
+      "DragPool": "Teste de {stat}"
     },
     "Keybinding": {
       "SkipRollDialog": {
@@ -1333,6 +1333,7 @@
       "FreeUseAlso": "Também: {list}",
       "Increase": "Aumentar {label}",
       "Decrease": "Diminuir {label}",
+      "QuickRollTip": "{action} (Alt: sem diálogo)",
       "RollStat": "Testar {stat}",
       "Dead": "Morto",
       "Hindered": "Todas as tarefas dificultadas em {steps}",
@@ -1781,7 +1782,7 @@
       "Tab": {
         "party": "Grupo",
         "advancement": "Avanço e Arcos",
-        "awards": "Prêmios de Itens"
+        "awards": "Recompensas"
       },
       "Condition": {
         "dead": "Morto",
@@ -1800,7 +1801,7 @@
       "PlaceNoScene": "Veja uma cena para posicionar os tokens do grupo nela.",
       "PlaceTokens": "Posicionar na cena",
       "PlaceTokensHint": "Posiciona os tokens dos personagens marcados, ou de todos os membros quando nenhum estiver marcado, no meio da vista da cena. Shift ignora o encaixe na grade; Alt oculta os tokens.",
-      "DragHint": "Arraste para a cena para posicionar o token deste personagem",
+      "DragHint": "Token",
       "NewDay": "Novo dia",
       "NewDayHint": "Começa um novo dia para todos os membros: todas as recuperações voltam a estar disponíveis",
       "NewDayConfirm": "Começar um novo dia para {names}? As quatro recuperações de cada membro voltam a estar disponíveis; role antes as recuperações restantes.",
@@ -1867,7 +1868,7 @@
       "Empty": "Adicione itens aqui, ou solte um. Os jogadores não veem nada até você revelar.",
       "Revealed": "{count} itens estão disponíveis para pedidos",
       "RevealedOne": "1 item está disponível para pedidos",
-      "OpenClaims": "Abrir Prêmios de Itens",
+      "OpenClaims": "Abrir Recompensas",
       "Claims": "Pedidos",
       "Hidden": "Oculto",
       "HiddenHint": "Só você vê isto até revelar.",

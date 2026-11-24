@@ -3,7 +3,7 @@
     type="button"
     class="item-img item-act"
     data-action="{{action}}"
-    {{#if tip}}data-tooltip="{{label}}"{{/if}}
+    {{#if (eq action "rollItem")}}data-tooltip="{{localize 'CYPHER.Sheet.QuickRollTip' action=(localize label)}}"{{else if tip}}data-tooltip="{{label}}"{{/if}}
     aria-label="{{localize label}}"
     {{#if disabled}}disabled{{/if}}
   >

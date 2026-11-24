@@ -4,12 +4,12 @@ import { bindingHeld, SKIP_DIALOG_KEYS } from "../module/helpers/keyboard.mjs";
 describe("bindingHeld", () => {
   it("is off with nothing held", () => {
     expect(bindingHeld(SKIP_DIALOG_KEYS)).toBe(false);
-    expect(bindingHeld(SKIP_DIALOG_KEYS, { downKeys: new Set(), event: { shiftKey: false } })).toBe(false);
+    expect(bindingHeld(SKIP_DIALOG_KEYS, { downKeys: new Set(), event: { altKey: false } })).toBe(false);
   });
 
-  it("sees the default Shift binding from the keyboard or from a click", () => {
-    expect(bindingHeld(SKIP_DIALOG_KEYS, { downKeys: new Set(["ShiftRight"]) })).toBe(true);
-    expect(bindingHeld(SKIP_DIALOG_KEYS, { event: { shiftKey: true } })).toBe(true);
+  it("sees the default Alt binding from the keyboard or from a click", () => {
+    expect(bindingHeld(SKIP_DIALOG_KEYS, { downKeys: new Set(["AltRight"]) })).toBe(true);
+    expect(bindingHeld(SKIP_DIALOG_KEYS, { event: { altKey: true } })).toBe(true);
   });
 
   it("treats Meta as Control for a click", () => {

@@ -546,11 +546,12 @@
       .wounds {
         width: max(4.5rem, calc(var(--wound-boxes) * 13px + 0.8rem));
       }
+      /* Wide enough for the longest heading ("Recuperações" in pt-BR). */
       .recoveries {
-        width: 5.25rem;
+        width: 6.75rem;
       }
       .cyphers {
-        width: 4rem;
+        width: 3.5rem;
       }
       .xp {
         width: 3rem;

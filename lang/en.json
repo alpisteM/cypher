@@ -1113,7 +1113,7 @@
       "ActorMissing": "The macro's character no longer exists.",
       "NotOwner": "You don't own this character.",
       "CreateFailed": "The hotbar macro could not be created.",
-      "DragPool": "Click to roll {stat}, drag to the hotbar for a macro"
+      "DragPool": "{stat} Roll"
     },
     "Keybinding": {
       "SkipRollDialog": {
@@ -1333,6 +1333,7 @@
       "FreeUseAlso": "Also: {list}",
       "Increase": "Increase {label}",
       "Decrease": "Decrease {label}",
+      "QuickRollTip": "{action} (Alt: no dialog)",
       "RollStat": "Roll {stat}",
       "Dead": "Dead",
       "Hindered": "All tasks hindered by {steps}",
@@ -1800,7 +1801,7 @@
       "PlaceNoScene": "View a scene to place the party's tokens on it.",
       "PlaceTokens": "Place on scene",
       "PlaceTokensHint": "Place the marked characters' tokens, or every member's when none is marked, in the middle of the scene view. Shift skips snapping; Alt hides the tokens.",
-      "DragHint": "Drag onto the scene to place this character's token",
+      "DragHint": "Token",
       "NewDay": "New day",
       "NewDayHint": "Start a new day for every member: all recoveries become available again",
       "NewDayConfirm": "Start a new day for {names}? Each member's four recoveries become available again; roll any remaining recoveries first.",

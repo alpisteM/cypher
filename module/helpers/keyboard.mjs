@@ -9,8 +9,8 @@ export const MODIFIER_CODES = Object.freeze({
   Shift: ["ShiftLeft", "ShiftRight"]
 });
 
-/** Default binding of "roll without the dialog": either Shift key. */
-export const SKIP_DIALOG_KEYS = Object.freeze([{ key: "ShiftLeft" }, { key: "ShiftRight" }]);
+/** Default binding of "roll without the dialog": either Alt key. */
+export const SKIP_DIALOG_KEYS = Object.freeze([{ key: "AltLeft" }, { key: "AltRight" }]);
 
 /**
  * Whether one of a keybinding's bindings is held down. A binding's key counts as held when it is in

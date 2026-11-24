@@ -111,7 +111,7 @@
           data-action="rollStat"
           data-stat="{{pool.key}}"
           aria-label="{{localize 'CYPHER.Sheet.RollStat' stat=(localize pool.label)}}"
-          data-tooltip="{{localize 'CYPHER.Macro.DragPool' stat=(localize pool.label)}}"
+          data-tooltip="{{localize 'CYPHER.Sheet.QuickRollTip' action=(localize 'CYPHER.Macro.DragPool' stat=(localize pool.label))}}"
         ><i class="fa-solid fa-dice-d20"></i></span>
         {{#if @root.editable}}
           <span class="cy-stepper pool-steppers">
@@ -169,7 +169,8 @@
         {{#each pool.defenses as |defense|}}
           <button type="button" class="defense" data-action="rollDefense" data-defense="{{defense.key}}"
             {{#if defense.stat}}data-stat="{{defense.stat}}"{{/if}}
-            aria-label="{{localize defense.label}}">
+            aria-label="{{localize defense.label}}"
+            data-tooltip="{{localize 'CYPHER.Sheet.QuickRollTip' action=(localize defense.label)}}">
             <i class="{{defense.icon}}" inert></i> {{localize defense.text}}
           </button>
         {{/each}}
