@@ -167,7 +167,7 @@ export default class NPCSheet extends CypherActorSheet {
           usable: item.system.usable,
           inText: linked.has(item.id),
           open: this.#openAbilities.has(item.id),
-          tags: this.#abilityTags(item),
+          tags: this.#abilityTags(item, items),
           // Its effects show as an icon, as on attack rows: their names repeat the ability's.
           effects: item.effects.some(effect => !effect.transfer && templateTarget(effect.flags) === "other"),
           description: item.system.description ? await this._enrich(item.system.description) : ""
@@ -275,35 +275,30 @@ export default class NPCSheet extends CypherActorSheet {
   /**
    * The short tags of a creature ability row: passive, or what its defense and effects do.
    * @param {Item} item
+   * @param {Item[]} items  The NPC's creature abilities, for its follow-ups.
    * @returns {string[]}
    */
-  #abilityTags(item) {
+  #abilityTags(item, items) {
     const { CYPHER } = CONFIG;
     const localize = key => game.i18n.localize(key);
     const { kind, defense } = item.system;
     const tags = [];
     if (kind === "passive") tags.push(localize(CYPHER.creatureAbilityKinds.passive));
     if (defense.roll) {
+      // The same facts as an attack row, the defense first since Block or Dodge isn't assumed here.
+      const row = this.#attackRow(item, items);
+      tags.push(row.defenseLabel || localize("CYPHER.Actor.NPC.Attack.BlockOrDodge"));
       tags.push(
-        defense.stat
-          ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[defense.stat]) })
-          : localize("CYPHER.Actor.NPC.Attack.BlockOrDodge")
+        ...[
+          row.woundLabel,
+          row.onDodgeLabel,
+          row.levelLabel,
+          row.poolLabel,
+          row.ignoreArmor ? localize("CYPHER.Sheet.IgnoresArmor") : "",
+          row.area ? localize("CYPHER.Actor.NPC.Attack.FIELDS.area.label") : "",
+          row.thenLabel
+        ].filter(Boolean)
       );
-      if (defense.wound) {
-        tags.push(
-          game.i18n.format("CYPHER.Sheet.WoundInflicted", {
-            wound: localize(CYPHER.wounds[defense.wound].label)
-          })
-        );
-      }
-      if (defense.poolDamage.stat && defense.poolDamage.amount) {
-        tags.push(
-          game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
-            amount: defense.poolDamage.amount,
-            stat: localize(CYPHER.stats[defense.poolDamage.stat])
-          })
-        );
-      }
     }
     return tags;
   }
