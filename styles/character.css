@@ -513,6 +513,10 @@
       opacity: 1;
     }
     .advancement {
+      /* These lists have no column header, so the title gets room of its own. */
+      .cy-heading {
+        margin-bottom: 0.6rem;
+      }
       .advancement-list {
         margin: 0 0 var(--cy-gap);
         padding: 0;
@@ -1076,7 +1080,8 @@
       bottom: -13px;
       z-index: 2;
       flex-direction: column;
-      width: 38px;
+      /* Wide enough for the longest translated label ("Margem"). */
+      width: 48px;
       height: 32px;
       line-height: 1;
       color: #fff;
@@ -1119,8 +1124,10 @@
     .pool-edge-label {
       font-size: 0.5rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      /* Lifted off the hexagon's bottom edge, where the slanted sides close in. */
+      margin: 1px 0 5px;
     }
 
     /* Stacked at the right, centred on the card: block or dodge over the stat defense. */

@@ -1410,7 +1410,6 @@
       "CypherLimit": "Limite de cifras",
       "RecoveryRoll": "teste de recuperação",
       "RecoveryRollHint": "Teste de recuperação: 1d6 + grau + bônus de recuperação.",
-      "AdvancementsHint": "Quatro por grau, 4 XP cada, cada um uma vez por grau. O quarto leva você ao próximo grau.",
       "UseCypher": "Usar cifra",
       "UseArtifact": "Usar artefato",
       "DepletedArtifact": "Esgotado",
