@@ -293,7 +293,6 @@
           }
         },
         "Attack": {
-          "BlockOrDodge": "Bloquear ou Esquivar",
           "FIELDS": {
             "name": {
               "label": "Nome"
@@ -1530,9 +1529,6 @@
       "CreateCharacter": "Criar Personagem",
       "CreateCharacterHint": "Monte este personagem passo a passo: frase, Reservas, perícias e equipamento.",
       "WoundsInflicted": "{count} × ferimento {wound}",
-      "OnDodge": "mesmo ao esquivar: {wound}",
-      "IgnoresArmor": "ignora Armadura",
-      "AttackLevel": "nível {level}",
       "ResetHealth": "Redefinir para nível × 3",
       "AddModification": "Adicionar modificação",
       "ModificationsHint": "Tarefas que este PdM faz ou às quais resiste em outro nível. Um jogador que o alveje pode marcar a que se aplica na janela de tarefa.",

@@ -1,0 +1,43 @@
+{{! A creature ability row (attacks and abilities): in Play its icon uses it; its text opens under the name. }}
+<div class="ability-row {{#if usable}}usable{{/if}} {{#if wound}}wound-{{wound}}{{/if}}" data-item-id="{{id}}">
+  {{#if (and locked usable)}}
+    <button
+      type="button"
+      class="item-img item-act"
+      data-action="useAbility"
+      data-tooltip="CYPHER.CreatureAbility.Sheet.Use"
+      aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Use'}}"
+    >
+      <img src="{{img}}" alt="" />
+      <i class="fa-solid fa-play" inert></i>
+    </button>
+  {{else}}
+    <img class="item-img" src="{{img}}" alt="" />
+  {{/if}}
+  <details {{#if open}}open{{/if}}>
+    <summary>
+      <span class="ability-name">{{name}}</span>
+      {{#if defense}}<span class="ability-tag">{{defense}}</span>{{/if}}
+      {{#if effects}}<span class="ability-tag" data-tooltip="CYPHER.Effect.Title"><i class="fa-solid fa-wand-magic-sparkles" inert></i></span>{{/if}}
+      {{#if inText}}<span class="ability-tag in-text">{{localize "CYPHER.CreatureAbility.Sheet.InText"}}</span>{{/if}}
+      {{#if damage}}<span class="ability-damage">{{damage}}</span>{{/if}}
+    </summary>
+    {{#if description}}<div class="npc-prose">{{{description}}}</div>{{/if}}
+  </details>
+  {{#unless locked}}
+    <button
+      type="button"
+      class="icon fa-solid fa-pen-to-square"
+      data-action="editItem"
+      data-tooltip="CYPHER.Sheet.Edit"
+      aria-label="{{localize 'CYPHER.Sheet.Edit'}}"
+    ></button>
+    <button
+      type="button"
+      class="icon fa-solid fa-trash"
+      data-action="deleteItem"
+      data-tooltip="CYPHER.Sheet.Delete"
+      aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+    ></button>
+  {{/unless}}
+</div>

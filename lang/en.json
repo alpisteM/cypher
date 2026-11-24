@@ -293,7 +293,6 @@
           }
         },
         "Attack": {
-          "BlockOrDodge": "Block or Dodge",
           "FIELDS": {
             "name": {
               "label": "Name"
@@ -1530,9 +1529,6 @@
       "CreateCharacter": "Create Character",
       "CreateCharacterHint": "Build this character step by step: sentence, Pools, skills and equipment.",
       "WoundsInflicted": "{count} × {wound} wounds",
-      "OnDodge": "even on a dodge: {wound}",
-      "IgnoresArmor": "ignores Armor",
-      "AttackLevel": "level {level}",
       "ResetHealth": "Reset to level × 3",
       "AddModification": "Add modification",
       "ModificationsHint": "Tasks this NPC makes or resists at a different level. A player targeting it can tick the one that applies in the task dialog.",

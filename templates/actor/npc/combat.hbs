@@ -19,36 +19,8 @@
         ><i class="fa-solid fa-plus" inert></i></button>
       {{/unless}}
     </h4>
-    {{#each attackRows as |attack|}}
-      {{#if @root.locked}}
-        <button type="button" class="attack-row wound-{{attack.wound}}" data-action="attack" data-item-id="{{attack.id}}">
-          <i class="fa-solid fa-burst" inert></i>
-          <span class="attack-name">{{attack.name}}</span>
-          {{> "systems/cypher/templates/actor/npc/attack-tags.hbs" attack}}
-        </button>
-      {{else}}
-        <div class="ability-row attack-edit-row wound-{{attack.wound}}" data-item-id="{{attack.id}}">
-          <div class="ability-summary">
-            <img src="{{attack.img}}" alt="" />
-            <span class="ability-name">{{attack.name}}</span>
-            {{> "systems/cypher/templates/actor/npc/attack-tags.hbs" attack}}
-          </div>
-          <button
-            type="button"
-            class="icon fa-solid fa-pen-to-square"
-            data-action="editItem"
-            data-tooltip="CYPHER.Sheet.Edit"
-            aria-label="{{localize 'CYPHER.Sheet.Edit'}}"
-          ></button>
-          <button
-            type="button"
-            class="icon fa-solid fa-trash"
-            data-action="deleteItem"
-            data-tooltip="CYPHER.Sheet.Delete"
-            aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
-          ></button>
-        </div>
-      {{/if}}
+    {{#each attackRows as |row|}}
+      {{> "systems/cypher/templates/actor/npc/ability-row.hbs" row locked=@root.locked}}
     {{else}}
       <p class="hint">{{localize "CYPHER.Sheet.NoAttacks"}}</p>
     {{/each}}
@@ -69,48 +41,8 @@
           ><i class="fa-solid fa-plus" inert></i></button>
         {{/unless}}
       </h4>
-      {{#each abilityRows as |ability|}}
-        <div class="ability-row {{#if ability.usable}}usable{{/if}}" data-item-id="{{ability.id}}">
-          {{#if (and @root.locked ability.usable)}}
-            <button
-              type="button"
-              class="item-img item-act"
-              data-action="useAbility"
-              data-tooltip="CYPHER.CreatureAbility.Sheet.Use"
-              aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Use'}}"
-            >
-              <img src="{{ability.img}}" alt="" />
-              <i class="fa-solid fa-play" inert></i>
-            </button>
-          {{else}}
-            <img class="item-img" src="{{ability.img}}" alt="" />
-          {{/if}}
-          <details {{#if ability.open}}open{{/if}}>
-            <summary>
-              <span class="ability-name">{{ability.name}}</span>
-              {{#each ability.tags as |tag|}}<span class="attack-detail">{{tag}}</span>{{/each}}
-              {{#if ability.effects}}<span class="attack-detail" data-tooltip="CYPHER.Effect.Title"><i class="fa-solid fa-wand-magic-sparkles" inert></i></span>{{/if}}
-              {{#if ability.inText}}<span class="attack-detail in-text">{{localize "CYPHER.CreatureAbility.Sheet.InText"}}</span>{{/if}}
-            </summary>
-            {{#if ability.description}}<div class="npc-prose">{{{ability.description}}}</div>{{/if}}
-          </details>
-          {{#unless @root.locked}}
-            <button
-              type="button"
-              class="icon fa-solid fa-pen-to-square"
-              data-action="editItem"
-              data-tooltip="CYPHER.Sheet.Edit"
-              aria-label="{{localize 'CYPHER.Sheet.Edit'}}"
-            ></button>
-            <button
-              type="button"
-              class="icon fa-solid fa-trash"
-              data-action="deleteItem"
-              data-tooltip="CYPHER.Sheet.Delete"
-              aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
-            ></button>
-          {{/unless}}
-        </div>
+      {{#each abilityRows as |row|}}
+        {{> "systems/cypher/templates/actor/npc/ability-row.hbs" row locked=@root.locked}}
       {{else}}
         <p class="hint">{{localize "CYPHER.CreatureAbility.Sheet.Empty"}}</p>
       {{/each}}

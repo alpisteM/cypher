@@ -24,14 +24,13 @@ export default class NPCSheet extends CypherActorSheet {
       addModification: NPCSheet.#onAddModification,
       removeModification: NPCSheet.#onRemoveModification,
       resetHealth: NPCSheet.#onResetHealth,
-      attack: NPCSheet.#onAttack,
       useAbility: NPCSheet.#onUseAbility,
       showPortrait: NPCSheet.#onShowPortrait
     }
   };
 
   /**
-   * Edit mode shows the attack list as editable rows; Play mode shows one attack button per attack.
+   * Edit mode shows the attacks and abilities with Edit and Delete; Play mode uses them from their icons.
    * Opens in Edit mode until the NPC has attacks.
    * @type {"play"|"edit"|null}
    */
@@ -96,7 +95,7 @@ export default class NPCSheet extends CypherActorSheet {
     tabs: { template: "templates/generic/tab-navigation.hbs" },
     combat: {
       template: `${this.TEMPLATES}/actor/npc/combat.hbs`,
-      templates: [`${this.TEMPLATES}/actor/npc/attack-tags.hbs`],
+      templates: [`${this.TEMPLATES}/actor/npc/ability-row.hbs`],
       scrollable: [""]
     },
     description: { template: `${this.TEMPLATES}/actor/npc/description.hbs`, scrollable: [""] },
@@ -154,22 +153,10 @@ export default class NPCSheet extends CypherActorSheet {
       system.intrusion,
       ...items.map(item => item.system.description)
     );
-    const attackRows = items.filter(item => item.system.kind === "attack").map(item => this.#attackRow(item));
-    const abilityRows = await Promise.all(
-      items
-        .filter(item => item.system.kind !== "attack" && !(locked && linked.has(item.id)))
-        .map(async item => ({
-          id: item.id,
-          name: item.name,
-          img: item.img,
-          usable: item.system.usable,
-          inText: linked.has(item.id),
-          open: this.#openAbilities.has(item.id),
-          tags: this.#abilityTags(item),
-          // Its effects show as an icon, as on attack rows: their names repeat the ability's.
-          effects: item.effects.some(effect => !effect.transfer && templateTarget(effect.flags) === "other"),
-          description: item.system.description ? await this._enrich(item.system.description) : ""
-        }))
+    const rows = list => Promise.all(list.map(item => this.#row(item, linked)));
+    const attackRows = await rows(items.filter(item => item.system.kind === "attack"));
+    const abilityRows = await rows(
+      items.filter(item => item.system.kind !== "attack" && !(locked && linked.has(item.id)))
     );
     const enriched = {
       description: await this._enrich(system.description),
@@ -221,74 +208,48 @@ export default class NPCSheet extends CypherActorSheet {
   }
 
   /**
-   * An attack item as a row of the Attacks list: its name, wound and what else it does.
+   * A creature ability as a row of the Attacks or Abilities list: its name, the defense it calls for
+   * when that is a stat defense, and what it inflicts (a wound, in its colour, or Pool damage).
    * @param {Item} item
-   * @returns {object}
+   * @param {Set<string>} linked  Ids of the abilities the NPC's text links.
+   * @returns {Promise<object>}
    */
-  #attackRow(item) {
+  async #row(item, linked) {
     const { CYPHER } = CONFIG;
     const localize = key => game.i18n.localize(key);
-    const attack = item.system.defense;
-    const { amount, stat } = attack.poolDamage;
-    const wound = attack.wound ? localize(CYPHER.wounds[attack.wound].label) : "";
+    const { defense } = item.system;
+    const wound = defense.roll ? defense.wound : "";
+    const { amount, stat } = defense.poolDamage;
+    let damage = "";
+    if (wound) {
+      const label = localize(CYPHER.wounds[wound].label);
+      damage =
+        defense.count > 1
+          ? game.i18n.format("CYPHER.Sheet.WoundsInflicted", { count: defense.count, wound: label })
+          : game.i18n.format("CYPHER.Sheet.WoundInflicted", { wound: label });
+    } else if (defense.roll && amount && stat) {
+      damage = game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
+        amount,
+        stat: localize(CYPHER.stats[stat])
+      });
+    }
     return {
       id: item.id,
       name: item.name,
       img: item.img,
-      area: attack.area,
-      wound: attack.wound,
-      woundLabel: attack.wound
-        ? attack.count > 1
-          ? game.i18n.format("CYPHER.Sheet.WoundsInflicted", { count: attack.count, wound })
-          : game.i18n.format("CYPHER.Sheet.WoundInflicted", { wound })
-        : "",
-      onDodgeLabel: attack.onDodge
-        ? game.i18n.format("CYPHER.Sheet.OnDodge", { wound: localize(CYPHER.wounds[attack.onDodge].label) })
-        : "",
-      ignoreArmor: attack.ignoreArmor,
-      levelLabel: attack.level ? game.i18n.format("CYPHER.Sheet.AttackLevel", { level: attack.level }) : "",
-      poolLabel:
-        amount && stat
-          ? game.i18n.format("CYPHER.Sheet.PoolDamageInflicted", {
-              amount,
-              stat: localize(CYPHER.stats[stat])
-            })
+      usable: item.system.usable,
+      wound,
+      damage,
+      // Block or Dodge is the usual defense, so only a stat defense needs saying.
+      defense:
+        defense.roll && defense.stat
+          ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[defense.stat]) })
           : "",
-      // Block or Dodge is the default defense, so only a stat defense needs saying.
-      defenseLabel: attack.stat
-        ? game.i18n.format("CYPHER.Sheet.StatDefense", { stat: localize(CYPHER.stats[attack.stat]) })
-        : "",
-      effects: item.effects.some(effect => !effect.transfer)
+      effects: item.effects.some(effect => !effect.transfer && templateTarget(effect.flags) === "other"),
+      inText: linked.has(item.id),
+      open: this.#openAbilities.has(item.id),
+      description: item.system.description ? await this._enrich(item.system.description) : ""
     };
-  }
-
-  /**
-   * The short tags of a creature ability row: passive, or what its defense and effects do.
-   * @param {Item} item
-   * @returns {string[]}
-   */
-  #abilityTags(item) {
-    const { CYPHER } = CONFIG;
-    const localize = key => game.i18n.localize(key);
-    const { kind, defense } = item.system;
-    const tags = [];
-    if (kind === "passive") tags.push(localize(CYPHER.creatureAbilityKinds.passive));
-    if (defense.roll) {
-      // The same facts as an attack row, the defense first since Block or Dodge isn't assumed here.
-      const row = this.#attackRow(item);
-      tags.push(row.defenseLabel || localize("CYPHER.Actor.NPC.Attack.BlockOrDodge"));
-      tags.push(
-        ...[
-          row.woundLabel,
-          row.onDodgeLabel,
-          row.levelLabel,
-          row.poolLabel,
-          row.ignoreArmor ? localize("CYPHER.Sheet.IgnoresArmor") : "",
-          row.area ? localize("CYPHER.Actor.NPC.Attack.FIELDS.area.label") : ""
-        ].filter(Boolean)
-      );
-    }
-    return tags;
   }
 
   /**
@@ -365,18 +326,6 @@ export default class NPCSheet extends CypherActorSheet {
   static async #onResetHealth() {
     const health = defaultHealth(this.actor.system.level);
     await this.actor.update({ "system.health.value": health, "system.health.max": health });
-  }
-
-  /**
-   * Make one of this NPC's attacks against the targeted characters: a chat card per target offers
-   * the defenses (CypherActor#attack).
-   * @this {NPCSheet}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
-  static async #onAttack(_event, target) {
-    const item = this._getItem(target);
-    if (item) await this.actor.useAbility(item);
   }
 
   /**
