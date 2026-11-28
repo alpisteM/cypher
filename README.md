@@ -1,60 +1,23 @@
-# Cypher (Unofficial) — a Foundry VTT system
+# Cypher (Unofficial)
 
 ![Compatible with Cypher](assets/ui/compatible-with-cypher.png)
 
-A Foundry VTT **v14+** system, compatible with Cypher: wounds, recoveries, species, power shifts, character arcs and resource points.
-
-Built from scratch on the modern Foundry API: `TypeDataModel`, `ActorSheetV2`/`ItemSheetV2` with `HandlebarsApplicationMixin`, `DialogV2` and Active Effects.
-
-> **Private project.** There is no public release and no translations (English only). Development files live outside this repository.
-
-## What it does
-
-- **Characters and NPCs** with a dark-themed sheet: Pool cards (Might, Speed, Intellect) with Edge, the character sentence, wounds (minor, moderate, major), recoveries, cypher limit, Tier, XP and Effort.
-- **Rules engine** (pure functions in `module/rules/`, covered by tests): tasks, skills, assets, Effort and Edge, special rolls, GM and player intrusions, rerolls, damage, defenses, shields, recoveries, rally, treatment, initiative.
-- **Interactive chat cards:** task results, minor/major effect, apply damage to targets, reroll, GM intrusion, XP sharing, NPC attacks with a defense per target, cyphers and artifacts (depletion).
-- **Creation and advancement:** a creation wizard (sentence, Pools, skills, equipment), advancements, tiers, free abilities and character arcs.
-- **Party Sheet (GM):** one window with a live overview of the group, XP and story awards, cypher draws, and a shortcut to the Roll Request.
-
-For how to play with it, read the [user guide](docs/USER-GUIDE.md).
+A game system for [Foundry Virtual Tabletop](https://foundryvtt.com) v14 that supports the current edition of Cypher: character and NPC sheets, vehicles, a party sheet, and the dice and rules needed to play. It ships with no game content; create your own Items or use a content module.
 
 ## Installation
 
-The system is private and not distributed through a manifest. The repository lives directly in the `Data/systems/cypher` folder of the Foundry installation.
+Paste this URL into **Install System** on the Foundry Setup screen:
 
-1. Clone the repository into `<Foundry data>/Data/systems/cypher`.
-2. Restart Foundry and create a world with the **Cypher** system (Foundry v14.369 verified).
+https://github.com/alpisteM/cypher/releases/latest/download/system.json
 
-## Your own content
+## Guide
 
-The system ships with no compendia. Create descriptors, types, foci, species, abilities, skills, equipment and cyphers as world Items, and the wizard and pickers offer them. See [Setup](docs/USER-GUIDE.md#setup) in the user guide.
+See the [Wiki](../../wiki).
 
-## Development
+## Licenses
 
-```bash
-npm install          # development dependencies
-npm run link-foundry # link .foundry/ to the installed Foundry types
-npm run check        # lint + prettier + tests (must pass before every commit)
-npm run format       # apply Prettier
-```
+The software is distributed under the [MIT license](LICENSE).
 
-Layout:
-
-| Path                   | Content                                                           |
-| ---------------------- | ----------------------------------------------------------------- |
-| `module/rules/`        | Pure rules logic, no Foundry globals                              |
-| `module/data/`         | `TypeDataModel` classes for Actors and Items                      |
-| `module/documents/`    | `CypherActor`, `CypherItem`, sentence and progression logic       |
-| `module/applications/` | Sheets, dialogs, item picker, creation wizard, Party Sheet        |
-| `templates/`           | Handlebars templates                                              |
-| `styles/`              | CSS in layers `cypher.tokens`, `cypher.base`, `cypher.components` |
-| `tests/`               | Vitest tests                                                      |
-| `docs/`                | User guide                                                        |
-
-## License
-
-Code under the [MIT license](LICENSE).
-
-This product is an independent production and is not affiliated with Monte Cook Games, LLC. It is published under the Cypher Open License, found at http://col.montecookgames.com.
+This product is an independent production and is not affiliated with Monte Cook Games, LLC. It is published under the Cypher Open License, found at https://col.montecookgames.com.
 
 CYPHER and its logo are trademarks of Monte Cook Games, LLC in the U.S.A. and other countries. All Monte Cook Games characters and character names, and the distinctive likenesses thereof, are trademarks of Monte Cook Games, LLC.

@@ -26,7 +26,7 @@ const foundryGlobals = Object.fromEntries(
 );
 
 export default [
-  { ignores: ["node_modules/", ".foundry/", "docs/", "dist/"] },
+  { ignores: ["node_modules/", ".foundry/", "dist/"] },
   js.configs.recommended,
   {
     files: ["cypher.mjs", "module/**/*.mjs"],

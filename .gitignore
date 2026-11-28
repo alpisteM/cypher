@@ -3,15 +3,14 @@ node_modules/
 dist/
 *.log
 
-# Foundry
-# Bloqueio local do pacote contra atualizações, criado no ecrã de Setup.
+# Foundry: local package lock against updates, created on the Setup screen
 *.lock
 
-# SO / editores
+# OS / editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 
-# Ligação local à instalação do Foundry (tipos)
+# Local link to the Foundry installation (types)
 .foundry
