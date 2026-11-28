@@ -190,9 +190,10 @@ export const EFFECT_ACTIONS = {
 };
 
 /**
- * Give the sheet's effect rows their menu: Edit, Send to chat, Delete. Edit and Delete need Edit mode;
- * an effect that lives on an item is edited on the item's sheet and deleted there. Call once, on the
- * first render: the window element outlives every re-render.
+ * Give the sheet's effect rows their menu: Edit, Send to chat, Delete. The whole menu shows in Play mode
+ * too; Edit and Delete only need the user to be able to edit the sheet. An effect that lives on an item
+ * is edited on the item's sheet and deleted there. Call once, on the first render: the window element
+ * outlives every re-render.
  * @param {DocumentSheetV2} sheet
  */
 export function bindEffectMenu(sheet) {
@@ -207,7 +208,7 @@ export function bindEffectMenu(sheet) {
     if (select.dataset.effectMode === "applies") effect.update({ transfer: select.value === "passive" });
     else effect.setFlag("cypher", "target", select.value);
   });
-  const canEdit = () => sheet.isEditable && !sheet.effectsLocked;
+  const canEdit = () => sheet.isEditable;
   new foundry.applications.ux.ContextMenu.implementation(
     sheet.element,
     EFFECT_ROW,
