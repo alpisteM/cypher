@@ -1,4 +1,4 @@
-# Cypher — a Foundry VTT system
+# Cypher (Unofficial) — a Foundry VTT system
 
 ![Compatible with Cypher](assets/ui/compatible-with-cypher.png)
 

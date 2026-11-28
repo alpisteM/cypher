@@ -1,6 +1,6 @@
 {
   "id": "cypher",
-  "title": "Cypher",
+  "title": "Cypher (Unofficial)",
   "description": "Compatible with Cypher. A modern Foundry VTT system: wounds, recoveries, species, power shifts, character arcs and resource points.",
   "version": "0.1.0",
   "compatibility": {
