@@ -10,6 +10,7 @@
 - Character sheet: narrower right column with tighter wound tracks, short recovery labels (1 Action, 10 min, 1 hour, 10 hours), the recovery roll on a line of its own between the non-rest recovery and new day buttons, the cypher limit on one line of diamonds (the number is typed in Edit mode), a larger portrait, and different icons for Block, Dodge, the stat defense and the non-rest recovery.
 
 - Character sheet: in Edit mode the Superhero panel shows only in a Superhero world, or for a character that already has superhero values.
+- Verified on Foundry VTT 14.371.
 
 ### Fixed
 
