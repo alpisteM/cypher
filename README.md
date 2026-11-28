@@ -4,6 +4,8 @@
 
 A game system for [Foundry Virtual Tabletop](https://foundryvtt.com) v14 that supports the current edition of Cypher: character and NPC sheets, vehicles, a party sheet, and the dice and rules needed to play. It ships with no game content; create your own Items or use a content module.
 
+Developed with AI assistance (Claude).
+
 ## Installation
 
 Paste this URL into **Install System** on the Foundry Setup screen:
