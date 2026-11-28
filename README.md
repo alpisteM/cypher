@@ -2,7 +2,7 @@
 
 ![Compatible with Cypher](assets/ui/compatible-with-cypher.png)
 
-A game system for [Foundry Virtual Tabletop](https://foundryvtt.com) v14 that supports the current edition of Cypher: character and NPC sheets, vehicles, a party sheet, and the dice and rules needed to play. It ships with no game content; create your own Items or use a content module.
+A game system for [Foundry Virtual Tabletop](https://foundryvtt.com) v14 that supports the current edition of Cypher: character and NPC sheets, vehicles, a party sheet, and the dice and rules needed to play. It ships with no game content; create your own Items or use a content module such as [Cypher Reference Content](https://github.com/alpisteM/cypher-crd), the free content of the Cypher Reference Document.
 
 Developed with AI assistance (Claude).
 
