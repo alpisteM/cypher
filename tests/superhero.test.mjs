@@ -158,6 +158,15 @@ describe("shiftRules", () => {
     ).toBeUndefined();
   });
 
+  it("treats an ability that attacks as an attack, with the Power shift and not the Strength one", () => {
+    const superhero = hero({ accuracy: 1, strength: 1, power: 1, savant: 1 });
+    const rows = shiftRules(superhero, { kind: "ability", attack: true, stat: "intellect" });
+    expect(byId(rows, "accuracy").checked).toBe(true);
+    expect(byId(rows, "power")).toMatchObject({ damage: 3 });
+    expect(byId(rows, "strength")).toBeUndefined();
+    expect(byId(rows, "savant")).toBeUndefined();
+  });
+
   it("ties defense shifts to their stat and pre-checks them on the matching defense", () => {
     const superhero = hero({ dexterity: 1, intelligence: 2, resilience: 3 });
     const dodge = shiftRules(superhero, { kind: "defense", stat: "speed", defense: "dodge" });

@@ -40,6 +40,7 @@ import {
   activeRules,
   applyRules,
   armorSpeedRule,
+  attackRules,
   cooperativeDefenseRules,
   defenseRules,
   effortDamagePerLevel,
@@ -240,12 +241,15 @@ export default class CypherActor extends Actor {
    * @property {number} [difficulty=0]
    * @property {string|null} [skill]          Id of an embedded skill item.
    * @property {number} [assets=0]
-   * @property {{ease?: number, damage?: number, free?: number}} [effort]
+   * @property {{ease?: number, damage?: number, ability?: number, free?: number}} [effort]  `ability`: levels on
+   *   the ability's own options.
    * @property {number} [ease=0]              Easing that isn't an asset.
    * @property {number} [hinder=0]            Hindrance besides the rule rows (wounds are a row).
    * @property {number} [abilityCost=0]       Pool cost of the ability used.
-   * @property {boolean} [attack=false]       Whether Effort can go to damage.
-   * @property {number|null} [damage=null]    Base damage on a hit.
+   * @property {boolean} [abilityOptions=false]  Whether Effort can go to the ability's own options.
+   * @property {boolean} [attack=false]       Whether the task is an attack.
+   * @property {number|null} [damage=null]    Base damage on a hit; null when it deals none (no Effort on it).
+   * @property {boolean} [damageField=false]  Whether the dialog lets the player change the damage.
    * @property {string} [label]
    * @property {boolean} [dialog=true]        Whether to let the player adjust the task first.
    * @property {"block"|"dodge"|null} [defense]  The defense being rolled, if any (dodge already carries the armor penalty).
@@ -287,7 +291,7 @@ export default class CypherActor extends Actor {
       // The dialog's Spend from Pool box starts from the Spend costs setting.
       spend: automation("spendCosts"),
       ...options,
-      effort: { ease: 0, damage: 0, free: 0, ...options.effort }
+      effort: { ease: 0, damage: 0, ability: 0, free: 0, ...options.effort }
     };
     config.rules ??= this.rulesFor({
       stat: config.stat,
@@ -299,7 +303,8 @@ export default class CypherActor extends Actor {
       config = await TaskDialog.prompt(this, config);
       if (!config) return null;
     }
-    if (!config.attack) config.effort.damage = 0;
+    if (!config.attack || config.damage === null) config.effort.damage = 0;
+    if (!config.abilityOptions) config.effort.ability = 0;
 
     const pool = this.system.pools[config.stat];
     if (!pool) throw new Error(`Unknown stat: ${config.stat}`);
@@ -435,6 +440,7 @@ export default class CypherActor extends Actor {
    * apply to, so the dialog re-evaluates them if the player changes the stat.
    * @param {object} [options]
    * @param {Item} [options.weapon]
+   * @param {{area: boolean, ignoreArmor: boolean}} [options.abilityAttack]  The attack of an ability.
    * @param {"block"|"dodge"|null} [options.defense]
    * @param {boolean} [options.area]  Whether the defense is against an area attack.
    * @param {string} [options.defenseStat]  The stat of any defense, for the rows every defense can use.
@@ -442,7 +448,7 @@ export default class CypherActor extends Actor {
    *   power shift rows (spec §6.3); every entry point passes one.
    * @returns {import("../rules/attack.mjs").TaskRule[]}
    */
-  rulesFor({ weapon, defense, area, defenseStat, context } = {}) {
+  rulesFor({ weapon, abilityAttack, defense, area, defenseStat, context } = {}) {
     // NPCs have no proficiencies: no suggested rows for them.
     const proficiencies = this.system.proficiencies;
     if (!proficiencies) return [];
@@ -462,6 +468,7 @@ export default class CypherActor extends Actor {
         )
       );
     }
+    if (abilityAttack) rules.push(...attackRules(abilityAttack));
     const armor = this.wornArmor;
     if (defense) rules.push(...defenseRules(defense, { armor: armor?.system, armorName: armor?.name, area }));
     if (defenseStat) rules.push(...cooperativeDefenseRules(defenseStat));

@@ -3,7 +3,7 @@
  * use, and a Pool against a maximum an effect lowered. No Foundry globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
-import { ruleRow } from "./attack.mjs";
+import { isAttackRoll, ruleRow } from "./attack.mjs";
 
 /** The recoveries that end effects, shortest first. The one-action recovery ends none. */
 const THRESHOLDS = Object.freeze(Object.keys(CYPHER.recoveryExpiry));
@@ -100,7 +100,8 @@ function fixedScope(scope, context, itemId) {
   if (scope.startsWith("defense:") && stats.includes(scope.slice(8))) {
     return { match: kind === "defense", stats: [scope.slice(8)] };
   }
-  if (scope === "attack") return { match: kind === "attack", stats: null };
+  if (scope === "attack") return { match: isAttackRoll(context), stats: null };
+  if (scope === "attack:ability") return { match: kind === "ability" && isAttackRoll(context), stats: null };
   if (scope.startsWith("attack:")) return attackScope(scope.slice(7).split(":"), context, melee);
   if (scope === "initiative") return { match: kind === "initiative", stats: null };
   if (scope === "item") return { match: !!itemId && context.itemId === itemId, stats: null };
@@ -134,7 +135,7 @@ function attackScope(conditions, context, melee) {
  * Rule changes collected from effects (`cypher.ease`, `cypher.hinder`, `cypher.asset`, `cypher.damage`)
  * as task rows. A fixed scope that does not fit the roll gives no row; one that fits gives a checked row
  * (`presetRules` unticks it with Pre-check rule rows off). A tag gives a checked row when it names the
- * picked skill and an unticked one otherwise. Damage rows only on attacks. Nothing is summed without a row.
+ * picked skill and an unticked one otherwise. Damage rows only on attacks that deal damage. Nothing is summed without a row.
  * @param {Array<{type: string, key: string, value: string|number, name: string, itemId?: string|null,
  *   effectId?: string}>} changes
  * @param {object} context  The roll context, with `itemId` for a roll made with an item.
@@ -147,7 +148,7 @@ export function effectRules(changes = [], context = {}) {
     if (!RULE_CHANGE_TYPES.includes(type)) return;
     const value = Math.trunc(Number(change.value));
     if (!Number.isFinite(value) || value <= 0) return;
-    if (type === "damage" && context.kind !== "attack") return;
+    if (type === "damage" && (!isAttackRoll(context) || context.noDamage)) return;
     const scope = String(change.key ?? "")
       .trim()
       .toLowerCase();

@@ -68,13 +68,24 @@
       {{localize "CYPHER.Task.Push"}}
     </label>
   {{/if}}
-  {{#if attack}}
+  {{#if effortDamage}}
     {{> "systems/cypher/templates/dialog/pips.hbs"
       name="effortDamage"
       value=effort.damage
       dots=dots.effort
       label=(localize "CYPHER.Task.EffortDamage")
     }}
+  {{/if}}
+  {{#if abilityOptions}}
+    {{> "systems/cypher/templates/dialog/pips.hbs"
+      name="effortAbility"
+      value=effort.ability
+      dots=dots.effort
+      label=(localize "CYPHER.Task.EffortAbility")
+    }}
+  {{/if}}
+  {{#if damageField}}
+    {{> "systems/cypher/templates/dialog/stepper.hbs" name="damage" value=damage compact=true label=(localize "CYPHER.Task.BaseDamage")}}
   {{/if}}
   {{> "systems/cypher/templates/dialog/stepper.hbs" name="ease" value=ease compact=true label=(localize "CYPHER.Task.Ease") hint="CYPHER.Task.EaseHint"}}
   {{> "systems/cypher/templates/dialog/stepper.hbs" name="hinder" value=hinder compact=true label=(localize "CYPHER.Task.Hinder") hint="CYPHER.Task.HinderHint"}}

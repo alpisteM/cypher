@@ -73,7 +73,8 @@ export function applyEdge(baseCost, edge) {
  * @typedef {object} EffortChoice
  * @property {number} [ease=0]    Levels spent easing the task.
  * @property {number} [damage=0]  Levels spent adding damage (attacks only).
- * @property {number} [free=0]    Free levels from abilities, included in ease + damage.
+ * @property {number} [ability=0] Levels spent on the ability's own options (p. 46).
+ * @property {number} [free=0]    Free levels from abilities, included in the levels above.
  */
 
 /**
@@ -86,8 +87,12 @@ export function applyEdge(baseCost, edge) {
  * @param {TaskLimits} [limits]
  * @returns {{levels: number, paid: number, free: number, valid: boolean, reason: string|null}}
  */
-export function validateEffort({ ease = 0, damage = 0, free = 0, push = 0 } = {}, score, limits) {
-  const levels = Math.max(ease, 0) + Math.max(damage, 0);
+export function validateEffort(
+  { ease = 0, damage = 0, ability = 0, free = 0, push = 0 } = {},
+  score,
+  limits
+) {
+  const levels = Math.max(ease, 0) + Math.max(damage, 0) + Math.max(ability, 0);
   const pushed = Math.max(push, 0);
   const freeLevels = Math.min(Math.max(free, 0) + pushed, levels);
   const paid = levels - freeLevels;

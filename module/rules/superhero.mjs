@@ -4,7 +4,7 @@
  * globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
-import { ruleRow } from "./attack.mjs";
+import { isAttackRoll, ruleRow } from "./attack.mjs";
 
 /**
  * @typedef {object} SuperheroData
@@ -21,6 +21,8 @@ import { ruleRow } from "./attack.mjs";
  * @property {string} stat
  * @property {"block"|"dodge"|null} [defense]
  * @property {boolean} [melee]     A weapon attack at Immediate range.
+ * @property {boolean} [attack]    An ability that attacks.
+ * @property {boolean} [noDamage]  An ability's attack that deals no damage.
  * @property {string} [itemName]   The weapon or ability rolled.
  * @property {string} [skillName]  The skill chosen when the roll starts.
  */
@@ -167,6 +169,7 @@ export function shiftRules(superhero, context = {}) {
   const perShift = CYPHER.superhero.shiftDamage;
   const attack = kind === "attack";
   const attackLike = attack || kind === "ability";
+  const isAttack = isAttackRoll(context);
   const rules = [];
   const add = (category, fields, damageOnly = false) => {
     const count = shifts[category] ?? 0;
@@ -188,7 +191,7 @@ export function shiftRules(superhero, context = {}) {
     );
   };
 
-  if (attackLike) add("accuracy", { ease: true, checked: attack });
+  if (attackLike) add("accuracy", { ease: true, checked: isAttack });
   if (!attackLike) {
     for (const [category, tie] of Object.entries(STAT_SHIFTS)) {
       const defended =
@@ -204,7 +207,7 @@ export function shiftRules(superhero, context = {}) {
   if (attackLike) {
     add("singleAttack", { ease: true, damage: true, checked: matchesTarget(itemName, targets.singleAttack) });
   }
-  if (["skill", "stat", "ability"].includes(kind)) {
+  if (["skill", "stat", "ability"].includes(kind) && !isAttack) {
     const savant = (targets.savant ?? []).some(target => matchesTarget(skillName, target));
     add("savant", { ease: true, checked: savant });
   }

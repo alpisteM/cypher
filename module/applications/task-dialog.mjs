@@ -85,6 +85,8 @@ export default class TaskDialog {
       attack: false,
       initiative: false,
       ...defaults,
+      // Effort on damage only for an attack that deals some.
+      effortDamage: !!defaults.attack && defaults.damage !== null,
       assets: swapSkillAssets(defaults.assets ?? 0, 0, currentAssets),
       stats,
       difficulties,
@@ -222,11 +224,13 @@ export default class TaskDialog {
       effort: {
         ease: number(data.effortEase),
         damage: number(data.effortDamage),
+        ability: number(data.effortAbility),
         free: number(data.effortFree)
       },
       ease: number(data.ease),
       hinder: number(data.hinder),
       push: !!data.push,
+      damage: data.damage === undefined ? defaults.damage : number(data.damage),
       // The Spend from Pool box (absent from a form without a cost card).
       spend: data.spend === undefined ? defaults.spend !== false : !!data.spend,
       // Checkboxes are named `rule.<key>`; the form data may arrive expanded or flat.
@@ -287,7 +291,7 @@ export default class TaskDialog {
   /**
    * Fill the dots of each row up to its value. Effort shows as many dots as the Effort score and the
    * free levels allow, up to the stat's ceiling (6, more for the Superheroics Pool), and its first free
-   * levels (ease, then damage) look different.
+   * levels (ease, then damage, then the ability's options) look different.
    * @param {HTMLFormElement} form
    * @param {object} config  The parsed task configuration.
    * @param {{effort: number, maxEffort: number}} limits  The stat's Effort score and ceiling.

@@ -280,12 +280,26 @@ export default class CypherItem extends Item {
       }
       case "ability": {
         const stat = system.cost.pools.first() ?? "might";
+        const { enabled, damage, area, ignoreArmor } = system.attack;
+        const context = { kind: "ability", stat, itemName: this.name, itemId: this.id };
+        if (enabled) Object.assign(context, { attack: true, noDamage: damage === null });
         return {
           stat,
           abilityCost: system.cost.value,
+          // A "+" after the cost: Effort can go to the ability's own options (p. 46).
+          abilityOptions: system.cost.plus,
           // A First or Last action ability says so in the dialog (pp. 298–299); the tracker marks it.
           timing: system.activation,
-          context: { kind: "ability", stat, itemName: this.name, itemId: this.id }
+          context,
+          ...(enabled
+            ? {
+                attack: true,
+                damage,
+                // The ability's number is a start: another mode, a tier or a foe may change it.
+                damageField: damage !== null,
+                rules: this.actor.rulesFor({ abilityAttack: { area, ignoreArmor }, context })
+              }
+            : {})
         };
       }
       case "weapon":

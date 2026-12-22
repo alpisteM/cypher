@@ -5,6 +5,9 @@
 ### Added
 
 - Color themes for the sheets, windows and chat cards, chosen by each user in the settings or in an actor sheet's header menu: Default, Ruin and Synth. A module can add its own.
+- Abilities that attack: mark one as an attack on its sheet, with its damage, area and whether it ignores Armor, and it rolls like a weapon (Effort on damage, the 17–20 bonus, Apply damage).
+- Effort on an ability's own options, in the task dialog, for abilities with a "+" in their cost.
+- Effects can add to attacks made with abilities (`attack:ability`).
 - A module can bring its own set of sheets, built on base sheets with no look of their own (`cypher.sheets.base`).
 
 ### Fixed

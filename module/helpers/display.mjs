@@ -97,8 +97,8 @@ export function abilityCostParts({ value, plus, pools }, stats) {
  * @param {{activation: string, cost: {value: number, plus: boolean}}} system
  * @returns {boolean}
  */
-export function abilityIsUsable({ activation, cost }) {
-  return activation !== "perpetual" || !!cost.value || !!cost.plus;
+export function abilityIsUsable({ activation, cost, attack }) {
+  return activation !== "perpetual" || !!cost.value || !!cost.plus || !!attack?.enabled;
 }
 
 /** The visual family of each Item type. */
@@ -344,12 +344,13 @@ export function stepSources(sources, options) {
 export function taskChoices(task, { t, stats, skillLevels, spent = false }) {
   const { choices } = task;
   if (!choices) return null;
-  const { ease = 0, damage = 0, free = 0 } = task.effort ?? {};
+  const { ease = 0, damage = 0, ability = 0, free = 0 } = task.effort ?? {};
   const rules = choices.rules ?? [];
   const hasSteps = rule => rule.source && (rule.ease > 0 || rule.hinder > 0 || rule.assets > 0);
   const counts = [
     ["CYPHER.Task.EffortDamage", damage],
-    ["CYPHER.Task.FreeEffort", Math.min(free, ease + damage)]
+    ["CYPHER.Task.EffortAbility", ability],
+    ["CYPHER.Task.FreeEffort", Math.min(free, ease + damage + ability)]
   ];
   // The card shows only the final difficulty; where it started goes here.
   const eased = task.base != null && task.difficulty != null && task.base !== task.difficulty;

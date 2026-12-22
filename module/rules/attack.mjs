@@ -93,12 +93,30 @@ export function weaponRules(weapon, proficiency) {
   if (weapon.weight === "light") rules.push(ruleRow("light", { ease: 1, checked: true }));
   else if (weapon.weight === "heavy") rules.push(ruleRow("heavy", { checked: true }));
   if (!free) rules.push(ruleRow("notFreelyUsed", { hinder: 1, checked: true }));
-  rules.push(
-    ruleRow("area"),
-    ruleRow("ignoreArmor"),
-    ruleRow("luckyShot", { hinder: CYPHER.luckyShotHinder, xp: CYPHER.xp.luckyShot })
-  );
+  rules.push(...attackRules());
   return rules;
+}
+
+/**
+ * Task rows any attack can use: a weapon's start unticked, an ability's as its data says.
+ * @param {{area?: boolean, ignoreArmor?: boolean}} [attack]  An ability's attack data.
+ * @returns {TaskRule[]}
+ */
+export function attackRules({ area = false, ignoreArmor = false } = {}) {
+  return [
+    ruleRow("area", { checked: area }),
+    ruleRow("ignoreArmor", { checked: ignoreArmor }),
+    ruleRow("luckyShot", { hinder: CYPHER.luckyShotHinder, xp: CYPHER.xp.luckyShot })
+  ];
+}
+
+/**
+ * Whether a roll is an attack: one with a weapon, or an ability that attacks.
+ * @param {import("./superhero.mjs").RollContext} context
+ * @returns {boolean}
+ */
+export function isAttackRoll({ kind, attack = false } = {}) {
+  return kind === "attack" || (kind === "ability" && attack);
 }
 
 /**

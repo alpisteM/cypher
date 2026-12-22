@@ -84,7 +84,19 @@ export default class BaseItemSheet extends BaseSheetMixin(ItemSheetV2) {
 
   /** Data fields edited in the details part, by Item type. Types not listed have no details. */
   static DETAILS = {
-    ability: ["cost.value", "cost.pools", "cost.plus", "activation", "tier", "origin", "genreList"],
+    ability: [
+      "cost.value",
+      "cost.pools",
+      "cost.plus",
+      "activation",
+      "tier",
+      "origin",
+      "genreList",
+      "attack.enabled",
+      "attack.damage",
+      "attack.area",
+      "attack.ignoreArmor"
+    ],
     skill: ["level", "stat", "defense", "assets"],
     cypher: ["kind", "powerLevel", "powerBoost", "nonstandard"],
     artifact: [
@@ -245,13 +257,16 @@ export default class BaseItemSheet extends BaseSheetMixin(ItemSheetV2) {
   }
 
   /**
-   * Whether a creature ability shows a field: the defense only while it calls for one (an attack always
-   * does, so its switch is hidden), the follow-ups only on an NPC's item that has a defense.
+   * Whether an ability shows a field: a character's, its attack's fields only while it is one; a
+   * creature's, the defense only while it calls for one (an attack always does, so its switch is hidden)
+   * and the follow-ups only on an NPC's item that has a defense.
    * @param {string} path
    * @returns {boolean}
    */
   #abilityShows(path) {
     const { item } = this;
+    if (item.type === "ability" && path.startsWith("attack.") && path !== "attack.enabled")
+      return item._source.system.attack.enabled;
     if (item.type !== "creatureAbility") return true;
     const { kind, defense } = item.system;
     if (path === "defense.roll") return kind === "action";

@@ -647,6 +647,7 @@ CYPHER.effectScopes = [
   "attack:medium",
   "attack:heavy",
   ...Object.keys(CYPHER.weaponFamilies).map(family => `attack:${family}`),
+  "attack:ability",
   "initiative",
   "item"
 ];

@@ -75,6 +75,12 @@ describe("validateEffort", () => {
     expect(validateEffort({ ease: 7, free: 2 }, 6)).toMatchObject({ valid: false, reason: "maxEffort" });
     expect(validateEffort({ ease: 1, free: 3 }, 1)).toMatchObject({ paid: 0, free: 1 });
   });
+
+  it("counts levels on an ability's own options like any other", () => {
+    expect(validateEffort({ damage: 1, ability: 1 }, 2)).toMatchObject({ levels: 2, paid: 2, valid: true });
+    expect(validateEffort({ ability: 2 }, 1)).toMatchObject({ valid: false, reason: "effortScore" });
+    expect(validateEffort({ ability: 1, free: 1 }, 1)).toMatchObject({ paid: 0, free: 1 });
+  });
 });
 
 describe("resolveTask", () => {

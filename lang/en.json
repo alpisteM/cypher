@@ -455,6 +455,22 @@
           "genreList": {
             "label": "Genre Ability List",
             "hint": "For genre abilities: the genre whose list it belongs to."
+          },
+          "attack": {
+            "label": "Attack",
+            "enabled": {
+              "label": "Is an attack"
+            },
+            "damage": {
+              "label": "Damage",
+              "hint": "Leave empty for an attack that deals no damage."
+            },
+            "area": {
+              "label": "Area attack"
+            },
+            "ignoreArmor": {
+              "label": "Ignores Armor"
+            }
           }
         }
       },
@@ -1122,6 +1138,8 @@
       "HinderHint": "Steps from the situation. For example: attacking a guarding target is hindered by 1, and so is a Speed task to get past a guarding NPC.",
       "EffortEase": "Effort to ease",
       "EffortDamage": "Effort to damage",
+      "EffortAbility": "Effort on the ability",
+      "BaseDamage": "Damage",
       "FreeEffort": "Free Effort",
       "FreeEffortHint": "Free levels of Effort from abilities or cyphers.",
       "PipLabel": "{label}: {value}",
@@ -1354,6 +1372,7 @@
         "attack-energy": "Attacks with energy weapons",
         "attack-thrown": "Attacks with thrown weapons",
         "attack-unarmed": "Unarmed attacks",
+        "attack-ability": "Attacks with abilities",
         "initiative": "Initiative",
         "item": "Rolls made with this item"
       },

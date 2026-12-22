@@ -455,6 +455,22 @@
           "genreList": {
             "label": "Lista de Habilidades do Gênero",
             "hint": "Para habilidades de gênero: o gênero a cuja lista ela pertence."
+          },
+          "attack": {
+            "label": "Ataque",
+            "enabled": {
+              "label": "É um ataque"
+            },
+            "damage": {
+              "label": "Dano",
+              "hint": "Deixe vazio para um ataque que não causa dano."
+            },
+            "area": {
+              "label": "Ataque em área"
+            },
+            "ignoreArmor": {
+              "label": "Ignora Armadura"
+            }
           }
         }
       },
@@ -1122,6 +1138,8 @@
       "HinderHint": "Passos vindos da situação. Por exemplo: atacar um alvo que está guardando é dificultado em 1, assim como uma tarefa de Velocidade para passar por um PdM que está guardando.",
       "EffortEase": "Esforço para facilitar",
       "EffortDamage": "Esforço no dano",
+      "EffortAbility": "Esforço na habilidade",
+      "BaseDamage": "Dano",
       "FreeEffort": "Esforço gratuito",
       "FreeEffortHint": "Níveis gratuitos de Esforço vindos de habilidades ou cifras.",
       "PipLabel": "{label}: {value}",
@@ -1354,6 +1372,7 @@
         "attack-energy": "Ataques com armas de energia",
         "attack-thrown": "Ataques com armas de arremesso",
         "attack-unarmed": "Ataques desarmados",
+        "attack-ability": "Ataques com habilidades",
         "initiative": "Iniciativa",
         "item": "Testes feitos com este item"
       },

@@ -329,6 +329,8 @@ describe("abilityIsUsable", () => {
     expect(abilityIsUsable({ activation: "perpetual", cost: { value: 2, plus: false } })).toBe(true);
     expect(abilityIsUsable({ activation: "perpetual", cost: { value: 0, plus: true } })).toBe(true);
   });
+  it("is true for one that attacks", () =>
+    expect(abilityIsUsable({ activation: "perpetual", cost: free, attack: { enabled: true } })).toBe(true));
 });
 
 describe("abilityCostParts", () => {

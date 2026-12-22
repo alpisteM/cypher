@@ -211,6 +211,20 @@ describe("effectRules", () => {
     expect(effectRules([change("ease", "attack:ranged")], ranged)).toHaveLength(1);
   });
 
+  it("matches an ability that attacks as an attack, and never as a weapon's", () => {
+    const blast = { kind: "ability", attack: true, stat: "intellect", itemId: "blast" };
+    const fits = (type, scope, context) => effectRules([change(type, scope)], context).length === 1;
+    expect(fits("damage", "attack", blast)).toBe(true);
+    expect(fits("damage", "attack:ability", blast)).toBe(true);
+    for (const scope of ["attack:melee", "attack:ranged", "attack:light", "attack:unarmed"])
+      expect(fits("ease", scope, blast)).toBe(false);
+    expect(fits("ease", "attack:ability", attack)).toBe(false);
+    // An ability that doesn't attack, and an attack that deals no damage.
+    expect(fits("ease", "attack:ability", { ...blast, attack: false })).toBe(false);
+    expect(fits("damage", "attack", { ...blast, noDamage: true })).toBe(false);
+    expect(fits("ease", "attack", { ...blast, noDamage: true })).toBe(true);
+  });
+
   it("matches an attack scope against the weight, range and families of the weapon used", () => {
     const axe = { ...attack, weight: "medium", families: ["axe", "bladed"] };
     const dagger = { ...attack, weight: "light", families: ["knife", "bladed", "thrown"] };
