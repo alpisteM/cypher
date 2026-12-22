@@ -23,6 +23,7 @@ import { damageVehiclePart, stateChange, targetableParts } from "../rules/vehicl
 import { postVehiclePartCard } from "../vehicle-card.mjs";
 import { canShieldBlock, damageNPC, defenseSkill, shieldTakesWound } from "../rules/combat.mjs";
 import {
+  healingSkill,
   nextRecovery,
   placeRecovery,
   rally,
@@ -1243,7 +1244,9 @@ export default class CypherActor extends Actor {
     const { difficulty, time } = treatment(severity, getSetting("genre"), {
       actionTreatment: getSetting("actionTreatment")
     });
-    const healing = this.itemTypes.skill.find(s => /heal/i.test(s.name));
+    const healing = healingSkill(
+      this.itemTypes.skill.map(({ id, name, flags }) => ({ id, name, key: flags.cypher?.key }))
+    );
     const roll = await this.rollTask({
       stat: "intellect",
       difficulty,

@@ -249,6 +249,30 @@ export function rally(might, track, severity, options = {}) {
   return { ok: true, might: might - cost, wounds: healWounds(track, severity, 1), cost };
 }
 
+/** The compendium key of the healing skill, the same in every translation. */
+const HEALING_KEY = "skill/healing";
+
+/**
+ * A healing skill's name, for one typed by hand: a word that starts with "heal" or, in Brazilian
+ * Portuguese, "cura". Not "health", nor "procurar" (to search) or "curadoria" (curating).
+ */
+const HEALING_NAME = /(?<!\p{L})(?:heal(?!th)|cura(?!doria))/iu;
+
+/**
+ * The skill a treatment uses (p. 303): the compendium's healing skill, else the first one named like it.
+ * Only the dialog's starting choice; the player can pick another.
+ * @template {{name: string, key?: string}} S
+ * @param {S[]} skills  `key` is the item's `flags.cypher.key`.
+ * @returns {S|null}
+ */
+export function healingSkill(skills) {
+  return (
+    skills.find(skill => skill.key === HEALING_KEY) ??
+    skills.find(skill => HEALING_NAME.test(skill.name ?? "")) ??
+    null
+  );
+}
+
 /**
  * Treatment of one wound: the difficulty of the Intellect (healing) task and the time it takes.
  * @param {string} severity

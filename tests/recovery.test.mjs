@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  healingSkill,
   allocationLeft,
   canRerollRecovery,
   distributeRecovery,
@@ -226,6 +227,26 @@ describe("rally", () => {
     expect(rally(6, track(0, 0, 0), "minor")).toEqual({ ok: false, reason: "noWound" });
     expect(rally(4, track(0, 1, 0), "moderate")).toEqual({ ok: false, reason: "notEnoughMight" });
   });
+});
+
+describe("healingSkill", () => {
+  const named = (...names) => names.map(name => ({ name }));
+
+  it.each(["Healing", "Self-healing", "Cura", "Curar", "Primeiros socorros e cura", "Curandeiro"])(
+    "finds %s by name",
+    name => expect(healingSkill(named("Climbing", name))?.name).toBe(name)
+  );
+
+  it.each(["Health lore", "Procurar", "Curadoria", "Segurança"])("ignores %s", name =>
+    expect(healingSkill(named(name))).toBeNull()
+  );
+
+  it("prefers the compendium's skill, whatever its name", () => {
+    const renamed = { name: "Field medicine", key: "skill/healing" };
+    expect(healingSkill([{ name: "Healing plants" }, renamed])).toBe(renamed);
+  });
+
+  it("is null without skills", () => expect(healingSkill([])).toBeNull());
 });
 
 describe("treatment", () => {

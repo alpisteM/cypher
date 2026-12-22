@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   parseDepletion,
@@ -116,6 +117,33 @@ describe("levelFormulaRollable", () => {
     "%s is not rollable",
     f => expect(levelFormulaRollable(f)).toBe(false)
   );
+});
+
+describe("parseDepletion in Brazilian Portuguese", () => {
+  it.each([
+    ["1 em 1d20", { min: 1, max: 1, die: "1d20" }],
+    ["1–3 em 1d6", { min: 1, max: 3, die: "1d6" }],
+    ["1 em 1d00 (uma nota)", { min: 1, max: 1, die: "1d100" }],
+    ["1 em 1d20, uma nota", { min: 1, max: 1, die: "1d20" }],
+    ["Automático", { automatic: true }],
+    ["automático (uma nota)", { automatic: true }],
+    ["Automa\u0301tico", { automatic: true }],
+    ["— (uma nota)", { never: true, unknown: false }]
+  ])("%s", (text, expected) => expect(parseDepletion(text)).toEqual(expected));
+
+  it("still refuses other words", () => {
+    expect(parseDepletion("1 de 1d20")).toEqual({ never: true, unknown: true });
+    expect(parseDepletion("automaticamente")).toEqual({ never: true, unknown: true });
+  });
+
+  it("understands every example its own warning gives", () => {
+    for (const lang of ["en", "pt-BR"]) {
+      const { CYPHER } = JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), "utf8"));
+      const examples = [...CYPHER.Warning.depletionUnknown.matchAll(/"([^"]+)"/g)].map(match => match[1]);
+      expect(examples).toHaveLength(4);
+      for (const text of examples) expect(parseDepletion(text).unknown ?? false).toBe(false);
+    }
+  });
 });
 
 describe("artifactLevelText", () => {

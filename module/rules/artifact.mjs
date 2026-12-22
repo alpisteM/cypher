@@ -7,6 +7,13 @@ import { CYPHER } from "../config.mjs";
 const NEVER = text => ({ never: true, unknown: text });
 
 /**
+ * "automatic" and "<number or range> in <die>", in the system's languages (English and Brazilian
+ * Portuguese). Both are read whatever the interface language: a world may hold content in either.
+ */
+const AUTOMATIC = /^autom[aá]tic[oa]?\b/i;
+const RANGE = /^(\d+)\s*(?:[-–—]\s*(\d+))?\s+(?:in|em)\s+(\d*)d(\d+)\b/i;
+
+/**
  * Parse a depletion text such as "1 in 1d6", "1–2 in 1d10" or "1 in 1d00" (a d100). A dash means
  * the artifact never depletes and "automatic" that its first use depletes it (GM's Guide p. 130);
  * a note after either, or after the die, is ignored. Empty text also never depletes (INT-19). Text
@@ -15,10 +22,12 @@ const NEVER = text => ({ never: true, unknown: text });
  * @returns {{never: true, unknown: boolean}|{automatic: true}|{min: number, max: number, die: string}}
  */
 export function parseDepletion(text) {
-  const clean = String(text ?? "").trim();
+  const clean = String(text ?? "")
+    .normalize("NFC")
+    .trim();
   if (/^[-–—]|^$/.test(clean)) return { never: true, unknown: false };
-  if (/^automatic\b/i.test(clean)) return { automatic: true };
-  const match = clean.match(/^(\d+)\s*(?:[-–—]\s*(\d+))?\s+in\s+(\d*)d(\d+)\b/i);
+  if (AUTOMATIC.test(clean)) return { automatic: true };
+  const match = clean.match(RANGE);
   if (!match) return NEVER(true);
   const min = Number(match[1]);
   const max = match[2] === undefined ? min : Number(match[2]);
