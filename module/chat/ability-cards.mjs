@@ -5,18 +5,13 @@
  * Effects on targets or Follow-ups on (read when the card was posted), they happen on their own once the
  * row's result is known, on the one client that wrote it.
  */
-import {
-  currentResult,
-  owns,
-  queueCardWrite,
-  registerCardActions,
-  renderAttackCard,
-  runAction
-} from "./chat.mjs";
+import { renderAttackCard } from "./attack-card.mjs";
+import { owns, queueCardWrite, registerCardActions, runAction } from "./card-actions.mjs";
+import { currentResult } from "./pending-defense.mjs";
 import { putEffect } from "./effect-cards.mjs";
-import { rowExtras } from "./rules/creature-ability.mjs";
-import { getResult, resultKey } from "./rules/defense-card.mjs";
-import { SYSTEM_ID } from "./settings.mjs";
+import { rowExtras } from "../rules/creature-ability.mjs";
+import { getResult, resultKey } from "../rules/defense-card.mjs";
+import { SYSTEM_ID } from "../settings.mjs";
 
 /** The attack card's flag. */
 const FLAG = "npcAttack";

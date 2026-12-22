@@ -211,11 +211,12 @@ export function rowSuccess({ found, success, stored }) {
  * @property {string} id
  * @property {string} actor                  The UUID of the actor written to.
  * @property {string} [target]               The card target it came from (Damage on hit).
- * @property {"hit"|"fields"} kind           A hit given back with `restoreHit`, or fields written back.
+ * @property {"hit"|"damage"} kind           A character's hit given back with `restoreHit`, or damage to an
+ *   NPC given back with `healthWithoutHit` ("fields" on older cards).
  * @property {{wounds: Record<string, number>, pool: number}} [hit]
  * @property {string} [stat]                 The Pool the hit damaged.
- * @property {Record<string, unknown>} [fields]  The values before the write.
- * @property {{key: string, data: object}} line  The card's past-tense line.
+ * @property {{key: string, data: object}} line  The card's past-tense line. For damage, its data holds the
+ *   health `before` and `after`.
  * @property {boolean} [shield]              A shield took the hit: its track is fixed by hand.
  * @property {string} [row]                  The result card flag whose row holds the same hit.
  * @property {string} [rowId]                That row's id: a row reset and answered again is another one.
@@ -223,14 +224,13 @@ export function rowSuccess({ found, success, stored }) {
  */
 
 /**
- * The fields an automatic damage write changes on a target, with their values before it, so Undo can
- * write them back: an NPC's health.
- * @param {"npc"} type
- * @param {object} system  The target's system data before the write.
- * @returns {Record<string, unknown>}
+ * An NPC's health with one hit given back, keeping whatever happened to it since.
+ * @param {{value: number, max: number}} health  The health now.
+ * @param {{before: number, after: number}} hit  The health around the hit.
+ * @returns {number}
  */
-export function undoFields(type, system) {
-  return { "system.health.value": system.health.value };
+export function healthWithoutHit({ value, max }, { before, after }) {
+  return Math.max(value, Math.min(value + Math.max(before - after, 0), Math.max(max, before)));
 }
 
 /**

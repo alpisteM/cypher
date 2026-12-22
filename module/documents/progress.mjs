@@ -3,7 +3,7 @@
  * Every action posts one short progress card to chat, so the GM sees what changed without having to
  * approve it.
  */
-import { CHAT_TEMPLATES } from "../chat.mjs";
+import { CHAT_TEMPLATES } from "../chat/templates.mjs";
 import {
   canBuyAdvancement,
   freeAbilitiesAt,

@@ -1,4 +1,4 @@
-import { CHAT_TEMPLATES } from "../chat.mjs";
+import { CHAT_TEMPLATES } from "../chat/templates.mjs";
 import { effectState, suppressionReason } from "../rules/effects.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;

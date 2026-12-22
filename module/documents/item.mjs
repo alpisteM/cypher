@@ -1,7 +1,7 @@
-import { CHAT_TEMPLATES } from "../chat.mjs";
+import { CHAT_TEMPLATES } from "../chat/templates.mjs";
 import { abilityCostParts } from "../helpers/display.mjs";
-import { postItemEffects } from "../effect-cards.mjs";
-import { renderArtifactCard } from "../reroll-cards.mjs";
+import { postItemEffects } from "../chat/effect-cards.mjs";
+import { renderArtifactCard } from "../chat/reroll-cards.mjs";
 import { parseDepletion, isDepleted } from "../rules/artifact.mjs";
 import { isMeleeWeapon, weaponStats } from "../rules/attack.mjs";
 import { itemIcon, replacementIcon } from "../rules/item-icons.mjs";

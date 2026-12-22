@@ -3,10 +3,10 @@
  * consequence as a hint and, for a broken body or weapon, a GM-only button that opens the roll request
  * set to the occupants' Might roll.
  */
-import RollRequest from "./applications/roll-request.mjs";
-import { registerCardActions } from "./chat.mjs";
-import { outOfControl } from "./rules/vehicle.mjs";
-import { SYSTEM_ID } from "./settings.mjs";
+import RollRequest from "../applications/roll-request.mjs";
+import { registerCardActions } from "./card-actions.mjs";
+import { outOfControl } from "../rules/vehicle.mjs";
+import { SYSTEM_ID } from "../settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 

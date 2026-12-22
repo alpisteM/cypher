@@ -1,13 +1,10 @@
 import TaskDialog from "../applications/task-dialog.mjs";
 import { PARTY_ICON, PARTY_TOKEN } from "../rules/item-icons.mjs";
-import {
-  autoApplyDamage,
-  patchTask,
-  renderAttackCard,
-  renderCostCard,
-  renderIntrusionCard,
-  renderRoutineCard
-} from "../chat.mjs";
+import { renderAttackCard } from "../chat/attack-card.mjs";
+import { renderCostCard } from "../chat/cost-card.mjs";
+import { autoApplyDamage } from "../chat/damage.mjs";
+import { renderIntrusionCard } from "../chat/intrusion-card.mjs";
+import { patchTask, renderRoutineCard } from "../chat/task-message.mjs";
 import { defenseApplication, spendPlan } from "../rules/automation.mjs";
 import { showScrollingChanges } from "../canvas/scrolling-text.mjs";
 import {
@@ -20,7 +17,7 @@ import {
 } from "../rules/canvas.mjs";
 import TaskRoll from "../rolls/task-roll.mjs";
 import { damageVehiclePart, stateChange, targetableParts } from "../rules/vehicle.mjs";
-import { postVehiclePartCard } from "../vehicle-card.mjs";
+import { postVehiclePartCard } from "../chat/vehicle-card.mjs";
 import { canShieldBlock, damageNPC, defenseSkill, shieldTakesWound } from "../rules/combat.mjs";
 import {
   healingSkill,
@@ -55,14 +52,14 @@ import {
 } from "../rules/attack.mjs";
 import { effectRules, endedByRecovery, templateCopy, templateTarget } from "../rules/effects.mjs";
 import { abilityHazard, attackItemData, followUpsOf } from "../rules/creature-ability.mjs";
-import { postItemEffects } from "../effect-cards.mjs";
+import { postItemEffects } from "../chat/effect-cards.mjs";
 import { deferredDefense } from "../rules/roll-request.mjs";
 import { hitTaken, shieldAllowed, undoHit } from "../rules/defense-card.mjs";
 import { attackDifficulty, deadStatusChange } from "../rules/npc.mjs";
 import { damagePool, desperateAction, healWounds, takeWounds } from "../rules/wounds.mjs";
 import { gmIntrusionXP, spendXP } from "../rules/xp.mjs";
 import { tierComplete } from "../rules/advancement.mjs";
-import { distributeFromCard, renderRecoveryCard } from "../reroll-cards.mjs";
+import { distributeFromCard, renderRecoveryCard } from "../chat/reroll-cards.mjs";
 import { applyCreation } from "./creation.mjs";
 import * as progress from "./progress.mjs";
 import {

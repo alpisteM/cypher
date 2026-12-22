@@ -1,4 +1,4 @@
-import { createRequest } from "../roll-request-card.mjs";
+import { createRequest } from "../chat/roll-request-card.mjs";
 import { requestDifficulty, rollRequestWho, validateRequest } from "../rules/roll-request.mjs";
 import { currentLimits } from "../settings.mjs";
 

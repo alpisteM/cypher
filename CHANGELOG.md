@@ -14,10 +14,13 @@
 - A 19 or 20 on a failed task no longer shows a minor or major effect.
 - A ten-hour rest no longer gives back the Effort spent on its Might task.
 - A reroll that turns a failed treatment, or a rest's failed Might task, into a success can now heal the wound from the card.
+- Two people using a card at the same moment no longer lose a paid reroll, share an intrusion's XP twice or intrude twice on the same task.
+- Undo on automatic damage gives back only that hit, keeping any damage the NPC took since.
 
 ### Changed
 
 - The effect row menu offers Edit and Delete in Play mode too, like the item row menu.
+- With no GM connected, a player can still spend, refund and apply results on their own cards.
 
 ## 0.1.0
 

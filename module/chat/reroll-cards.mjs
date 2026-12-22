@@ -3,23 +3,17 @@
  * depletion. The dice live in the card's flag, and a reroll keeps the best of them. The message's
  * roll holds the same dice, for dice modules and the roll tooltip.
  */
-import RecoveryDialog from "./applications/recovery-dialog.mjs";
-import {
-  CHAT_TEMPLATES,
-  cardActor,
-  owns,
-  queueCardWrite,
-  registerCardActions,
-  rerollPayer,
-  runAction,
-  woundLabel
-} from "./chat.mjs";
-import { animateRoll, rollWithReroll } from "./dice.mjs";
-import { diceLine } from "./helpers/display.mjs";
-import { rerollDepletion } from "./rules/artifact.mjs";
-import { canRerollRecovery, placeRecovery, recoveryFormula, rerollRecovery } from "./rules/recovery.mjs";
-import { spendXP } from "./rules/xp.mjs";
-import { SYSTEM_ID } from "./settings.mjs";
+import RecoveryDialog from "../applications/recovery-dialog.mjs";
+import { owns, queueCardWrite, registerCardActions, runAction } from "./card-actions.mjs";
+import { woundLabel } from "./defense-text.mjs";
+import { payForReroll, rerollPayer } from "./task-card.mjs";
+import { cardActor } from "./task-message.mjs";
+import { CHAT_TEMPLATES } from "./templates.mjs";
+import { animateRoll, rollWithReroll } from "../dice.mjs";
+import { diceLine } from "../helpers/display.mjs";
+import { rerollDepletion } from "../rules/artifact.mjs";
+import { canRerollRecovery, placeRecovery, recoveryFormula, rerollRecovery } from "../rules/recovery.mjs";
+import { SYSTEM_ID } from "../settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -184,19 +178,6 @@ export async function distributeFromCard(message) {
 }
 
 /**
- * Pay for a reroll from the payer's XP.
- * @param {string} payerUuid
- * @returns {Promise<Actor>}  The payer.
- */
-async function payForReroll(payerUuid) {
-  const payer = await fromUuid(payerUuid);
-  const spent = spendXP(payer.system.xp, CONFIG.CYPHER.xp.reroll);
-  if (!spent.ok) throw new Error(`CYPHER.Warning.${spent.reason}`);
-  await payer.update({ "system.xp": spent.xp });
-  return payer;
-}
-
-/**
  * Write what a placement changed: the Pools, then the card.
  * @param {ChatMessage} message
  * @param {Actor} actor
@@ -226,10 +207,11 @@ async function writeRecovery(message, actor, card, placed, extra = {}) {
   return next;
 }
 
-/** @type {Record<string, import("./chat.mjs").CardAction>} */
+/** @type {Record<string, import("./card-actions.mjs").CardAction>} */
 const ACTIONS = {
   /** The player places a recovery's pending points. */
   distributeRecovery: {
+    activeGMOnly: true,
     async collect(_button, message) {
       const card = message.getFlag(SYSTEM_ID, "recovery");
       const allocation = await RecoveryDialog.prompt(
@@ -246,6 +228,8 @@ const ACTIONS = {
     run(message, { allocation }) {
       return queueCardWrite(message, async () => {
         const card = message.getFlag(SYSTEM_ID, "recovery");
+        // Placed by another click while this one waited.
+        if (!(card?.pending > 0)) throw new Error("CYPHER.Warning.notAllowed");
         const actor = cardActor(message);
         await writeRecovery(
           message,
@@ -318,6 +302,7 @@ const ACTIONS = {
 
   /** Reroll a recovery for 1 XP. A better die adds the difference to the points still to place. */
   rerollRecovery: {
+    activeGMOnly: true,
     collect: (_button, message) => rerollPayer(message),
     allowed(message, user, { payer }) {
       const card = message.getFlag(SYSTEM_ID, "recovery");
@@ -431,6 +416,7 @@ const ACTIONS = {
 
   /** Reroll a depletion roll that spent the artifact, for 1 XP. Any roll outside the range saves it. */
   rerollDepletion: {
+    activeGMOnly: true,
     collect: (_button, message) => rerollPayer(message),
     allowed(message, user, { payer }) {
       const card = message.getFlag(SYSTEM_ID, "depletion");

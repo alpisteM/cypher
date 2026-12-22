@@ -1,4 +1,4 @@
-import { partHint, requestMightRoll } from "../../vehicle-card.mjs";
+import { partHint, requestMightRoll } from "../../chat/vehicle-card.mjs";
 import { targetableParts } from "../../rules/vehicle.mjs";
 import { addModeToggle, updateModeToggle } from "../../helpers/mode-toggle.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";

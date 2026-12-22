@@ -28,7 +28,7 @@ import {
   chooseGenreSkill,
   newArcDialog
 } from "../advancement-dialogs.mjs";
-import { DEFENSE_ICONS } from "../../chat.mjs";
+import { DEFENSE_ICONS } from "../../chat/defense-text.mjs";
 import CharacterCreator from "../character-creator.mjs";
 import { sentenceChoices } from "../sentence-choices.mjs";
 import CypherActorSheet from "./actor-sheet.mjs";

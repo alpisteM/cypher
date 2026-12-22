@@ -1,4 +1,4 @@
-import { CHAT_TEMPLATES } from "../chat.mjs";
+import { CHAT_TEMPLATES } from "../chat/templates.mjs";
 import { moduleCypherTables, pickCypherTable } from "../rules/content.mjs";
 import { getSetting } from "../settings.mjs";
 

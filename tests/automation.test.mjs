@@ -12,6 +12,7 @@ import {
   defenseDone,
   hitLanded,
   openDefenseChoices,
+  healthWithoutHit,
   levelPreset,
   manualDamageAmount,
   openUndo,
@@ -19,8 +20,7 @@ import {
   promptUserId,
   refundAmount,
   rowSuccess,
-  spendPlan,
-  undoFields
+  spendPlan
 } from "../module/rules/automation.mjs";
 
 const KEYS = [
@@ -408,9 +408,21 @@ describe("rowSuccess", () => {
   });
 });
 
-describe("undoFields", () => {
-  it("keeps an NPC's health", () => {
-    expect(undoFields("npc", { health: { value: 6 } })).toEqual({ "system.health.value": 6 });
+describe("healthWithoutHit", () => {
+  const hit = { before: 10, after: 6 };
+
+  it("gives the hit back", () => {
+    expect(healthWithoutHit({ value: 6, max: 10 }, hit)).toBe(10);
+  });
+
+  it("keeps damage and healing since", () => {
+    expect(healthWithoutHit({ value: 3, max: 10 }, hit)).toBe(7);
+    expect(healthWithoutHit({ value: 9, max: 10 }, hit)).toBe(10);
+  });
+
+  it("never lowers health, and goes past the maximum only if the hit started there", () => {
+    expect(healthWithoutHit({ value: 12, max: 10 }, hit)).toBe(12);
+    expect(healthWithoutHit({ value: 8, max: 10 }, { before: 12, after: 8 })).toBe(12);
   });
 });
 

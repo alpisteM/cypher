@@ -3,18 +3,12 @@
  * `flags.cypher.undo`, drawn as a past-tense line with an Undo button for the affected actor's owners
  * and the GM. Undo is used once.
  */
-import {
-  messageTask,
-  owns,
-  patchTask,
-  queueCardWrite,
-  registerCardActions,
-  renderAttackCard,
-  runAction
-} from "./chat.mjs";
-import { openUndo } from "./rules/automation.mjs";
-import { getResult, resultKey } from "./rules/defense-card.mjs";
-import { SYSTEM_ID } from "./settings.mjs";
+import { renderAttackCard } from "./attack-card.mjs";
+import { owns, queueCardWrite, registerCardActions, runAction } from "./card-actions.mjs";
+import { messageTask, patchTask } from "./task-message.mjs";
+import { healthWithoutHit, openUndo } from "../rules/automation.mjs";
+import { getResult, resultKey } from "../rules/defense-card.mjs";
+import { SYSTEM_ID } from "../settings.mjs";
 
 /** Name of the message flag holding the entries. */
 const FLAG = "undo";
@@ -31,7 +25,7 @@ export function registerUndoCard() {
  * Add an entry to a card. Called by a client that can write the card (its owner or the active GM),
  * through the card's write queue, never from inside another queued write to the same card.
  * @param {ChatMessage} message
- * @param {Omit<import("./rules/automation.mjs").UndoEntry, "id"|"undone">} entry
+ * @param {Omit<import("../rules/automation.mjs").UndoEntry, "id"|"undone">} entry
  * @returns {Promise<void>}
  */
 export function addUndo(message, entry) {
@@ -65,7 +59,7 @@ export function updateUndoLine(message, id, data) {
 /**
  * The row of a result card that holds the same hit, if the entry has one and it is still that row.
  * @param {ChatMessage} message
- * @param {import("./rules/automation.mjs").UndoEntry} entry
+ * @param {import("../rules/automation.mjs").UndoEntry} entry
  * @returns {object|null}
  */
 function entryRow(message, entry) {
@@ -130,11 +124,11 @@ async function onUndo(event, message, id) {
   }
 }
 
-/** @type {Record<string, import("./chat.mjs").CardAction>} */
+/** @type {Record<string, import("./card-actions.mjs").CardAction>} */
 const ACTIONS = {
   /**
-   * Reverse one automatic write: a hit is given back with `restoreHit` (as Take the attack does), fields
-   * are written back. Once; on the active GM, who can write to every actor and the card.
+   * Reverse one automatic write: a hit is given back with `restoreHit` (as Take the attack does), damage
+   * to an NPC by what it took, so a later hit from someone else stays. Once; on the active GM, who can write to every actor and the card.
    */
   undoAuto: {
     once: true,
@@ -155,7 +149,9 @@ const ACTIONS = {
         let clean = true;
         if (entry.kind === "hit") clean = await actor.restoreHit(entry.hit, entry.stat);
         else {
-          await actor.update(entry.fields);
+          await actor.update({
+            "system.health.value": healthWithoutHit(actor.system.health, entry.line.data)
+          });
           // Damage on hit undone: the target is no longer hit, so Apply damage offers it again.
           const task = messageTask(message)?.task;
           if (entry.target && task?.damageAppliedTo?.includes(entry.target)) {

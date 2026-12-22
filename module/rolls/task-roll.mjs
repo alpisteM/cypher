@@ -1,4 +1,6 @@
-import { defenseButtons, poolTakenText, typedTargets, woundLabel } from "../chat.mjs";
+import { typedTargets } from "../chat/damage.mjs";
+import { woundLabel } from "../chat/defense-text.mjs";
+import { defenseButtons, poolTakenText } from "../chat/pending-defense.mjs";
 import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
 import { applyButtonsShown, damageRaised, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";

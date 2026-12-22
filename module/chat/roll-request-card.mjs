@@ -3,42 +3,30 @@
  * card. A concealed request keeps the difficulty and the outcome from the player until the GM
  * reveals them, and settles a hazard's consequence then, once.
  */
+import { attackDefender, promptUser, rollAttackDefense } from "./attack-card.mjs";
+import { owns, registerCardActions, runAction } from "./card-actions.mjs";
+import { DEFENSE_ICONS, defenseLabel, resultText, usableShield, woundLabel } from "./defense-text.mjs";
 import {
-  DEFENSE_ICONS,
-  attackDefender,
   attackPoolDamage,
   currentResult,
-  defenseLabel,
-  messageTask,
-  owns,
-  patchCardResult,
   pendingApply,
   pendingResultText,
-  promptUser,
-  registerCardActions,
-  registerResultCard,
-  removeCardResult,
-  resultApplyButtons,
-  resultText,
-  rollAttackDefense,
-  runAction,
-  updateTaskRequest,
-  usableShield,
-  woundLabel,
-  writeCardResult
-} from "./chat.mjs";
-import { defenseChoices, getResult } from "./rules/defense-card.mjs";
+  resultApplyButtons
+} from "./pending-defense.mjs";
+import { patchCardResult, registerResultCard, removeCardResult, writeCardResult } from "./result-card.mjs";
+import { messageTask, updateTaskRequest } from "./task-message.mjs";
+import { defenseChoices, getResult } from "../rules/defense-card.mjs";
 import {
   announcesDifficulty,
   requestRows,
   revealableActors,
   settlesOnRoll,
   showRevealAll
-} from "./rules/roll-request.mjs";
-import { defenseApplication, hitLanded } from "./rules/automation.mjs";
-import { SYSTEM_ID, automation } from "./settings.mjs";
+} from "../rules/roll-request.mjs";
+import { defenseApplication, hitLanded } from "../rules/automation.mjs";
+import { SYSTEM_ID, automation } from "../settings.mjs";
 import { addUndo } from "./undo-card.mjs";
-import { chooseDefense } from "./applications/defense-chooser.mjs";
+import { chooseDefense } from "../applications/defense-chooser.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -479,10 +467,14 @@ function canAnswer(message, user, actorUuid) {
   return actor?.type === "character" && owns(actor, user);
 }
 
-/** @type {Record<string, import("./chat.mjs").CardAction>} */
+/** What a player's answer records on its row (see `rollAnswer`). */
+const ANSWER_FIELDS = ["defense", "stat", "messageId", "shieldId", "outcome", "wound", "shield", "hit"];
+
+/** @type {Record<string, import("./card-actions.mjs").CardAction>} */
 const ACTIONS = {
   /** Claim a row before rolling, so nobody can answer for that character at the same time. */
   requestClaim: {
+    activeGMOnly: true,
     allowed: (message, user, { actor }) => canAnswer(message, user, actor),
     local: message => message.isOwner,
     run: (message, { actor }, user) => writeCardResult(message, CARD, actor, { pending: true, user: user.id })
@@ -490,6 +482,7 @@ const ACTIONS = {
 
   /** Settle a claimed row with the answer. */
   requestRecord: {
+    activeGMOnly: true,
     allowed(message, user, data) {
       return (
         canAnswer(message, user, data.actor) &&
@@ -501,7 +494,11 @@ const ACTIONS = {
       );
     },
     local: message => message.isOwner,
-    async run(message, { actor, apply, ...answer }, user) {
+    async run(message, { actor, apply, ...data }, user) {
+      // Only an answer's own fields: `revealed` and `success` are for the GM's reveal to write.
+      const answer = Object.fromEntries(
+        ANSWER_FIELDS.filter(key => key in data).map(key => [key, data[key]])
+      );
       // Apply defense results off: what the row's buttons apply, from the card's own hazard.
       const { hazard } = message.getFlag(SYSTEM_ID, FLAG);
       const pending = apply && hazard ? { apply: pendingApply(answer.defense, hazard, apply) } : {};
@@ -524,6 +521,7 @@ const ACTIONS = {
 
   /** Free a claimed row whose roll was cancelled. */
   requestRelease: {
+    activeGMOnly: true,
     allowed(message, user, { actor }) {
       const result = getResult(message.getFlag(SYSTEM_ID, FLAG)?.results, actor);
       return canAnswer(message, user, actor) && !!result?.pending && result.user === user.id;
@@ -534,6 +532,7 @@ const ACTIONS = {
 
   /** The GM clears a row so the character can answer again; a consequence applied isn't undone. */
   requestReset: {
+    activeGMOnly: true,
     collect: button => ({ actor: button.dataset.actor }),
     allowed: (message, user, { actor }) =>
       user.isGM && !!getResult(message.getFlag(SYSTEM_ID, FLAG)?.results, actor),

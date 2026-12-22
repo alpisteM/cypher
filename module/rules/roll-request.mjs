@@ -78,16 +78,18 @@ export function requestDifficulty(level, limits) {
 }
 
 /**
- * Whether a card action runs on this client or goes to the active GM. An action that settles a
- * consequence runs on one client only, whose lock and write queue stop a second GM from repeating it.
+ * Whether a card action runs on this client or goes to the active GM. An action that writes runs on one
+ * client only, whose write queue stops a second click, here or on another client, from repeating it. With
+ * no GM connected, who can do it alone still does.
  * @param {object} options
  * @param {boolean} [options.activeGMOnly=false]  The action is reserved for the active GM.
+ * @param {boolean} [options.hasActiveGM=true]    A GM is connected.
  * @param {boolean} options.isActiveGM            This user is the active GM.
  * @param {boolean} options.local                 This user can otherwise do it alone.
  * @returns {boolean}
  */
-export function runsOnThisClient({ activeGMOnly = false, isActiveGM, local }) {
-  return activeGMOnly ? isActiveGM : local;
+export function runsOnThisClient({ activeGMOnly = false, hasActiveGM = true, isActiveGM, local }) {
+  return activeGMOnly && hasActiveGM ? isActiveGM : local;
 }
 
 /**

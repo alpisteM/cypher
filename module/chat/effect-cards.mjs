@@ -5,16 +5,11 @@
  * another creature waits for its Apply effect button, or reaches the stored targets on its own once the
  * task's success is known (Effects on targets).
  */
-import {
-  CHAT_TEMPLATES,
-  messageTask,
-  owns,
-  queueCardWrite,
-  registerCardActions,
-  runAction
-} from "./chat.mjs";
-import { autoEffectTargets, replacedCopies, templateCopy, templateTarget } from "./rules/effects.mjs";
-import { SYSTEM_ID, automation } from "./settings.mjs";
+import { owns, queueCardWrite, registerCardActions, runAction } from "./card-actions.mjs";
+import { messageTask } from "./task-message.mjs";
+import { CHAT_TEMPLATES } from "./templates.mjs";
+import { autoEffectTargets, replacedCopies, templateCopy, templateTarget } from "../rules/effects.mjs";
+import { SYSTEM_ID, automation } from "../settings.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -157,7 +152,9 @@ export function renderEffectsCard(card) {
 async function autoApply(message) {
   const card = message.getFlag(SYSTEM_ID, FLAG);
   if (!card?.auto) return;
-  const task = card.task ? messageTask(game.messages.get(card.task) ?? {}) : null;
+  // A deleted task card leaves the success unknown: the Apply effect button stays.
+  const rolled = card.task ? game.messages.get(card.task) : null;
+  const task = rolled ? messageTask(rolled) : null;
   for (const entry of card.templates.filter(e => e.target === "other")) {
     const targets = autoEffectTargets({
       enabled: true,
@@ -196,6 +193,7 @@ const ACTIONS = {
    */
   applyEffect: {
     once: true,
+    activeGMOnly: true,
     collect(button, message) {
       const card = message.getFlag(SYSTEM_ID, FLAG);
       const entry = card?.templates.find(e => e.id === button.dataset.template);

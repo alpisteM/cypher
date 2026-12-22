@@ -6,7 +6,7 @@
  * Every write runs in one queue on the active GM's client, a second GM's clicks included, which is what
  * stops a double click or two GMs from giving an item twice.
  */
-import { owns, registerCardActions } from "./chat.mjs";
+import { owns, registerCardActions } from "./chat/card-actions.mjs";
 import { tellOwners } from "./documents/cyphers.mjs";
 import { ensureParty, openParty } from "./documents/party.mjs";
 import { cypherKindLabel } from "./helpers/display.mjs";
@@ -615,7 +615,7 @@ export async function migratePartyInventory() {
   for (const row of rows) await game.messages.get(row.offer)?.delete();
 }
 
-/** @type {Record<string, import("./chat.mjs").CardAction>} */
+/** @type {Record<string, import("./chat/card-actions.mjs").CardAction>} */
 const ACTIONS = {
   /** Anyone opens the Item Awards tab from the reveal card. Nothing opens by itself. */
   openClaims: {

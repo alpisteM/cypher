@@ -77,6 +77,11 @@ describe("runsOnThisClient", () => {
     expect(runsOnThisClient({ activeGMOnly: true, isActiveGM: true, local: true })).toBe(true);
     expect(runsOnThisClient({ activeGMOnly: true, isActiveGM: false, local: true })).toBe(false);
   });
+  it("falls back to who can do it alone with no GM connected", () => {
+    const alone = { activeGMOnly: true, hasActiveGM: false, isActiveGM: false };
+    expect(runsOnThisClient({ ...alone, local: true })).toBe(true);
+    expect(runsOnThisClient({ ...alone, local: false })).toBe(false);
+  });
   it("runs any other action where the user can do it alone", () => {
     expect(runsOnThisClient({ isActiveGM: false, local: true })).toBe(true);
     expect(runsOnThisClient({ isActiveGM: true, local: false })).toBe(false);
