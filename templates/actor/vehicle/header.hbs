@@ -38,19 +38,20 @@
           <input
             id="{{rootId}}-damage"
             class="damage-amount"
+            data-argument="amount"
             type="number"
             min="0"
             step="1"
             placeholder="{{localize 'CYPHER.Sheet.DamageAmount'}}"
             aria-label="{{localize 'CYPHER.Sheet.DamageAmount'}}"
           />
-          <select class="damage-part" aria-label="{{localize 'CYPHER.Card.DamagePartLabel'}}">
+          <select class="damage-part" data-argument="part" aria-label="{{localize 'CYPHER.Card.DamagePartLabel'}}">
             {{#each targets as |target|}}
               <option value="{{target.id}}" {{#if target.selected}}selected{{/if}}>{{target.label}}</option>
             {{/each}}
           </select>
           <label class="checkbox" data-tooltip="CYPHER.Sheet.ApplyDamageIgnoreArmor">
-            <input class="damage-ignore" type="checkbox" aria-label="{{localize 'CYPHER.Sheet.ApplyDamageIgnoreArmor'}}" />
+            <input class="damage-ignore" data-argument="ignoreArmor" type="checkbox" aria-label="{{localize 'CYPHER.Sheet.ApplyDamageIgnoreArmor'}}" />
             <i class="fa-solid fa-shield-slash" inert></i>
           </label>
           <button

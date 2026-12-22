@@ -55,7 +55,7 @@
         "htmlFields": ["biography", "notes"]
       },
       "npc": {
-        "htmlFields": ["description", "notes"]
+        "htmlFields": ["combat", "description", "interaction", "use", "loot", "intrusion", "notes"]
       },
       "party": {},
       "vehicle": {

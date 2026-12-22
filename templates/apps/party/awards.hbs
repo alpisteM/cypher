@@ -1,4 +1,4 @@
-<section class="tab awards-panel {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+<section class="tab awards-panel {{tab.cssClass}}" data-drop-awards data-group="{{tab.group}}" data-tab="{{tab.id}}">
   {{#if isGM}}
     <header class="awards-tools">
       <div class="award-add" role="group" aria-label="{{localize 'CYPHER.Awards.Add'}}">
@@ -7,7 +7,7 @@
         <button type="button" data-action="addItem"><i class="fa-solid fa-box-open" inert></i> {{localize "CYPHER.Awards.AddItem"}}</button>
       </div>
       <button type="button" class="cy-button" data-action="reveal" data-reveal {{#unless selectedCount}}disabled{{/unless}}>
-        <i class="fa-solid fa-eye" inert></i> <span>{{localize "CYPHER.Awards.RevealSelected" count=selectedCount}}</span>
+        <i class="fa-solid fa-eye" inert></i> <span data-reveal-label>{{localize "CYPHER.Awards.RevealSelected" count=selectedCount}}</span>
       </button>
       {{#if hiddenRows.length}}
         <button type="button" class="cy-button" data-action="discardAll"><i class="fa-solid fa-trash" inert></i> {{localize "CYPHER.Awards.DiscardAll"}}</button>
@@ -89,9 +89,9 @@
           </td>
           {{#if @root.isGM}}
             <td class="controls">
-              <details class="party-menu end" data-menu="row-{{row.id}}">
+              <details class="party-menu end" data-menu-align="end" data-menu="row-{{row.id}}">
                 <summary aria-label="{{row.menuLabel}}"><i class="fa-solid fa-ellipsis" inert></i></summary>
-                <div class="party-menu-items">
+                <div class="party-menu-items" data-menu-items>
                   <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i> {{localize "CYPHER.Awards.GiveTo"}}</button>
                   <button type="button" data-action="withdraw"><i class="fa-solid fa-eye-slash" inert></i> {{localize "CYPHER.Awards.Withdraw"}}</button>
                 </div>
@@ -112,9 +112,9 @@
           <td class="type">{{localize row.type}}</td>
           <td class="claims"><span class="hint" data-tooltip="CYPHER.Awards.HiddenHint"><i class="fa-solid fa-eye-slash" inert></i> {{localize "CYPHER.Awards.Hidden"}}</span></td>
           <td class="controls">
-            <details class="party-menu end" data-menu="row-{{row.id}}">
+            <details class="party-menu end" data-menu-align="end" data-menu="row-{{row.id}}">
               <summary aria-label="{{row.menuLabel}}"><i class="fa-solid fa-ellipsis" inert></i></summary>
-              <div class="party-menu-items">
+              <div class="party-menu-items" data-menu-items>
                 <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i> {{localize "CYPHER.Awards.GiveTo"}}</button>
                 {{#if row.canReroll}}
                   <button type="button" data-action="reroll"><i class="fa-solid fa-rotate" inert></i> {{localize "CYPHER.Awards.Reroll"}}</button>

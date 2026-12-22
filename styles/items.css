@@ -822,8 +822,8 @@
       pointer-events: none;
       overflow: visible;
       line {
-        /* Dark grey: present but quiet; the hovered box's prerequisites light up. */
-        stroke: color-mix(in srgb, var(--cy-muted) 40%, var(--cy-bg));
+        /* Grey, quieter than the text; the hovered box's prerequisites light up. */
+        stroke: color-mix(in srgb, var(--cy-muted) 70%, var(--cy-bg));
         stroke-width: 1.5;
         transition: stroke 150ms ease;
       }
@@ -869,14 +869,14 @@
       align-self: center;
       padding-right: 0.15rem;
       color: var(--cy-muted);
-      font-size: var(--font-size-11, 0.7rem);
+      font-size: var(--font-size-12, 0.75rem);
       font-weight: 600;
       text-transform: uppercase;
       white-space: nowrap;
     }
     .flowchart-cost {
       color: var(--cy-muted);
-      font-size: var(--font-size-11, 0.7rem);
+      font-size: var(--font-size-12, 0.75rem);
     }
     .flowchart-name {
       max-width: 100%;
@@ -886,7 +886,7 @@
     }
     .flowchart-note {
       color: var(--cy-gold-light);
-      font-size: var(--font-size-11, 0.7rem);
+      font-size: var(--font-size-12, 0.75rem);
     }
     .visually-hidden {
       position: absolute;
@@ -904,11 +904,12 @@
     }
     .state-unlinked {
       border-style: dashed;
-      opacity: 0.6;
+      border-color: var(--cy-muted);
     }
+    /* Set back by its background, not by fading it: the text stays readable. */
     .state-locked {
-      opacity: 0.35;
-      filter: grayscale(1);
+      background: var(--cy-panel-deep);
+      color: var(--cy-muted);
       cursor: not-allowed;
     }
     label.flowchart-box:has(input:disabled) {

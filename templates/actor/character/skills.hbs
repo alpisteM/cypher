@@ -6,7 +6,7 @@
       columns=columns.skill
     }}
     {{#each skills as |item|}}
-      <li class="item draggable cy-row" data-item-id="{{item.id}}">
+      <li class="item draggable cy-row" data-item-row data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs"
           item=item
           action="rollItem"

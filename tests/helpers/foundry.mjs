@@ -1,5 +1,6 @@
 /**
- * A small stand-in for the parts of Foundry the chat cards use, so their real code runs in the tests.
+ * A small stand-in for the parts of Foundry the chat cards and the sheets' files use, so their real code
+ * runs in the tests.
  * Every document write takes a moment, as on a server: two actions at once see each other's gaps.
  */
 
@@ -104,6 +105,12 @@ export function installFoundry() {
         ApplicationV2: class {},
         HandlebarsApplicationMixin: Base => class extends Base {}
       },
+      // Classes the sheets extend when their files are imported.
+      sheets: {
+        ActorSheetV2: class {},
+        ItemSheetV2: class {},
+        ActiveEffectConfig: class {}
+      },
       handlebars: {
         loadTemplates: () => {},
         renderTemplate: async (_path, context) => {
@@ -112,7 +119,20 @@ export function installFoundry() {
         }
       }
     },
-    data: { operators: { ForcedDeletion } },
+    data: {
+      operators: { ForcedDeletion },
+      fields: Object.fromEntries(
+        [
+          "ArrayField",
+          "BooleanField",
+          "HTMLField",
+          "NumberField",
+          "SchemaField",
+          "SetField",
+          "StringField"
+        ].map(name => [name, class {}])
+      )
+    },
     utils: { escapeHTML: text => text, randomID: () => Math.random().toString(36).slice(2), deepClone: clone }
   };
   globalThis.Roll = FakeRoll;

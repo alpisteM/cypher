@@ -35,13 +35,13 @@ export function skipRollDialog(event) {
 }
 
 /**
- * Toggle Play / Edit on the sheet in front, when it is one of this system's sheets and shows its
- * mode toggle (it only does where the user may edit). Clicking the toggle keeps one code path.
+ * Toggle Play / Edit on the sheet in front, when it shows the mode toggle of this system's sheets,
+ * whatever the set (it only does where the user may edit). Clicking the toggle keeps one code path.
  * @returns {boolean}  Whether the key was used.
  */
 function toggleFrontSheetMode() {
   const app = ui.activeWindow;
-  if (!app?.rendered || !app.document || !app.options?.classes?.includes(SYSTEM_ID)) return false;
+  if (!app?.rendered || !app.document || !app.options?.actions?.toggleMode) return false;
   const toggle = app.element?.querySelector('[data-action="toggleMode"]');
   if (!toggle || toggle.disabled) return false;
   toggle.click();

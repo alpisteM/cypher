@@ -62,7 +62,7 @@ export async function flowchartContext(focus, { states = null, pickable = false 
  * @param {HTMLElement} root
  */
 export function drawFlowchartLines(root) {
-  for (const chart of root.querySelectorAll(".cy-flowchart")) {
+  for (const chart of root.querySelectorAll("[data-flowchart]")) {
     // Made here: dialog content is sanitized and loses inline SVG.
     let svg = chart.querySelector(":scope > svg.flowchart-lines");
     if (!svg) {
@@ -184,7 +184,7 @@ function bindTracing(chart) {
  * @returns {ResizeObserver|null}  Disconnect it when the element goes away; null without charts.
  */
 export function watchFlowcharts(root) {
-  const charts = root.querySelectorAll(".cy-flowchart");
+  const charts = root.querySelectorAll("[data-flowchart]");
   if (!charts.length) return null;
   drawFlowchartLines(root);
   charts.forEach(bindTracing);

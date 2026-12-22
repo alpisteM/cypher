@@ -1,6 +1,6 @@
 /**
- * The Play/Edit toggle the item, NPC and vehicle sheets keep in their title bar: a lock in Play mode,
- * a pen in Edit mode. The frame renders once, so the sheet refreshes the icon after each render.
+ * The Play/Edit toggle Classic's item, NPC, vehicle and Party sheets keep in their title bar: a lock in
+ * Play mode, a pen in Edit mode. The frame renders once, so the sheet refreshes the icon after each render.
  */
 
 /** Class of the toggle button in the window header. */
@@ -11,7 +11,7 @@ const TOGGLE_CLASS = "sheet-mode-toggle";
  * @param {HTMLElement} frame  The frame from `_renderFrame`.
  * @returns {HTMLElement}  The same frame.
  */
-export function addModeToggle(frame) {
+function addModeToggle(frame) {
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = `header-control icon fa-solid ${TOGGLE_CLASS}`;
@@ -25,7 +25,7 @@ export function addModeToggle(frame) {
  * @param {HTMLElement} element  The sheet's element.
  * @param {boolean} locked       In Play mode.
  */
-export function updateModeToggle(element, locked) {
+function updateModeToggle(element, locked) {
   const toggle = element.querySelector(`.${TOGGLE_CLASS}`);
   if (!toggle) return;
   const label = game.i18n.localize(locked ? "CYPHER.Sheet.PlayMode" : "CYPHER.Sheet.EditMode");
@@ -34,4 +34,24 @@ export function updateModeToggle(element, locked) {
   toggle.setAttribute("aria-label", label);
   toggle.setAttribute("aria-pressed", String(!locked));
   toggle.dataset.tooltip = label;
+}
+
+/**
+ * Give a sheet the toggle, where its user may switch modes.
+ * @param {typeof BaseSheet} Sheet  A sheet built on `BaseSheetMixin`.
+ */
+export function ModeToggleMixin(Sheet) {
+  return class extends Sheet {
+    /** @inheritDoc */
+    async _renderFrame(options) {
+      const frame = await super._renderFrame(options);
+      return this.canToggleMode ? addModeToggle(frame) : frame;
+    }
+
+    /** @inheritDoc */
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      updateModeToggle(this.element, this.locked);
+    }
+  };
 }

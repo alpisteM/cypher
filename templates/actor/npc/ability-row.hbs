@@ -14,7 +14,7 @@
   {{else}}
     <img class="item-img" src="{{img}}" alt="" />
   {{/if}}
-  <details {{#if open}}open{{/if}}>
+  <details data-description {{#if open}}open{{/if}}>
     <summary>
       <span class="ability-name">{{name}}</span>
       {{#if defense}}<span class="ability-tag">{{defense}}</span>{{/if}}

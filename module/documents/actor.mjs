@@ -200,7 +200,7 @@ export default class CypherActor extends Actor {
    * @returns {Promise<void>}
    */
   static async persistMigratedArcs() {
-    if (!game.user.isGM) return;
+    if (!game.user.isActiveGM) return;
     const legacy = CONFIG.Actor.dataModels.character.LEGACY_ARC_ID;
     const updates = game.actors
       .filter(actor => actor.type === "character" && actor._source.system.arcs.some(arc => arc.id === legacy))

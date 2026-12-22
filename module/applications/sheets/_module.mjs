@@ -1,20 +1,13 @@
 import CypherActiveEffectConfig from "./active-effect-config.mjs";
-import CypherActorSheet from "./actor-sheet.mjs";
 import CharacterSheet from "./character-sheet.mjs";
 import CypherItemSheet from "./item-sheet.mjs";
 import NPCSheet from "./npc-sheet.mjs";
 import PartySheet from "./party-sheet.mjs";
 import VehicleSheet from "./vehicle-sheet.mjs";
 
-export {
-  CharacterSheet,
-  CypherActiveEffectConfig,
-  CypherActorSheet,
-  CypherItemSheet,
-  NPCSheet,
-  PartySheet,
-  VehicleSheet
-};
+export { CharacterSheet, CypherActiveEffectConfig, CypherItemSheet, NPCSheet, PartySheet, VehicleSheet };
+export * as base from "./base/_module.mjs";
+export * as contract from "./contract.mjs";
 
 /**
  * Register this system's sheets as the defaults for its Actor and Item types.

@@ -5,6 +5,7 @@
 ### Added
 
 - Color themes for the sheets, windows and chat cards, chosen by each user in the settings or in an actor sheet's header menu: Default, Ruin and Synth. A module can add its own.
+- A module can bring its own set of sheets, built on base sheets with no look of their own (`cypher.sheets.base`).
 
 ### Fixed
 
@@ -16,6 +17,9 @@
 - A reroll that turns a failed treatment, or a rest's failed Might task, into a success can now heal the wound from the card.
 - Two people using a card at the same moment no longer lose a paid reroll, share an intrusion's XP twice or intrude twice on the same task.
 - Undo on automatic damage gives back only that hit, keeping any damage the NPC took since.
+- Adding a descriptor, species or type while an effect lowers a Pool's maximum no longer loses points of that Pool.
+- The character sheet fits a 1366×768 screen. Small text (Edge, Block, Dodge, Defense, the Party's tags and headings) and the wound boxes are larger, and the focus flowchart is easier to read.
+- Every rich text field of an NPC is now cleaned by the server.
 
 ### Changed
 

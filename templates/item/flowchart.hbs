@@ -1,4 +1,4 @@
-<div class="cy-flowchart" data-focus-id="{{focusId}}" style="--flowchart-rows: {{rows}}">
+<div class="cy-flowchart" data-flowchart data-focus-id="{{focusId}}" style="--flowchart-rows: {{rows}}">
   {{#each tierRows as |tier|}}
     <span class="flowchart-row-label" style="grid-row: {{tier}}" aria-hidden="true">{{localize "CYPHER.Choice.Tier" tier=tier}}</span>
   {{/each}}

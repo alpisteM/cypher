@@ -1087,12 +1087,12 @@
     .pool-edge {
       position: absolute;
       left: 50%;
-      bottom: -13px;
+      bottom: -17px;
       z-index: 2;
       flex-direction: column;
       /* Wide enough for the longest translated label ("Margem"). */
-      width: 48px;
-      height: 32px;
+      width: 62px;
+      height: 38px;
       line-height: 1;
       color: #fff;
       text-shadow: 0 1px 2px #000;
@@ -1132,10 +1132,8 @@
       }
     }
     .pool-edge-label {
-      font-size: 0.5rem;
+      font-size: var(--font-size-11);
       font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
       /* Lifted off the hexagon's bottom edge, where the slanted sides close in. */
       margin: 1px 0 5px;
     }
@@ -1144,9 +1142,9 @@
     .defense {
       position: absolute;
       right: 0.5rem;
-      top: calc(50% - 1rem);
+      top: calc(50% - 1.15rem);
       z-index: 3;
-      height: 1.25rem;
+      height: 1.5rem;
       min-height: 0;
       padding: 0 0.35rem;
       /*
@@ -1168,7 +1166,7 @@
         -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M.5 .5H13.5L19.5 6.5V19.5H6.5L.5 13.5Z' fill='none' stroke='%23000'/%3E%3C/svg%3E")
           7 / 7px stretch;
       }
-      font-size: 0.65rem;
+      font-size: var(--font-size-12);
       color: var(--cy-muted);
       /* The stat defense is on the same line in the three cards. */
       &[data-stat] {
@@ -1190,9 +1188,9 @@
 
 @layer cypher.components {
   .application.cypher.character {
-    /* The height fits the right column in edit mode without a scrollbar. */
+    /* Fits a 1366x768 screen under the browser's bars: the tab and the right column scroll on their own. */
     min-width: 760px;
-    min-height: 760px;
+    min-height: 560px;
 
     .window-content {
       position: relative;
@@ -1394,8 +1392,8 @@
     }
     .wound-box {
       position: relative;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       min-height: 0;
       padding: 0;
       border: 2px solid var(--wound-color);
@@ -1415,7 +1413,7 @@
         background: var(--wound-color);
         box-shadow: 0 0 4px color-mix(in srgb, var(--wound-color) 45%, transparent);
       }
-      /* Hit area 24 px tall and as wide as the box plus its 5 px gap, so neighbours touch without overlapping. */
+      /* Hit area 28 px tall and as wide as the box plus its 5 px gap, so neighbours touch without overlapping. */
       &::before {
         content: "";
         position: absolute;

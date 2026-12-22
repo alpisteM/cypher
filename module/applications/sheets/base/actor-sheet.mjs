@@ -1,48 +1,29 @@
-import { SENTENCE_TYPES, grantedItems } from "../../documents/sentence.mjs";
-import { bindKeyboardClicks } from "../../helpers/a11y.mjs";
-import { stepValue } from "../../helpers/display.mjs";
-import { skipRollDialog } from "../../keybindings.mjs";
-import { currentLimits } from "../../settings.mjs";
+import { SENTENCE_TYPES, grantedItems } from "../../../documents/sentence.mjs";
+import { stepValue } from "../../../helpers/display.mjs";
+import { skipRollDialog } from "../../../keybindings.mjs";
+import { currentLimits } from "../../../settings.mjs";
+import BaseSheetMixin from "./sheet-mixin.mjs";
 
-const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
 /**
- * Behavior shared by the character and NPC sheets: embedded item controls and enriched text.
+ * Behavior shared by the character, NPC and vehicle sheets: embedded item controls and enriched text.
  * Game actions are delegated to CypherActor and CypherItem; the sheets hold no rules.
  */
-export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+export default class BaseActorSheet extends BaseSheetMixin(ActorSheetV2) {
   /** @override */
   static DEFAULT_OPTIONS = {
-    // "themed" makes DocumentSheet skip its own theme class; "theme-dark" forces dark.
-    classes: ["cypher", "themed", "theme-dark", "frameless", "actor"],
     form: { submitOnChange: true },
-    window: {
-      resizable: true,
-      contentClasses: ["standard-form"],
-      controls: [
-        { icon: "fa-solid fa-palette", label: "CYPHER.Setting.SheetTheme.Name", action: "chooseTheme" }
-      ]
-    },
     actions: {
-      chooseTheme: CypherActorSheet.#onChooseTheme,
-      createItem: CypherActorSheet.#onCreateItem,
-      editItem: CypherActorSheet.#onEditItem,
-      deleteItem: CypherActorSheet.#onDeleteItem,
-      rollItem: CypherActorSheet.#onRollItem,
-      toggleEquipped: CypherActorSheet.#onToggleEquipped,
-      step: CypherActorSheet.#onStep
+      chooseTheme: BaseActorSheet.#onChooseTheme,
+      createItem: BaseActorSheet.#onCreateItem,
+      editItem: BaseActorSheet.#onEditItem,
+      deleteItem: BaseActorSheet.#onDeleteItem,
+      rollItem: BaseActorSheet.#onRollItem,
+      toggleEquipped: BaseActorSheet.#onToggleEquipped,
+      step: BaseActorSheet.#onStep
     }
   };
-
-  /** Folder with this system's templates. */
-  static TEMPLATES = "systems/cypher/templates";
-
-  /** @override */
-  async _onRender(context, options) {
-    await super._onRender(context, options);
-    bindKeyboardClicks(this.element);
-  }
 
   /** @override */
   async _prepareContext(options) {
@@ -57,6 +38,18 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
       // NPC and vehicle levels: up to 15 with really impossible tasks (p. 137).
       maxLevel: currentLimits().maxDifficulty
     });
+  }
+
+  /**
+   * The parts of a sheet that hides its document from a user with limited permission: that user gets
+   * the set's `limited` part and nothing else.
+   * @param {Record<string, HandlebarsTemplatePart>} parts
+   * @returns {Record<string, HandlebarsTemplatePart>}
+   * @protected
+   */
+  _splitLimited({ limited, ...parts }) {
+    if (!this.document.limited) return parts;
+    return limited ? { limited } : {};
   }
 
   /**
@@ -106,7 +99,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
 
   /**
    * Create an embedded item of the type in `data-type` and open its sheet.
-   * @this {CypherActorSheet}
+   * @this {BaseActorSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
@@ -121,7 +114,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   }
 
   /**
-   * @this {CypherActorSheet}
+   * @this {BaseActorSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
@@ -130,7 +123,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   }
 
   /**
-   * @this {CypherActorSheet}
+   * @this {BaseActorSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
@@ -159,7 +152,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
 
   /**
    * Use a skill, ability or weapon for a task.
-   * @this {CypherActorSheet}
+   * @this {BaseActorSheet}
    * @param {PointerEvent} event
    * @param {HTMLElement} target
    */
@@ -168,7 +161,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   }
 
   /**
-   * @this {CypherActorSheet}
+   * @this {BaseActorSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
@@ -181,7 +174,7 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
    * Nudge a number by one: `data-path` is the system path, `data-delta` 1 or -1, and the optional
    * `data-max-path` the path of its maximum. Going up stops at that maximum and going down at 0; a
    * value already above its maximum (Perfected Form, p. 227) goes down one at a time.
-   * @this {CypherActorSheet}
+   * @this {BaseActorSheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */

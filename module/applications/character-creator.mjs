@@ -16,7 +16,7 @@ import { categoryFor } from "../rules/browser-categories.mjs";
 import { browserEntries, realWorldData } from "./browser-data.mjs";
 import CompendiumBrowser from "./compendium-browser.mjs";
 import { ABILITY_PICK_TEMPLATE, abilityPickContext, focusOptions } from "./sentence-choices.mjs";
-import { choiceLabel } from "./sheets/item-sheet.mjs";
+import { choiceLabel } from "./sheets/base/item-sheet.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));

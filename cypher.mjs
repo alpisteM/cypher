@@ -164,12 +164,22 @@ Hooks.on("deleteActor", actor => dropFromParties(actor));
 
 /** One-time saves of data migrated in memory. */
 Hooks.once("ready", async () => {
-  await ensureParty();
-  await migratePartyInventory();
-  documents.CypherActor.persistMigratedArcs();
-  documents.CypherActor.persistMigratedCurrency();
-  migrateGenreSetting();
-  documents.CypherItem.migrateDefaultIcons();
-  documents.CypherActor.migrateNpcAttacks();
-  migratePartyIcon();
+  const steps = [
+    ensureParty,
+    migratePartyInventory,
+    () => documents.CypherActor.persistMigratedArcs(),
+    () => documents.CypherActor.persistMigratedCurrency(),
+    migrateGenreSetting,
+    () => documents.CypherItem.migrateDefaultIcons(),
+    () => documents.CypherActor.migrateNpcAttacks(),
+    migratePartyIcon
+  ];
+  // One at a time, and one that fails doesn't stop the others.
+  for (const step of steps) {
+    try {
+      await step();
+    } catch (error) {
+      console.error("Cypher | A start-up step failed", error);
+    }
+  }
 });

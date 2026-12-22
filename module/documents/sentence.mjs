@@ -127,14 +127,15 @@ async function applyOnce(actor, item, choices) {
 
   const update = {};
   for (const stat of stats) {
-    const pool = actor.system.pools[stat];
+    // From the stored points: a value capped by a lowered maximum (INT-34) keeps what it holds.
+    const pool = actor._source.system.pools[stat];
     const bonus = applied.pools[stat];
     const edge = applied.edge[stat] ?? 0;
     if (bonus) {
-      update[`system.pools.${stat}.max`] = actor._source.system.pools[stat].max + bonus;
+      update[`system.pools.${stat}.max`] = pool.max + bonus;
       update[`system.pools.${stat}.value`] = pool.value + bonus;
     }
-    if (edge) update[`system.pools.${stat}.edge`] = actor._source.system.pools[stat].edge + edge;
+    if (edge) update[`system.pools.${stat}.edge`] = pool.edge + edge;
   }
   for (const [key, bonus] of Object.entries(applied.wounds)) {
     if (bonus) update[`system.wounds.${key}.max`] = actor._source.system.wounds[key].max + bonus;

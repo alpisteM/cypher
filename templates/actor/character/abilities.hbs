@@ -5,7 +5,7 @@
       <li class="sentence-cards">
         <ul class="plain">
           {{#each sentenceItems as |item|}}
-            <li class="item draggable sentence-card cy-row" data-item-id="{{item.id}}">
+            <li class="item draggable sentence-card cy-row" data-item-row data-item-id="{{item.id}}">
               {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
               {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
               <small class="item-type">{{#if (lookup @root.formerFoci item.id)}}{{localize "CYPHER.Sheet.FormerFocusType"}}{{else}}{{localize (concat "TYPES.Item." item.type)}}{{/if}}</small>
@@ -80,7 +80,7 @@
       columns=columns.ability
     }}
     {{#each abilities as |entry|}}
-      <li class="item draggable cy-row" data-item-id="{{entry.item.id}}">
+      <li class="item draggable cy-row" data-item-row data-item-id="{{entry.item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs"
           item=entry.item
           action=entry.action

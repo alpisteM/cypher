@@ -77,7 +77,7 @@
 
   {{#unless locked}}
     <div class="vehicle-add">
-      <select class="add-kind" aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.kind.label'}}">
+      <select class="add-kind" data-argument="kind" aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.kind.label'}}">
         {{#each kinds as |kind|}}<option value="{{kind.key}}">{{kind.label}}</option>{{/each}}
       </select>
       <button type="button" class="cy-button" data-action="addPart">
