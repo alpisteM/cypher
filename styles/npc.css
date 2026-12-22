@@ -618,7 +618,11 @@
       }
       &.active {
         border-bottom-color: var(--cy-red);
-        background: linear-gradient(to top, rgb(196 35 44 / 18%), transparent 85%);
+        background: linear-gradient(
+          to top,
+          color-mix(in srgb, var(--cy-red) 18%, transparent),
+          transparent 85%
+        );
         color: var(--cy-gold-light);
       }
       &:focus-visible {

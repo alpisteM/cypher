@@ -17,8 +17,15 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
     // "themed" makes DocumentSheet skip its own theme class; "theme-dark" forces dark.
     classes: ["cypher", "themed", "theme-dark", "frameless", "actor"],
     form: { submitOnChange: true },
-    window: { resizable: true, contentClasses: ["standard-form"] },
+    window: {
+      resizable: true,
+      contentClasses: ["standard-form"],
+      controls: [
+        { icon: "fa-solid fa-palette", label: "CYPHER.Setting.SheetTheme.Name", action: "chooseTheme" }
+      ]
+    },
     actions: {
+      chooseTheme: CypherActorSheet.#onChooseTheme,
       createItem: CypherActorSheet.#onCreateItem,
       editItem: CypherActorSheet.#onEditItem,
       deleteItem: CypherActorSheet.#onDeleteItem,
@@ -76,6 +83,26 @@ export default class CypherActorSheet extends HandlebarsApplicationMixin(ActorSh
   /* -------------------------------------------- */
   /*  Actions                                     */
   /* -------------------------------------------- */
+
+  /**
+   * Pick the colour theme (the per-user `sheetTheme` setting) from the sheet's header menu: one button
+   * per theme in CONFIG.CYPHER.sheetThemes, the current one marked.
+   */
+  static async #onChooseTheme() {
+    const current = game.settings.get("cypher", "sheetTheme");
+    const choice = await foundry.applications.api.DialogV2.wait({
+      window: { title: "CYPHER.Setting.SheetTheme.Name", icon: "fa-solid fa-palette" },
+      classes: ["cypher", "themed", "theme-dark"],
+      content: "",
+      rejectClose: false,
+      buttons: Object.entries(CONFIG.CYPHER.sheetThemes).map(([key, { label }]) => ({
+        action: key,
+        label,
+        default: key === current
+      }))
+    });
+    if (choice && choice !== current) await game.settings.set("cypher", "sheetTheme", choice);
+  }
 
   /**
    * Create an embedded item of the type in `data-type` and open its sheet.

@@ -112,7 +112,11 @@
         }
         &.active {
           border-bottom-color: var(--cy-red);
-          background: linear-gradient(to top, rgb(196 35 44 / 18%), transparent 85%);
+          background: linear-gradient(
+            to top,
+            color-mix(in srgb, var(--cy-red) 18%, transparent),
+            transparent 85%
+          );
           color: var(--cy-gold-light);
         }
         &:focus-visible {
@@ -214,7 +218,7 @@
         border-left: 3px solid transparent;
         color: var(--cy-text);
         &:hover {
-          background: rgb(196 35 44 / 12%);
+          background: color-mix(in srgb, var(--cy-red) 12%, transparent);
         }
         &:focus-visible {
           outline-offset: -2px;
@@ -435,7 +439,11 @@
           }
           &.active {
             border-bottom-color: var(--cy-red);
-            background: linear-gradient(to top, rgb(196 35 44 / 18%), transparent 85%);
+            background: linear-gradient(
+              to top,
+              color-mix(in srgb, var(--cy-red) 18%, transparent),
+              transparent 85%
+            );
             color: var(--cy-gold-light);
           }
           &:focus-visible {
@@ -478,7 +486,11 @@
     .party-panel tbody tr,
     .advancement-panel tbody tr {
       background:
-        radial-gradient(ellipse 22rem 140% at 0% 50%, rgb(196 35 44 / 22%), transparent 70%),
+        radial-gradient(
+          ellipse 22rem 140% at 0% 50%,
+          color-mix(in srgb, var(--cy-red) 22%, transparent),
+          transparent 70%
+        ),
         linear-gradient(180deg, var(--cy-panel), var(--cy-panel-deep));
       > td {
         padding: 0.4rem;

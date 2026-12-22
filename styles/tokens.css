@@ -66,6 +66,8 @@
     /* Brand and cypher gold. */
     --cy-red: #c4232c;
     --cy-red-dark: #7d1219;
+    /* The dashes and bend of a section heading. An image can't read --cy-red, so each theme repeats it. */
+    --cy-heading-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='22'%3E%3Cpath d='M3 0h10l2 5H5zM17 0h10l2 5H19zM31 0h10l2 5H33z' fill='%23c4232c'/%3E%3Cpath d='M45 0L65 20H76' fill='none' stroke='%23c4232c' stroke-width='2'/%3E%3Cpath d='M52 0L68 16H76' fill='none' stroke='%23c4232c' stroke-width='1' opacity='.7'/%3E%3C/svg%3E");
     --cy-gold: #c9a24a;
     --cy-gold-light: #ffe08a;
 
@@ -105,5 +107,79 @@
     --cy-radius: 6px;
     --cy-cut: 8px;
     --cy-bend: 10px;
+  }
+
+  /*
+   * Colour themes (setting `sheetTheme`, per user; the class sits on <body>). Each one replaces only the
+   * surfaces, text, brand, gold and pool colours; wounds, skills and item accents keep the defaults.
+   * Contrast checked against each theme's --cy-bg and --cy-panel: every text colour is AA (>= 4.5:1);
+   * lowest are might on panel (ruin 4.90, synth 4.83) and white on --cy-red (ruin 5.56, synth 7.07).
+   */
+
+  /* Ruin: weathered bronze and verdigris on dark umber. */
+  body.cypher-theme-ruin :is(.cypher, .chat-message) {
+    --cy-bg: #16110d;
+    --cy-column: #19130e;
+    --cy-rail: #0f0b08;
+    --cy-panel: #261c15;
+    --cy-panel-deep: #1a130e;
+    --cy-button: #30241a;
+    --cy-button-hover: #3f2f22;
+    --cy-ember: #ff9a5c;
+    --cy-ember-dark: #5a2410;
+    --cy-line: #3d2e22;
+    --cy-line-strong: #57412f;
+    --cy-row: #1b140f;
+    --cy-row-alt: #211812;
+    --cy-text: #efe4d4;
+    --cy-muted: #b09a82;
+    --cy-red: #1d7563;
+    --cy-red-dark: #0f4a3f;
+    --cy-heading-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='22'%3E%3Cpath d='M3 0h10l2 5H5zM17 0h10l2 5H19zM31 0h10l2 5H33z' fill='%231d7563'/%3E%3Cpath d='M45 0L65 20H76' fill='none' stroke='%231d7563' stroke-width='2'/%3E%3Cpath d='M52 0L68 16H76' fill='none' stroke='%231d7563' stroke-width='1' opacity='.7'/%3E%3C/svg%3E");
+    --cy-gold: #d08a3e;
+    --cy-gold-light: #f5c77e;
+    --cy-might: #e8603f;
+    --cy-might-light: #ffa070;
+    --cy-might-dark: #5e1c0e;
+    --cy-speed: #3fbf8f;
+    --cy-speed-light: #a6f0cf;
+    --cy-speed-dark: #10463a;
+    --cy-intellect: #5b9fd6;
+    --cy-intellect-light: #9fd4ff;
+    --cy-intellect-dark: #163c5e;
+  }
+
+  /* Synth: glowing cyan and violet on deep indigo. */
+  body.cypher-theme-synth :is(.cypher, .chat-message) {
+    --cy-bg: #0d0e1c;
+    --cy-column: #10111f;
+    --cy-rail: #08091a;
+    --cy-panel: #1a1c33;
+    --cy-panel-deep: #121427;
+    --cy-button: #232645;
+    --cy-button-hover: #2f3359;
+    --cy-ember: #ff7ad0;
+    --cy-ember-dark: #4a1450;
+    --cy-line: #2a2d50;
+    --cy-line-strong: #3d4170;
+    --cy-row: #121428;
+    --cy-row-alt: #171a31;
+    --cy-text: #e6e8ff;
+    --cy-muted: #9aa0c8;
+    --cy-red: #7d2fb8;
+    --cy-red-dark: #45186a;
+    --cy-heading-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='22'%3E%3Cpath d='M3 0h10l2 5H5zM17 0h10l2 5H19zM31 0h10l2 5H33z' fill='%237d2fb8'/%3E%3Cpath d='M45 0L65 20H76' fill='none' stroke='%237d2fb8' stroke-width='2'/%3E%3Cpath d='M52 0L68 16H76' fill='none' stroke='%237d2fb8' stroke-width='1' opacity='.7'/%3E%3C/svg%3E");
+    --cy-gold: #4fcfe8;
+    --cy-gold-light: #b4f2ff;
+    --cy-wound-major-text: #f06a7a;
+    --cy-might: #f0506e;
+    --cy-might-light: #ff9ab0;
+    --cy-might-dark: #5c1424;
+    --cy-speed: #3fd69a;
+    --cy-speed-light: #a8f7d4;
+    --cy-speed-dark: #0f4a35;
+    --cy-intellect: #5b8cff;
+    --cy-intellect-light: #a9c2ff;
+    --cy-intellect-dark: #1a2e6b;
   }
 }

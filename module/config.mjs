@@ -445,6 +445,17 @@ CYPHER.treatment = { minor: 0, moderate: 3, major: 6 };
 CYPHER.actionWounds = { minor: 2, moderate: 1, major: 0 };
 CYPHER.actionTreatment = ["lastAction", "oneMinute", "tenMinutes"];
 
+/**
+ * Colour themes for the system's windows and chat cards, chosen per user (setting `sheetTheme`). Each key
+ * other than `default` matches a `body.cypher-theme-<key>` block in styles/tokens.css. A module may add a
+ * theme by adding a key here during init and shipping the matching CSS block.
+ */
+CYPHER.sheetThemes = {
+  default: { label: "CYPHER.SheetTheme.Default" },
+  ruin: { label: "CYPHER.SheetTheme.Ruin" },
+  synth: { label: "CYPHER.SheetTheme.Synth" }
+};
+
 /** Optional rule: Splitting XP (p. 314). A reminder on the sheet only; the system never blocks a spend. */
 CYPHER.xpSplit = {
   off: { label: "CYPHER.XPSplit.Off" },

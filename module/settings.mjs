@@ -12,6 +12,16 @@ import { taskLimits } from "./rules/superhero.mjs";
 export const SYSTEM_ID = "cypher";
 
 /**
+ * Put the chosen colour theme on the page body; styles/tokens.css swaps the tokens under it.
+ * @param {string} theme  A key of CYPHER.sheetThemes.
+ */
+function applySheetTheme(theme) {
+  const body = document.body;
+  for (const cls of [...body.classList]) if (cls.startsWith("cypher-theme-")) body.classList.remove(cls);
+  if (theme && theme !== "default") body.classList.add(`cypher-theme-${theme}`);
+}
+
+/**
  * Register world settings. Called during init.
  */
 export function registerSettings() {
@@ -123,6 +133,21 @@ export function registerSettings() {
     config: true,
     type: new foundry.data.fields.BooleanField({ initial: true })
   });
+
+  // Display only, per user: the colour theme of every system window and chat card (styles/tokens.css).
+  game.settings.register(SYSTEM_ID, "sheetTheme", {
+    name: "CYPHER.Setting.SheetTheme.Name",
+    hint: "CYPHER.Setting.SheetTheme.Hint",
+    scope: "client",
+    config: true,
+    type: new foundry.data.fields.StringField({
+      required: true,
+      choices: () => labelChoices(CYPHER.sheetThemes),
+      initial: "default"
+    }),
+    onChange: applySheetTheme
+  });
+  applySheetTheme(game.settings.get(SYSTEM_ID, "sheetTheme"));
 
   // The name of the money in this world (e.g. shins); blank shows "Currency".
   game.settings.register(SYSTEM_ID, "currencyName", {

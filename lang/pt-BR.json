@@ -909,6 +909,11 @@
       "HalfHint": "Dividir XP: guarde metade do seu XP para refazer testes e intromissões de jogador e metade para avanços.",
       "SourceHint": "Dividir XP: o XP de intromissões do mestre vai para refazer testes e intromissões de jogador; o XP de arcos de personagem e recompensas da história vai para avanços."
     },
+    "SheetTheme": {
+      "Default": "Padrão",
+      "Ruin": "Ruína (bronze e verdete)",
+      "Synth": "Sintético (índigo e ciano)"
+    },
     "Genre": {
       "Standard": "Padrão",
       "RealWorld": "Mundo real",
@@ -952,6 +957,10 @@
       "ScrollingPoolText": {
         "Name": "Texto flutuante nos tokens",
         "Hint": "Mostra um texto curto flutuando sobre o token quando a Potência, a Velocidade, o Intelecto ou os ferimentos do personagem mudam, ou quando a vitalidade do PdM muda. O texto segue a opção Exibir Barras do token. A configuração padrão de Texto de Status Flutuante o desliga para todos."
+      },
+      "SheetTheme": {
+        "Name": "Tema de cores",
+        "Hint": "As cores das fichas, janelas e cartões de chat do sistema, só para você."
       },
       "CurrencyName": {
         "Name": "Nome do dinheiro",
