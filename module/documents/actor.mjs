@@ -25,10 +25,10 @@ import { canShieldBlock, damageNPC, defenseSkill, shieldTakesWound } from "../ru
 import {
   healingSkill,
   nextRecovery,
-  placeRecovery,
   rally,
   recoveryPoints,
-  restWounds,
+  settleRecovery,
+  settleTreatment,
   treatment
 } from "../rules/recovery.mjs";
 import {
@@ -72,7 +72,7 @@ import {
   removeSentenceItem
 } from "./sentence.mjs";
 import { SYSTEM_ID, automation, currentLimits, getSetting, horrorRange } from "../settings.mjs";
-import { canPush, shiftRules, superheroicsRecovery } from "../rules/superhero.mjs";
+import { canPush, shiftRules } from "../rules/superhero.mjs";
 
 /** Characters advancing a tier right now, so two clicks can't advance twice. */
 const ADVANCING = new Set();
@@ -317,8 +317,9 @@ export default class CypherActor extends Actor {
     // Spend from Pool unchecked: nothing is subtracted, the card offers to spend it, and the GM may allow
     // a roll the Pool can't pay for (a warning only). With no dialog, the Spend costs setting decides.
     const spend = config.spend !== false;
-    const plan = spendPlan({ cost, value: pool.value, spend });
-    if (plan.warn) this.#warn("CYPHER.Warning.notEnoughPoints");
+    const base = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid });
+    const plan = spendPlan({ cost, base, value: pool.value, spend });
+    if (plan.warn) this.#warn(`CYPHER.Warning.${plan.warn}`);
     if (plan.refuse) return null;
 
     const skill = this.items.get(config.skill);
@@ -622,8 +623,9 @@ export default class CypherActor extends Actor {
     const effort = validateEffort({ ...config.effort, damage: 0 }, limits.effort, limits);
     if (!effort.valid) return this.#warn(`CYPHER.Warning.${effort.reason}`);
     const cost = taskCost({ effortLevels: effort.paid, edge: pool.edge });
-    const plan = spendPlan({ cost, value: pool.value, spend: config.spend !== false });
-    if (plan.warn) this.#warn("CYPHER.Warning.notEnoughPoints");
+    const base = taskCost({ effortLevels: effort.paid });
+    const plan = spendPlan({ cost, base, value: pool.value, spend: config.spend !== false });
+    if (plan.warn) this.#warn(`CYPHER.Warning.${plan.warn}`);
     if (plan.refuse) return null;
     if (plan.subtract) await this.update({ "system.pools.speed.value": pool.value - cost });
     // Spend from Pool unchecked: a card shows the Effort's cost with a button to spend it.
@@ -1098,8 +1100,10 @@ export default class CypherActor extends Actor {
   async spendPoints(stat, amount, { edge = true } = {}) {
     if (!this.#requireCharacter()) return null;
     const pool = this.system.pools[stat];
-    const cost = edge ? applyEdge(amount, pool.edge) : Math.max(amount, 0);
-    if (cost > pool.value) return this.#warn("CYPHER.Warning.notEnoughPoints");
+    const base = Math.max(amount, 0);
+    const cost = edge ? applyEdge(base, pool.edge) : base;
+    const plan = spendPlan({ cost, base, value: pool.value, spend: true });
+    if (plan.refuse) return this.#warn(`CYPHER.Warning.${plan.warn}`);
     await this.update({ [`system.pools.${stat}.value`]: pool.value - cost });
     return cost;
   }
@@ -1258,22 +1262,16 @@ export default class CypherActor extends Actor {
       ...task
     });
     if (!roll) return roll;
-    if (automation("treatmentResults")) {
-      if (roll.outcome.success) {
-        await patient.healWound(severity);
-        // The card says so, as the Heal button's line does with Treatment results off.
-        const message = game.messages.get(roll.messageId);
-        if (message) await patchTask(message, { treated: { patientName: patient.name, severity } });
-      }
-    } else {
-      // With Treatment results off: the card gets a Heal button, also after a failure (a reroll can still succeed).
-      const message = game.messages.get(roll.messageId);
-      if (message) {
-        await patchTask(message, {
-          treatPending: { patient: patient.uuid, patientName: patient.name, severity }
-        });
-      }
-    }
+    const { heal, patch } = settleTreatment({
+      apply: automation("treatmentResults"),
+      success: roll.outcome.success,
+      patient,
+      severity
+    });
+    if (heal) await patient.healWound(severity);
+    // The card says it healed, or keeps a Heal button for its success (even one a reroll brings).
+    const message = game.messages.get(roll.messageId);
+    if (message) await patchTask(message, patch);
     return roll;
   }
 
@@ -1288,7 +1286,7 @@ export default class CypherActor extends Actor {
    */
   async useRecovery(key, { allocation, lastAction = false, choice } = {}) {
     if (!this.#requireCharacter()) return null;
-    const { recoveries, tier, pools } = this.system;
+    const { recoveries, tier } = this.system;
     key ??= nextRecovery(recoveries);
     if (!key) return this.#warn("CYPHER.Warning.noRecoveries");
     if (recoveries[key]) return this.#warn("CYPHER.Warning.recoveryUsed");
@@ -1308,9 +1306,6 @@ export default class CypherActor extends Actor {
     // Apply recovery results off: the recovery is used now, the points and wounds wait for the card's
     // Apply recovery button, which works them out against the character then.
     const apply = automation("recoveryResults");
-    // Superheroics (p. 130): rank points only into its Pool, placed before the roll's points.
-    const superheroics = superheroicsRecovery(pools, this.system.superhero);
-    const placed = placeRecovery(superheroics?.pools ?? pools, points, allocation);
 
     // A ten-hour rest can also remove a major wound with a difficulty 6 Might task.
     let majorSuccess = false;
@@ -1322,12 +1317,24 @@ export default class CypherActor extends Actor {
         label: game.i18n.localize("CYPHER.Task.RestMajor")
       });
       majorSuccess = !!task?.outcome.success;
+      // A reroll can still succeed (p. 314): the failed task's card keeps a Heal button for it.
+      const message = task && !majorSuccess ? game.messages.get(task.messageId) : null;
+      if (message) {
+        const { patch } = settleTreatment({ apply: false, success: false, patient: this, severity: "major" });
+        await patchTask(message, patch);
+      }
     }
-    const wounds = restWounds(key, this.system.wounds, { choice, majorSuccess });
-
-    const removed = Object.fromEntries(
-      Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
-    );
+    // INT-40: only now, since the Might task may have spent Effort from the Pools.
+    const { wounds, removed, superheroics, ...placed } = settleRecovery({
+      key,
+      points,
+      pools: this.system.pools,
+      wounds: this.system.wounds,
+      superhero: this.system.superhero,
+      allocation,
+      choice,
+      majorSuccess
+    });
 
     if (!apply) {
       await this.update({ [`system.recoveries.${key}`]: true });
@@ -1351,12 +1358,7 @@ export default class CypherActor extends Actor {
         majorTried,
         choice: choice ?? null,
         allocation: allocation ?? null,
-        superheroics: superheroics && {
-          stat: superheroics.stat,
-          points: superheroics.points,
-          restored: 0,
-          lost: 0
-        }
+        superheroics: superheroics && { ...superheroics, restored: 0, lost: 0 }
       };
       await ChatMessage.implementation.create({
         speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
@@ -1389,12 +1391,7 @@ export default class CypherActor extends Actor {
       majorTried,
       rerolls: [],
       effects,
-      superheroics: superheroics && {
-        stat: superheroics.stat,
-        points: superheroics.points,
-        restored: superheroics.restored,
-        lost: superheroics.lost
-      }
+      superheroics
     };
     const message = await ChatMessage.implementation.create({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
@@ -1448,26 +1445,19 @@ export default class CypherActor extends Actor {
    * @returns {Promise<{pending: number, lost: number, restored: Record<string, number>, removed: Record<string, number>}>}
    */
   async applyRecoveryCard(card) {
-    // The Superheroics bonus is worked out against the Pools now, like the rest.
-    const bonus = card.superheroics
-      ? superheroicsRecovery(this.system.pools, {
-          ...this.system.superhero,
-          pool: card.superheroics.stat,
-          rank: card.superheroics.points
-        })
-      : null;
-    const placed = placeRecovery(
-      bonus?.pools ?? this.system.pools,
-      card.points,
-      card.allocation ?? undefined
-    );
-    const wounds = restWounds(card.key, this.system.wounds, {
-      choice: card.choice ?? undefined,
+    const { wounds, removed, superheroics, ...placed } = settleRecovery({
+      key: card.key,
+      points: card.points,
+      pools: this.system.pools,
+      wounds: this.system.wounds,
+      // The Superheroics bonus of the roll, placed in the Pools as they are now.
+      superhero: card.superheroics
+        ? { ...this.system.superhero, pool: card.superheroics.stat, rank: card.superheroics.points }
+        : null,
+      allocation: card.allocation,
+      choice: card.choice,
       majorSuccess: !!card.majorSuccess
     });
-    const removed = Object.fromEntries(
-      Object.entries(wounds).map(([s, box]) => [s, this.system.wounds[s].value - box.value])
-    );
     await this.update({
       ...Object.fromEntries(
         Object.entries(placed.pools).map(([s, p]) => [`system.pools.${s}.value`, p.value])
@@ -1479,7 +1469,7 @@ export default class CypherActor extends Actor {
       lost: placed.lost,
       restored: placed.restored,
       removed,
-      ...(bonus ? { superheroics: { ...card.superheroics, restored: bonus.restored, lost: bonus.lost } } : {})
+      ...(superheroics ? { superheroics } : {})
     };
   }
 

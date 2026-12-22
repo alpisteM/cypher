@@ -1027,7 +1027,7 @@
         },
         "TreatmentResults": {
           "Name": "Aplicar resultados de tratamento",
-          "Hint": "Um Tratar bem-sucedido cura o ferimento do paciente. Desligado: o cartão mostra um botão Curar."
+          "Hint": "Um Tratar bem-sucedido cura o ferimento do paciente. Desligado, ou após uma nova rolagem: o cartão mostra um botão Curar."
         },
         "RuleRows": {
           "Name": "Pré-marcar linhas de regra",
@@ -1208,6 +1208,7 @@
       "cypherGone": "Essa cifra já foi removida.",
       "itemGone": "Esse item não existe mais.",
       "notEnoughPoints": "Pontos insuficientes nessa Reserva.",
+      "emptyPool": "Essa Reserva está em 0: sem Esforço nem custo de habilidade dela.",
       "cannotRally": "Este ferimento não pode ser superado.",
       "noWound": "Nenhum ferimento dessa gravidade.",
       "notEnoughMight": "Potência insuficiente para superar.",

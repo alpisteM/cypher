@@ -2,6 +2,7 @@ import { stepParts } from "../helpers/display.mjs";
 import { currentLimits } from "../settings.mjs";
 import { canPush, pushRollsOver } from "../rules/superhero.mjs";
 import { activeRules, applyRules, ruleEffect } from "../rules/attack.mjs";
+import { spendPlan } from "../rules/automation.mjs";
 import {
   initiativeFormula,
   pickedDifficulty,
@@ -277,7 +278,9 @@ export default class TaskDialog {
     const cost = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid, edge: pool.edge });
     this.#paintPips(form, config, limits, effort.free);
     this.#paintTrack(form, task, defaults);
-    this.#paintCards(form, { task, defaults, config, effort, pool, cost });
+    const base = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid });
+    const { warn } = spendPlan({ cost, base, value: pool.value, spend: config.spend });
+    this.#paintCards(form, { task, defaults, config, effort, pool, cost, warn });
     form.querySelector(".cypher-task-chips").replaceChildren(...this.#chips(actor, config));
   }
 
@@ -348,7 +351,7 @@ export default class TaskDialog {
    * @param {HTMLFormElement} form
    * @param {object} state
    */
-  static #paintCards(form, { task, defaults, config, effort, pool, cost }) {
+  static #paintCards(form, { task, defaults, config, effort, pool, cost, warn }) {
     const t = key => game.i18n.localize(key);
     const card = name => form.querySelector(`.cypher-task-card.${name}`);
     const fill = (element, { key, value, note = "" }) => {
@@ -384,7 +387,7 @@ export default class TaskDialog {
     const scale = Math.max(pool.max, pool.value, 1);
     let note = game.i18n.format("CYPHER.Task.PoolLeft", { left });
     if (!effort.valid) note = t(`CYPHER.Warning.${effort.reason}`);
-    else if (cost > pool.value) note = t("CYPHER.Warning.notEnoughPoints");
+    else if (warn) note = t(`CYPHER.Warning.${warn}`);
     else if (cost > 0 && !config.spend) note = t("CYPHER.Task.NotSpent");
     fill(costCard, {
       key: game.i18n.format("CYPHER.Task.StatCost", { stat: t(CONFIG.CYPHER.stats[config.stat]) }),
@@ -393,11 +396,11 @@ export default class TaskDialog {
     });
     costCard.querySelector(".left").style.width = `${(left / scale) * 100}%`;
     costCard.querySelector(".spent").style.width = `${(Math.min(cost, pool.value) / scale) * 100}%`;
-    costCard.classList.toggle("invalid", !effort.valid || cost > pool.value);
+    costCard.classList.toggle("invalid", !effort.valid || !!warn);
     costCard.dataset.stat = config.stat;
-    // Nothing to spend: no Spend from Pool box.
+    // Nothing to spend: no Spend from Pool box, unless unticking it is what lets an empty Pool roll.
     const spendBox = costCard.querySelector(".cypher-task-spend");
-    if (spendBox) spendBox.style.display = cost > 0 ? "" : "none";
+    if (spendBox) spendBox.style.display = cost > 0 || warn ? "" : "none";
   }
 
   /**

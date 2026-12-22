@@ -236,7 +236,8 @@ export function verdictNeeded(task) {
 /**
  * Outcome of a d20 roll against a target number. A routine task always succeeds;
  * a target above 20 is impossible even on a 20. With no announced difficulty there is no target: the
- * GM's verdict decides, and until then success is null. Special results depend only on the die.
+ * GM's verdict decides, and until then success is null. A failed task has no minor or major effect
+ * (INT-01); the other special results depend only on the die.
  * @param {number} die
  * @param {number|null} target
  * @param {"success"|"failure"|null} [verdict=null]
@@ -248,11 +249,10 @@ export function rollOutcome(die, target, verdict = null, horrorRange = 0) {
   const special = specialRoll(die);
   const intrusion = horrorIntrusion(die, horrorRange);
   const specials = { ...special, intrusion, horror: intrusion && !special.intrusion };
-  if (target === null) {
-    return { success: verdict ? verdict === "success" : null, margin: null, ...specials };
-  }
-  const success = target <= 0 || die >= target;
-  return { success, margin: die - target, ...specials };
+  const ruled = verdict ? verdict === "success" : null;
+  const success = target === null ? ruled : target <= 0 || die >= target;
+  if (success === false) specials.effect = null;
+  return { success, margin: target === null ? null : die - target, ...specials };
 }
 
 /**

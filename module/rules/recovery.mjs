@@ -5,6 +5,7 @@
  * wound tracks are as in wounds.mjs.
  */
 import { CYPHER } from "../config.mjs";
+import { superheroicsRecovery } from "./superhero.mjs";
 import { healWounds, SEVERITIES } from "./wounds.mjs";
 
 /**
@@ -17,6 +18,26 @@ import { healWounds, SEVERITIES } from "./wounds.mjs";
 export function healChoice(task, success) {
   if (!task.treatPending || success !== true) return null;
   return { severity: task.treatPending.severity, patientName: task.treatPending.patientName };
+}
+
+/**
+ * What a healing task does once rolled. With Apply treatment results on, a success heals at once.
+ * Anything else leaves the treatment on the card, a failure too: a reroll can still succeed (p. 314).
+ * @param {object} options
+ * @param {boolean} options.apply            Whether a success heals without a click.
+ * @param {boolean|null} options.success
+ * @param {{uuid: string, name: string}} options.patient
+ * @param {string} options.severity
+ * @returns {{heal: boolean, patch: object}}  `patch` goes on the task card.
+ */
+export function settleTreatment({ apply, success, patient, severity }) {
+  if (apply && success === true) {
+    return { heal: true, patch: { treated: { patientName: patient.name, severity } } };
+  }
+  return {
+    heal: false,
+    patch: { treatPending: { patient: patient.uuid, patientName: patient.name, severity } }
+  };
 }
 
 /** Recoveries in the order they are usually taken. */
@@ -205,6 +226,50 @@ export function restWounds(recovery, track, { choice = "moderate", majorSuccess 
       result = healWounds(result, "minor", 0);
   }
   return result;
+}
+
+/**
+ * Everything a recovery gives, worked out against the character as they are now: the Superheroics
+ * points, the roll's points and the wounds its rest removes. Read the Pools after the rest's Might task,
+ * which may have spent Effort from them (INT-40).
+ * @param {object} options
+ * @param {string} options.key
+ * @param {number} options.points
+ * @param {Record<string, {value: number, max: number}>} options.pools
+ * @param {object} options.wounds
+ * @param {object} [options.superhero]
+ * @param {Record<string, number>|null} [options.allocation]
+ * @param {"moderate"|"minor"|null} [options.choice]
+ * @param {boolean} [options.majorSuccess=false]
+ * @returns {ReturnType<typeof placeRecovery> & {superheroics: object|null, wounds: object, removed: Record<string, number>}}
+ */
+export function settleRecovery({
+  key,
+  points,
+  pools,
+  wounds,
+  superhero,
+  allocation,
+  choice,
+  majorSuccess = false
+}) {
+  // Superheroics (p. 130): rank points only into its Pool, placed before the roll's points (INT-31).
+  const bonus = superheroicsRecovery(pools, superhero);
+  const placed = placeRecovery(bonus?.pools ?? pools, points, allocation ?? undefined);
+  const healed = restWounds(key, wounds, { choice: choice ?? undefined, majorSuccess });
+  return {
+    ...placed,
+    superheroics: bonus && {
+      stat: bonus.stat,
+      points: bonus.points,
+      restored: bonus.restored,
+      lost: bonus.lost
+    },
+    wounds: healed,
+    removed: Object.fromEntries(
+      Object.entries(healed).map(([severity, box]) => [severity, wounds[severity].value - box.value])
+    )
+  };
 }
 
 /**

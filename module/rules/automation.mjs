@@ -93,14 +93,21 @@ export function pendingCost({ cost = 0, pending = false, free = false }) {
  * What a roll does with its cost, from the dialog's Spend from Pool box. Checked: the cost is subtracted
  * at the roll, and a Pool that can't pay refuses the roll. Unchecked: nothing is subtracted, the cost
  * waits for the card's Spend button, and a Pool that can't pay only warns (the GM may allow it).
- * @param {{cost: number, value: number, spend: boolean}} options
- * @returns {{subtract: boolean, refuse: boolean, warn: boolean, pending: boolean}}
+ * A Pool at 0 gives no Effort and pays for no ability (p. 290), even when Edge covers the whole cost;
+ * free levels of Effort don't come from the Pool, so they still work (INT-39).
+ * @param {object} options
+ * @param {number} options.cost         Points to spend, after Edge.
+ * @param {number} [options.base=cost]  The same cost before Edge (free levels of Effort left out).
+ * @param {number} options.value        What the Pool holds.
+ * @param {boolean} options.spend
+ * @returns {{subtract: boolean, refuse: boolean, warn: "emptyPool"|"notEnoughPoints"|null, pending: boolean}}
+ *   `warn` is the key of the warning to show.
  */
-export function spendPlan({ cost = 0, value = 0, spend }) {
-  if (!(cost > 0)) return { subtract: false, refuse: false, warn: false, pending: false };
-  const short = cost > value;
-  if (spend) return { subtract: !short, refuse: short, warn: short, pending: false };
-  return { subtract: false, refuse: false, warn: short, pending: true };
+export function spendPlan({ cost = 0, base = cost, value = 0, spend }) {
+  const warn = base > 0 && value <= 0 ? "emptyPool" : cost > value ? "notEnoughPoints" : null;
+  const costs = cost > 0;
+  if (spend) return { subtract: costs && !warn, refuse: !!warn, warn, pending: false };
+  return { subtract: false, refuse: false, warn, pending: costs };
 }
 
 /**

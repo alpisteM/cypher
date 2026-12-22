@@ -15,6 +15,7 @@ import {
   rerollRecovery,
   restChoice,
   restWounds,
+  settleRecovery,
   soleAllocation,
   treatment
 } from "../module/rules/recovery.mjs";
@@ -270,4 +271,48 @@ describe("recoveryFormula", () => {
   it("adds the bonus", () => expect(recoveryFormula(2, 2)).toBe("1d6+4"));
   it("drops a zero modifier", () => expect(recoveryFormula(0)).toBe("1d6"));
   it("shows a negative modifier", () => expect(recoveryFormula(1, -3)).toBe("1d6-2"));
+});
+
+describe("settleRecovery", () => {
+  it("places the points in the Pools it is given, keeping the Effort already spent", () => {
+    // 10 Might before the rest's Might task, 7 after its Effort: 2 points don't bring back all 3.
+    const result = settleRecovery({
+      key: "tenHours",
+      points: 2,
+      pools: pools(7, 10, 10),
+      wounds: track(0, 2, 1),
+      majorSuccess: true
+    });
+    expect(result.pools.might.value).toBe(9);
+    expect(result.restored.might).toBe(2);
+    expect(result.wounds).toEqual(track(0, 0, 0));
+    expect(result.removed).toEqual({ minor: 0, moderate: 2, major: 1 });
+    expect(result.superheroics).toBeNull();
+  });
+
+  it("places the Superheroics points first (INT-31)", () => {
+    const result = settleRecovery({
+      key: "action",
+      points: 3,
+      pools: pools(5, 10, 10),
+      wounds: track(1, 0, 0),
+      superhero: { rank: 2, pool: "might" }
+    });
+    expect(result.pools.might.value).toBe(10);
+    expect(result.superheroics).toEqual({ stat: "might", points: 2, restored: 2, lost: 0 });
+    expect(result.removed.minor).toBe(0);
+  });
+
+  it("follows the choice and the allocation of the card", () => {
+    const result = settleRecovery({
+      key: "oneHour",
+      points: 4,
+      pools: pools(5, 5, 10),
+      wounds: track(2, 1, 0),
+      allocation: { might: 1, speed: 3 },
+      choice: "minor"
+    });
+    expect(result.restored).toMatchObject({ might: 1, speed: 3 });
+    expect(result.removed).toEqual({ minor: 2, moderate: 0, major: 0 });
+  });
 });

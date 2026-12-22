@@ -21,7 +21,7 @@
     </div>
   {{/if}}
   {{#if (or (ne damage null) outcome.effect)}}
-    <div class="cypher-task-damage">
+    <div class="cypher-task-damage"{{#if concealed}} data-gm-only{{/if}}>
       {{#if (ne damage null)}}<span>{{localize "CYPHER.Task.Damage" damage=damage}}</span>{{/if}}
       {{#if outcome.effect}}<span class="cypher-task-effect">{{#if (eq outcome.effect "major")}}{{localize
               "CYPHER.Task.MajorEffect"

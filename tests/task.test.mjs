@@ -195,6 +195,13 @@ describe("rollOutcome", () => {
     expect(rollOutcome(20, 21)).toMatchObject({ success: false, free: true });
   });
 
+  it("gives no minor or major effect on a failure (INT-01)", () => {
+    expect(rollOutcome(20, 21)).toMatchObject({ success: false, free: true, effect: null });
+    expect(rollOutcome(19, null, "failure")).toMatchObject({ success: false, effect: null });
+    expect(rollOutcome(19, null, "success").effect).toBe("minor");
+    expect(rollOutcome(20, 18).effect).toBe("major");
+  });
+
   it("waits for the GM's verdict when no difficulty was announced", () => {
     expect(rollOutcome(12, null)).toMatchObject({ success: null, margin: null });
     expect(rollOutcome(2, null, "success").success).toBe(true);

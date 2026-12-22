@@ -1027,7 +1027,7 @@
         },
         "TreatmentResults": {
           "Name": "Apply treatment results",
-          "Hint": "A successful Treat heals the patient's wound. Off: the card shows a Heal button."
+          "Hint": "A successful Treat heals the patient's wound. Off, or after a reroll: the card shows a Heal button."
         },
         "RuleRows": {
           "Name": "Pre-check rule rows",
@@ -1208,6 +1208,7 @@
       "cypherGone": "That cypher was already removed.",
       "itemGone": "That item no longer exists.",
       "notEnoughPoints": "Not enough points in that Pool.",
+      "emptyPool": "That Pool is at 0: no Effort or ability costs from it.",
       "cannotRally": "This wound can't be rallied.",
       "noWound": "No wound of that severity.",
       "notEnoughMight": "Not enough Might to rally.",

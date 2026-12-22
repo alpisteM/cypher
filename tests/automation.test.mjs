@@ -138,33 +138,68 @@ describe("spendPlan", () => {
     expect(spendPlan({ cost: 3, value: 5, spend: true })).toEqual({
       subtract: true,
       refuse: false,
-      warn: false,
+      warn: null,
       pending: false
     });
   });
 
   it("refuses a cost the Pool can't pay", () => {
-    expect(spendPlan({ cost: 3, value: 2, spend: true })).toMatchObject({ subtract: false, refuse: true });
+    expect(spendPlan({ cost: 3, value: 2, spend: true })).toMatchObject({
+      subtract: false,
+      refuse: true,
+      warn: "notEnoughPoints"
+    });
   });
 
   it("rolls anyway with Spend from Pool unchecked, with a warning and the cost left pending", () => {
     expect(spendPlan({ cost: 3, value: 2, spend: false })).toEqual({
       subtract: false,
       refuse: false,
-      warn: true,
+      warn: "notEnoughPoints",
       pending: true
     });
   });
 
   it("leaves a payable cost pending with no warning when unchecked", () => {
-    expect(spendPlan({ cost: 3, value: 5, spend: false })).toMatchObject({ warn: false, pending: true });
+    expect(spendPlan({ cost: 3, value: 5, spend: false })).toMatchObject({ warn: null, pending: true });
   });
 
   it("has nothing to do for no cost", () => {
-    expect(spendPlan({ cost: 0, value: 0, spend: true })).toEqual({
+    // A roll with no Effort, or only free levels (INT-39): nothing comes from the Pool.
+    expect(spendPlan({ cost: 0, base: 0, value: 0, spend: true })).toEqual({
       subtract: false,
       refuse: false,
-      warn: false,
+      warn: null,
+      pending: false
+    });
+  });
+
+  it("refuses Effort from a Pool at 0 even when Edge covers its cost (p. 290)", () => {
+    // Edge 3 against one level of Effort.
+    expect(spendPlan({ cost: 0, base: 3, value: 0, spend: true })).toEqual({
+      subtract: false,
+      refuse: true,
+      warn: "emptyPool",
+      pending: false
+    });
+    expect(spendPlan({ cost: 2, base: 5, value: 0, spend: true })).toMatchObject({
+      refuse: true,
+      warn: "emptyPool"
+    });
+  });
+
+  it("lets Edge cover the cost while the Pool has a point", () => {
+    expect(spendPlan({ cost: 0, base: 3, value: 1, spend: true })).toMatchObject({
+      refuse: false,
+      warn: null
+    });
+  });
+
+  it("only warns about a Pool at 0 with Spend from Pool unchecked", () => {
+    expect(spendPlan({ cost: 0, base: 3, value: 0, spend: false })).toEqual({
+      subtract: false,
+      refuse: false,
+      warn: "emptyPool",
       pending: false
     });
   });
