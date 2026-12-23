@@ -8,7 +8,8 @@
    * Contract: root has .cypher plus .cypher-card or .cypher-task; optional
    * .card-might|speed|intellect picks --card-color (fills, borders) and --card-color-light (text),
    * brand red otherwise; the header is .cypher-card-title or .cypher-card-head; buttons sit in
-   * .cypher-card-buttons as .cy-button.
+   * .cypher-card-buttons as .cy-button. A roll's card with an effect to choose also has .effect-minor (19) or
+   * .effect-major (20), once its result is known.
    */
   .cypher:is(.cypher-card, .cypher-task) {
     --card-pad-block: 0.55rem;

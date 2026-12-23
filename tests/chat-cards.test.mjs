@@ -301,6 +301,30 @@ describe("who may use a card's button", () => {
 /*  Two at once                                 */
 /* -------------------------------------------- */
 
+describe("the mark a 19 or 20 leaves on its card", () => {
+  const mark = (die, data = {}) => {
+    character("kira", ana);
+    const { task, outcome } = taskCard("m", { die, ...data }).rolls[0];
+    return TaskRoll.cardContext(task, outcome, die).effectClass;
+  };
+
+  it("tells a major effect from a minor one", () => {
+    expect(mark(20)).toBe("effect-major");
+    expect(mark(19)).toBe("effect-minor");
+    expect(mark(18)).toBe("");
+  });
+
+  it("is not there on a failure", () => {
+    expect(mark(20, { target: 21 })).toBe("");
+  });
+
+  it("waits for the GM's Reveal", () => {
+    const request = { visibility: "hidden", revealed: false };
+    expect(mark(20, { request })).toBe("");
+    expect(mark(20, { request: { ...request, revealed: true } })).toBe("effect-major");
+  });
+});
+
 describe("two clicks at once", () => {
   it("keeps both rerolls that were paid for", async () => {
     const kira = character("kira", ana);

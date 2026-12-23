@@ -9,6 +9,7 @@
 - Effort on an ability's own options, in the task dialog, for abilities with a "+" in their cost.
 - Effects can add to attacks made with abilities (`attack:ability`).
 - A module can bring its own set of sheets and its own Active Effect editor, built on base sheets with no look of their own (`cypher.sheets.base`).
+- The chat card of a 19 or 20 says which effect it has (`.effect-minor`, `.effect-major`), for modules that restyle the cards.
 
 ### Fixed
 

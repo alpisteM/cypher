@@ -120,6 +120,8 @@ export default class TaskRoll extends Roll {
       optionalVerdict,
       canChangeVerdict: unannounced && outcome.success !== null,
       outcomeClass: outcome.success === null ? "" : outcome.success ? "success" : "failure",
+      // Marks the whole card of a 19 or 20 for the styles; not while the result is still concealed.
+      effectClass: outcome.effect && !isConcealed(task.request) ? `effect-${outcome.effect}` : "",
       stat: CONFIG.CYPHER.stats[task.stat],
       // A plain Pool roll has no label of its own: the card names it ("Might Roll").
       statTitle: task.label
