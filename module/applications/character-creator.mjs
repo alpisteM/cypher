@@ -1,3 +1,4 @@
+import KeyboardMixin from "../helpers/a11y.mjs";
 import { matchesChoice } from "../rules/content.mjs";
 import {
   cleanWeakness,
@@ -38,7 +39,7 @@ const SLOTS = {
  * Nothing is refused: problems show as warnings and the character can be created anyway, since the
  * GM may allow exceptions. The actor changes only on "Create", through CypherActor#applyCreation.
  */
-export default class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) {
+export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicationMixin(ApplicationV2)) {
   /**
    * @param {object} options
    * @param {Actor} options.actor

@@ -1094,13 +1094,18 @@
     }
   }
 
+  /* A form taller than the screen scrolls. */
+  .application.cypher:is(.dialog, .roll-request) > .window-content {
+    overflow: hidden auto;
+  }
+
   /* The window fits the screen; the list of groups scrolls inside it, the Save button stays in view. */
-  .application.cypher.automation-config {
+  .application.cypher:is(.automation-config, .rules-config) {
     max-height: calc(100vh - 2rem);
     .window-content {
       min-height: 0;
     }
-    .automation-list {
+    :is(.automation-list, .rules-list) {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
@@ -1108,6 +1113,8 @@
       flex-direction: column;
       gap: 0.5rem;
     }
+  }
+  .application.cypher.automation-config {
     .automation-level {
       display: flex;
       align-items: center;
@@ -1143,11 +1150,6 @@
 
   /* ---- Rules menu ---- */
   .application.cypher.rules-config {
-    .rules-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
     fieldset {
       display: flex;
       flex-direction: column;

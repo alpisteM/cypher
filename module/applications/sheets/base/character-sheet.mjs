@@ -1,3 +1,4 @@
+import { createRowMenu } from "../../../helpers/row-menu.mjs";
 import { canBuyAdvancement, tierComplete } from "../../../rules/advancement.mjs";
 import { shiftWarnings } from "../../../rules/superhero.mjs";
 import { artifactLevelText } from "../../../rules/artifact.mjs";
@@ -267,10 +268,7 @@ export default class BaseCharacterSheet extends BaseActorSheet {
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     // The window element outlives every re-render, so one menu serves all the item rows.
-    new foundry.applications.ux.ContextMenu.implementation(this.element, ITEM_ROW, this.#itemMenuEntries(), {
-      jQuery: false,
-      fixed: true
-    });
+    createRowMenu(this.element, ITEM_ROW, this.#itemMenuEntries());
     bindEffectMenu(this);
   }
 

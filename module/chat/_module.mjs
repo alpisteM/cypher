@@ -84,6 +84,8 @@ function onRenderMessage(message, html) {
       button.remove();
       continue;
     }
+    // Outside a form, Foundry's own keys would answer too: Space would press it and pause the game.
+    button.dataset.keyboardFocus = "true";
     button.addEventListener("click", event => onClickButton(event, message));
   }
   for (const group of html.querySelectorAll(".cypher-card-buttons")) {

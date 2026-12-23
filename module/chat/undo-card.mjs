@@ -79,6 +79,8 @@ function onRenderMessage(message, html) {
   const entries = message.getFlag(SYSTEM_ID, FLAG);
   if (!entries?.length) return;
   const content = html.querySelector(".message-content") ?? html;
+  // Inside the card, where buttons and hints have the card's style.
+  const card = content.querySelector(".cypher-card, .cypher-task") ?? content;
   const box = document.createElement("div");
   box.className = "cypher-undo";
   for (const entry of entries) {
@@ -94,13 +96,14 @@ function onRenderMessage(message, html) {
       button.type = "button";
       button.className = "cy-button cypher-undo-button";
       button.dataset.tooltip = "CYPHER.Undo.Hint";
+      button.dataset.keyboardFocus = "true";
       button.innerHTML = `<i class="fa-solid fa-rotate-left" inert></i> ${game.i18n.localize("CYPHER.Undo.Button")}`;
       button.addEventListener("click", event => onUndo(event, message, entry.id));
       line.append(" ", button);
     }
     box.append(line);
   }
-  content.append(box);
+  card.append(box);
 }
 
 /**

@@ -10,9 +10,14 @@
 - Effects can add to attacks made with abilities (`attack:ability`).
 - A module can bring its own set of sheets and its own Active Effect editor, built on base sheets with no look of their own (`cypher.sheets.base`).
 - The chat card of a 19 or 20 says which effect it has (`.effect-minor`, `.effect-major`), for modules that restyle the cards.
+- The row menu of items and effects works with the keyboard: arrows, Enter and Escape.
 
 ### Fixed
 
+- The Undo button on a chat card can be read.
+- Pressing Space on a row, a tab or a card's button no longer also pauses the game, and Tab no longer jumps to a token.
+- With the keyboard, a button keeps the focus after it changes the sheet, the Compendium Browser or the creation wizard.
+- The Rules window fits the screen and scrolls, with Save always in view. A task or roll request taller than the screen scrolls.
 - Someone who can only view a character can change tabs and open item descriptions on its sheet.
 - Someone who can only view a focus or a type, or opens it from a locked compendium, can switch between the flowchart and the list and open the abilities.
 - Saving a vehicle's Notes or Description in Play mode no longer erases the names and own levels of its parts.

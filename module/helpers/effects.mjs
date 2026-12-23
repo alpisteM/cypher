@@ -7,6 +7,7 @@
  * (Play mode, or a user who cannot edit).
  */
 
+import { createRowMenu } from "./row-menu.mjs";
 import { RULE_CHANGE_TYPES, templateTarget } from "../rules/effects.mjs";
 
 /** The shared list partial. */
@@ -209,34 +210,29 @@ export function bindEffectMenu(sheet) {
     else effect.setFlag("cypher", "target", select.value);
   });
   const canEdit = () => sheet.isEditable;
-  new foundry.applications.ux.ContextMenu.implementation(
-    sheet.element,
-    EFFECT_ROW,
-    [
-      {
-        label: "CYPHER.Effect.Edit",
-        icon: '<i class="fa-solid fa-pen-to-square"></i>',
-        visible: canEdit,
-        onClick: (_event, row) => {
-          const effect = effectOf(row);
-          const own = effect?.parent === sheet.document;
-          (own ? effect : effect?.parent)?.sheet.render({ force: true });
-        }
-      },
-      {
-        label: "CYPHER.Sheet.ItemToChat",
-        icon: '<i class="fa-solid fa-comment"></i>',
-        onClick: (_event, row) => effectOf(row)?.toChat()
-      },
-      {
-        label: "CYPHER.Sheet.Delete",
-        icon: '<i class="fa-solid fa-trash"></i>',
-        visible: row => canEdit() && effectOf(row)?.parent === sheet.document,
-        onClick: (_event, row) => effectOf(row)?.deleteDialog()
+  createRowMenu(sheet.element, EFFECT_ROW, [
+    {
+      label: "CYPHER.Effect.Edit",
+      icon: '<i class="fa-solid fa-pen-to-square"></i>',
+      visible: canEdit,
+      onClick: (_event, row) => {
+        const effect = effectOf(row);
+        const own = effect?.parent === sheet.document;
+        (own ? effect : effect?.parent)?.sheet.render({ force: true });
       }
-    ],
-    { jQuery: false, fixed: true }
-  );
+    },
+    {
+      label: "CYPHER.Sheet.ItemToChat",
+      icon: '<i class="fa-solid fa-comment"></i>',
+      onClick: (_event, row) => effectOf(row)?.toChat()
+    },
+    {
+      label: "CYPHER.Sheet.Delete",
+      icon: '<i class="fa-solid fa-trash"></i>',
+      visible: row => canEdit() && effectOf(row)?.parent === sheet.document,
+      onClick: (_event, row) => effectOf(row)?.deleteDialog()
+    }
+  ]);
 }
 
 /**

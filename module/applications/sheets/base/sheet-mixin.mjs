@@ -1,4 +1,4 @@
-import { bindKeyboardClicks } from "../../../helpers/a11y.mjs";
+import KeyboardMixin from "../../../helpers/a11y.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -18,7 +18,7 @@ const SHOWING = [
  * @param {typeof DocumentSheetV2} DocumentSheet
  */
 export default function BaseSheetMixin(DocumentSheet) {
-  return class BaseSheet extends HandlebarsApplicationMixin(DocumentSheet) {
+  return class BaseSheet extends KeyboardMixin(HandlebarsApplicationMixin(DocumentSheet)) {
     /** @override */
     static DEFAULT_OPTIONS = {
       actions: { toggleMode: BaseSheet.#onToggleMode }
@@ -86,12 +86,6 @@ export default function BaseSheetMixin(DocumentSheet) {
      * @protected
      */
     async _prepareSection(_section, _context) {}
-
-    /** @inheritDoc */
-    async _onRender(context, options) {
-      await super._onRender(context, options);
-      bindKeyboardClicks(this.element);
-    }
 
     /**
      * Foundry disables every button of a sheet its user can't edit. Those that only show stay on.

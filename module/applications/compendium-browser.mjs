@@ -1,3 +1,4 @@
+import KeyboardMixin from "../helpers/a11y.mjs";
 import { BROWSER_CATEGORIES, categoryFilters } from "../rules/browser-categories.mjs";
 import { missingAllowed, narrowEntries } from "../rules/browser-narrow.mjs";
 import {
@@ -26,7 +27,7 @@ const memory = { category: BROWSER_CATEGORIES[0].key, filters: {}, search: {} };
  * (CompendiumBrowser.choose) the category is locked, the caller may narrow the list, and the window
  * resolves the chosen UUID.
  */
-export default class CompendiumBrowser extends HandlebarsApplicationMixin(ApplicationV2) {
+export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicationMixin(ApplicationV2)) {
   /**
    * @param {object} options
    * @param {"free"|"choose"} [options.mode="free"]
