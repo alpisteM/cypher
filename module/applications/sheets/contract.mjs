@@ -272,6 +272,7 @@ export const SHEET_CONTRACT = {
     optional: {},
     hooks: {
       ...EFFECT_HOOKS,
+      "data-effect-mode": "On an effect's two selects, `applies` and `target`: how it applies and on whom.",
       "data-grant-list": "Where an Item is dropped to be granted, with the list's key.",
       "data-flowchart":
         "The flowchart partial's grid (templates/item/flowchart.hbs), whose lines are drawn over it."
