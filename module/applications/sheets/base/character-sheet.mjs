@@ -931,7 +931,9 @@ export default class BaseCharacterSheet extends BaseActorSheet {
         icon: '<i class="fa-solid fa-bolt"></i>',
         visible: row => {
           const item = this._getItem(row);
-          return this.isEditable && !!item?.system.attack && !item.system.depleted;
+          // Abilities have `system.attack` too.
+          const weapon = item?.type === "artifact" && !!item.system.attack;
+          return this.isEditable && weapon && !item.system.depleted;
         },
         onClick: (_event, row) => this._getItem(row)?.use()
       },

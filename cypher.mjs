@@ -29,6 +29,7 @@ import { registerUndoCard } from "./module/chat/undo-card.mjs";
 import { registerVehicleCard } from "./module/chat/vehicle-card.mjs";
 import TaskRoll from "./module/rolls/task-roll.mjs";
 import * as advancement from "./module/rules/advancement.mjs";
+import * as attack from "./module/rules/attack.mjs";
 import * as combat from "./module/rules/combat.mjs";
 import * as content from "./module/rules/content.mjs";
 import * as creation from "./module/rules/creation.mjs";
@@ -48,7 +49,7 @@ globalThis.cypher = {
   sheets,
   apps: { CharacterCreator, CompendiumBrowser, RollRequest },
   macros: { rollItem, rollPool },
-  rules: { advancement, combat, content, creation, cypher, effects, recovery, task, wounds, xp }
+  rules: { advancement, attack, combat, content, creation, cypher, effects, recovery, task, wounds, xp }
 };
 
 Hooks.once("init", () => {
