@@ -5,10 +5,13 @@
       {{#each group.rows as |part|}}
         <div class="vehicle-part state-{{part.state}}" data-part-id="{{part.id}}">
           <div class="vehicle-part-row">
-            <input type="hidden" name="system.parts.{{part.index}}.id" value="{{part.id}}" />
-            <input type="hidden" name="system.parts.{{part.index}}.kind" value="{{part.kind}}" />
-            <input type="hidden" name="system.parts.{{part.index}}.lost" value="{{part.source.lost}}" />
-            <input type="hidden" name="system.parts.{{part.index}}.excess" value="{{part.source.excess}}" />
+            {{#unless @root.locked}}
+              {{!-- Saved whole: in Play mode the disabled fields would be missing, so nothing of the part is sent. --}}
+              <input type="hidden" name="system.parts.{{part.index}}.id" value="{{part.id}}" />
+              <input type="hidden" name="system.parts.{{part.index}}.kind" value="{{part.kind}}" />
+              <input type="hidden" name="system.parts.{{part.index}}.lost" value="{{part.source.lost}}" />
+              <input type="hidden" name="system.parts.{{part.index}}.excess" value="{{part.source.excess}}" />
+            {{/unless}}
             <input
               class="part-name"
               type="text"

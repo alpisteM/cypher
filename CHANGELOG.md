@@ -12,7 +12,8 @@
 
 ### Fixed
 
-- Someone who can only view a character can change tabs on its sheet.
+- Someone who can only view a character can change tabs and open item descriptions on its sheet.
+- Saving a vehicle's Notes or Description in Play mode no longer erases the names and own levels of its parts.
 - An item's menu offers "Use artifact" only on artifacts that attack, no longer on every ability.
 - Artifacts with a depletion written in Portuguese ("1 em 1d20", "automático") now deplete.
 - Treating a wound finds the healing skill in Portuguese, and the compendium's skill even if renamed.

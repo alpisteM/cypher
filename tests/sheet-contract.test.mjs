@@ -93,19 +93,38 @@ describe("a user with limited permission", () => {
   });
 });
 
+describe("the vehicle's parts", () => {
+  it("are sent only in Edit mode: the array is saved whole, and Play mode disables name and level", () => {
+    const body = readFileSync(path.join(TEMPLATES, "actor/vehicle/body.hbs"), "utf8");
+    const editing = [...body.matchAll(/\{\{#unless @root\.locked\}\}([\s\S]*?)\{\{\/unless\}\}/g)]
+      .map(([, inside]) => inside)
+      .join("");
+    const hidden = /<input type="hidden" name="system\.parts/g;
+    expect(body.match(hidden)).toHaveLength(4);
+    expect(editing.match(hidden)).toHaveLength(4);
+  });
+});
+
 describe("a user who can only view the document", () => {
-  it("can change tabs, while every other button stays disabled", async () => {
+  it("can change tabs and open descriptions, while every other button stays disabled", async () => {
     const { default: BaseSheetMixin } = await import("../module/applications/sheets/base/sheet-mixin.mjs");
     const tab = { disabled: false };
+    const description = { disabled: false };
     const other = { disabled: false };
     class Core {
-      element = { querySelectorAll: selector => (selector === 'button[role="tab"]' ? [tab] : []) };
+      element = {
+        querySelectorAll: selector => [
+          ...(selector.includes('button[role="tab"]') ? [tab] : []),
+          ...(selector.includes('button[data-action="toggleDescription"]') ? [description] : [])
+        ]
+      };
       _toggleDisabled(disabled) {
-        tab.disabled = other.disabled = disabled;
+        tab.disabled = description.disabled = other.disabled = disabled;
       }
     }
     new (BaseSheetMixin(Core))()._toggleDisabled(true);
     expect(tab.disabled).toBe(false);
+    expect(description.disabled).toBe(false);
     expect(other.disabled).toBe(true);
   });
 });

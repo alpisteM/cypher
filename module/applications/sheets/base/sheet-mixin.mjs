@@ -86,12 +86,14 @@ export default function BaseSheetMixin(DocumentSheet) {
     }
 
     /**
-     * Foundry disables every button of a sheet its user can't edit. Tabs only show, so they stay on.
+     * Foundry disables every button of a sheet its user can't edit. Those that only show stay on: tabs
+     * and an item's description.
      * @inheritDoc
      */
     _toggleDisabled(disabled) {
       super._toggleDisabled(disabled);
-      for (const tab of this.element.querySelectorAll('button[role="tab"]')) tab.disabled = false;
+      const showing = 'button[role="tab"], button[data-action="toggleDescription"]';
+      for (const button of this.element.querySelectorAll(showing)) button.disabled = false;
     }
 
     /** @inheritDoc */
