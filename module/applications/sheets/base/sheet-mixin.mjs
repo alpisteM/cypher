@@ -2,6 +2,14 @@ import { bindKeyboardClicks } from "../../../helpers/a11y.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
+/** Buttons that change nothing: tabs, an item's description, a granted item, the flowchart or its list. */
+const SHOWING = [
+  '[role="tab"]',
+  ...["toggleDescription", "openGrant", "toggleFlowchart"].map(action => `[data-action="${action}"]`)
+]
+  .map(selector => `button${selector}`)
+  .join(", ");
+
 /**
  * What every sheet of this system shares, whatever it looks like: Play and Edit mode, the context of
  * each template part, tabs and keyboard clicks. The base sheets built on it hold data and actions only:
@@ -86,14 +94,12 @@ export default function BaseSheetMixin(DocumentSheet) {
     }
 
     /**
-     * Foundry disables every button of a sheet its user can't edit. Those that only show stay on: tabs
-     * and an item's description.
+     * Foundry disables every button of a sheet its user can't edit. Those that only show stay on.
      * @inheritDoc
      */
     _toggleDisabled(disabled) {
       super._toggleDisabled(disabled);
-      const showing = 'button[role="tab"], button[data-action="toggleDescription"]';
-      for (const button of this.element.querySelectorAll(showing)) button.disabled = false;
+      for (const button of this.element.querySelectorAll(SHOWING)) button.disabled = false;
     }
 
     /** @inheritDoc */

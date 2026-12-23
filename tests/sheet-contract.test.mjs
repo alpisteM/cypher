@@ -106,26 +106,25 @@ describe("the vehicle's parts", () => {
 });
 
 describe("a user who can only view the document", () => {
-  it("can change tabs and open descriptions, while every other button stays disabled", async () => {
+  it("can use the buttons that only show, while every other one stays disabled", async () => {
     const { default: BaseSheetMixin } = await import("../module/applications/sheets/base/sheet-mixin.mjs");
-    const tab = { disabled: false };
-    const description = { disabled: false };
-    const other = { disabled: false };
+    const showing = [
+      'button[role="tab"]',
+      'button[data-action="toggleDescription"]',
+      'button[data-action="openGrant"]',
+      'button[data-action="toggleFlowchart"]'
+    ];
+    const buttons = Object.fromEntries([...showing, "other"].map(name => [name, { disabled: false }]));
     class Core {
       element = {
-        querySelectorAll: selector => [
-          ...(selector.includes('button[role="tab"]') ? [tab] : []),
-          ...(selector.includes('button[data-action="toggleDescription"]') ? [description] : [])
-        ]
+        querySelectorAll: selector => selector.split(", ").map(name => buttons[name])
       };
       _toggleDisabled(disabled) {
-        tab.disabled = description.disabled = other.disabled = disabled;
+        for (const button of Object.values(buttons)) button.disabled = disabled;
       }
     }
     new (BaseSheetMixin(Core))()._toggleDisabled(true);
-    expect(tab.disabled).toBe(false);
-    expect(description.disabled).toBe(false);
-    expect(other.disabled).toBe(true);
+    expect(Object.keys(buttons).filter(name => buttons[name].disabled)).toEqual(["other"]);
   });
 });
 

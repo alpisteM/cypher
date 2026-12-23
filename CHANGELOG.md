@@ -13,6 +13,7 @@
 ### Fixed
 
 - Someone who can only view a character can change tabs and open item descriptions on its sheet.
+- Someone who can only view a focus or a type, or opens it from a locked compendium, can switch between the flowchart and the list and open the abilities.
 - Saving a vehicle's Notes or Description in Play mode no longer erases the names and own levels of its parts.
 - An item's menu offers "Use artifact" only on artifacts that attack, no longer on every ability.
 - Artifacts with a depletion written in Portuguese ("1 em 1d20", "automático") now deplete.
