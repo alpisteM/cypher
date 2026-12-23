@@ -93,6 +93,15 @@ describe("a user with limited permission", () => {
   });
 });
 
+describe("the effect editor", () => {
+  it("has a base with no CSS class, window or size, and Classic is a view on it", () => {
+    const { EffectConfig } = sheets.base;
+    expect(Object.hasOwn(EffectConfig, "DEFAULT_OPTIONS")).toBe(false);
+    expect(EffectConfig.PARTS).toHaveProperty("changes");
+    expect(sheets.CypherActiveEffectConfig.prototype).toBeInstanceOf(EffectConfig);
+  });
+});
+
 describe("the vehicle's parts", () => {
   it("are sent only in Edit mode: the array is saved whole, and Play mode disables name and level", () => {
     const body = readFileSync(path.join(TEMPLATES, "actor/vehicle/body.hbs"), "utf8");

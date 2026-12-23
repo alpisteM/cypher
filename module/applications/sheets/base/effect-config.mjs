@@ -1,4 +1,4 @@
-import { effectKeyEntries } from "../../helpers/effects.mjs";
+import { effectKeyEntries } from "../../../helpers/effects.mjs";
 
 const { ActiveEffectConfig } = foundry.applications.sheets;
 
@@ -7,14 +7,10 @@ const CHANGE_TEMPLATE = "systems/cypher/templates/effects/change.hbs";
 
 /**
  * The effect editor: core's, with the changes laid out as cards (key on its own line with its readable
- * name, then type, value and priority) so every field shows at any window width.
+ * name, then type, value and priority) so every field shows at any window width. It has core's templates
+ * but no CSS class of the system's: a set of sheets extends it and brings its own.
  */
-export default class CypherActiveEffectConfig extends ActiveEffectConfig {
-  /** @override */
-  static DEFAULT_OPTIONS = {
-    classes: ["cypher", "themed", "theme-dark", "cypher-effect-config"]
-  };
-
+export default class BaseEffectConfig extends ActiveEffectConfig {
   /** @override */
   static PARTS = {
     ...super.PARTS,

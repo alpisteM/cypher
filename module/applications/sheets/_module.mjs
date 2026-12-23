@@ -1,5 +1,5 @@
-import CypherActiveEffectConfig from "./active-effect-config.mjs";
 import CharacterSheet from "./character-sheet.mjs";
+import CypherActiveEffectConfig from "./effect-config.mjs";
 import CypherItemSheet from "./item-sheet.mjs";
 import NPCSheet from "./npc-sheet.mjs";
 import PartySheet from "./party-sheet.mjs";

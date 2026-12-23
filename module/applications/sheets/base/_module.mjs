@@ -6,3 +6,4 @@ export { default as NPCSheet } from "./npc-sheet.mjs";
 export { default as VehicleSheet } from "./vehicle-sheet.mjs";
 export { default as PartySheet } from "./party-sheet.mjs";
 export { default as ItemSheet } from "./item-sheet.mjs";
+export { default as EffectConfig } from "./effect-config.mjs";
