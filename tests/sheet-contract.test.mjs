@@ -93,6 +93,23 @@ describe("a user with limited permission", () => {
   });
 });
 
+describe("a user who can only view the document", () => {
+  it("can change tabs, while every other button stays disabled", async () => {
+    const { default: BaseSheetMixin } = await import("../module/applications/sheets/base/sheet-mixin.mjs");
+    const tab = { disabled: false };
+    const other = { disabled: false };
+    class Core {
+      element = { querySelectorAll: selector => (selector === 'button[role="tab"]' ? [tab] : []) };
+      _toggleDisabled(disabled) {
+        tab.disabled = other.disabled = disabled;
+      }
+    }
+    new (BaseSheetMixin(Core))()._toggleDisabled(true);
+    expect(tab.disabled).toBe(false);
+    expect(other.disabled).toBe(true);
+  });
+});
+
 describe.each(Object.keys(SHEET_CONTRACT))("the %s sheet", sheet => {
   const { actions, optional, sections } = SHEET_CONTRACT[sheet];
 

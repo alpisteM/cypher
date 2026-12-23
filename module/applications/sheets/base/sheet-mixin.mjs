@@ -85,6 +85,15 @@ export default function BaseSheetMixin(DocumentSheet) {
       bindKeyboardClicks(this.element);
     }
 
+    /**
+     * Foundry disables every button of a sheet its user can't edit. Tabs only show, so they stay on.
+     * @inheritDoc
+     */
+    _toggleDisabled(disabled) {
+      super._toggleDisabled(disabled);
+      for (const tab of this.element.querySelectorAll('button[role="tab"]')) tab.disabled = false;
+    }
+
     /** @inheritDoc */
     changeTab(tab, group, options) {
       super.changeTab(tab, group, options);

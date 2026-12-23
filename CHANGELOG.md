@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- Someone who can only view a character can change tabs on its sheet.
 - An item's menu offers "Use artifact" only on artifacts that attack, no longer on every ability.
 - Artifacts with a depletion written in Portuguese ("1 em 1d20", "automático") now deplete.
 - Treating a wound finds the healing skill in Portuguese, and the compendium's skill even if renamed.
