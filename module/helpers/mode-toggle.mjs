@@ -1,5 +1,5 @@
 /**
- * The Play/Edit toggle Classic's item, vehicle and Party sheets keep in their title bar: a lock in
+ * The Play/Edit toggle Classic's vehicle and Party sheets keep in their title bar: a lock in
  * Play mode, a pen in Edit mode. The frame renders once, so the sheet refreshes the icon after each render.
  */
 
@@ -73,7 +73,7 @@ function updateModeSwitch(header, locked) {
 }
 
 /**
- * The character and NPC sheets' version: a sliding switch among the window controls, which a render
+ * The character, NPC and item sheets' version: a sliding switch among the window controls, which a render
  * never replaces.
  * @param {typeof BaseSheet} Sheet  A sheet built on `BaseSheetMixin`.
  */

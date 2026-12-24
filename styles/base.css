@@ -551,128 +551,7 @@
   }
 }
 
-/* The Active Effects list the character, NPC and item sheets share (templates/effects/list.hbs). */
 @layer cypher.components {
-  .cypher .effect-list {
-    list-style: none;
-    margin: 0 0 var(--cy-gap);
-    padding: 0;
-
-    .effect-section {
-      padding: 0.3rem 0.4rem 0.1rem;
-      font-size: var(--font-size-11);
-      letter-spacing: 0.04em;
-      color: var(--cy-muted);
-    }
-    .effect-img {
-      flex: none;
-      width: 26px;
-      height: 26px;
-      border: none;
-      border-radius: 5px;
-      background: linear-gradient(135deg, var(--cy-button-hover), var(--cy-panel));
-      object-fit: cover;
-    }
-    .effect-text {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-    .effect-name,
-    .effect-detail {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .effect-detail {
-      font-size: var(--font-size-12);
-      color: var(--cy-muted);
-    }
-    .effect-mode {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.75rem;
-      margin-top: 0.25rem;
-      font-size: var(--font-size-12);
-      label {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-      }
-      select {
-        height: 1.5rem;
-        font-size: var(--font-size-12);
-      }
-    }
-    .effect.inactive {
-      .effect-img {
-        filter: grayscale(1);
-        opacity: 0.6;
-      }
-      .effect-name {
-        color: var(--cy-muted);
-      }
-    }
-    .effect-controls {
-      flex: 0 0 1.5rem;
-      .icon {
-        width: 1.5rem;
-        height: 1.5rem;
-        color: var(--cy-muted);
-        &:hover:not(:disabled),
-        &:focus-visible {
-          color: #fff;
-        }
-      }
-    }
-    .effect-empty {
-      padding: 0.2rem 0.4rem;
-      color: var(--cy-muted);
-      font-style: italic;
-    }
-
-    /* The on/off switch: a track and a knob, on to the right. */
-    .effect-switch {
-      flex: none;
-      position: relative;
-      width: 2rem;
-      height: 1.1rem;
-      min-height: 0;
-      padding: 0;
-      border: 1px solid var(--cy-line);
-      border-radius: 1rem;
-      background: transparent;
-      cursor: pointer;
-      .effect-switch-knob {
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: calc(1.1rem - 6px);
-        height: calc(1.1rem - 6px);
-        border-radius: 50%;
-        background: var(--cy-muted);
-        transition: left 120ms ease;
-      }
-      &[aria-checked="true"] {
-        border-color: var(--cy-red);
-        background: color-mix(in srgb, var(--cy-red) 35%, transparent);
-        .effect-switch-knob {
-          left: calc(100% - 1.1rem + 4px);
-          background: #fff;
-        }
-      }
-    }
-  }
-
-  .cypher.item .item-effects {
-    padding: 0.25rem 1rem 0.75rem;
-    &[hidden] {
-      display: none;
-    }
-  }
-
   /* A locked number an Active Effect is changing. */
   .cypher .cy-effected {
     text-decoration: underline dotted var(--cy-muted);
@@ -987,7 +866,7 @@
 }
 
 /* -------------------------------------------- */
-/*  The Classic look (class `classic`): the character and NPC sheets  */
+/*  The Classic look (class `classic`): the character, NPC and item sheets  */
 /* -------------------------------------------- */
 
 /* The sheet's typefaces (SIL Open Font License, assets/fonts/OFL.txt). */
@@ -1143,12 +1022,53 @@
   }
 }
 
+@layer cypher.components {
+  /* A Pool's colours and icon, on a character's dial and an item's value. */
+  .cypher.classic :is(.dial, .value:is(.might, .speed, .intellect)) {
+    --pool: #e0483f;
+    --pool-light: #ffb08a;
+    --pool-dark: #4d1512;
+    --pool-icon: url("../assets/icons/pool-might.svg");
+    --pool-icon-shade: url("../assets/icons/pool-might-shade.svg");
+    --icon-high: #ffe0d2;
+    --icon-mid: #f58a68;
+    --icon-low: #c8432f;
+    --icon-shade: rgb(120 20 18 / 45%);
+    --icon-shade-deep: rgb(90 10 14 / 70%);
+    &.speed {
+      --pool: #3fbf6a;
+      --pool-light: #a6f5a0;
+      --pool-dark: #123d22;
+      --pool-icon: url("../assets/icons/pool-speed.svg");
+      --pool-icon-shade: url("../assets/icons/pool-speed-shade.svg");
+      --icon-high: #e2ffdf;
+      --icon-mid: #6fdc88;
+      --icon-low: #2a9a55;
+      --icon-shade: rgb(8 84 48 / 45%);
+      --icon-shade-deep: rgb(4 60 36 / 70%);
+    }
+    &.intellect {
+      --pool: #3d9be0;
+      --pool-light: #8fe2ff;
+      --pool-dark: #12365a;
+      --pool-icon: url("../assets/icons/pool-intellect.svg");
+      --pool-icon-shade: url("../assets/icons/pool-intellect-shade.svg");
+      --icon-high: #e0f5ff;
+      --icon-mid: #63bdf2;
+      --icon-low: #2a7fc4;
+      --icon-shade: rgb(10 56 110 / 45%);
+      --icon-shade-deep: rgb(6 38 84 / 70%);
+    }
+  }
+}
+
 /* -------------------------------------------- */
 /*  Window                                      */
 /* -------------------------------------------- */
 
 @layer cypher.components {
-  .application.cypher.classic {
+  /* An item's Play view also shows inside the compendium browser: .cypher.classic.item with no window. */
+  :is(.application.cypher.classic, .cypher.classic.item) {
     --cy-font: Barlow, Signika, sans-serif;
     --cy-font-title: "Barlow Condensed", Signika, sans-serif;
     --cy-bg: #131116;
@@ -1514,7 +1434,7 @@
 /* -------------------------------------------- */
 
 @layer cypher.components {
-  .application.cypher.classic .item-list {
+  :is(.application.cypher.classic, .cypher.classic.item) .item-list {
     container-type: inline-size;
     margin: 0 0 14px;
     padding: 0;
@@ -1601,7 +1521,7 @@
   }
 
   /* Text to read; the pencil on the title's line opens the editor. */
-  .application.cypher.classic .note {
+  :is(.application.cypher.classic, .cypher.classic.item) .note {
     margin-bottom: 14px;
     prose-mirror {
       min-height: 5rem;
@@ -1657,7 +1577,7 @@
     }
   }
 
-  .application.cypher.classic .effects-tab {
+  :is(.application.cypher.classic, .cypher.classic.item) .effects-tab {
     .item-list {
       margin-bottom: 22px;
     }

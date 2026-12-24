@@ -61,8 +61,8 @@
           </span>
         {{/if}}
         <span class="item-detail">{{item.system.quantity}}</span>
-        {{#if item.system.shield}}
-          {{> "systems/cypher/templates/actor/character/equip-toggle.hbs" item=item icon="fa-shield"}}
+        {{#if (or item.system.shield item.effects.size)}}
+          {{> "systems/cypher/templates/actor/character/equip-toggle.hbs" item=item icon=(ifThen item.system.shield "fa-shield" "fa-hand")}}
         {{else if @root.hasShield}}
           <span class="item-detail"></span>
         {{/if}}

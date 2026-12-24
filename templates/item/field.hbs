@@ -1,0 +1,17 @@
+{{!-- The input of a detail (BaseItemSheet's `details`). --}}
+{{#if detail.multi}}
+  <multi-select name="{{detail.multi}}" aria-label="{{label}}">
+    {{selectOptions detail.options selected=detail.value valueAttr="value" labelAttr="label"}}
+  </multi-select>
+{{else}}
+  {{formInput
+    detail.field
+    value=detail.value
+    type=detail.type
+    options=detail.options
+    placeholder=detail.placeholder
+    localize=true
+    classes="field"
+    aria=(object label=label)
+  }}
+{{/if}}

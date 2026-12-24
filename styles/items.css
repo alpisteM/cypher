@@ -1,785 +1,739 @@
-/* Item sheets and compendium description fragments. */
+/*
+ * The Classic item sheet, a card: the picture in the middle, the main values on its sides, each in a shape
+ * of its own. One hue per Item type (--hue) tints the header, the page and the shapes. The same view, with
+ * no window, is the compendium browser's preview. Then the fragments of compendium descriptions and the
+ * focus flowchart.
+ */
 @layer cypher.components {
-  /* Accent of each item family; ratios in tokens.css. */
-  .cypher.item {
+  .cypher.classic.item {
+    --hue: #4f9fc9;
+    &.type-ability {
+      --hue: #7d88f0;
+    }
+    &.type-cypher {
+      --hue: #e0605c;
+    }
+    /* An artifact lasts: gold sets it apart from the one-use cypher. */
+    &.type-artifact {
+      --hue: #cf9f3a;
+    }
+    &.type-skill {
+      --hue: #9ab648;
+    }
+    /* A creature's ability: the NPC sheet's steel. */
+    &.type-creatureAbility {
+      --hue: #8ba0b0;
+    }
     &.type-descriptor {
-      --cy-accent: #a30772;
-      --cy-accent-text: #ee6fc0;
+      --hue: #d765ab;
     }
     &.type-type {
-      --cy-accent: #9a5b1e;
-      --cy-accent-text: #e8a55a;
+      --hue: #cf8746;
     }
-    /* Species adds to the sentence like a descriptor but replaces no part of it: a colour of its own. */
     &.type-species {
-      --cy-accent: #00796b;
-      --cy-accent-text: #4fd1b8;
+      --hue: #3bb39c;
     }
     &.type-focus {
-      --cy-accent: #582980;
-      --cy-accent-text: #b58be0;
+      --hue: #a274dc;
     }
-    &.family-ability {
-      --cy-accent: #3d4db7;
-      --cy-accent-text: #9fa8f5;
-    }
-    &.family-skill {
-      --cy-accent: #5c7a0a;
-      --cy-accent-text: #b5d65a;
-    }
-    /* A creature's ability: the NPC sheet's red. */
-    &.type-creatureAbility {
-      --cy-accent: #a32020;
-      --cy-accent-text: #f08080;
-    }
-    &.family-cypher {
-      --cy-accent: #d91f1f;
-      --cy-accent-text: #ff8080;
-    }
-    /* An artifact lasts: gold sets it apart from the one-use cypher in the same family. */
-    &.type-artifact {
-      --cy-accent: #8c6810;
-      --cy-accent-text: #d9ac3a;
-    }
-    &.family-equipment {
-      --cy-accent: #006fa0;
-      --cy-accent-text: #5db8e6;
-    }
+
+    --lit: color-mix(in srgb, var(--hue) 55%, #fff);
+    --deep: color-mix(in srgb, var(--hue) 34%, #17151b);
+    --cy-bg: color-mix(in srgb, var(--hue) 4%, #131116);
+    --cy-panel: color-mix(in srgb, var(--hue) 9%, #1f1d24);
+    --cy-panel-deep: color-mix(in srgb, var(--hue) 6%, #17151b);
+    --cy-line: color-mix(in srgb, var(--hue) 12%, #2b2831);
+    --cy-line-strong: color-mix(in srgb, var(--hue) 20%, #3a3642);
+    --mark: var(--hue);
+    font-family: var(--cy-font);
+    font-size: 0.9375rem;
+    color: var(--cy-text);
+    /* The header's tint belongs to the page: the text scrolls over it. */
+    background:
+      linear-gradient(var(--deep), color-mix(in srgb, var(--hue) 10%, #17151b) 190px, transparent 270px),
+      radial-gradient(120% 60% at 60% 45%, color-mix(in srgb, var(--hue) 10%, #1d1a22), transparent 70%),
+      var(--cy-bg);
   }
 
-  .application.cypher.item {
+  .application.cypher.classic.item {
     min-width: 440px;
-    min-height: 400px;
-  }
+    min-height: 360px;
 
-  /* Not only windows: the compendium browser shows the same view inside its own. */
-  .cypher.item {
-    /* A single thin rule in the family accent, in place of the actor sheets' double red rule. */
-    :not(.status) > .cy-heading:not(legend) {
-      align-items: center;
-      min-height: 0;
-      padding-top: 0;
-      color: var(--cy-accent-text);
-      &::before {
+    .window-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 30px 0 14px;
+      overflow: hidden auto;
+      /* Fields that appear on a checkbox (Is an attack) must not scroll the sheet to keep the text below in view. */
+      overflow-anchor: none;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--hue) 45%, #2b2831) transparent;
+      background: none;
+      /* The text fades away before it reaches the window's controls. */
+      mask-image: linear-gradient(transparent 14px, #000 30px);
+      > * {
+        flex: none;
+      }
+      &::before,
+      &::after {
         content: none;
       }
-      &::after {
-        position: static;
-        align-self: center;
-        min-width: 0;
-        height: 1px;
-        margin-top: 0;
-        background: var(--cy-accent);
+    }
+    &:not(.minimized)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 7%),
+        inset 0 1px 0 rgb(255 255 255 / 16%);
+    }
+    > .window-header button.header-control {
+      color: #d9dee2;
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Header                                      */
+  /* -------------------------------------------- */
+
+  .cypher.classic.item .sheet-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
+    align-items: center;
+    margin: 0;
+    padding: 0 20px 14px;
+    border: 0;
+    background: none;
+
+    .flank {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+    }
+    .picture {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 5px;
+        box-shadow:
+          0 0 0 1px rgb(255 255 255 / 16%),
+          0 6px 18px rgb(0 0 0 / 50%);
+        object-fit: cover;
+        &[role="button"] {
+          cursor: pointer;
+        }
       }
     }
-    /* A short description takes only its height, so what follows it stays close. */
-    .item-description prose-mirror.inactive {
-      min-height: 2rem;
-      height: auto;
+    .portrait-hint {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 3px;
+      background: rgb(8 6 10 / 72%);
+      box-shadow: inset 0 -1.5px 0 var(--cy-gold-rule);
+      font-size: 0.75rem;
+      color: #fff;
+      pointer-events: none;
     }
-    .item-tags {
+    .who {
+      grid-column: 1 / -1;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .name {
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: 700 2.125rem/1.1 var(--cy-font-title);
+      overflow-wrap: anywhere;
+      color: #fff;
+      &.field {
+        height: 42px;
+        background: rgb(8 6 10 / 38%);
+      }
+    }
+    .kind {
+      margin: 3px 0 0;
+      font-weight: 500;
+      color: var(--lit);
+    }
+    .under {
+      grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 0.35rem;
+      justify-content: center;
+      gap: 10px 44px;
+      margin-top: 12px;
     }
-    .cypher-sidebar {
-      background: var(--cy-panel-deep);
+  }
+
+  .cypher.classic.item.picker-preview .sheet-header {
+    padding-top: 18px;
+  }
+
+  /* -------------------------------------------- */
+  /*  The header's values                         */
+  /* -------------------------------------------- */
+
+  .cypher.classic.item .value {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+
+    b {
+      font: 700 1.25rem/1 var(--cy-font-title);
+      color: #fff;
     }
-    .item-tag {
-      padding: 0 0.4rem;
-      border: 1px solid var(--cy-accent);
-      background: var(--cy-panel-deep);
-      font-size: var(--font-size-11);
-      letter-spacing: 0.04em;
-      color: var(--cy-text);
-      &.item-tag--filled {
-        background: var(--cy-accent);
-        color: #fff;
-      }
+    small {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.15;
+      text-align: center;
+      color: var(--lit);
+    }
+    .field {
+      width: 48px;
+      height: 26px;
+      font: 700 1.125rem/1 var(--cy-font-title);
+    }
+    select.field {
+      width: auto;
+      max-width: 156px;
+      padding: 0 4px;
+      font: 600 0.875rem/1 var(--cy-font);
     }
 
-    /* The body scrolls as one; the header band stays pinned at the top. */
-    .window-content {
-      gap: 0;
-      padding: 0;
-      overflow: hidden auto;
-      /* Fields that appear on a checkbox (Is a weapon) must not scroll the sheet to keep the text below in view. */
-      overflow-anchor: none;
-    }
-
-    /*
-     * Pinned header: the portrait beside a kicker line (type, level) and the name. The kicker sits in
-     * the top strip, beside the window controls; each family below gives the header its own shape.
-     */
-    .sheet-header {
+    /* The number stands inside the shape. */
+    &:is(.damage, .steps, .cost, .tier, .level, .power, .depletion) > b {
+      position: relative;
+      isolation: isolate;
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: 0 0.6rem;
-      flex: none;
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      margin: 0;
-      padding: 0.4rem 0.75rem 0.45rem;
-      background: var(--cy-panel-deep);
-
-      /* The text fades as it scrolls under the header. */
-      &::after {
+      place-items: center;
+      width: 66px;
+      height: 66px;
+      font-size: 2.125rem;
+      text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+      &::before {
         content: "";
         position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        height: 0.75rem;
-        background: linear-gradient(var(--cy-panel-deep), transparent);
-        pointer-events: none;
+        inset: 0;
+        z-index: -1;
+        clip-path: var(--shape);
+        background: linear-gradient(
+          160deg,
+          color-mix(in srgb, var(--hue) 88%, #fff),
+          color-mix(in srgb, var(--hue) 52%, #17151b)
+        );
       }
+      .field {
+        width: 34px;
+        height: 32px;
+        font-size: 1.5rem;
+      }
+    }
+    &.damage > b {
+      --shape: polygon(
+        50% 0,
+        63.4% 17.7%,
+        85.4% 14.6%,
+        82.3% 36.6%,
+        100% 50%,
+        82.3% 63.4%,
+        85.4% 85.4%,
+        63.4% 82.3%,
+        50% 100%,
+        36.6% 82.3%,
+        14.6% 85.4%,
+        17.7% 63.4%,
+        0 50%,
+        17.7% 36.6%,
+        14.6% 14.6%,
+        36.6% 17.7%
+      );
+      width: 78px;
+      height: 78px;
+      margin: -6px 0;
+    }
+    &.steps > b {
+      --shape: polygon(0 9%, 50% 0, 100% 9%, 100% 56%, 82% 82%, 50% 100%, 18% 82%, 0 56%);
+      width: 62px;
+    }
+    &.tier > b {
+      --shape: var(--hexagon);
+      width: 60px;
+    }
+    &.level > b {
+      --shape: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+      width: 78px;
+    }
+    &.level.long > b {
+      width: auto;
+      padding: 0 22px;
+      font-size: 1.375rem;
+    }
+    &.power > b {
+      --hue: #c9a24a;
+      --shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      width: 78px;
+      height: 78px;
+      margin: -6px 0;
+      font-size: 1.25rem;
+    }
+    &.depletion > b {
+      --shape: polygon(
+        8px 0,
+        calc(100% - 8px) 0,
+        100% 8px,
+        100% calc(100% - 8px),
+        calc(100% - 8px) 100%,
+        8px 100%,
+        0 calc(100% - 8px),
+        0 8px
+      );
+      width: auto;
+      min-width: 66px;
+      max-width: 100%;
+      padding: 0 12px;
+      font-size: 1.375rem;
+      line-height: 1.05;
+      text-align: center;
+      .field {
+        width: 100%;
+        height: 28px;
+        font-size: 0.9375rem;
+      }
+    }
+    &.depletion:has(.field) {
+      width: 100%;
+      > b {
+        width: 100%;
+        max-width: 152px;
+      }
+    }
+    /* A cost is a coin of its Pool. */
+    &:is(.might, .speed, .intellect) {
+      small,
+      &.stat b {
+        color: var(--pool-light);
+      }
+      &.cost > b {
+        --hue: var(--pool);
+      }
+    }
+    &.cost > b {
+      --shape: circle(50%);
+    }
+    &:is(.stat, .pool) .cy-pool-icon {
+      font-size: 2.375rem;
+    }
+    &.stat:not(:has(.cy-pool-icon)) {
+      padding-top: 43px;
+    }
+    &.pool b {
+      font-size: 1.625rem;
+    }
+    &.range > b {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      height: 40px;
+      margin: 13px 0;
+      padding: 0 26px 0 14px;
+      font-size: 1.375rem;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--hue) 14%, transparent),
+          color-mix(in srgb, var(--hue) 62%, #17151b)
+        );
+      }
+    }
+    &.price b {
+      display: flex;
+      align-items: center;
+      min-height: 34px;
+      font-size: 1.375rem;
+    }
+    .roll-level {
+      position: absolute;
+      top: -6px;
+      right: -14px;
+      font-size: 1.25rem;
+      color: var(--lit);
+    }
 
-      .profile {
-        grid-row: 1 / span 3;
-        align-self: start;
-        width: 40px;
-        height: 40px;
-        object-fit: cover;
-        border: 1px solid var(--cy-accent);
-        cursor: pointer;
-      }
-      .item-kicker {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        min-width: 0;
-        line-height: 1.2;
-      }
-      .item-title {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        min-width: 0;
-      }
-      /* An input in Edit mode, a heading in Play mode. */
-      .name {
-        flex: 1 1 8rem;
-        width: auto;
-        min-width: 0;
-        height: auto;
-        padding: 0 0.2rem;
-        background: none;
-        font-family: var(--cy-font);
-        font-size: 1.15rem;
-        font-weight: 700;
-        font-stretch: condensed;
-        letter-spacing: 0.04em;
-        line-height: 1.1;
-        text-transform: uppercase;
-      }
-      h1.name {
+    /* A skill's level, one bar more each. */
+    .ladder {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 34px;
+      transform: skewX(var(--slant));
+      i {
+        width: 11px;
+        height: 100%;
         margin: 0;
-        border: 1px solid transparent;
-        overflow-wrap: anywhere;
-      }
-      input.name {
-        border-color: transparent;
-        &:hover,
-        &:focus {
-          border-color: var(--cy-line);
-          background: rgb(0 0 0 / 25%);
+        background: color-mix(in srgb, var(--hue) 20%, #1a181e);
+        &.on {
+          background: linear-gradient(var(--lit), var(--hue));
         }
-      }
-      .item-type {
-        flex: none;
-        font-size: var(--font-size-11);
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--cy-muted);
-      }
-      /* A physical item's quantity, small at the right of the name. */
-      .item-quantity {
-        flex: none;
-        display: flex;
-        align-items: center;
-        gap: 0.2rem;
-        margin-left: auto;
-        font-size: var(--font-size-14);
-        color: var(--cy-muted);
-        white-space: nowrap;
-        input {
-          width: 3rem;
-          height: auto;
-          padding: 0 0.2rem;
-          text-align: center;
+        &:nth-child(1) {
+          height: 28%;
         }
-      }
-    }
-    /* In a window the kicker fills the top strip and stops short of the controls. */
-    &.frameless .sheet-header {
-      padding-top: 0;
-      .profile {
-        margin-top: 0.3rem;
-      }
-      .item-kicker {
-        min-height: var(--cy-frame-strip);
-        padding-right: 7rem;
+        &:nth-child(2) {
+          height: 46%;
+        }
+        &:nth-child(3) {
+          height: 64%;
+        }
+        &:nth-child(4) {
+          height: 82%;
+        }
       }
     }
 
-    /* Details, benefits and description sit in the scrolling body. */
-    .item-details,
-    .item-grants,
-    .item-description {
-      padding: 0.75rem 1rem 0.25rem;
+    /* Wounds are the boxes of the character's track. */
+    &.minor,
+    .minor {
+      --wound: #d9b21e;
+      --wound-light: #f5dc7a;
+    }
+    &.moderate,
+    .moderate {
+      --wound: #e07b2a;
+      --wound-light: #ffc08a;
+    }
+    &.major,
+    .major {
+      --wound: #d0403a;
+      --wound-light: #ff9a92;
+    }
+    .pip {
+      width: 34px;
+      height: 38px;
+      border-radius: 2px;
+      transform: skewX(var(--slant));
+      background: linear-gradient(160deg, var(--wound-light), var(--wound));
+    }
+    &.wound b {
+      color: var(--wound-light, #fff);
+    }
+    .track-row {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      small {
+        text-align: left;
+        color: var(--wound-light);
+      }
+    }
+    .boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 5px;
+      i {
+        width: 16px;
+        height: 18px;
+        margin: 0;
+        border-radius: 1px;
+        box-shadow: inset 0 0 0 1.5px var(--wound);
+        transform: skewX(var(--slant));
+        &.on {
+          background: linear-gradient(160deg, var(--wound-light), var(--wound));
+        }
+      }
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Details                                     */
+  /* -------------------------------------------- */
+
+  .cypher.classic.item {
+    :is(.item-details, .item-grants, .item-text, .item-effects) {
+      margin: 0;
+      padding: 8px 24px;
       &[hidden] {
         display: none;
       }
     }
-    .item-description {
-      padding-bottom: 0.75rem;
+    .item-warning {
+      margin: 0 0 10px;
+      text-align: center;
+      color: var(--cy-gold-light);
     }
-    /* A label the text writes itself ("Effect:") looks like a field's label below. */
-    .item-description p > strong:first-child {
-      color: var(--cy-accent-text);
-    }
-
-    /* Play mode: a field as text, "Label: value", like a label written in the description. */
-    .item-fact {
-      margin: 0 0 0.3rem;
-      .item-fact-label {
-        margin-right: 0.35rem;
-      }
-      .item-fact-chips {
-        display: inline-flex;
-      }
-    }
-    /* Long text goes under its label, one background per line. */
-    .item-fact:is([data-field="bundleNotes"], [data-field="backgrounds"]) {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      margin-top: 0.5rem;
-      .item-fact-value,
-      .item-fact-chips {
-        font-weight: 400;
-      }
-      .item-fact-chips {
-        flex-direction: column;
-        gap: 0.3rem;
-      }
-    }
-    .item-fact[data-field="bundleNotes"] .item-fact-value {
-      white-space: pre-line;
-    }
-    .item-fact-label {
-      flex: none;
-      font-weight: 700;
-      color: var(--cy-accent-text);
-      &::after {
-        content: ":";
-      }
-    }
-    .item-fact-value {
-      font-weight: 400;
-    }
-    .item-fact-chips {
+    /* In Play mode each row shares out its own width, so a short row leaves no hole. */
+    .cells {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.15rem 0.75rem;
+      gap: 12px 14px;
+      .cell {
+        flex: 1 1 auto;
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        gap: 2px;
+        min-width: 88px;
+        text-align: center;
+        > span:first-child {
+          font-size: 0.8125rem;
+          font-weight: 500;
+          line-height: 1.2;
+          color: var(--lit);
+        }
+        b {
+          font-size: 1rem;
+          font-weight: 600;
+          line-height: 1.25;
+          color: #fff;
+        }
+      }
+      &.editing {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-flow: dense;
+        .cell {
+          align-content: end;
+          justify-items: stretch;
+          gap: 4px;
+          min-width: 0;
+          &.wide {
+            grid-column: span 2;
+          }
+        }
+        .field:not(multi-select) {
+          width: 100%;
+          height: 28px;
+          padding: 0 6px;
+          text-align-last: center;
+        }
+      }
+    }
+    .pair {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 22px;
+      margin-top: 14px;
+      label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      input {
+        margin: 0;
+      }
+    }
+    multi-select {
+      gap: 4px;
+      .tags {
+        justify-content: center;
+        min-height: 0;
+        gap: 4px;
+        &:empty {
+          display: none;
+        }
+      }
+      .tag {
+        border: 0;
+        background: var(--deep);
+        color: #fff;
+      }
+      select {
+        width: 100%;
+        height: 28px;
+        border: 0;
+        background: var(--cy-ink);
+        box-shadow: inset 0 -1.5px 0 var(--cy-gold-rule);
+        text-align-last: center;
+      }
+    }
+
+    /* -------------------------------------------- */
+    /*  Text, grants and effects                    */
+    /* -------------------------------------------- */
+
+    .prose,
+    .lines {
+      margin: 5px 0 0 13px;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #ddd7e1;
+    }
+    .lines {
+      padding: 0;
+      list-style: none;
+      white-space: pre-line;
+      li + li {
+        margin-top: 4px;
+      }
+    }
+    .prose {
+      > :first-child {
+        margin-top: 0;
+      }
+      > :last-child {
+        margin-bottom: 0;
+      }
+      /* A label the text writes itself ("Effect:") looks like a detail's. */
+      p > strong:first-child {
+        color: var(--lit);
+      }
+    }
+    .note prose-mirror {
+      margin: 2px 0 0 9px;
+      button.toggle {
+        top: -26px;
+      }
+    }
+    .grant-group {
+      margin-bottom: 14px;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+    .item-list {
+      margin: 4px 0 0 8px;
+      .item {
+        border-bottom-color: transparent;
+      }
+    }
+    .group::first-letter {
+      text-transform: uppercase;
+    }
+    .group {
+      padding: 7px 0.4rem 2px;
+      font-size: 0.875rem;
       font-weight: 600;
-      .stat-might {
-        color: var(--cy-might);
+      color: var(--lit);
+    }
+    .item-name.cy-link {
+      display: block;
+      flex: 1;
+      background: none;
+      font-weight: 600;
+      &:hover:not(:disabled) {
+        color: var(--lit);
       }
-      .stat-speed {
-        color: var(--cy-speed);
+      &.missing {
+        color: var(--cy-failure);
+        text-decoration: line-through;
       }
-      .stat-intellect {
-        color: var(--cy-intellect);
-      }
+    }
+    .grant-count {
+      flex: none;
+      color: var(--cy-muted);
+    }
+    .item-empty {
+      margin: 0;
+      padding: 4px 0 0 13px;
+    }
+    .number {
+      flex: none;
+      width: 36px;
+      height: 24px;
     }
     .grant-number {
       flex: none;
-      color: var(--cy-muted);
-      white-space: nowrap;
-    }
-
-    .item-details {
-      flex: none;
-      .notification {
-        margin: 0 0 0.5rem;
-      }
-      .form-group {
-        align-items: center;
-        margin: 0 0 0.35rem;
-        > label {
-          color: var(--cy-muted);
-        }
-        .hint {
-          color: var(--cy-muted);
-        }
-      }
-    }
-    .item-description {
-      flex: none;
-    }
-    /* A checkbox sits at the start of its field, in line with the inputs and selects above it. */
-    .item-details,
-    .item-grants {
-      .form-fields:has(> input[type="checkbox"]) {
-        justify-content: flex-start;
-        input {
-          margin: 0;
-        }
-      }
-    }
-    .item-grants {
-      flex: none;
-      .grant-group {
-        margin: 0 0 0.6rem;
-      }
-      .form-group {
-        align-items: center;
-        margin: 0 0 0.35rem;
-        > label {
-          color: var(--cy-muted);
-        }
-        .hint {
-          color: var(--cy-muted);
-        }
-      }
-      /* Three numbers under their title, in equal columns so Pools and wounds line up. */
-      .form-group.grant-numbers {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.2rem;
-      }
-      .grant-numbers .form-fields {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.75rem;
-        label {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.25rem;
-          min-width: 0;
-        }
-        input {
-          flex: none;
-          width: 3rem;
-          text-align: center;
-        }
-        .stat-might {
-          color: var(--cy-might);
-        }
-        .stat-speed {
-          color: var(--cy-speed);
-        }
-        .stat-intellect {
-          color: var(--cy-intellect);
-        }
-      }
-      ol.plain {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
-      .add-choice {
-        align-self: flex-start;
-        width: auto;
-        min-height: 1.75rem;
-        margin-top: 0.25rem;
-      }
-      /* Pool choice: points, the Pools offered and the remove button on one line. */
-      .pool-choice {
-        min-height: 1.75rem;
-        flex-wrap: wrap;
-        input[type="number"] {
-          width: 3rem;
-          text-align: center;
-        }
-        /* Core draws multi-checkbox as a grid (14.370); keep these on one wrapping line. */
-        multi-checkbox {
-          display: flex;
-          flex: 1;
-          flex-direction: row;
-          flex-wrap: wrap;
-          gap: 0.15rem 0.75rem;
-        }
-        .remove-grant {
-          flex: none;
-          width: 1.75rem;
-          height: 1.75rem;
-          min-height: 0;
-          padding: 0;
-          border: none;
-          background: none;
-          color: var(--cy-muted);
-          &:hover:not(:disabled) {
-            background: var(--cy-red);
-            color: #fff;
-          }
-        }
-      }
-      /* A choice's filters take their own line under its name. */
-      .grant:has(.grant-choice) {
-        flex-wrap: wrap;
-      }
-      .grant-choice {
-        display: flex;
-        flex: 1 0 100%;
-        flex-direction: column;
-        gap: 0.3rem;
-        padding: 0.2rem 0 0.35rem;
-        > label,
-        .grant-choice-filter {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 0.4rem;
-          color: var(--cy-muted);
-        }
-        select {
-          flex: 1;
-          min-width: 8rem;
-        }
-        multi-checkbox {
-          display: flex;
-          flex-direction: row;
-          flex-wrap: wrap;
-          gap: 0.15rem 0.75rem;
-        }
-        multi-select {
-          flex: 1 0 100%;
-        }
-      }
-      .grant {
-        min-height: 1.75rem;
-        .name {
-          flex: 1;
-        }
-        .name.missing {
-          color: var(--color-level-error);
-          text-decoration: line-through;
-        }
-        > label input {
-          width: 3rem;
-          text-align: center;
-        }
-        .remove-grant {
-          flex: none;
-          width: 1.75rem;
-          height: 1.75rem;
-          min-height: 0;
-          padding: 0;
-          border: none;
-          background: none;
-          color: var(--cy-muted);
-          &:hover:not(:disabled) {
-            background: var(--cy-red);
-            color: #fff;
-          }
-        }
-      }
-      .hint {
-        color: var(--cy-muted);
-      }
-    }
-  }
-
-  /* Flavor: set apart from the mechanics above it. Abilities and cyphers have mechanics as their text. */
-  .cypher.item:is(.family-sentence, .family-skill, .family-equipment) .item-description > .editor-content {
-    padding-left: 0.6rem;
-    border-left: 2px solid var(--cy-line);
-    color: var(--cy-muted);
-  }
-
-  /* Sentence: a filled band with a cut corner, flush with the window. */
-  .cypher.item.family-sentence .sheet-header {
-    /* On a layer of its own: a clip on the header would also cut the fade. */
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: var(--cy-accent);
-      clip-path: polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - var(--cy-cut)),
-        calc(100% - var(--cy-cut)) 100%,
-        0 100%
-      );
-    }
-    .profile {
-      border-color: #fff;
-    }
-    .name {
-      color: #fff;
-      &:focus-visible {
-        outline: 2px solid #fff;
-        outline-offset: -3px;
-      }
-    }
-    .item-type {
-      color: rgb(255 255 255 / 80%);
-    }
-  }
-
-  /* Ability: the name and the cost over a thick rule, with no band. */
-  .cypher.item.family-ability {
-    .sheet-header {
-      border-bottom: 2px solid var(--cy-accent);
-      .name {
-        font-stretch: normal;
-        letter-spacing: 0;
-        text-transform: none;
-        color: var(--cy-accent-text);
-      }
-    }
-    .item-cost {
-      flex: none;
-      margin-left: auto;
-      font-weight: 700;
-      color: var(--cy-accent-text);
-    }
-    .item-activation {
-      font-weight: 700;
-      color: var(--cy-accent-text);
-    }
-    .item-details .item-fact {
-      margin-top: 0.3rem;
-    }
-  }
-
-  /* Skill: two columns of facts under the name. */
-  .cypher.item.family-skill {
-    .item-details .cy-heading {
-      display: none;
-    }
-    .item-details {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-      /* Play mode reads "Label: value", one line each, like every other item. */
-      &:has(.item-fact) {
-        row-gap: 0.3rem;
-      }
-      .item-fact {
-        grid-column: 1 / -1;
-        margin: 0;
-      }
-      .form-group {
-        flex-flow: column nowrap;
-        align-items: stretch;
-        margin: 0;
-        /* Stacked, each piece takes its own height: a taller group beside this one must not push the field down. */
-        > label,
-        .form-fields,
-        .hint {
-          flex: none;
-        }
-      }
-    }
-  }
-
-  /* Skill, Cypher and Equipment: the name over a rule. */
-  .cypher.item:is(.family-skill, .family-cypher, .family-equipment) .sheet-header {
-    border-bottom: 1px solid var(--cy-accent);
-    .name {
-      color: var(--cy-accent-text);
-    }
-  }
-
-  /* Cypher and Artifact: the name over a double rule. */
-  .cypher.item.family-cypher .sheet-header {
-    border-bottom: 3px double var(--cy-accent);
-  }
-  .cypher.item.family-cypher {
-    /* In Play mode the name takes only its width, so the book's icons follow it on the same line. */
-    .item-title h1.name {
-      flex: 0 1 auto;
-    }
-    /* The book's icons beside a name. */
-    .cy-item-icon {
-      flex: none;
-      padding: 0.15rem 0.4rem;
-      background: var(--cy-accent);
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
-      font-size: var(--font-size-11);
-      line-height: 1;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #fff;
-    }
-    /* The level follows the kind in the kicker: "CYPHER · LEVEL 4". */
-    .item-level {
       display: flex;
       align-items: center;
-      font-size: var(--font-size-11);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cy-muted);
-      &::before {
-        content: "·";
-        margin-right: 0.4rem;
-      }
-    }
-    /* A level still to be rolled: the formula, set apart from a fixed level. */
-    .item-level.formula {
-      font-style: italic;
-    }
-    .item-title .roll-level {
-      flex: none;
-      width: auto;
-      height: auto;
-      padding: 0;
-      border: none;
-      background: none;
-      font-size: var(--font-size-16);
-      color: var(--cy-accent-text);
-    }
-    /* An artifact's Form, one line under the name in Play mode. */
-    .item-form {
-      grid-column: 2;
-      margin: 0;
-      font-style: italic;
+      gap: 6px;
+      font-size: 0.8125rem;
       color: var(--cy-muted);
     }
-    .item-details {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem 0.75rem;
-      .cy-heading {
-        display: none;
-      }
-      .notification {
-        grid-column: 1 / -1;
-        order: -2;
-        margin: 0;
-      }
-      /* One line each, written like the description's own labels; depletion first. */
-      .item-fact {
-        grid-column: 1 / -1;
-        margin: 0;
-      }
-      .item-fact[data-field="depletion"] {
-        order: -1;
-      }
-      /* A weapon artifact's blocks follow the depletion, across the width. */
-      .item-blocks {
-        grid-column: 1 / -1;
-        margin: 0;
-      }
-      .form-group {
-        flex-flow: column nowrap;
-        align-items: stretch;
-        margin: 0;
-        /* Stacked, each piece takes its own height: a taller group beside this one must not push the field down. */
-        > label,
-        .form-fields,
-        .hint {
-          flex: none;
-        }
-      }
-      /* Depletion decides whether an artifact keeps working: it comes first, on a line of its own. */
-      .form-group:has([name="system.depletion"]) {
-        grid-column: 1 / -1;
-        order: -1;
-      }
-    }
-    /* Genres, above the description in Edit mode, stack like the fields above them. */
-    .item-description > .form-group {
-      flex-flow: column nowrap;
-      align-items: stretch;
-      margin: 0.5rem 0 0;
-    }
-  }
-
-  /* Equipment (and a weapon artifact's attack): sober number blocks with a coloured bar on top; the value is the field itself. */
-  .cypher.item:is(.family-equipment, .type-artifact) .item-details {
-    .item-blocks {
-      display: grid;
-      grid-auto-columns: minmax(0, 1fr);
-      grid-auto-flow: column;
-      gap: 0.4rem;
-      margin: 0 0 0.5rem;
-      /* Gear without a shield has no blocks. */
-      &:not(:has(*)) {
-        display: none;
-      }
-    }
-    .item-block {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.15rem;
-      min-width: 0;
-      padding: 0.35rem 0.25rem 0.3rem;
-      border-top: 3px solid var(--cy-accent);
-      background: var(--cy-row);
-      text-align: center;
-    }
-    .item-block-value {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.15rem;
-      min-height: 2rem;
-      font-size: 1.25rem;
-      font-weight: 700;
-      label {
-        min-width: 0;
-      }
-    }
-    .item-block-value input,
-    .item-block-value select {
-      width: 100%;
-      min-width: 0;
-      height: 2rem;
-      padding: 0 0.15rem;
-      border-color: transparent;
-      background: none;
-      color: var(--cy-text);
-      font-weight: 700;
-      text-align: center;
-      &:hover,
-      &:focus {
-        border-color: var(--cy-accent-text);
-        background: rgb(0 0 0 / 25%);
-      }
-    }
-    .item-block-value input {
-      font-size: 1.25rem;
-    }
-    .item-block-value select {
-      font-size: var(--font-size-13);
-      text-align-last: center;
-    }
-    .item-block-label {
-      font-size: var(--font-size-11);
-      letter-spacing: 0.04em;
-      color: var(--cy-muted);
-    }
-    .item-block-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .item-rest {
+    /* What a row asks beyond its number, on a line of its own under the name. */
+    :is(.grant-more, .effect-mode) {
+      flex: 0 0 100%;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      .form-group {
-        flex: 1 1 10rem;
-        margin: 0;
+      align-items: center;
+      gap: 6px 16px;
+      padding: 2px 0 6px calc(28px + 0.4rem);
+      font-size: 0.8125rem;
+      color: var(--cy-muted);
+      > * {
+        display: flex;
+        align-items: center;
+        gap: 7px;
       }
-      .item-fact {
-        margin: 0;
+      select.field {
+        width: auto;
+        height: 24px;
+        padding: 0 6px;
       }
+    }
+    multi-checkbox {
+      flex: 1;
+      display: flex;
+      flex-flow: row wrap;
+      gap: 2px 14px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .long-text {
+      display: block;
+      margin-bottom: 14px;
+      > span {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--lit);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        padding: 6px 8px;
+        font-family: inherit;
+        line-height: 1.45;
+        text-align: left;
+        resize: vertical;
+      }
+    }
+    .effects-tab .effect-switch[aria-checked="true"] {
+      border-color: var(--hue);
+      background: var(--deep);
+    }
+    .cypher-sidebar {
+      border-left-color: var(--hue);
+      background: var(--cy-panel-deep);
+    }
+    .cy-flowchart {
+      margin: 6px 0 0 8px;
     }
   }
 
@@ -924,30 +878,6 @@
     }
     label.flowchart-box:has(input:focus-visible) {
       box-shadow: 0 0 0 2px var(--cy-text);
-    }
-  }
-  .cypher.item .flowchart-toggle {
-    float: right;
-    width: auto;
-    height: auto;
-    padding: 0 0.25rem;
-    border: none;
-    background: none;
-    color: var(--cy-muted);
-  }
-  .cypher.item .grant:has(.grant-flowchart) {
-    flex-wrap: wrap;
-  }
-  .cypher.item .grant-flowchart {
-    display: flex;
-    flex: 1 0 100%;
-    align-items: center;
-    gap: 0.5rem;
-    > label:first-child {
-      flex: 1;
-    }
-    input[type="number"] {
-      width: 3rem;
     }
   }
   .cypher.flowchart-dialog .flowchart-pick-charts {

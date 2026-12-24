@@ -15,7 +15,6 @@ import {
   isAnyPool,
   itemFamily,
   newGrantChoice,
-  orderParts,
   poolChoiceChips,
   powerIcon,
   readGrantChoice,
@@ -273,25 +272,6 @@ describe("itemFamily", () => {
     ["weapon", "equipment"],
     ["armor", "equipment"]
   ])("%s is %s", (type, family) => expect(itemFamily(type)).toBe(family));
-});
-
-describe("orderParts", () => {
-  const parts = { header: 1, details: 2, grants: 3, description: 4 };
-  it("puts the sentence grants before the description", () =>
-    expect(Object.keys(orderParts({ header: 1, grants: 3, description: 4 }, "sentence"))).toEqual([
-      "header",
-      "grants",
-      "description"
-    ]));
-  it.each(["ability", "skill", "cypher", "equipment"])("puts the %s details first", family =>
-    expect(Object.keys(orderParts({ header: 1, details: 2, description: 4 }, family))).toEqual([
-      "header",
-      "details",
-      "description"
-    ])
-  );
-  it("keeps only the parts present", () =>
-    expect(orderParts(parts, "sentence")).not.toHaveProperty("details"));
 });
 
 describe("cypherKindLabel", () => {

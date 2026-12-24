@@ -324,8 +324,8 @@ export default class BaseCharacterSheet extends BaseActorSheet {
         context.weapons = itemTypes.weapon;
         context.armor = itemTypes.armor;
         context.equipment = itemTypes.equipment;
-        // Only a shield can be equipped: gear shows that column only for a character who has one.
-        context.hasShield = itemTypes.equipment.some(item => item.system.shield);
+        // A shield is equipped, and so is gear for the effects it carries: the column shows only for them.
+        context.hasShield = itemTypes.equipment.some(item => item.system.shield || item.effects.size);
         context.gearColumns = [
           ...this.constructor.COLUMNS.equipment,
           ...(context.hasShield ? ["CYPHER.Item.Equipment.FIELDS.equipped.label"] : [])

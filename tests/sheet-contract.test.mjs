@@ -21,13 +21,12 @@ const read = (...places) =>
       .map(file => readFileSync(path.join(full, file), "utf8"));
   });
 
-const effects = "effects/list.hbs";
 const CLASSIC = {
-  character: read("actor/character", effects),
+  character: read("actor/character"),
   npc: read("actor/npc", "actor/character/effects.hbs", "actor/character/effect-add.hbs"),
   vehicle: read("actor/vehicle"),
   party: read("apps/party"),
-  item: read("item", effects)
+  item: read("item", "actor/character/effect-add.hbs")
 };
 
 /** Actions Foundry handles on every sheet. */

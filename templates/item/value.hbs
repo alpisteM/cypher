@@ -1,0 +1,26 @@
+{{!-- One value of the header: its shape, the value (or its field) and its name. --}}
+<div class="value {{shape}} {{stat}} {{wound}} {{#if long}}long{{/if}}" data-value="{{shape}}">
+  {{#if track}}
+    {{#each track as |row|}}
+      <span class="track-row {{row.wound}}">
+        <small>{{localize row.label}}</small>
+        <span class="boxes" role="img" aria-label="{{row.value}} / {{row.max}}">{{#each row.boxes as |full|}}<i class="{{#if full}}on{{/if}}" inert></i>{{/each}}</span>
+      </span>
+    {{/each}}
+  {{else}}
+    {{#if ladder}}<span class="ladder" inert>{{#each ladder as |on|}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>{{/if}}
+    {{#if pip}}<span class="pip" inert></span>{{/if}}
+    {{#if icon}}<i class="cy-pool-icon" inert></i>{{/if}}
+    {{#if detail}}
+      {{#if text}}<b>{{text}}</b>{{else}}<b>{{> "systems/cypher/templates/item/field.hbs" detail=detail label=label}}</b>{{/if}}
+      {{#if text}}{{> "systems/cypher/templates/item/field.hbs" detail=detail label=label}}{{else}}<small>{{label}}</small>{{/if}}
+    {{else}}
+      <b>{{text}}</b>
+      <small>{{label}}</small>
+    {{/if}}
+    {{#if roll}}
+      <button type="button" class="icon roll-level" data-action="rollArtifactLevel"
+        data-tooltip="{{localize 'CYPHER.Item.Artifact.RollLevel'}}" aria-label="{{localize 'CYPHER.Item.Artifact.RollLevel'}}"><i class="cy-icon roll" inert></i></button>
+    {{/if}}
+  {{/if}}
+</div>

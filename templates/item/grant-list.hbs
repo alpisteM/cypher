@@ -1,74 +1,83 @@
+{{!-- A list of granted Items: in Play mode under their number (`groups`), in Edit mode each with its fields. --}}
 {{#if (or entries.length (not @root.locked))}}
-<div class="grant-list grant-group" data-grant-list="{{list}}">
-  <h4 class="cy-heading">{{localize label}}{{#if toggle}} {{> flowchartToggle toggle}}{{/if}}</h4>
-  <ol class="plain">
-    {{#each entries as |entry|}}
-      <li class="grant cy-row" data-index="{{entry.index}}">
-        {{#if entry.choice}}
-          <span class="name choice">{{entry.name}}</span>
-        {{else}}
-          <button type="button" class="name cy-link {{#unless entry.found}}missing{{/unless}}" data-action="openGrant" data-uuid="{{entry.uuid}}">
-            {{entry.name}}
-          </button>
-        {{/if}}
-        {{#if @root.locked}}
-          <span class="grant-number">{{localize ../numberLabel}} {{entry.number}}</span>
-        {{else}}
-          <label>{{localize ../numberLabel}}
-            <input type="number" name="{{../list}}Number.{{entry.index}}" value="{{entry.number}}" min="1" step="1" />
-          </label>
-          <button type="button" class="icon remove-grant" data-action="removeGrant" data-list="{{../list}}" data-index="{{entry.index}}"
-            aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-          {{#if entry.flowchart}}
-            <div class="grant-flowchart">
-              <label>{{localize "CYPHER.Item.Focus.FIELDS.abilities.element.links.label"}}
-                <multi-select name="{{entry.flowchart.linksName}}">
-                  {{#each entry.flowchart.options as |option|}}
-                    <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>
-                  {{/each}}
-                </multi-select>
-              </label>
-              <label data-tooltip="{{localize 'CYPHER.Item.Focus.FIELDS.abilities.element.column.hint'}}">{{localize "CYPHER.Item.Focus.FIELDS.abilities.element.column.label"}}
-                <input type="number" name="{{entry.flowchart.columnName}}" value="{{entry.flowchart.column}}" min="0" max="4" step="1" />
-              </label>
-            </div>
-          {{/if}}
+<div class="grant-group" data-grant-list="{{list}}">
+  <h4 class="cy-title">
+    {{localize label}}
+    {{#if toggle}}{{> "systems/cypher/templates/item/flowchart-toggle.hbs" toggle}}{{/if}}
+    {{#if (and choosable (not @root.locked))}}
+      <button
+        type="button"
+        class="cy-add"
+        data-action="addGrantChoice"
+        data-list="{{list}}"
+        aria-label="{{localize 'CYPHER.Item.Sentence.AddChoice'}}"
+        data-tooltip="CYPHER.Item.Sentence.AddChoice"
+      ><i class="fa-solid fa-plus" inert></i></button>
+    {{/if}}
+  </h4>
+  <ul class="item-list">
+    {{#each groups as |group|}}
+      {{#if group.label}}<li class="group">{{group.label}}</li>{{/if}}
+      {{#each group.entries as |entry|}}
+        <li class="item grant" data-index="{{entry.index}}">
+          {{#if entry.img}}<img class="item-img" src="{{entry.img}}" alt="" />{{else}}<span class="item-img" inert></span>{{/if}}
           {{#if entry.choice}}
-            <div class="grant-choice">
-              <label>{{localize "CYPHER.Item.Sentence.ChoiceType"}}
-                <select name="{{entry.choose.names.type}}">
-                  {{#each entry.choose.types as |option|}}
-                    <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{localize option.label}}</option>
-                  {{/each}}
-                </select>
-              </label>
-              {{#if entry.choose.showWeights}}
-                <div class="grant-choice-filter" role="group" aria-label="{{localize 'CYPHER.Item.Weapon.FIELDS.weight.label'}}">
-                  <span>{{localize "CYPHER.Item.Weapon.FIELDS.weight.label"}}</span>
-                  {{formInput ../chooseFields.weights name=entry.choose.names.weights value=entry.choose.weights type="checkboxes" localize=true}}
-                </div>
-              {{/if}}
-              {{#if entry.choose.showFamilies}}
-                <div class="grant-choice-filter" role="group" aria-label="{{localize 'CYPHER.Item.Weapon.FIELDS.families.label'}}">
-                  <span>{{localize "CYPHER.Item.Weapon.FIELDS.families.label"}}</span>
-                  {{formInput ../chooseFields.families name=entry.choose.names.families value=entry.choose.families localize=true}}
-                </div>
-              {{/if}}
-            </div>
+            <span class="item-name">{{entry.name}}</span>
+          {{else}}
+            <button type="button" class="cy-link item-name {{#unless entry.found}}missing{{/unless}}" data-action="openGrant" data-uuid="{{entry.uuid}}">{{entry.name}}</button>
           {{/if}}
-        {{/if}}
-      </li>
+          {{#if @root.locked}}
+            {{#if entry.count}}<span class="grant-count">× {{entry.number}}</span>{{/if}}
+          {{else}}
+            <label class="grant-number">{{localize ../../numberLabel}}
+              <input class="field number" type="number" name="{{../../list}}Number.{{entry.index}}" value="{{entry.number}}" min="1" step="1" />
+            </label>
+            <span class="item-controls">
+              <button type="button" class="icon" data-action="removeGrant" data-list="{{../../list}}" data-index="{{entry.index}}" aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-xmark" inert></i></button>
+            </span>
+            {{#if entry.flowchart}}
+              <div class="grant-more">
+                <label>{{localize "CYPHER.Item.Focus.FIELDS.abilities.element.links.label"}}
+                  <multi-select name="{{entry.flowchart.linksName}}">
+                    {{#each entry.flowchart.options as |option|}}
+                      <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{option.label}}</option>
+                    {{/each}}
+                  </multi-select>
+                </label>
+                <label data-tooltip="{{localize 'CYPHER.Item.Focus.FIELDS.abilities.element.column.hint'}}">{{localize "CYPHER.Item.Focus.FIELDS.abilities.element.column.label"}}
+                  <input class="field number" type="number" name="{{entry.flowchart.columnName}}" value="{{entry.flowchart.column}}" min="0" max="4" step="1" />
+                </label>
+              </div>
+            {{/if}}
+            {{#if entry.choice}}
+              <div class="grant-more">
+                <label>{{localize "CYPHER.Item.Sentence.ChoiceType"}}
+                  <select class="field" name="{{entry.choose.names.type}}">
+                    {{#each entry.choose.types as |option|}}
+                      <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{localize option.label}}</option>
+                    {{/each}}
+                  </select>
+                </label>
+                {{#if entry.choose.showWeights}}
+                  <div role="group" aria-label="{{localize 'CYPHER.Item.Weapon.FIELDS.weight.label'}}">
+                    <span>{{localize "CYPHER.Item.Weapon.FIELDS.weight.label"}}</span>
+                    {{formInput ../../chooseFields.weights name=entry.choose.names.weights value=entry.choose.weights type="checkboxes" localize=true}}
+                  </div>
+                {{/if}}
+                {{#if entry.choose.showFamilies}}
+                  <div role="group" aria-label="{{localize 'CYPHER.Item.Weapon.FIELDS.families.label'}}">
+                    <span>{{localize "CYPHER.Item.Weapon.FIELDS.families.label"}}</span>
+                    {{formInput ../../chooseFields.families name=entry.choose.names.families value=entry.choose.families localize=true}}
+                  </div>
+                {{/if}}
+              </div>
+            {{/if}}
+          {{/if}}
+        </li>
+      {{/each}}
     {{else}}
-      <li class="hint">{{localize "CYPHER.Item.Sentence.DropHint"}}</li>
+      <li class="item-empty">{{localize "CYPHER.Item.Sentence.DropHint"}}</li>
     {{/each}}
-  </ol>
-  {{#if (and choosable (not @root.locked))}}
-    <button type="button" class="cy-button add-choice" data-action="addGrantChoice" data-list="{{list}}"><i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Item.Sentence.AddChoice"}}</button>
-  {{/if}}
+  </ul>
 </div>
 {{/if}}
-
-{{#*inline "flowchartToggle"}}
-  <button type="button" class="icon flowchart-toggle" data-action="toggleFlowchart"
-    aria-label="{{localize label}}" data-tooltip="{{localize label}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i></button>
-{{/inline}}

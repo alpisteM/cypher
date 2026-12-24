@@ -133,31 +133,12 @@ export const ITEM_FAMILIES = Object.freeze({
   creatureAbility: "skill"
 });
 
-/** Sheet parts in the order each family shows them. */
-const FAMILY_PARTS = Object.freeze({
-  sentence: ["header", "grants", "description", "effects"],
-  ability: ["header", "details", "description", "effects"],
-  skill: ["header", "details", "description", "effects"],
-  cypher: ["header", "details", "description", "effects"],
-  equipment: ["header", "details", "description", "effects"]
-});
-
 /**
  * @param {string} type   Item type.
  * @returns {string|undefined}
  */
 export function itemFamily(type) {
   return ITEM_FAMILIES[type];
-}
-
-/**
- * Sheet parts in the order of a family, keeping only those in the family's list that are present.
- * @param {object} parts   Part descriptors by id.
- * @param {string} family
- * @returns {object}
- */
-export function orderParts(parts, family) {
-  return Object.fromEntries(FAMILY_PARTS[family].filter(id => id in parts).map(id => [id, parts[id]]));
 }
 
 /**

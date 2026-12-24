@@ -1,83 +1,46 @@
+{{!-- What a sentence item grants besides the numbers in the header and the cells. --}}
 <section class="item-grants" {{#if grants.hidden}}hidden{{/if}}>
-  {{#if locked}}
-    {{#if grants.benefits.length}}
-      <div class="grant-group">
-        <h4 class="cy-heading">{{localize "CYPHER.Item.Sentence.Benefits"}}</h4>
-        {{#each grants.benefits as |fact|}}
-          {{> "systems/cypher/templates/item/fact.hbs" fact}}
-        {{/each}}
-      </div>
-    {{/if}}
-  {{else}}
+  {{#unless locked}}
     <div class="grant-group">
-      <h4 class="cy-heading">{{localize "CYPHER.Item.Sentence.Benefits"}}</h4>
-      <div class="form-group grant-numbers">
-        <label>{{localize "CYPHER.Item.Sentence.FIELDS.pools.label"}}</label>
-        <div class="form-fields">
-          {{#each grants.pools as |pool|}}
-            <label class="stat-{{pool.key}}">{{localize pool.label}}
-              <input type="number" name="system.pools.{{pool.key}}" value="{{pool.value}}" min="0" step="1" />
-            </label>
-          {{/each}}
-        </div>
-      </div>
-      <div class="form-group stacked pool-choices">
-        <label>{{localize "CYPHER.Item.Sentence.FIELDS.poolChoices.label"}}</label>
-        <ol class="plain">
-          {{#each grants.poolChoices as |row|}}
-            <li class="pool-choice cy-row">
-              <label>{{localize "CYPHER.Item.Sentence.PoolChoicePoints"}}
-                <input type="number" name="{{row.names.points}}" value="{{row.points}}" min="1" step="1" />
+      <h4 class="cy-title">
+        {{localize "CYPHER.Item.Sentence.FIELDS.poolChoices.label"}}
+        <button
+          type="button"
+          class="cy-add"
+          data-action="addPoolChoice"
+          aria-label="{{localize 'CYPHER.Item.Sentence.AddPoolChoice'}}"
+          data-tooltip="CYPHER.Item.Sentence.AddPoolChoice"
+        ><i class="fa-solid fa-plus" inert></i></button>
+      </h4>
+      <ul class="item-list">
+        {{#each grants.poolChoices as |row|}}
+          <li class="item pool-choice">
+            <input class="field number" type="number" name="{{row.names.points}}" value="{{row.points}}" min="1" step="1" aria-label="{{localize 'CYPHER.Item.Sentence.PoolChoicePoints'}}" />
+            {{formInput ../grants.poolChoiceField name=row.names.stats value=row.stats type="checkboxes" localize=true}}
+            {{#if ../grants.type}}
+              <label class="check" data-tooltip="{{localize 'CYPHER.Item.Sentence.SuperheroicsHint'}}">
+                <input type="checkbox" name="{{row.names.superheroics}}" {{checked row.superheroics}} />
+                {{localize "CYPHER.Item.Sentence.Superheroics"}}
               </label>
-              {{formInput ../grants.poolChoiceField name=row.names.stats value=row.stats type="checkboxes" localize=true}}
-              {{#if ../grants.type}}
-                <label class="checkbox" data-tooltip="{{localize 'CYPHER.Item.Sentence.SuperheroicsHint'}}">
-                  <input type="checkbox" name="{{row.names.superheroics}}" {{checked row.superheroics}} />
-                  {{localize "CYPHER.Item.Sentence.Superheroics"}}
-                </label>
-              {{/if}}
-              <button type="button" class="icon remove-grant" data-action="removePoolChoice" data-index="{{row.index}}"
-                aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}" data-tooltip="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-            </li>
-          {{/each}}
-        </ol>
-        <button type="button" class="cy-button add-choice" data-action="addPoolChoice"><i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Item.Sentence.AddPoolChoice"}}</button>
-        <p class="hint">{{localize "CYPHER.Item.Sentence.FIELDS.poolChoices.hint"}}</p>
-      </div>
-      {{formGroup systemFields.edge value=system._source.edge type="number" localize=true}}
-      <div class="form-group grant-numbers">
-        <label>{{localize "CYPHER.Item.Sentence.FIELDS.wounds.label"}}</label>
-        <div class="form-fields">
-          {{#each grants.wounds as |wound|}}
-            <label>{{localize wound.label}}
-              <input type="number" name="system.wounds.{{wound.key}}" value="{{wound.value}}" min="0" step="1" />
-            </label>
-          {{/each}}
-        </div>
-      </div>
-      <div class="form-group stacked">
-        <label>{{localize "CYPHER.Item.Sentence.FIELDS.skills.label"}}</label>
-        <textarea name="skillsText" rows="2">{{grants.skillsText}}</textarea>
-        <p class="hint">{{localize "CYPHER.Item.Sentence.FIELDS.skills.hint"}}</p>
-      </div>
-      {{#if grants.type}}
-        {{formGroup systemFields.weapons value=system._source.weapons localize=true}}
-        {{formGroup systemFields.weaponFamilies value=system._source.weaponFamilies localize=true}}
-        {{formGroup systemFields.armor value=system._source.armor localize=true}}
-        {{formGroup systemFields.weaponChoices value=system._source.weaponChoices localize=true}}
-        {{formGroup systemFields.rank value=system._source.rank localize=true}}
-      {{/if}}
-      {{#if grants.species}}
-        {{formGroup systemFields.secondDescriptor value=system._source.secondDescriptor localize=true}}
-      {{/if}}
+            {{/if}}
+            <span class="item-controls">
+              <button type="button" class="icon" data-action="removePoolChoice" data-index="{{row.index}}" aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-xmark" inert></i></button>
+            </span>
+          </li>
+        {{/each}}
+      </ul>
     </div>
-  {{/if}}
+    <label class="long-text">
+      <span data-tooltip="CYPHER.Item.Sentence.FIELDS.skills.hint">{{localize "CYPHER.Item.Sentence.FIELDS.skills.label"}}</span>
+      <textarea class="field" name="skillsText" rows="2">{{grants.skillsText}}</textarea>
+    </label>
+  {{/unless}}
 
   {{#if grants.flowchart}}
-    <div class="grant-group flowchart-group">
-      <h4 class="cy-heading">{{localize grants.abilities.label}}
-        <button type="button" class="icon flowchart-toggle" data-action="toggleFlowchart"
-          aria-label="{{localize grants.abilities.toggle.label}}" data-tooltip="{{localize grants.abilities.toggle.label}}"><i class="fa-solid {{grants.abilities.toggle.icon}}" aria-hidden="true"></i></button>
+    <div class="grant-group">
+      <h4 class="cy-title">
+        {{localize grants.abilities.label}}
+        {{> "systems/cypher/templates/item/flowchart-toggle.hbs" grants.abilities.toggle}}
       </h4>
       {{> "systems/cypher/templates/item/flowchart.hbs" grants.flowchart}}
     </div>
@@ -90,19 +53,24 @@
     {{> "systems/cypher/templates/item/grant-list.hbs" grants.bundle}}
     {{#if locked}}
       {{#each grants.bundleFacts as |fact|}}
-        {{> "systems/cypher/templates/item/fact.hbs" fact}}
+        <div class="grant-group" data-field="{{fact.path}}">
+          <h4 class="cy-title">{{fact.label}}</h4>
+          {{#if fact.chips}}
+            <ul class="lines">{{#each fact.chips as |chip|}}<li>{{chip.text}}</li>{{/each}}</ul>
+          {{else}}
+            <p class="lines">{{fact.text}}</p>
+          {{/if}}
+        </div>
       {{/each}}
     {{else}}
-      <div class="form-group stacked">
-        <label>{{localize systemFields.bundleNotes.label}}</label>
-        <textarea name="system.bundleNotes" rows="3">{{system._source.bundleNotes}}</textarea>
-        <p class="hint">{{localize systemFields.bundleNotes.hint}}</p>
-      </div>
-      <div class="form-group stacked">
-        <label>{{localize "CYPHER.Item.Type.FIELDS.backgrounds.label"}}</label>
-        <textarea name="backgroundsText" rows="3">{{grants.backgroundsText}}</textarea>
-        <p class="hint">{{localize "CYPHER.Item.Type.FIELDS.backgrounds.hint"}}</p>
-      </div>
+      <label class="long-text">
+        <span data-tooltip="{{systemFields.bundleNotes.hint}}">{{localize systemFields.bundleNotes.label}}</span>
+        <textarea class="field" name="system.bundleNotes" rows="3">{{system._source.bundleNotes}}</textarea>
+      </label>
+      <label class="long-text">
+        <span data-tooltip="CYPHER.Item.Type.FIELDS.backgrounds.hint">{{localize "CYPHER.Item.Type.FIELDS.backgrounds.label"}}</span>
+        <textarea class="field" name="backgroundsText" rows="3">{{grants.backgroundsText}}</textarea>
+      </label>
     {{/if}}
   {{/if}}
   {{#if grants.focus}}

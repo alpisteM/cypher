@@ -1,0 +1,27 @@
+{{!-- The picture in the middle with a value on each side (`sides`); any other number of values goes in a row
+     under the name (`under`). Each value has a shape of its own (value.hbs). --}}
+<header class="sheet-header">
+  <div class="flank">{{#if sides}}{{> "systems/cypher/templates/item/value.hbs" sides.[0]}}{{/if}}</div>
+  <div class="picture">
+    <img
+      src="{{item.img}}"
+      alt="{{item.name}}"
+      {{#unless locked}}data-action="editImage" tabindex="0" role="button" data-edit="img"{{/unless}}
+    />
+    {{#unless locked}}<span class="portrait-hint" inert><i class="fa-solid fa-camera"></i></span>{{/unless}}
+  </div>
+  <div class="flank">{{#if sides}}{{> "systems/cypher/templates/item/value.hbs" sides.[1]}}{{/if}}</div>
+  <div class="who">
+    {{#if locked}}
+      <h1 class="name">{{item.name}}</h1>
+    {{else}}
+      <input class="name field" type="text" name="name" value="{{item.name}}" placeholder="{{localize 'Name'}}" aria-label="{{localize 'Name'}}" />
+    {{/if}}
+    <p class="kind">{{kindLine}}</p>
+  </div>
+  {{#if under.length}}
+    <div class="under">
+      {{#each under as |value|}}{{> "systems/cypher/templates/item/value.hbs" value}}{{/each}}
+    </div>
+  {{/if}}
+</header>

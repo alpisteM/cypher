@@ -41,6 +41,8 @@
 
 - The character sheet has a new look: a portrait column with wounds, recoveries and the cypher limit always in view, the Pools as dials, its own icons and fonts, and an Edit mode that keeps everything in place.
 - The NPC sheet has a new look in the same style: the picture square and clear, the target number with the level, Armor as a shield in front of health, and each modification's level right before its name. Its rows have a menu: Open, Send to chat, Delete.
+- Item sheets have a new look in the same style: the picture in the middle with the main values on its sides, each in a shape of its own, a colour for each type of item, and the other details side by side. The Compendium Browser shows items the same way.
+- An item is equipped from the character's sheet alone. Gear that carries effects now has that button there, as shields do.
 - Chat cards have a new look in the same style: a light in the corner in the colour of the Pool, leaning buttons, and the roll on a plate that shows the result (green for a success, red for a failure, a gold rim on a minor effect, all gold on a major effect).
 - The effect row menu offers Edit and Delete in Play mode too, like the item row menu.
 - With no GM connected, a player can still spend, refund and apply results on their own cards.
