@@ -29,7 +29,6 @@ const IMAGE = { editImage: ["data-edit"] };
 const MODE = { toggleMode: [] };
 
 const ACTOR_OPTIONAL = {
-  chooseTheme: [],
   editItem: ["data-item-id (closest)"],
   deleteItem: ["data-item-id (closest)"],
   rollItem: ["data-item-id (closest)"],

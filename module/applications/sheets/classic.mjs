@@ -12,8 +12,7 @@ export const CLASSES = ["cypher", "themed", "theme-dark", "frameless"];
 /** Window options of the character, NPC and vehicle sheets. */
 export const ACTOR_WINDOW = {
   resizable: true,
-  contentClasses: ["standard-form"],
-  controls: [{ icon: "fa-solid fa-palette", label: "CYPHER.Setting.SheetTheme.Name", action: "chooseTheme" }]
+  contentClasses: ["standard-form"]
 };
 
 /**

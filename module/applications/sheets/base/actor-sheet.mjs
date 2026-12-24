@@ -15,7 +15,6 @@ export default class BaseActorSheet extends BaseSheetMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     form: { submitOnChange: true },
     actions: {
-      chooseTheme: BaseActorSheet.#onChooseTheme,
       createItem: BaseActorSheet.#onCreateItem,
       editItem: BaseActorSheet.#onEditItem,
       deleteItem: BaseActorSheet.#onDeleteItem,
@@ -76,26 +75,6 @@ export default class BaseActorSheet extends BaseSheetMixin(ActorSheetV2) {
   /* -------------------------------------------- */
   /*  Actions                                     */
   /* -------------------------------------------- */
-
-  /**
-   * Pick the colour theme (the per-user `sheetTheme` setting) from the sheet's header menu: one button
-   * per theme in CONFIG.CYPHER.sheetThemes, the current one marked.
-   */
-  static async #onChooseTheme() {
-    const current = game.settings.get("cypher", "sheetTheme");
-    const choice = await foundry.applications.api.DialogV2.wait({
-      window: { title: "CYPHER.Setting.SheetTheme.Name", icon: "fa-solid fa-palette" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: "",
-      rejectClose: false,
-      buttons: Object.entries(CONFIG.CYPHER.sheetThemes).map(([key, { label }]) => ({
-        action: key,
-        label,
-        default: key === current
-      }))
-    });
-    if (choice && choice !== current) await game.settings.set("cypher", "sheetTheme", choice);
-  }
 
   /**
    * Create an embedded item of the type in `data-type` and open its sheet.

@@ -925,11 +925,6 @@
       "HalfHint": "Splitting XP: keep half of your XP for rerolls and player intrusions and half for advancement.",
       "SourceHint": "Splitting XP: XP from GM intrusions goes to rerolls and player intrusions; XP from character arcs and story awards goes to advancement."
     },
-    "SheetTheme": {
-      "Default": "Default",
-      "Ruin": "Ruin (bronze and verdigris)",
-      "Synth": "Synth (indigo and cyan)"
-    },
     "Genre": {
       "Standard": "Standard",
       "RealWorld": "Real world",
@@ -973,10 +968,6 @@
       "ScrollingPoolText": {
         "Name": "Scrolling text on tokens",
         "Hint": "Show a short floating text over a token when its character's Might, Speed, Intellect or wounds change, or its NPC's health changes. The text follows the token's Display Bars option. Core's Scrolling Status Text setting turns it off for everyone."
-      },
-      "SheetTheme": {
-        "Name": "Color theme",
-        "Hint": "The colors of the system's sheets, windows and chat cards, for you only."
       },
       "CurrencyName": {
         "Name": "Currency name",
