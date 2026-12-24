@@ -13,7 +13,7 @@
     <p class="hint">{{localize "CYPHER.Creator.ManualHint"}}
       {{#each equipmentLimits as |limit|}}{{limit.most}} × {{limit.label}}{{#unless @last}}, {{/unless}}{{/each}}.</p>
   {{else if bundleNotes}}
-    <p>{{bundleNotes}}</p>
+    <p class="bundle-notes">{{bundleNotes}}</p>
   {{/if}}
   {{#if weapon}}
     <fieldset class="creator-weapon">

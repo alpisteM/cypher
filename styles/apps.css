@@ -1626,6 +1626,9 @@
         }
       }
     }
+    .bundle-notes {
+      white-space: pre-line;
+    }
     .creator-step {
       flex: 1;
       min-height: 0;

@@ -93,7 +93,11 @@
         {{> "systems/cypher/templates/item/fact.hbs" fact}}
       {{/each}}
     {{else}}
-      {{formGroup systemFields.bundleNotes value=system._source.bundleNotes localize=true}}
+      <div class="form-group stacked">
+        <label>{{localize systemFields.bundleNotes.label}}</label>
+        <textarea name="system.bundleNotes" rows="3">{{system._source.bundleNotes}}</textarea>
+        <p class="hint">{{localize systemFields.bundleNotes.hint}}</p>
+      </div>
       <div class="form-group stacked">
         <label>{{localize "CYPHER.Item.Type.FIELDS.backgrounds.label"}}</label>
         <textarea name="backgroundsText" rows="3">{{grants.backgroundsText}}</textarea>

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   ARMOR_ICONS,
   FAMILY_ICONS,
+  NAME_ICONS,
+  NAME_WORDS_PT,
   NONPHYSICAL_CYPHER_ICON,
   RETIRED_ICONS,
   RANGED_WEAPON_ICON,
@@ -61,6 +63,34 @@ describe("itemIcon", () => {
 
   it("prefers tools over bags", () => {
     expect(iconForName("Bag of light tools")).not.toBe(iconForName("Backpack"));
+  });
+
+  it("knows Portuguese names, with or without accents, in plural too", () => {
+    for (const [pt, en] of [
+      ["Espada longa", "Longsword"],
+      ["Machadinha", "Handaxe"],
+      ["Virotes de besta (12)", "Crossbow bolts (12)"],
+      ["Besta pesada", "Heavy crossbow"],
+      ["Canhões", "Cannon"],
+      ["Pao", "Bread"],
+      ["Rações de viagem", "Rations"],
+      ["Bolsa de ferramentas leves", "Bag of light tools"],
+      ["Saco de dormir", "Sleeping bag"],
+      ["Óculos de proteção", "Goggles"]
+    ]) {
+      expect(iconForName(en), en).not.toBeNull();
+      expect(iconForName(pt), pt).toBe(iconForName(en));
+    }
+  });
+
+  it("matches whole Portuguese words only", () => {
+    expect(iconForName("Barco pequeno")).toBe(iconForName("Small boat"));
+    expect(iconForName("Escapamento")).toBeNull();
+  });
+
+  it("takes every Portuguese icon from an English keyword", () => {
+    const keywords = NAME_ICONS.flatMap(([words]) => words);
+    expect(NAME_WORDS_PT.map(([, keyword]) => keyword).filter(k => !keywords.includes(k))).toEqual([]);
   });
 
   it("uses armor weight and cypher kind", () => {

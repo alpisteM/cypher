@@ -11,10 +11,12 @@
 - A module can bring its own set of sheets and its own Active Effect editor, built on base sheets with no look of their own (`cypher.sheets.base`).
 - The chat card of a 19 or 20 says which effect it has (`.effect-minor`, `.effect-major`), for modules that restyle the cards.
 - The row menu of items and effects works with the keyboard: arrows, Enter and Escape.
+- New items with a Portuguese name get an icon from it, as English names do.
 
 ### Fixed
 
 - The Undo button on a chat card can be read.
+- A type's equipment bundle notes keep their line breaks when edited.
 - Pressing Space on a row, a tab or a card's button no longer also pauses the game, and Tab no longer jumps to a token.
 - With the keyboard, a button keeps the focus after it changes the sheet, the Compendium Browser or the creation wizard.
 - The Rules window fits the screen and scrolls, with Save always in view. A task or roll request taller than the screen scrolls.

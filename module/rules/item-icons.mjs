@@ -45,7 +45,7 @@ export const RANGED_WEAPON_ICON = "icons/weapons/bows/bow-recurve-black.webp";
 
 /**
  * Generic words in an item's name and their icon, the first match wins (more specific words first).
- * Only plain English nouns, so it holds no book text.
+ * Only plain English nouns, so it holds no book text; NAME_WORDS_PT has the Portuguese ones.
  * @type {Array<[string[], string]>}
  */
 export const NAME_ICONS = [
@@ -144,6 +144,98 @@ export const NAME_ICONS = [
   [["backpack", "sack", "bag"], "icons/containers/bags/pack-simple-leather-tan.webp"]
 ];
 
+/**
+ * Portuguese words, each list with the NAME_ICONS keyword whose icon it takes, the first match wins.
+ * Without accents, and with the plurals that do not just add "s" or "es".
+ * @type {Array<[string[], string]>}
+ */
+export const NAME_WORDS_PT = [
+  // Weapons and ammunition.
+  [["arco e flecha"], "bow"],
+  [["granada", "bomba", "explosivo"], "grenade"],
+  [["lancador de agulhas", "pistola de energia", "pistola de raios"], "blaster"],
+  [["canhao", "canhoes", "lancador", "lanca-foguetes", "bazuca"], "cannon"],
+  [["submetralhadora", "metralhadora"], "submachine"],
+  [["espingarda", "escopeta"], "shotgun"],
+  [["fuzil", "fuzis"], "rifle"],
+  [["pistola"], "pistol"],
+  [["virote", "flecha", "bala", "agulha", "bateria de energia", "municao", "municoes"], "ammo"],
+  [["besta"], "crossbow"],
+  [["zarabatana"], "blowgun"],
+  [["arco"], "bow"],
+  [["espada grande", "montante"], "greatsword"],
+  [["facao", "facoes"], "machete"],
+  [["rapieira", "sabre", "espada", "lamina"], "sword"],
+  [["adaga", "punhal", "punhais", "faca"], "knife"],
+  [["machado", "machadinha"], "axe"],
+  [["malho", "martelo", "marreta"], "hammer"],
+  [["maca", "mangual", "manguais"], "mace"],
+  [["bastao", "bastoes", "cassetete"], "baton"],
+  [["taco", "clava", "porrete"], "club"],
+  [["bordao", "bordoes", "cajado"], "staff"],
+  [["chicote"], "whip"],
+  // Armor and clothing.
+  [["escudo", "campo de forca"], "shield"],
+  [["mascara de gas", "respirador"], "gas mask"],
+  [["oculos", "binoculo", "luneta"], "goggles"],
+  [["capa", "manto"], "cape"],
+  [["traje", "fantasia", "disfarce", "jaqueta", "uniforme", "camisa de forca"], "costume"],
+  [["cota de malha", "brigantina"], "chainmail"],
+  [["placas", "peitoral", "peitorais", "armadura", "colete", "antimotim"], "armor"],
+  [["pele", "couro", "gibao", "giboes"], "hide"],
+  // Gear.
+  [["ferramenta", "pe de cabra", "alicate", "cravo", "fita adesiva"], "tools"],
+  [["livro"], "book"],
+  [["corda", "gancho", "escalada"], "rope"],
+  // Before the candle: a sailing ship is a "navio à vela".
+  [["carro", "aerodeslizador", "barco", "navio", "nave"], "car"],
+  [["lanterna", "lampiao", "lampioes", "tocha", "vela", "luz", "fosforo", "pederneira"], "lantern"],
+  [
+    ["primeiros socorros", "medico", "curandeiro", "nanomedico", "estimulante", "comprimido", "soro"],
+    "medical"
+  ],
+  [
+    [
+      "telefone",
+      "celular",
+      "comunicador",
+      "computador",
+      "dispositivo inteligente",
+      "interface",
+      "detector",
+      "camera",
+      "microfone"
+    ],
+    "computer"
+  ],
+  [["gazua", "cadeado", "trava", "algema", "contencao", "contencoes"], "padlock"],
+  [
+    [
+      "refeicao",
+      "refeicoes",
+      "comida",
+      "racao",
+      "racoes",
+      "pao",
+      "paes",
+      "carne",
+      "banquete",
+      "barras de energia",
+      "petisco"
+    ],
+    "food"
+  ],
+  [["vinho", "cerveja", "odre", "frasco", "cantil", "cantis"], "wine"],
+  [["barraca", "tenda", "saco de dormir", "acampamento"], "tent"],
+  [["cavalo", "cao", "caes", "cachorro"], "horse"],
+  [["quarto"], "room"],
+  [["instrumento", "trombeta"], "instrument"],
+  [["bussola", "ampulheta"], "compass"],
+  [["espelho", "lupa"], "mirror"],
+  [["robo", "automato"], "robot"],
+  [["mochila", "saco", "sacola", "bolsa"], "backpack"]
+];
+
 /** Foundry's default Item image. */
 export const DEFAULT_ITEM_ICON = "icons/svg/item-bag.svg";
 
@@ -223,7 +315,17 @@ function hasWord(name, word) {
 }
 
 /**
- * The icon of an item from its name.
+ * Does a Portuguese name contain a word or phrase? Whole words only, also in plural: inside a longer word it
+ * is another word ("arco" in "barco").
+ * @param {string} name   Lower-case name, without accents.
+ * @param {string} word   Lower-case keyword, without accents.
+ */
+function hasWordPt(name, word) {
+  return new RegExp(`(^|[^a-z])${word}(s|es)?($|[^a-z])`).test(name);
+}
+
+/**
+ * The icon of an item from its name, in English or else in Portuguese.
  * @param {string} name
  * @returns {string|null}
  */
@@ -231,7 +333,9 @@ export function iconForName(name) {
   const lower = String(name ?? "").toLowerCase();
   if (!lower) return null;
   for (const [words, icon] of NAME_ICONS) if (words.some(word => hasWord(lower, word))) return icon;
-  return null;
+  const plain = lower.normalize("NFD").replace(/\p{M}/gu, "");
+  const match = NAME_WORDS_PT.find(([words]) => words.some(word => hasWordPt(plain, word)));
+  return match ? iconForName(match[1]) : null;
 }
 
 /**
