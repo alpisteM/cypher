@@ -1,4 +1,4 @@
-import { createRowMenu } from "../../../helpers/row-menu.mjs";
+import { createRowMenu, openRowMenu } from "../../../helpers/row-menu.mjs";
 import { canBuyAdvancement, tierComplete } from "../../../rules/advancement.mjs";
 import { shiftWarnings } from "../../../rules/superhero.mjs";
 import { artifactLevelText } from "../../../rules/artifact.mjs";
@@ -914,13 +914,7 @@ export default class BaseCharacterSheet extends BaseActorSheet {
    * @param {HTMLElement} target
    */
   static #onItemMenu(event, target) {
-    event.stopPropagation();
-    const { right, bottom } = target.getBoundingClientRect();
-    target
-      .closest(ITEM_ROW)
-      ?.dispatchEvent(
-        new PointerEvent("contextmenu", { bubbles: true, cancelable: true, clientX: right, clientY: bottom })
-      );
+    openRowMenu(event, target, ITEM_ROW);
   }
 
   /**

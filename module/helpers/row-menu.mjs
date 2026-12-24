@@ -1,4 +1,20 @@
 /**
+ * Open a row's context menu from a button on it, for the keyboard and touch screens.
+ * @param {PointerEvent} event
+ * @param {HTMLElement} target  The button.
+ * @param {string} selector     The rows.
+ */
+export function openRowMenu(event, target, selector) {
+  event.stopPropagation();
+  const { right, bottom } = target.getBoundingClientRect();
+  target
+    .closest(selector)
+    ?.dispatchEvent(
+      new PointerEvent("contextmenu", { bubbles: true, cancelable: true, clientX: right, clientY: bottom })
+    );
+}
+
+/**
  * Give the rows of a window Foundry's context menu. Opened from the keyboard, it takes the focus: the arrows
  * move along it, Enter picks, Escape gives the focus back to the button that opened it. Foundry's own only
  * answers to the pointer.

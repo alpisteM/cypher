@@ -3,7 +3,11 @@ import { linkedAbilityIds } from "../../../rules/creature-ability.mjs";
 import { templateTarget } from "../../../rules/effects.mjs";
 import { defaultHealth, defaultWound } from "../../../rules/npc.mjs";
 import { EFFECT_ACTIONS, bindEffectMenu, effectsContext } from "../../../helpers/effects.mjs";
+import { createRowMenu, openRowMenu } from "../../../helpers/row-menu.mjs";
 import BaseActorSheet from "./actor-sheet.mjs";
+
+/** A creature ability's row, in a set that gives it a menu. */
+const ABILITY_ROW = "[data-item-row][data-item-id]";
 
 /**
  * NPC sheet: level, health, Armor and Movement, modifications, attacks and abilities, the reading text,
@@ -20,7 +24,8 @@ export default class BaseNPCSheet extends BaseActorSheet {
       removeModification: BaseNPCSheet.#onRemoveModification,
       resetHealth: BaseNPCSheet.#onResetHealth,
       useAbility: BaseNPCSheet.#onUseAbility,
-      showPortrait: BaseNPCSheet.#onShowPortrait
+      showPortrait: BaseNPCSheet.#onShowPortrait,
+      itemMenu: BaseNPCSheet.#onItemMenu
     }
   };
 
@@ -51,6 +56,7 @@ export default class BaseNPCSheet extends BaseActorSheet {
   /** @override */
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
+    createRowMenu(this.element, ABILITY_ROW, this.#abilityMenuEntries());
     bindEffectMenu(this);
   }
 
@@ -253,6 +259,40 @@ export default class BaseNPCSheet extends BaseActorSheet {
   static async #onUseAbility(_event, target) {
     const item = this._getItem(target);
     if (item) await this.actor.useAbility(item);
+  }
+
+  /**
+   * @this {BaseNPCSheet}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onItemMenu(event, target) {
+    openRowMenu(event, target, ABILITY_ROW);
+  }
+
+  /**
+   * The actions of an attack or ability row, on a right click.
+   * @returns {ContextMenuEntry[]}
+   */
+  #abilityMenuEntries() {
+    return [
+      {
+        label: "CYPHER.Sheet.ItemOpen",
+        icon: '<i class="fa-solid fa-pen-to-square"></i>',
+        onClick: (_event, row) => this._getItem(row)?.sheet.render({ force: true })
+      },
+      {
+        label: "CYPHER.Sheet.ItemToChat",
+        icon: '<i class="fa-solid fa-comment"></i>',
+        onClick: (_event, row) => this._getItem(row)?.toChat()
+      },
+      {
+        label: "CYPHER.Sheet.Delete",
+        icon: '<i class="fa-solid fa-trash"></i>',
+        visible: () => this.isEditable,
+        onClick: (_event, row) => this._deleteItem(this._getItem(row))
+      }
+    ];
   }
 
   /**

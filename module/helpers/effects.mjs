@@ -7,7 +7,7 @@
  * (Play mode, or a user who cannot edit).
  */
 
-import { createRowMenu } from "./row-menu.mjs";
+import { createRowMenu, openRowMenu } from "./row-menu.mjs";
 import { RULE_CHANGE_TYPES, templateTarget } from "../rules/effects.mjs";
 
 /** The shared list partial. */
@@ -174,13 +174,7 @@ async function onToggleEffect(_event, target) {
  * @param {HTMLElement} target
  */
 function onEffectMenu(event, target) {
-  event.stopPropagation();
-  const { right, bottom } = target.getBoundingClientRect();
-  target
-    .closest(EFFECT_ROW)
-    ?.dispatchEvent(
-      new PointerEvent("contextmenu", { bubbles: true, cancelable: true, clientX: right, clientY: bottom })
-    );
+  openRowMenu(event, target, EFFECT_ROW);
 }
 
 /** The actions of the list, for a sheet's `DEFAULT_OPTIONS.actions`. */

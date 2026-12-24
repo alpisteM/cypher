@@ -1,5 +1,5 @@
 <header class="sheet-header">
-  <div class="npc-band">
+  <div class="vehicle-band">
     <img
       class="profile"
       src="{{actor.img}}"
@@ -18,21 +18,21 @@
       aria-label="{{localize 'Name'}}"
       {{disabled locked}}
     />
-    <label class="npc-level" data-tooltip="{{localize systemFields.level.label}}">
+    <label class="vehicle-level" data-tooltip="{{localize systemFields.level.label}}">
       {{formInput systemFields.level value=systemSource.level type="number" max=maxLevel aria=(object label=(localize systemFields.level.label)) disabled=locked}}
     </label>
   </div>
 
-  <div class="npc-status">
+  <div class="vehicle-line">
     <label class="vehicle-armor" data-tooltip="{{localize systemFields.armor.hint}}">
-      <span class="npc-label">{{localize systemFields.armor.label}}:</span>
+      <span class="vehicle-label">{{localize systemFields.armor.label}}:</span>
       {{formInput systemFields.armor value=systemSource.armor type="number" disabled=locked}}
     </label>
     {{#if system.destroyed}}
       <span class="object-state destroyed">{{localize "CYPHER.Vehicle.Status.destroyed"}}</span>
     {{/if}}
     {{#if editable}}
-      <div class="npc-damage">
+      <div class="vehicle-damage">
         {{#if targets.length}}
           {{! No names: these are an action's arguments, never part of the form. }}
           <input

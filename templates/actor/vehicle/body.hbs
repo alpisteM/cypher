@@ -1,7 +1,7 @@
-<section class="npc-body vehicle-body">
+<section class="vehicle-body">
   {{#each groups as |group|}}
     <section class="vehicle-group" data-kind="{{group.kind}}">
-      <h4 class="npc-label">{{group.label}}</h4>
+      <h4 class="vehicle-label">{{group.label}}</h4>
       {{#each group.rows as |part|}}
         <div class="vehicle-part state-{{part.state}}" data-part-id="{{part.id}}">
           <div class="vehicle-part-row">
@@ -95,7 +95,7 @@
     </ul>
   {{/if}}
 
-  <details class="npc-fold" data-fold="reference" {{#if open.reference}}open{{/if}}>
+  <details class="vehicle-fold" data-fold="reference" {{#if open.reference}}open{{/if}}>
     <summary>{{localize "CYPHER.Vehicle.Reference.Title"}}</summary>
     <dl class="vehicle-reference">
       {{#each reference as |line|}}
@@ -105,12 +105,12 @@
     </dl>
   </details>
 
-  <details class="npc-fold" data-fold="description" {{#if open.description}}open{{/if}}>
+  <details class="vehicle-fold" data-fold="description" {{#if open.description}}open{{/if}}>
     <summary>{{localize systemFields.description.label}}</summary>
     {{formInput systemFields.description value=systemSource.description enriched=enriched.description toggled=true}}
   </details>
 
-  <details class="npc-fold" data-fold="notes" {{#if open.notes}}open{{/if}}>
+  <details class="vehicle-fold" data-fold="notes" {{#if open.notes}}open{{/if}}>
     <summary>{{localize systemFields.notes.label}}</summary>
     {{formInput systemFields.notes value=systemSource.notes enriched=enriched.notes toggled=true}}
   </details>

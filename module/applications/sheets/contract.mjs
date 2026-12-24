@@ -126,7 +126,7 @@ export const SHEET_CONTRACT = {
       ...IMAGE,
       ...MODE,
       ...EFFECTS,
-      ...pick("createItem", "editItem", "deleteItem"),
+      ...pick("createItem"),
       addAttack: [],
       addModification: [],
       removeModification: ["data-modification-id (closest)"],
@@ -134,7 +134,11 @@ export const SHEET_CONTRACT = {
       useAbility: ["data-item-id (closest)"],
       showPortrait: []
     },
-    optional: optionalBut("createItem", "editItem", "deleteItem"),
+    optional: {
+      ...optionalBut("createItem"),
+      // A row's menu, on a set that marks its rows with `data-item-row`: Open, Send to chat, Delete.
+      itemMenu: ["data-item-row (closest)"]
+    },
     hooks: {
       ...EFFECT_HOOKS,
       "data-description": "On an ability's `<details>`, inside its `data-item-id`: stays open across renders."

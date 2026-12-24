@@ -1,7 +1,8 @@
 import BaseCharacterSheet from "./base/character-sheet.mjs";
 import { groupRows } from "../../helpers/display.mjs";
+import { ModeSwitchMixin } from "../../helpers/mode-toggle.mjs";
 import { SYSTEM_ID, getSetting } from "../../settings.mjs";
-import { ACTOR_WINDOW, CLASSES, TEMPLATES, animateFill } from "./classic.mjs";
+import { ACTOR_WINDOW, CLASSES, LOOK, TEMPLATES, animateFill } from "./classic.mjs";
 
 const FOLDER = `${TEMPLATES}/actor/character`;
 
@@ -28,10 +29,10 @@ const GROUPINGS = {
  * Classic character sheet: the portrait, wounds and recoveries in a column always in view, the Pools as
  * dials over the tabs.
  */
-export default class CharacterSheet extends BaseCharacterSheet {
+export default class CharacterSheet extends ModeSwitchMixin(BaseCharacterSheet) {
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: [...CLASSES, "actor", "character"],
+    classes: [...CLASSES, LOOK, "actor", "character"],
     position: { width: 800, height: 860 },
     window: ACTOR_WINDOW
   };
@@ -87,36 +88,6 @@ export default class CharacterSheet extends BaseCharacterSheet {
   /** Ring fill of each Pool as last drawn, so a re-render can animate from it. */
   #ringFill = {};
 
-  /**
-   * The Play / Edit switch sits among the window controls, which a render never replaces.
-   * @override
-   */
-  async _renderFrame(options) {
-    const frame = await super._renderFrame(options);
-    if (this.canToggleMode) {
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "mode-switch";
-      toggle.dataset.action = "toggleMode";
-      toggle.innerHTML = '<span class="mode-switch-knob"><i class="fa-solid fa-lock" inert></i></span>';
-      this.window.controls.before(toggle);
-    }
-    return frame;
-  }
-
-  /** Show the current mode on the window's Play / Edit switch. */
-  #syncModeSwitch() {
-    const toggle = this.window.header?.querySelector(".mode-switch");
-    if (!toggle) return;
-    const editing = !this.locked;
-    const label = game.i18n.localize(editing ? "CYPHER.Sheet.EditMode" : "CYPHER.Sheet.PlayMode");
-    toggle.classList.toggle("editing", editing);
-    toggle.setAttribute("aria-pressed", String(editing));
-    toggle.setAttribute("aria-label", label);
-    toggle.dataset.tooltip = label;
-    toggle.querySelector("i").className = `fa-solid ${editing ? "fa-pen" : "fa-lock"}`;
-  }
-
   /** @override */
   async _prepareSection(section, context) {
     await super._prepareSection(section, context);
@@ -160,7 +131,6 @@ export default class CharacterSheet extends BaseCharacterSheet {
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this.#syncModeSwitch();
     for (const gauge of this.element.querySelectorAll(".dial-fill[data-stat]")) {
       const { stat } = gauge.dataset;
       this.#ringFill[stat] = animateFill(gauge, this.#ringFill[stat], "--cy-points");

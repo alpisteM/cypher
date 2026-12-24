@@ -24,7 +24,7 @@ const read = (...places) =>
 const effects = "effects/list.hbs";
 const CLASSIC = {
   character: read("actor/character", effects),
-  npc: read("actor/npc", effects),
+  npc: read("actor/npc", "actor/character/effects.hbs", "actor/character/effect-add.hbs"),
   vehicle: read("actor/vehicle"),
   party: read("apps/party"),
   item: read("item", effects)

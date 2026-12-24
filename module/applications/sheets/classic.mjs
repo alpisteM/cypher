@@ -9,6 +9,12 @@ export const TEMPLATES = "systems/cypher/templates";
 /** "themed" makes DocumentSheet skip its own theme class; "theme-dark" forces dark. */
 export const CLASSES = ["cypher", "themed", "theme-dark", "frameless"];
 
+/**
+ * On the sheets redesigned with the shared look of `styles/base.css` ("The Classic look"): the character
+ * and the NPC so far.
+ */
+export const LOOK = "classic";
+
 /** Window options of the character, NPC and vehicle sheets. */
 export const ACTOR_WINDOW = {
   resizable: true,

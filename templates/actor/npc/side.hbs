@@ -1,0 +1,73 @@
+{{! The picture, never faded nor written over, and the modifications under it. }}
+<aside class="art-column">
+  <div class="picture">
+    <img
+      src="{{actor.img}}"
+      alt="{{actor.name}}"
+      {{#if locked}}data-action="showPortrait"{{else}}data-action="editImage" data-edit="img"{{/if}}
+      tabindex="0"
+      role="button"
+    />
+    {{#unless locked}}<span class="portrait-hint" inert><i class="fa-solid fa-camera"></i></span>{{/unless}}
+  </div>
+
+  {{#if locked}}
+    {{#if (or modificationRows.length system.modifications)}}
+      <section class="modifications">
+        <h4 class="cy-title">{{localize systemFields.modificationList.label}}</h4>
+        {{#each modificationRows as |mod|}}
+          <div class="modification"><b>{{mod.level}}</b><span>{{mod.name}}</span></div>
+        {{/each}}
+        {{#if system.modifications}}<p>{{system.modifications}}</p>{{/if}}
+      </section>
+    {{/if}}
+  {{else}}
+    <section class="modifications">
+      <h4 class="cy-title">
+        {{localize systemFields.modificationList.label}}
+        <button
+          type="button"
+          class="cy-add"
+          data-action="addModification"
+          aria-label="{{localize 'CYPHER.Sheet.AddModification'}}"
+        ><i class="fa-solid fa-plus" inert></i></button>
+      </h4>
+      {{#each systemSource.modificationList as |mod i|}}
+        <div class="modification editing" data-modification-id="{{mod.id}}">
+          <input type="hidden" name="system.modificationList.{{i}}.id" value="{{mod.id}}" />
+          <input
+            class="level field"
+            type="number"
+            min="0"
+            max="{{@root.maxLevel}}"
+            step="1"
+            name="system.modificationList.{{i}}.level"
+            value="{{mod.level}}"
+            aria-label="{{localize 'CYPHER.Sheet.AsLevel'}}"
+          />
+          {{! The words shown in Play mode; blank shows the task's name. }}
+          <input
+            class="words field"
+            type="text"
+            name="system.modificationList.{{i}}.label"
+            value="{{mod.label}}"
+            placeholder="{{#if (eq mod.task 'other')}}{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}{{else}}{{localize (lookup @root.modificationTaskOptions mod.task)}}{{/if}}"
+            aria-label="{{localize 'CYPHER.Sheet.ModificationOtherPlaceholder'}}"
+          />
+          <button
+            type="button"
+            class="icon"
+            data-action="removeModification"
+            aria-label="{{localize 'CYPHER.Sheet.Delete'}}"
+          ><i class="fa-solid fa-xmark" inert></i></button>
+          <select name="system.modificationList.{{i}}.task" aria-label="{{localize 'CYPHER.Sheet.ModificationTask'}}">
+            {{selectOptions @root.modificationTaskOptions selected=mod.task localize=true}}
+          </select>
+        </div>
+      {{/each}}
+      {{formInput systemFields.modifications value=systemSource.modifications classes="field wide"
+        placeholder=(localize "CYPHER.Sheet.ModificationsTextPlaceholder")
+        aria=(object label=(localize systemFields.modifications.label))}}
+    </section>
+  {{/if}}
+</aside>

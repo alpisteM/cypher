@@ -1,78 +1,69 @@
-<section class="tab npc-tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  {{#unless locked}}
-    <label class="npc-field" data-tooltip="{{localize systemFields.movementNotes.hint}}">
-      <span class="npc-label">{{localize systemFields.movementNotes.label}}:</span>
-      {{formInput systemFields.movementNotes value=systemSource.movementNotes placeholder=(localize "CYPHER.Sheet.MovementNotesPlaceholder")}}
-    </label>
-  {{/unless}}
-
-  <section class="npc-attacks">
-    <h4 class="npc-label">
-      {{localize "CYPHER.CreatureAbility.Sheet.Attacks"}}{{#if locked}}:{{/if}}
-      {{#unless locked}}
-        <button
-          type="button"
-          class="cy-add"
-          data-action="addAttack"
-          data-tooltip="CYPHER.Sheet.AddAttack"
-          aria-label="{{localize 'CYPHER.Sheet.AddAttack'}}"
-        ><i class="fa-solid fa-plus" inert></i></button>
-      {{/unless}}
-    </h4>
-    {{#each attackRows as |row|}}
-      {{> "systems/cypher/templates/actor/npc/ability-row.hbs" row locked=@root.locked}}
-    {{else}}
-      <p class="hint">{{localize "CYPHER.Sheet.NoAttacks"}}</p>
-    {{/each}}
-  </section>
-
-  {{#if showAbilities}}
-    <section class="npc-abilities">
-      <h4 class="npc-label">
-        {{localize "CYPHER.CreatureAbility.Sheet.Title"}}{{#if locked}}:{{/if}}
-        {{#unless locked}}
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <ul class="item-list">
+    <li class="item-list-header">
+      <h4 class="cy-title">
+        {{localize "CYPHER.CreatureAbility.Sheet.Attacks"}}
+        {{#if editable}}
           <button
             type="button"
             class="cy-add"
-            data-action="createItem"
-            data-type="creatureAbility"
-            data-tooltip="CYPHER.CreatureAbility.Sheet.Add"
-            aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Add'}}"
+            data-action="addAttack"
+            aria-label="{{localize 'CYPHER.Sheet.AddAttack'}}"
           ><i class="fa-solid fa-plus" inert></i></button>
-        {{/unless}}
+        {{/if}}
       </h4>
+    </li>
+    {{#each attackRows as |row|}}
+      {{> "systems/cypher/templates/actor/npc/ability-row.hbs" row editable=@root.editable}}
+    {{else}}
+      <li class="item-empty">{{localize "CYPHER.Sheet.NoAttacks"}}</li>
+    {{/each}}
+  </ul>
+
+  {{#if showAbilities}}
+    <ul class="item-list">
+      <li class="item-list-header">
+        <h4 class="cy-title">
+          {{localize "CYPHER.CreatureAbility.Sheet.Title"}}
+          {{#if editable}}
+            <button
+              type="button"
+              class="cy-add"
+              data-action="createItem"
+              data-type="creatureAbility"
+              aria-label="{{localize 'CYPHER.CreatureAbility.Sheet.Add'}}"
+            ><i class="fa-solid fa-plus" inert></i></button>
+          {{/if}}
+        </h4>
+      </li>
       {{#each abilityRows as |row|}}
-        {{> "systems/cypher/templates/actor/npc/ability-row.hbs" row locked=@root.locked}}
+        {{> "systems/cypher/templates/actor/npc/ability-row.hbs" row editable=@root.editable}}
       {{else}}
-        <p class="hint">{{localize "CYPHER.CreatureAbility.Sheet.Empty"}}</p>
+        <li class="item-empty">{{localize "CYPHER.CreatureAbility.Sheet.Empty"}}</li>
       {{/each}}
-    </section>
+    </ul>
   {{/if}}
 
   {{#if locked}}
     {{#if system.combat}}
-      <div class="npc-combat">
-        <span class="npc-label">{{localize systemFields.combat.label}}:</span>
-        <div class="npc-prose">{{{enriched.combat}}}</div>
-      </div>
+      <section class="note">
+        <h4 class="cy-title">{{localize systemFields.combat.label}}</h4>
+        <div class="prose">{{{enriched.combat}}}</div>
+      </section>
+    {{/if}}
+    {{#if intrusion.value}}
+      <section class="note">
+        <h4 class="cy-title">{{localize intrusion.field.label}}</h4>
+        <div class="prose">{{{intrusion.enriched}}}</div>
+      </section>
     {{/if}}
   {{else}}
-    <section class="npc-field">
-      <span class="npc-label">{{localize systemFields.combat.label}}:</span>
+    <section class="note">
+      <h4 class="cy-title">{{localize systemFields.combat.label}}</h4>
       {{formInput systemFields.combat value=systemSource.combat enriched=enriched.combat toggled=true}}
     </section>
-  {{/if}}
-
-  {{#if locked}}
-    {{#if intrusion.value}}
-      <div class="npc-combat">
-        <span class="npc-label">{{localize intrusion.field.label}}:</span>
-        <div class="npc-prose">{{{intrusion.enriched}}}</div>
-      </div>
-    {{/if}}
-  {{else}}
-    <section class="npc-field">
-      <span class="npc-label">{{localize intrusion.field.label}}:</span>
+    <section class="note">
+      <h4 class="cy-title">{{localize intrusion.field.label}}</h4>
       {{formInput intrusion.field value=intrusion.source enriched=intrusion.enriched toggled=true}}
     </section>
   {{/if}}
