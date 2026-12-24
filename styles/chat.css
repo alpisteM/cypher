@@ -599,4 +599,399 @@
       flex: 0 0 auto;
     }
   }
+
+  /*
+   * The Classic look. module/chat/_module.mjs puts .classic-card on every message; a module with cards of
+   * its own takes it off, and builds on the plain card above.
+   * --tint is the kind of card: the Pool rolled, an intrusion, an item, a recovery; none otherwise.
+   * --result is what the die did, on the plate of the number, and never the Pool.
+   */
+  .chat-message.classic-card,
+  .chat-message.classic-card .cypher {
+    --cy-font: Barlow, Signika, sans-serif;
+    --cy-font-title: "Barlow Condensed", Signika, sans-serif;
+    --cy-text: #f1edf0;
+    --cy-muted: #aaa3ad;
+  }
+  .chat-message.classic-card {
+    --plate: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+    --rim: rgb(255 255 255 / 7%);
+    --tint: transparent;
+    --tint-light: #fff;
+    --result: #7d8794;
+    border: 0;
+    background:
+      radial-gradient(95% 110px at 0 0, color-mix(in srgb, var(--tint) 34%, transparent), transparent),
+      #1b181f;
+    box-shadow:
+      inset 0 0 0 1px var(--rim),
+      inset 0 1px 0 rgb(255 255 255 / 10%);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    &:has(.card-might) {
+      --tint: #e0283a;
+      --tint-light: #ff9a95;
+    }
+    &:has(.card-speed) {
+      --tint: #3fbf6a;
+      --tint-light: #a6f5a0;
+    }
+    &:has(.card-intellect) {
+      --tint: #3d9be0;
+      --tint-light: #8fe2ff;
+    }
+    &:has(.cypher-intrusion) {
+      --tint: #e0483f;
+      --tint-light: #ffb08a;
+    }
+    &:has(.cypher-item-card) {
+      --tint: #a06be0;
+      --tint-light: #d6b8ff;
+    }
+    &:has(.cypher-recovery-card) {
+      --tint: #d08a3a;
+      --tint-light: #ffd79a;
+    }
+    /* A result only the GM sees gives no colour. */
+    &:has(.cypher-task-outcome.success:not([data-gm-only])) {
+      --result: #3fbf6a;
+    }
+    &:has(.cypher-task-outcome.failure:not([data-gm-only])) {
+      --result: #d8423b;
+    }
+    &:is(.whisper, .blind) {
+      --rim: var(--cy-intellect);
+    }
+
+    > .message-header {
+      padding: 9px 12px 0;
+      .message-sender,
+      .message-metadata {
+        font-family: var(--cy-font);
+        font-size: 0.75rem;
+        line-height: 1.3;
+      }
+      .flavor-text {
+        margin-top: 2px;
+      }
+    }
+    > .message-header .flavor-text,
+    .cypher :is(.cypher-card-title, .cypher-task-label) {
+      color: #fff;
+      font-family: var(--cy-font-title);
+      font-size: 1.3125rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    &:has(.cypher-defense) > .message-header .flavor-text {
+      color: var(--tint-light);
+    }
+    > .message-content {
+      padding: 3px 12px 11px;
+      > p {
+        margin: 0;
+      }
+    }
+
+    .cypher:is(.cypher-card, .cypher-task) {
+      --card-pad-block: 11px;
+      --card-pad-inline: 12px;
+      gap: 7px;
+      padding-top: 3px;
+      blockquote {
+        padding: 0;
+        border: 0;
+        color: #cfc8d4;
+        font-style: italic;
+      }
+    }
+    .cypher-card .cypher-card-title {
+      > i {
+        margin: 0;
+        color: var(--tint-light);
+        font-size: 1rem;
+      }
+      img {
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+      }
+    }
+    /* A long title: it takes the whole line. */
+    .cypher-npc-attack .cypher-card-title > i {
+      display: none;
+    }
+    .cypher :is(.cypher-task-summary, .cypher-card-details) {
+      gap: 0 10px;
+      margin: 0;
+      font-size: 0.8125rem;
+    }
+    .cypher :is(.cypher-task-choices, .hint, .cypher-card-description) {
+      font-size: 0.8125rem;
+    }
+    .cypher-card .cypher-card-description {
+      color: #cfc8d4;
+    }
+    .cypher-task .cypher-task-stat {
+      color: var(--tint-light);
+      font-weight: 600;
+    }
+    [data-wound] {
+      color: #e9d27a;
+      font-weight: 600;
+    }
+    [data-wound="moderate"] {
+      color: #ffb27a;
+    }
+    [data-wound="major"] {
+      color: #ff8a82;
+    }
+
+    /* The result: the number on its plate, the verdict beside it. */
+    .cypher .cypher-task-result,
+    > .message-content > .dice-roll:not(.cypher) .dice-result {
+      column-gap: 14px;
+      margin: 2px 0;
+      padding: 0;
+      border: 0;
+    }
+    > .message-content > .dice-roll:not(.cypher) {
+      padding: 3px 12px 11px;
+      .dice-formula {
+        font-family: inherit;
+      }
+    }
+    .cypher .cypher-task-result > .dice-result .dice-total,
+    > .message-content > .dice-roll:not(.cypher) .dice-total {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-width: 72px;
+      height: 52px;
+      padding: 0 16px;
+      color: #fff;
+      font-family: var(--cy-font-title);
+      font-size: 2.75rem;
+      font-weight: 700;
+      text-shadow: 0 2px 5px rgb(0 0 0 / 55%);
+      filter: drop-shadow(0 3px 5px rgb(0 0 0 / 45%));
+      /* The rim, then the face inside it. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+        background: linear-gradient(
+          160deg,
+          color-mix(in srgb, var(--result) 78%, #fff),
+          color-mix(in srgb, var(--result) 55%, #17141b) 55%,
+          color-mix(in srgb, var(--result) 35%, #17141b)
+        );
+      }
+      &::after {
+        inset: 1.5px 2px;
+        z-index: -1;
+        clip-path: polygon(13.2px 0, 100% 0, calc(100% - 13.2px) 100%, 0 100%);
+        background:
+          linear-gradient(rgb(255 255 255 / 10%), transparent 45%),
+          linear-gradient(
+            160deg,
+            color-mix(in srgb, var(--result) 46%, #17141b),
+            color-mix(in srgb, var(--result) 16%, #17141b)
+          );
+      }
+    }
+    .cypher.effect-minor .cypher-task-result > .dice-result .dice-total {
+      color: var(--cy-gold-light);
+      &::before {
+        background: linear-gradient(160deg, #ffe9ad, #c79a3a 55%, #8a6722);
+      }
+      &::after {
+        inset: 2px 2.6px;
+        background: linear-gradient(160deg, #3d3220, #1d1814);
+      }
+    }
+    .cypher.effect-major .cypher-task-result > .dice-result .dice-total {
+      color: #2a1c04;
+      text-shadow: 0 1px 0 rgb(255 255 255 / 35%);
+      filter: drop-shadow(0 0 9px rgb(255 205 95 / 45%));
+      &::before {
+        background: linear-gradient(160deg, #fff6d8, #e0b34d);
+      }
+      &::after {
+        background: linear-gradient(160deg, #ffe7a3, #d9a63c 60%, #b17f22);
+      }
+    }
+    .cypher .cypher-task-verdict {
+      gap: 1px;
+      .cypher-task-damage {
+        flex-direction: column;
+        color: var(--cy-text);
+        font-size: 0.875rem;
+        > span + span::before {
+          content: none;
+        }
+      }
+      .cypher-task-effect {
+        color: var(--cy-gold-light);
+        font-weight: 600;
+      }
+    }
+    .cypher-task .cypher-task-outcome {
+      font-family: var(--cy-font-title);
+      font-size: 1.3125rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0;
+      text-transform: none;
+      i {
+        display: none;
+      }
+    }
+    .cypher .cypher-task-special {
+      font-size: 0.875rem;
+      text-align: left;
+      &.intrusion {
+        color: #ff8a82;
+        font-weight: 600;
+      }
+    }
+
+    /* Buttons: the sheet's leaning plates, on the card itself. */
+    .cypher:is(.cypher-card, .cypher-task) .cypher-card-buttons {
+      gap: 4px 0;
+      padding: 0;
+      background: none;
+    }
+    .cypher:is(.cypher-card, .cypher-task) > .cypher-card-buttons {
+      margin: 3px 0 0;
+    }
+    .cypher:is(.cypher-card, .cypher-task) .cy-button {
+      --face: linear-gradient(#3d3646, #2a2531);
+      --face-hover: #5a5068;
+      position: relative;
+      isolation: isolate;
+      height: 28px;
+      min-height: 28px;
+      margin: 0;
+      padding: 0 12px;
+      border: 0;
+      background: none;
+      color: #fff;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      text-shadow: none;
+      > i {
+        margin: 0;
+        color: rgb(255 255 255 / 70%);
+        font-size: 0.75rem;
+      }
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 -2px;
+        z-index: -1;
+        clip-path: var(--plate);
+        background: var(--face);
+      }
+      &:is(:hover:not(:disabled), :focus-visible) {
+        background: none;
+        &::before {
+          background: var(--face-hover);
+        }
+      }
+      &.cy-icon-button {
+        min-width: 34px;
+        padding: 0;
+        > i {
+          font-size: 0.8125rem;
+        }
+      }
+    }
+    /* Text buttons beside icons, or in an intrusion's answer, start from their label's width. */
+    .cypher:is(.cypher-card, .cypher-task)
+      .cypher-card-buttons:has(.cy-icon-button)
+      .cy-button:not(.cy-icon-button) {
+      padding: 0 7px;
+    }
+    .cypher.cypher-intrusion .cypher-card-buttons .cy-button {
+      flex-basis: auto;
+    }
+    /* A roll request's row: the name and its buttons on one line, as far as they fit. */
+    .cypher.cypher-card .cypher-request-rows li {
+      > span {
+        flex: 1 1 auto;
+      }
+      .cy-button {
+        flex: 0 0 auto;
+      }
+    }
+    /* The main action, and a defense, wear their Pool's colour. The GM's verdict wears none. */
+    .cypher.cypher-task
+      > .cypher-card-buttons
+      > .cy-button:not(.cy-icon-button, [data-card-action="taskVerdict"]):first-of-type,
+    .cypher.cypher-card
+      .cy-button:is(
+        [data-defense="block"],
+        [data-defense="dodge"],
+        [data-request-defense="block"],
+        [data-request-defense="dodge"]
+      ) {
+      --face: color-mix(in srgb, var(--own, var(--tint)) 42%, #17141b);
+      --face-hover: color-mix(in srgb, var(--own, var(--tint)) 62%, #17141b);
+      font-weight: 600;
+    }
+    :is([data-defense="block"], [data-request-defense="block"]) {
+      --own: #e0283a;
+    }
+    :is([data-defense="dodge"], [data-request-defense="dodge"]) {
+      --own: #3fbf6a;
+    }
+
+    .cypher-card .cypher-defense-results {
+      margin: 2px 0 0;
+      li {
+        gap: 6px 8px;
+        padding: 4px 0;
+        border: 0;
+        > span:not(.cypher-result-line) {
+          font-size: 0.875rem;
+        }
+      }
+      /* The GM's reset: only its icon. */
+      .cy-button.icon {
+        height: 24px;
+        min-width: 24px;
+        min-height: 24px;
+        padding: 0;
+        &::before {
+          content: none;
+        }
+        > i {
+          color: var(--cy-muted);
+        }
+        &:is(:hover, :focus-visible) > i {
+          color: #fff;
+        }
+      }
+    }
+    .cypher-undo {
+      margin: 0;
+      .hint {
+        gap: 8px;
+        margin: 0;
+        color: var(--cy-text);
+      }
+    }
+    .cypher .cypher-undo .cy-button.cypher-undo-button {
+      height: 24px;
+      min-height: 24px;
+    }
+  }
 }

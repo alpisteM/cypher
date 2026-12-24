@@ -1,7 +1,7 @@
 <div class="cypher cypher-card cypher-npc-attack">
   <div class="cypher-card-title"><i class="fa-solid fa-hand-fist" inert></i> {{title}}</div>
   <div class="cypher-card-details">
-    {{#each details as |detail|}}<span>{{detail}}</span>{{/each}}
+    {{#each details as |detail|}}<span{{#if detail.wound}} data-wound="{{detail.wound}}"{{/if}}>{{detail.text}}</span>{{/each}}
   </div>
   {{#if text}}<div class="cypher-card-description">{{{text}}}</div>{{/if}}
   {{#if buttons.length}}

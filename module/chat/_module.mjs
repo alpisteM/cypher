@@ -40,6 +40,8 @@ export function registerChat() {
  * @param {HTMLElement} html
  */
 function onRenderMessage(message, html) {
+  // The Classic look (styles/chat.css). A module with cards of its own takes the class off.
+  html.classList.add("classic-card");
   // A concealed roll request: each viewer keeps only their side of the card.
   const otherSide = game.user.isGM ? "[data-player-only]" : "[data-gm-only]";
   for (const element of html.querySelectorAll(otherSide)) element.remove();

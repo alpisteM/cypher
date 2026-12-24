@@ -1,7 +1,7 @@
 <div class="cypher cypher-card cypher-roll-request">
   <div class="cypher-card-title"><i class="fa-solid fa-dice-d20" inert></i> {{title}}</div>
   <div class="cypher-card-details">
-    {{#each details as |detail|}}<span{{#if detail.gmOnly}} data-gm-only{{/if}}>{{detail.text}}</span>{{/each}}
+    {{#each details as |detail|}}<span{{#if detail.wound}} data-wound="{{detail.wound}}"{{/if}}{{#if detail.gmOnly}} data-gm-only{{/if}}>{{detail.text}}</span>{{/each}}
   </div>
   {{#if hint}}<p class="hint">{{hint}}</p>{{/if}}
   {{#if open}}

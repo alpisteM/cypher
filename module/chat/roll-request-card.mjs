@@ -109,7 +109,11 @@ function requestDetails(card) {
     gmOnly: !announcesDifficulty(card)
   });
   if (card.target) details.push({ text: t("CYPHER.Task.Targets", { names: card.target.name }) });
-  if (hazard?.wound) details.push({ text: t("CYPHER.NPCAttack.Wound", { wound: woundLabel(hazard.wound) }) });
+  if (hazard?.wound)
+    details.push({
+      text: t("CYPHER.NPCAttack.Wound", { wound: woundLabel(hazard.wound) }),
+      wound: hazard.wound
+    });
   if (hazard?.poolDamage) {
     const { amount, stat } = hazard.poolDamage;
     details.push({

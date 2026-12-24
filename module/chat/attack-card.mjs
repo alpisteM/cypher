@@ -55,16 +55,17 @@ export function renderAttackCard(card) {
       target: card.targetName
     }
   );
+  const wound = attack.wound
+    ? attack.count > 1
+      ? game.i18n.format("CYPHER.NPCAttack.WoundCount", {
+          count: attack.count,
+          wound: woundLabel(attack.wound)
+        })
+      : game.i18n.format("CYPHER.NPCAttack.Wound", { wound: woundLabel(attack.wound) })
+    : game.i18n.localize("CYPHER.NPCAttack.NoWound");
   const details = [
     attack.name || game.i18n.localize("CYPHER.Sheet.UnnamedAttack"),
-    attack.wound
-      ? attack.count > 1
-        ? game.i18n.format("CYPHER.NPCAttack.WoundCount", {
-            count: attack.count,
-            wound: woundLabel(attack.wound)
-          })
-        : game.i18n.format("CYPHER.NPCAttack.Wound", { wound: woundLabel(attack.wound) })
-      : game.i18n.localize("CYPHER.NPCAttack.NoWound"),
+    { text: wound, wound: attack.wound },
     game.i18n.format("CYPHER.NPCAttack.Difficulty", { difficulty: card.difficulty })
   ];
   if (attack.onDodge) {
@@ -132,7 +133,7 @@ export function renderAttackCard(card) {
   });
   return renderTemplate(CHAT_TEMPLATES.npcAttack, {
     title,
-    details,
+    details: details.map(detail => (typeof detail === "string" ? { text: detail } : detail)),
     text: card.text || "",
     buttons,
     results,
