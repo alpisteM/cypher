@@ -1,0 +1,15 @@
+{{!-- Notes and Effects are icons at the right end, so the five lists keep their names. --}}
+<nav class="tabs sheet-tabs-bar" role="tablist" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
+  {{#each tabs as |tab|}}
+    <button
+      type="button"
+      class="{{#if tab.icon}}icon-tab {{/if}}{{tab.cssClass}}"
+      data-action="tab"
+      data-group="{{tab.group}}"
+      data-tab="{{tab.id}}"
+      role="tab"
+      aria-selected="{{tab.active}}"
+      {{#if tab.icon}}data-tooltip="{{tab.label}}" aria-label="{{localize tab.label}}"{{/if}}
+    >{{#if tab.icon}}<i class="{{tab.icon}}" inert></i>{{else}}{{localize tab.label}}{{/if}}</button>
+  {{/each}}
+</nav>

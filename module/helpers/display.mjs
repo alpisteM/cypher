@@ -46,6 +46,22 @@ export function freeUseRows(weights, used, { always = [] } = {}) {
   });
 }
 
+/**
+ * Split a list into groups by one of its columns, in the order the column's values have in the rules;
+ * a group with no row is left out. Rows keep their order inside a group.
+ * @template T
+ * @param {T[]} rows
+ * @param {(row: T) => string} keyOf
+ * @param {string[]} order  Every value of the column.
+ * @returns {{key: string, rows: T[]}[]}
+ */
+export function groupRows(rows, keyOf, order) {
+  const groups = Map.groupBy(rows, keyOf);
+  const known = order.filter(key => groups.has(key));
+  const others = [...groups.keys()].filter(key => !order.includes(key));
+  return [...known, ...others].map(key => ({ key, rows: groups.get(key) }));
+}
+
 /** Selector value that stands for every Pool in an ability's cost. Never stored. */
 export const ANY_POOL = "any";
 
@@ -450,7 +466,7 @@ export function cypherSlots(count, limit) {
  * @param {{descriptors: object[], species: object|null, type: object|null, focus: object|null,
  *   foci?: object[], profession?: string, realWorld?: boolean}} sentence
  * @param {(type: string) => string} blank    What to call a word not chosen yet.
- * @returns {{intro: string, words: object[], focus: object|null, foci: object[]}}
+ * @returns {{intro: string, is: string, words: object[], focus: object|null, foci: object[]}}
  */
 export function sentenceParts(sentence, blank) {
   const word = type => ({ type, item: sentence[type], label: sentence[type]?.name ?? blank(type) });
@@ -478,6 +494,8 @@ export function sentenceParts(sentence, blank) {
       : [];
   return {
     intro: /^[aeiou]/i.test(words[0].label) ? "CYPHER.Sheet.SentenceAn" : "CYPHER.Sheet.SentenceA",
+    // The same words after the character's name instead of "I".
+    is: /^[aeiou]/i.test(words[0].label) ? "CYPHER.Sheet.SentenceIsAn" : "CYPHER.Sheet.SentenceIsA",
     words,
     focus,
     foci

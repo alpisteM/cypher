@@ -1,127 +1,179 @@
-<aside class="status">
-  <h4 class="cy-heading">
-    <span>{{localize "CYPHER.Actor.Character.FIELDS.wounds.label"}}</span>
-    {{#if system.dead}}
-      <span class="dead">{{localize "CYPHER.Sheet.Dead"}}</span>
-    {{else if system.hindrance}}
-      <span class="hindrance" data-tooltip="{{localize "CYPHER.Sheet.Hindered" steps=system.hindrance}}">{{localize "CYPHER.Sheet.HinderedShort" steps=system.hindrance}}</span>
+<aside class="side-column">
+  <div class="portrait">
+    <img
+      src="{{actor.img}}"
+      alt="{{actor.name}}"
+      data-action="editImage"
+      tabindex="0"
+      role="button"
+      data-edit="img"
+    />
+    {{#if (and editable (not locked))}}<span class="portrait-hint" inert><i class="fa-solid fa-camera"></i></span>{{/if}}
+  </div>
+
+  <div class="rank">
+    {{#if locked}}
+      <span class="effort"><b {{#unless (eq system.effort systemSource.effort)}}class="cy-effected"{{/unless}}>{{system.effort}}</b><small>{{localize systemFields.effort.label}}</small></span>
+      <span class="tier"><b>{{systemSource.tier}}</b><small>{{localize systemFields.tier.label}}</small></span>
+      {{#if editable}}
+        <button
+          type="button"
+          class="xp"
+          data-action="spendXP"
+          data-tooltip="CYPHER.Sheet.SpendXPTitle"
+          {{disabled (not systemSource.xp)}}
+        ><b>{{systemSource.xp}}</b><small>{{localize systemFields.xp.label}}</small></button>
+      {{else}}
+        <span class="xp"><b>{{systemSource.xp}}</b><small>{{localize systemFields.xp.label}}</small></span>
+      {{/if}}
+    {{else}}
+      <label class="effort">
+        {{formInput systemFields.effort value=systemSource.effort type="number" classes="field"}}
+        <small>{{localize systemFields.effort.label}}</small>
+      </label>
+      <label class="tier">
+        {{formInput systemFields.tier value=systemSource.tier type="number" classes="field"}}
+        <small>{{localize systemFields.tier.label}}</small>
+      </label>
+      <label class="xp">
+        {{formInput systemFields.xp value=systemSource.xp type="number" classes="field"}}
+        <small>{{localize systemFields.xp.label}}</small>
+      </label>
     {{/if}}
-  </h4>
-  <div class="wounds">
+  </div>
+
+  <section class="wounds">
+    <h4 class="cy-title">
+      {{localize "CYPHER.Actor.Character.FIELDS.wounds.label"}}
+      {{#if system.dead}}
+        <span class="flag dead">{{localize "CYPHER.Sheet.Dead"}}</span>
+      {{else if system.hindrance}}
+        <span class="flag" data-tooltip="{{localize "CYPHER.Sheet.Hindered" steps=system.hindrance}}">{{localize "CYPHER.Sheet.HinderedShort" steps=system.hindrance}}</span>
+      {{/if}}
+    </h4>
     {{#each wounds as |wound|}}
       <div class="wound-track {{wound.key}}">
         <span class="wound-label rule-hint" data-tooltip="{{wound.hint}}">{{localize wound.label}}</span>
-        {{#unless @root.locked}}
-          <label class="wound-max">
-            {{localize "CYPHER.Sheet.Max"}}
-            {{formInput wound.maxField value=wound.maxSource
-              aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize wound.label) field=(localize "CYPHER.Sheet.Max")))}}
-          </label>
-        {{/unless}}
         <span class="wound-boxes">
           {{#each wound.boxes as |box|}}
             <button
               type="button"
-              class="wound-box {{#if box.filled}}filled{{/if}}"
+              class="pip {{#if box.filled}}on{{/if}}"
               data-action="toggleWound"
               data-severity="{{wound.key}}"
               data-index="{{box.index}}"
               aria-pressed="{{box.filled}}"
               aria-label="{{localize wound.label}} {{box.number}}"
               aria-description="{{localize wound.hint}}"
-            ></button>
+            >{{#if (and @last (eq wound.key "major"))}}<i class="cy-icon skull" inert></i>{{/if}}</button>
           {{/each}}
         </span>
-        <span class="wound-controls">
-          {{#if wound.rally}}
+        {{#if @root.locked}}
+          <span class="wound-controls">
+            {{#if wound.rally}}
+              <button
+                type="button"
+                class="icon"
+                data-action="rally"
+                data-severity="{{wound.key}}"
+                data-tooltip="{{wound.rally}}"
+                aria-label="{{wound.rally}}"
+                {{disabled (not wound.value)}}
+              ><i class="cy-icon rally" inert></i></button>
+            {{/if}}
             <button
               type="button"
               class="icon"
-              data-action="rally"
+              data-action="treat"
               data-severity="{{wound.key}}"
-              data-tooltip="{{wound.rally}}"
-              aria-label="{{wound.rally}}"
+              data-tooltip="CYPHER.Sheet.Treat"
+              aria-label="{{localize 'CYPHER.Sheet.Treat'}}"
               {{disabled (not wound.value)}}
-            ><i class="fa-solid fa-fist-raised" inert></i></button>
-          {{/if}}
+            ><i class="cy-icon treat" inert></i></button>
+          </span>
+        {{else}}
+          <label class="wound-max" data-tooltip="CYPHER.Sheet.Max">
+            /
+            {{formInput wound.maxField value=wound.maxSource type="number" classes="field"
+              aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize wound.label) field=(localize "CYPHER.Sheet.Max")))}}
+          </label>
+        {{/if}}
+      </div>
+    {{/each}}
+  </section>
+
+  <section class="recoveries">
+    <h4 class="cy-title">
+      {{localize "CYPHER.Sheet.Recoveries"}}
+      {{#if locked}}
+        <span class="recovery-formula" data-tooltip="CYPHER.Sheet.RecoveryRollHint">{{recoveryFormula}}</span>
+        <span class="title-controls">
           <button
             type="button"
             class="icon"
-            data-action="treat"
-            data-severity="{{wound.key}}"
-            data-tooltip="CYPHER.Sheet.Treat"
-            aria-label="{{localize 'CYPHER.Sheet.Treat'}}"
-            {{disabled (not wound.value)}}
-          ><i class="fa-solid fa-kit-medical" inert></i></button>
+            data-action="nonRestRecovery"
+            data-tooltip="CYPHER.Sheet.NonRestRecovery"
+            aria-label="{{localize 'CYPHER.Sheet.NonRestRecovery'}}"
+          ><i class="cy-icon hold" inert></i></button>
+          <button
+            type="button"
+            class="icon"
+            data-action="resetRecoveries"
+            data-tooltip="CYPHER.Sheet.ResetRecoveries"
+            aria-label="{{localize 'CYPHER.Sheet.ResetRecoveries'}}"
+          ><i class="cy-icon dawn" inert></i></button>
         </span>
-      </div>
-    {{/each}}
-  </div>
+      {{else}}
+        <label class="recovery-formula" data-tooltip="{{systemFields.recoveries.fields.bonus.label}}">
+          {{recoveryBase}} +
+          {{formInput systemFields.recoveries.fields.bonus value=systemSource.recoveries.bonus type="number" classes="field"
+            aria=(object label=(localize systemFields.recoveries.fields.bonus.label))}}
+        </label>
+      {{/if}}
+    </h4>
+    <div class="cy-strip">
+      {{#each recoveries as |recovery|}}
+        <button
+          type="button"
+          class="{{#if recovery.used}}used{{/if}}"
+          data-action="useRecovery"
+          data-key="{{recovery.key}}"
+          aria-pressed="{{recovery.used}}"
+          aria-label="{{localize recovery.label}}"
+          data-tooltip="{{recovery.hint}}"
+          aria-description="{{localize recovery.hint}}"
+          {{disabled recovery.used}}
+        >{{localize recovery.short}}</button>
+      {{/each}}
+    </div>
+  </section>
 
-  <h4 class="cy-heading">{{localize "CYPHER.Sheet.Recoveries"}}</h4>
-  {{!-- The roll in the middle, the non-rest recovery at its left and the new day (rest) at its right. --}}
-  <div class="recovery-roll">
-    <button
-      type="button"
-      class="icon"
-      data-action="nonRestRecovery"
-      data-tooltip="CYPHER.Sheet.NonRestRecovery"
-      aria-label="{{localize 'CYPHER.Sheet.NonRestRecovery'}}"
-    ><i class="fa-solid fa-shield-heart" inert></i></button>
-    <span class="recovery-formula rule-hint" data-tooltip="CYPHER.Sheet.RecoveryRollHint">
-      <b>{{recoveryFormula}}</b>
-      <small>{{localize "CYPHER.Sheet.RecoveryRoll"}}</small>
-    </span>
-    <button
-      type="button"
-      class="icon"
-      data-action="resetRecoveries"
-      data-tooltip="CYPHER.Sheet.ResetRecoveries"
-      aria-label="{{localize 'CYPHER.Sheet.ResetRecoveries'}}"
-    ><i class="fa-solid fa-bed" inert></i></button>
-  </div>
-  <div class="recoveries">
-    {{#each recoveries as |recovery|}}
-      <button
-        type="button"
-        class="recovery {{#if recovery.used}}used{{/if}}"
-        data-action="useRecovery"
-        data-key="{{recovery.key}}"
-        aria-pressed="{{recovery.used}}"
-        aria-label="{{localize recovery.label}}"
-        data-tooltip="{{recovery.hint}}"
-        aria-description="{{localize recovery.hint}}"
-        {{disabled recovery.used}}
-      >
-        <i class="fa-{{#if recovery.used}}solid fa-circle-check{{else}}regular fa-circle{{/if}}" inert></i>
-        {{localize recovery.short}}
-      </button>
-    {{/each}}
-  </div>
-  {{#unless locked}}
-    {{formGroup systemFields.recoveries.fields.bonus value=systemSource.recoveries.bonus localize=true classes="slim"}}
-  {{/unless}}
-
-  {{!-- One line: the diamonds are the count. The number is typed in Edit mode, below. --}}
-  <div class="cypher-slots {{#if cypherCount.over}}over{{/if}}" data-tooltip="{{cypherCount.count}} / {{cypherCount.limit}}">
-    <span class="cypher-slots-label">{{localize "CYPHER.Sheet.CypherLimit"}}</span>
-    <span class="slots" role="img" aria-label="{{cypherCount.count}} / {{cypherCount.limit}}">
+  <section class="side-line {{#if cypherCount.over}}over{{/if}}">
+    <h4 class="cy-title">{{localize "CYPHER.Sheet.CypherLimit"}}</h4>
+    <span class="gems" role="img" data-tooltip="{{cypherCount.count}} / {{cypherCount.limit}}" aria-label="{{cypherCount.count}} / {{cypherCount.limit}}">
       {{#each cypherSlots as |slot|}}
-        <i class="slot {{#if slot.lit}}lit{{/if}} {{#if slot.over}}over{{/if}}"></i>
+        <i class="{{#if slot.lit}}lit{{/if}} {{#if slot.over}}over{{/if}}"></i>
       {{/each}}
     </span>
-  </div>
-  {{#unless locked}}
-    {{formGroup systemFields.cypherLimit value=systemSource.cypherLimit localize=true classes="slim"}}
-  {{/unless}}
+    {{#unless locked}}
+      {{formInput systemFields.cypherLimit value=systemSource.cypherLimit type="number" classes="field"
+        aria=(object label=(localize systemFields.cypherLimit.label))}}
+    {{/unless}}
+  </section>
 
-  {{#if system.showCurrency}}
-    <div class="currency">
-      <span class="currency-label">{{currencyName}}</span>
-      {{formInput systemFields.currency value=systemSource.currency aria=(object label=currencyName)}}
-    </div>
+  {{#if (or system.showCurrency (not locked))}}
+    <section class="side-line currency">
+      <h4 class="cy-title">{{currencyName}}</h4>
+      {{#unless locked}}
+        <label class="currency-show" data-tooltip="{{systemFields.showCurrency.label}}">
+          {{formInput systemFields.showCurrency value=systemSource.showCurrency
+            aria=(object label=(localize systemFields.showCurrency.label))}}
+        </label>
+      {{/unless}}
+      {{#if system.showCurrency}}
+        {{formInput systemFields.currency value=systemSource.currency classes=(ifThen locked "amount" "amount field")
+          aria=(object label=currencyName)}}
+      {{/if}}
+    </section>
   {{/if}}
-  {{#unless locked}}
-    {{formGroup systemFields.showCurrency value=systemSource.showCurrency localize=true classes="slim"}}
-  {{/unless}}
 </aside>

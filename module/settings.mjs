@@ -94,6 +94,13 @@ export function registerSettings() {
     type: new foundry.data.fields.ArrayField(new foundry.data.fields.ObjectField())
   });
 
+  // The lists each user groups on the Classic character sheet, by tab.
+  game.settings.register(SYSTEM_ID, "groupedLists", {
+    scope: "user",
+    config: false,
+    type: new foundry.data.fields.ObjectField()
+  });
+
   // Display only, per user: the Pool ring on character tokens and the range categories on rulers.
   game.settings.register(SYSTEM_ID, "tokenPoolRing", {
     name: "CYPHER.Setting.TokenPoolRing.Name",

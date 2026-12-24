@@ -2,9 +2,13 @@ import KeyboardMixin from "../../../helpers/a11y.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
-/** Buttons that change nothing: tabs, an item's description, a granted item, the flowchart or its list. */
+/**
+ * Buttons that change nothing: tabs, an item's description, a granted item, the flowchart or its list,
+ * and a view's own way to arrange a list.
+ */
 const SHOWING = [
   '[role="tab"]',
+  "[data-group-by]",
   ...["toggleDescription", "openGrant", "toggleFlowchart"].map(action => `[data-action="${action}"]`)
 ]
   .map(selector => `button${selector}`)

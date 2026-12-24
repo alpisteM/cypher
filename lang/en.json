@@ -788,6 +788,11 @@
       "Intellect": "Intellect",
       "Any": "Any"
     },
+    "StatShort": {
+      "Might": "Mgt",
+      "Speed": "Spd",
+      "Intellect": "Int"
+    },
     "Difficulty": {
       "Routine": "Routine",
       "Simple": "Simple",
@@ -845,10 +850,10 @@
       "OneHour": "One Hour",
       "TenHours": "Ten Hours",
       "Short": {
-        "action": "1 Action",
+        "action": "Action",
         "tenMinutes": "10 min",
-        "oneHour": "1 hour",
-        "tenHours": "10 hours"
+        "oneHour": "1 h",
+        "tenHours": "10 h"
       }
     },
     "Advancement": {
@@ -1403,6 +1408,9 @@
       },
       "SentenceA": "I am a",
       "SentenceAn": "I am an",
+      "SentenceIsA": "is a",
+      "SentenceIsAn": "is an",
+      "GroupBy": "Group by {column}",
       "Who": "who",
       "FormerFocus": "Former focus: {name}",
       "FormerFocusType": "Former focus",
@@ -1467,7 +1475,6 @@
       "Equipment": "Equipment",
       "Equip": "Equip",
       "Unequip": "Unequip",
-      "AdvancementHint": "Edit mode: tick or untick by hand to correct mistakes. Nothing is posted to chat.",
       "TargetNumber": "Target number",
       "TargetNumberShort": "TN {target}",
       "WoundInflicted": "{wound} wound",
@@ -1493,7 +1500,6 @@
         "luckyShot": "Lucky shot"
       },
       "CypherLimit": "Cypher limit",
-      "RecoveryRoll": "recovery roll",
       "RecoveryRollHint": "Recovery roll: 1d6 + tier + recovery bonus.",
       "UseCypher": "Use cypher",
       "UseArtifact": "Use artifact",

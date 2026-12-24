@@ -92,6 +92,7 @@ export const SHEET_CONTRACT = {
       "wounds",
       "recoveries",
       "recoveryFormula",
+      "recoveryBase",
       "cypherCount",
       "cypherSlots",
       "currencyName",

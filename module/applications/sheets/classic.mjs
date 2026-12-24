@@ -18,18 +18,19 @@ export const ACTOR_WINDOW = {
 /**
  * Animate a gauge from the fill it had before a render, which replaced it: jump back without a
  * transition, then let the CSS transition run to the new fill.
- * @param {HTMLElement} gauge  An element filled by `--cy-pct`.
+ * @param {HTMLElement} gauge
  * @param {string|null} [previous]
+ * @param {string} [property]  The CSS property that holds the fill.
  * @returns {string}  The fill now, to pass next time.
  */
-export function animateFill(gauge, previous) {
-  const target = gauge.style.getPropertyValue("--cy-pct");
+export function animateFill(gauge, previous, property = "--cy-pct") {
+  const target = gauge.style.getPropertyValue(property);
   if (previous && previous !== target) {
     gauge.style.transition = "none";
-    gauge.style.setProperty("--cy-pct", previous);
+    gauge.style.setProperty(property, previous);
     gauge.getBoundingClientRect();
     gauge.style.removeProperty("transition");
-    gauge.style.setProperty("--cy-pct", target);
+    gauge.style.setProperty(property, target);
   }
   return target;
 }

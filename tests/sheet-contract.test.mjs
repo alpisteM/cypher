@@ -119,6 +119,7 @@ describe("a user who can only view the document", () => {
     const { default: BaseSheetMixin } = await import("../module/applications/sheets/base/sheet-mixin.mjs");
     const showing = [
       'button[role="tab"]',
+      "button[data-group-by]",
       'button[data-action="toggleDescription"]',
       'button[data-action="openGrant"]',
       'button[data-action="toggleFlowchart"]'

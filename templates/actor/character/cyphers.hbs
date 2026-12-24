@@ -10,11 +10,11 @@
       gmOnly=true
     }}
     {{#each cyphers as |item|}}
-      <li class="item draggable cy-row" data-item-row data-item-id="{{item.id}}">
+      <li class="item draggable" data-item-row data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs"
           item=item
           action="useCypher"
-          icon="fa-wand-sparkles"
+          icon="use"
           label="CYPHER.Sheet.UseCypher"
           tip=true
         }}
@@ -34,11 +34,11 @@
       columns=columns.artifact
     }}
     {{#each artifacts as |item|}}
-      <li class="item draggable cy-row" data-item-row data-item-id="{{item.id}}">
+      <li class="item draggable" data-item-row data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs"
           item=item
           action=(ifThen item.system.attack "rollItem" "useArtifact")
-          icon=(ifThen item.system.attack "fa-dice-d20" "fa-bolt")
+          icon=(ifThen item.system.attack "roll" "use")
           label=(ifThen item.system.attack "CYPHER.Sheet.Attack" "CYPHER.Sheet.UseArtifact")
           tip=(or item.system.attack (not item.system.depleted))
           disabled=(and item.system.depleted (not item.system.attack))

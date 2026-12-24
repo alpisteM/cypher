@@ -3,6 +3,7 @@
  * write amounts to when its card button is clicked. No Foundry globals: covered by unit tests.
  */
 import { CYPHER } from "../config.mjs";
+import { applyEdge } from "./task.mjs";
 import { defenseOutcome } from "./combat.mjs";
 import { attackWounds, poolDamageLands, shieldAllowed } from "./defense-card.mjs";
 
@@ -108,6 +109,23 @@ export function spendPlan({ cost = 0, base = cost, value = 0, spend }) {
   const costs = cost > 0;
   if (spend) return { subtract: costs && !warn, refuse: !!warn, warn, pending: false };
   return { subtract: false, refuse: false, warn, pending: costs };
+}
+
+/**
+ * Whether a character can pay an ability's cost now, from any one of the Pools that pay it. The same rule
+ * as the roll (`spendPlan`), which charges Might when no Pool is set; no cost is always payable.
+ * @param {{value: number, pools: Iterable<string>}} cost
+ * @param {Record<string, {value: number, edge: number}>} pools  The character's Pools.
+ * @returns {boolean}
+ */
+export function canPay({ value: base, pools: paidBy }, pools) {
+  if (!(base > 0)) return true;
+  const stats = [...paidBy];
+  if (!stats.length) stats.push("might");
+  return stats.some(stat => {
+    const { value, edge } = pools[stat];
+    return !spendPlan({ cost: applyEdge(base, edge), base, value, spend: true }).refuse;
+  });
 }
 
 /**

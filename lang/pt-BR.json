@@ -788,6 +788,11 @@
       "Intellect": "Intelecto",
       "Any": "Qualquer"
     },
+    "StatShort": {
+      "Might": "Pot",
+      "Speed": "Vel",
+      "Intellect": "Int"
+    },
     "Difficulty": {
       "Routine": "Rotineira",
       "Simple": "Simples",
@@ -845,10 +850,10 @@
       "OneHour": "Uma Hora",
       "TenHours": "Dez Horas",
       "Short": {
-        "action": "1 Ação",
+        "action": "Ação",
         "tenMinutes": "10 min",
-        "oneHour": "1 hora",
-        "tenHours": "10 horas"
+        "oneHour": "1 h",
+        "tenHours": "10 h"
       }
     },
     "Advancement": {
@@ -1403,6 +1408,9 @@
       },
       "SentenceA": "Eu sou um(a)",
       "SentenceAn": "Eu sou um(a)",
+      "SentenceIsA": "é um(a)",
+      "SentenceIsAn": "é um(a)",
+      "GroupBy": "Agrupar por {column}",
       "Who": "que",
       "FormerFocus": "Foco anterior: {name}",
       "FormerFocusType": "Foco anterior",
@@ -1467,7 +1475,6 @@
       "Equipment": "Equipamento",
       "Equip": "Equipar",
       "Unequip": "Desequipar",
-      "AdvancementHint": "Modo Edição: marque ou desmarque à mão para corrigir erros. Nada é enviado ao chat.",
       "TargetNumber": "Número-alvo",
       "TargetNumberShort": "NA {target}",
       "WoundInflicted": "Ferimento {wound}",
@@ -1493,7 +1500,6 @@
         "luckyShot": "Tiro de sorte"
       },
       "CypherLimit": "Limite de cifras",
-      "RecoveryRoll": "teste de recuperação",
       "RecoveryRollHint": "Teste de recuperação: 1d6 + grau + bônus de recuperação.",
       "UseCypher": "Usar cifra",
       "UseArtifact": "Usar artefato",

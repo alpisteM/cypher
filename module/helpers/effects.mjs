@@ -14,7 +14,7 @@ import { RULE_CHANGE_TYPES, templateTarget } from "../rules/effects.mjs";
 export const EFFECTS_TEMPLATE = "systems/cypher/templates/effects/list.hbs";
 
 /** An effect's row in the list. */
-const EFFECT_ROW = "li.effect[data-effect-id]";
+const EFFECT_ROW = "[data-effect-id]";
 
 /**
  * Preload the list partial and give the core effect editor the supported keys. Called during init.

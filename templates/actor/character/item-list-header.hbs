@@ -1,5 +1,6 @@
+{{!-- The list's title, with its columns' titles on the same line. `grouping` makes one of them a button. --}}
 <li class="item-list-header">
-  <h4 class="cy-heading">
+  <h4 class="cy-title">
     {{localize label}}
     {{#if freeUse}}{{> "systems/cypher/templates/actor/character/free-use.hbs" freeUse=freeUse}}{{/if}}
     {{#if (and @root.editable (or (not gmOnly) @root.isGM))}}
@@ -15,9 +16,22 @@
 </li>
 {{#if columns}}
   <li class="item-columns">
-    <span class="item-img"></span>
     <span class="item-name"></span>
-    {{#each columns as |column|}}<span class="item-detail" aria-hidden="true">{{localize column}}</span>{{/each}}
+    {{#each columns as |column|}}
+      {{#if (and ../grouping.available (eq column ../grouping.column))}}
+        <span class="item-detail">
+          <button
+            type="button"
+            class="group-by"
+            data-group-by="{{../grouping.section}}"
+            aria-pressed="{{../grouping.on}}"
+            aria-label="{{localize 'CYPHER.Sheet.GroupBy' column=(localize column)}}"
+          >{{localize column}} <i class="fa-solid fa-chevron-down" inert></i></button>
+        </span>
+      {{else}}
+        <span class="item-detail" aria-hidden="true">{{localize column}}</span>
+      {{/if}}
+    {{/each}}
     <span class="item-controls"></span>
   </li>
 {{/if}}

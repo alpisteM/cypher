@@ -1,179 +1,124 @@
 <header class="sheet-header">
-  <div class="header-top">
-    <img
-      class="profile"
-      src="{{actor.img}}"
-      alt="{{actor.name}}"
-      data-action="editImage"
-      tabindex="0"
-      role="button"
-      data-edit="img"
-    />
-    <div class="identity">
-      <input class="name" type="text" name="name" value="{{actor.name}}" placeholder="{{localize 'Name'}}" />
-      {{#if (and system.needsCreation editable)}}
-        <button type="button" class="cy-button cy-button--primary create-character" data-action="openCreator"
-          data-tooltip="CYPHER.Sheet.CreateCharacterHint">
-          <i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "CYPHER.Sheet.CreateCharacter"}}
-        </button>
-      {{else}}
-        <p class="sentence">
-          {{localize sentence.intro}}
-          {{#each sentence.words as |word|}}
-            {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
-          {{/each}}
-          {{#if sentence.foci.length}}
-            {{localize "CYPHER.Sheet.Who"}}
-            {{#each sentence.foci as |word|}}
-              {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
-            {{/each}}
-          {{/if}}
-        </p>
-        {{#if unapplied.length}}
-          <div class="sentence-unapplied">
-            {{#each unapplied as |item|}}
-              <button
-                type="button"
-                class="cy-button"
-                data-action="applyBenefits"
-                data-item-id="{{item.id}}"
-                data-tooltip="CYPHER.Sheet.ApplyBenefitsHint"
-              >
-                <i class="fa-solid fa-circle-plus" inert></i>
-                {{localize "CYPHER.Sheet.ApplyBenefits" name=item.name}}
-              </button>
-            {{/each}}
-          </div>
-        {{/if}}
+  <input class="name {{#unless locked}}field{{/unless}}" type="text" name="name" value="{{actor.name}}" placeholder="{{localize 'Name'}}" aria-label="{{localize 'Name'}}" />
+  {{#if (and system.needsCreation editable)}}
+    <button type="button" class="cy-button cy-button--primary create-character" data-action="openCreator"
+      data-tooltip="CYPHER.Sheet.CreateCharacterHint">
+      <i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "CYPHER.Sheet.CreateCharacter"}}
+    </button>
+  {{else}}
+    <p class="sentence">
+      {{localize sentence.is}}
+      {{#each sentence.words as |word|}}
+        {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
+      {{/each}}
+      {{#if sentence.foci.length}}
+        {{localize "CYPHER.Sheet.Who"}}
+        {{#each sentence.foci as |word|}}
+          {{> "systems/cypher/templates/actor/character/sentence-word.hbs" word=word}}
+        {{/each}}
       {{/if}}
-      <div class="values">
-        <label class="cy-value tier">
-          <span class="cy-value-label">{{localize systemFields.tier.label}}</span>
-          {{formInput systemFields.tier value=systemSource.tier type="number" disabled=locked}}
-        </label>
-        <label class="cy-value effort">
-          <span class="cy-value-label">{{localize systemFields.effort.label}}</span>
-          {{formInput systemFields.effort value=(ifThen locked system.effort systemSource.effort) type="number" disabled=locked}}
-        </label>
-        <div class="cy-value cy-value--accent xp">
-          <label>
-            {{#if xpSplitHint}}
-              <span class="cy-value-label rule-hint" data-tooltip="{{xpSplitHint}}">{{localize systemFields.xp.label}}</span>
-            {{else}}
-              <span class="cy-value-label">{{localize systemFields.xp.label}}</span>
-            {{/if}}
-            {{formInput systemFields.xp value=systemSource.xp type="number" disabled=locked}}
-          </label>
-          {{#if (and editable locked)}}
-            <button
-              type="button"
-              class="cy-button spend-xp"
-              data-action="spendXP"
-              {{disabled (not systemSource.xp)}}
-            >{{localize "CYPHER.Sheet.SpendXP"}}</button>
-          {{else if editable}}
-            <span class="cy-stepper">
-              <button
-                type="button"
-                data-action="step"
-                data-path="system.xp"
-                data-delta="1"
-                aria-label="{{localize 'CYPHER.Sheet.Increase' label=(localize systemFields.xp.label)}}"
-              ><i class="fa-solid fa-chevron-up" inert></i></button>
-              <button
-                type="button"
-                data-action="step"
-                data-path="system.xp"
-                data-delta="-1"
-                aria-label="{{localize 'CYPHER.Sheet.Decrease' label=(localize systemFields.xp.label)}}"
-              ><i class="fa-solid fa-chevron-down" inert></i></button>
-            </span>
-          {{/if}}
-        </div>
+    </p>
+    {{#if unapplied.length}}
+      <div class="sentence-unapplied">
+        {{#each unapplied as |item|}}
+          <button
+            type="button"
+            class="cy-button"
+            data-action="applyBenefits"
+            data-item-id="{{item.id}}"
+            data-tooltip="CYPHER.Sheet.ApplyBenefitsHint"
+          >
+            <i class="fa-solid fa-circle-plus" inert></i>
+            {{localize "CYPHER.Sheet.ApplyBenefits" name=item.name}}
+          </button>
+        {{/each}}
       </div>
-    </div>
-    <div class="header-side">
-      <div class="header-brand">
-        <img class="logo" src="systems/cypher/assets/ui/compatible-with-cypher.png" alt="Compatible with Cypher" />
-      </div>
-    </div>
-  </div>
+    {{/if}}
+  {{/if}}
 
-  <div class="pools">
+  <div class="dials">
     {{#each pools as |pool|}}
-      <section class="pool-card {{pool.key}}">
-        <span class="pool-name">{{localize pool.label}}</span>
+      <section class="dial {{pool.key}}" style="--cy-max: {{pool.max}}">
         {{!-- A role="button" span, not a <button>: Firefox starts no drag from a button. --}}
         <span
-          class="pool-roll draggable"
+          class="dial-name draggable"
           role="button"
           tabindex="0"
           data-action="rollStat"
           data-stat="{{pool.key}}"
           aria-label="{{localize 'CYPHER.Sheet.RollStat' stat=(localize pool.label)}}"
+          data-tooltip-direction="UP"
           data-tooltip="{{localize 'CYPHER.Sheet.QuickRollTip' action=(localize 'CYPHER.Macro.DragPool' stat=(localize pool.label))}}"
-        ><i class="fa-solid fa-dice-d20"></i></span>
+        >
+          <span class="dial-icon" inert><i class="cy-pool-icon"></i><i class="cy-icon roll"></i></span>
+          {{localize pool.label}}
+        </span>
         {{#if @root.editable}}
-          <span class="cy-stepper pool-steppers">
-            <button
-              type="button"
-              data-action="step"
-              data-path="system.pools.{{pool.key}}.value"
-              data-max-path="system.pools.{{pool.key}}.max"
-              data-delta="1"
-              aria-label="{{localize 'CYPHER.Sheet.Increase' label=(localize pool.label)}}"
-            >+</button>
-            <button
-              type="button"
-              data-action="step"
-              data-path="system.pools.{{pool.key}}.value"
-              data-max-path="system.pools.{{pool.key}}.max"
-              data-delta="-1"
-              aria-label="{{localize 'CYPHER.Sheet.Decrease' label=(localize pool.label)}}"
-            >−</button>
-          </span>
+          <button
+            type="button"
+            class="dial-step less"
+            data-action="step"
+            data-path="system.pools.{{pool.key}}.value"
+            data-max-path="system.pools.{{pool.key}}.max"
+            data-delta="-1"
+            aria-label="{{localize 'CYPHER.Sheet.Decrease' label=(localize pool.label)}}"
+          >−</button>
         {{/if}}
-        <div class="pool-ring">
-          <span class="ring-gauge" data-stat="{{pool.key}}" style="--cy-pct: {{pool.pct}}%" aria-hidden="true"></span>
-          <div class="pool-numbers">
+        <div class="dial-ring">
+          <i class="dial-track" inert></i>
+          <i class="dial-fill" data-stat="{{pool.key}}" style="--cy-points: {{pool.value}}" inert></i>
+          <div class="dial-numbers">
             {{#if pool.clamped}}
               {{!-- Capped by a maximum an Active Effect lowered (INT-34): read-only, so it is never saved. --}}
-              <input type="number" class="pool-current cy-effected" value="{{pool.value}}" disabled
+              <input type="number" class="dial-value cy-effected" value="{{pool.value}}" disabled
                 data-tooltip="{{localize 'CYPHER.Effect.PoolClamped' stored=pool.source.value}}"
                 aria-label="{{localize 'CYPHER.Sheet.PoolField' pool=(localize pool.label) field=(localize 'CYPHER.Sheet.Current')}}" />
             {{else}}
-              {{formInput pool.fields.value value=pool.source.value classes="pool-current"
+              {{formInput pool.fields.value value=pool.source.value classes=(ifThen @root.locked "dial-value" "dial-value field")
                 dataset=(object tooltip=(localize "CYPHER.Sheet.PoolTooltip" pool=(localize pool.label)))
                 aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Current")))}}
             {{/if}}
-            <span class="pool-max" data-tooltip="{{localize 'CYPHER.Sheet.PoolMaxTooltip' pool=(localize pool.label)}}">
+            <span class="dial-max" data-tooltip="{{localize 'CYPHER.Sheet.PoolMaxTooltip' pool=(localize pool.label)}}">
+              /
               {{#if @root.locked}}
                 <span {{#if pool.maxEffected}}class="cy-effected"{{/if}}>{{pool.max}}</span>
               {{else}}
-                {{formInput pool.fields.max value=pool.source.max
+                {{formInput pool.fields.max value=pool.source.max classes="field"
                   aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Max")))}}
               {{/if}}
             </span>
           </div>
-          <span class="cy-hex pool-edge {{#if pool.edgeZero}}cy-hex--zero{{/if}}{{#if pool.weakness}} pool-edge--weakness{{/if}}"
+          <span class="edge {{#if pool.edgeZero}}zero{{/if}}{{#if pool.weakness}} weakness{{/if}}"
             {{#if pool.weakness}}data-tooltip="{{localize 'CYPHER.Sheet.WeaknessHint' points=pool.weakness}}"{{/if}}>
             {{#if @root.locked}}
               <b {{#if pool.edgeEffected}}class="cy-effected"{{/if}}>{{pool.edge}}</b>
             {{else}}
-              {{formInput pool.fields.edge value=pool.source.edge
+              {{formInput pool.fields.edge value=pool.source.edge classes="field"
                 aria=(object label=(localize "CYPHER.Sheet.PoolField" pool=(localize pool.label) field=(localize "CYPHER.Sheet.Edge")))}}
             {{/if}}
-            <span class="pool-edge-label">{{localize "CYPHER.Sheet.Edge"}}</span>
+            <small>{{localize "CYPHER.Sheet.Edge"}}</small>
           </span>
         </div>
-        {{#each pool.defenses as |defense|}}
-          <button type="button" class="defense" data-action="rollDefense" data-defense="{{defense.key}}"
-            {{#if defense.stat}}data-stat="{{defense.stat}}"{{/if}}
-            aria-label="{{localize defense.label}}"
-            data-tooltip="{{localize 'CYPHER.Sheet.QuickRollTip' action=(localize defense.label)}}">
-            <i class="{{defense.icon}}" inert></i> {{localize defense.text}}
-          </button>
-        {{/each}}
+        {{#if @root.editable}}
+          <button
+            type="button"
+            class="dial-step more"
+            data-action="step"
+            data-path="system.pools.{{pool.key}}.value"
+            data-max-path="system.pools.{{pool.key}}.max"
+            data-delta="1"
+            aria-label="{{localize 'CYPHER.Sheet.Increase' label=(localize pool.label)}}"
+          >+</button>
+        {{/if}}
+        <div class="defenses">
+          {{#each pool.defenses as |defense|}}
+            <button type="button" class="defense" data-action="rollDefense" data-defense="{{defense.key}}"
+              {{#if defense.stat}}data-stat="{{defense.stat}}"{{/if}}
+              aria-label="{{localize defense.label}}"
+              data-tooltip="{{localize 'CYPHER.Sheet.QuickRollTip' action=(localize defense.label)}}"
+            >{{localize defense.text}}</button>
+          {{/each}}
+        </div>
       </section>
     {{/each}}
   </div>

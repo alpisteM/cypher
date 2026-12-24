@@ -11,6 +11,7 @@ import {
   equipmentLayout,
   factText,
   freeUseRows,
+  groupRows,
   isAnyPool,
   itemFamily,
   newGrantChoice,
@@ -442,6 +443,7 @@ describe("sentenceParts", () => {
       blank
     );
     expect(parts.intro).toBe("CYPHER.Sheet.SentenceAn");
+    expect(parts.is).toBe("CYPHER.Sheet.SentenceIsAn");
     expect(parts.words.map(word => word.label)).toEqual(["Agile", "Tough", "Warrior"]);
     expect(parts.words.map(word => !!word.and)).toEqual([false, true, false]);
     expect(parts.focus.label).toBe("Fights Dirty");
@@ -646,5 +648,22 @@ describe("taskChoices: base difficulty and spent cost", () => {
       label: "CYPHER.Task.CostLabel",
       value: "2 Might"
     });
+  });
+});
+
+describe("groupRows", () => {
+  const rows = [
+    { name: "a", kind: "enabler" },
+    { name: "b", kind: "action" },
+    { name: "c", kind: "enabler" },
+    { name: "d", kind: "odd" }
+  ];
+  it("groups in the given order, keeps the rows' order and leaves out empty groups", () => {
+    const groups = groupRows(rows, row => row.kind, ["action", "firstAction", "enabler"]);
+    expect(groups.map(({ key, rows }) => [key, rows.map(row => row.name)])).toEqual([
+      ["action", ["b"]],
+      ["enabler", ["a", "c"]],
+      ["odd", ["d"]]
+    ]);
   });
 });

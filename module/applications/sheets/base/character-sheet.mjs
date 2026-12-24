@@ -10,9 +10,11 @@ import {
   needsTimingWarning,
   replaceTargets
 } from "../../../rules/sentence-change.mjs";
+import { canPay } from "../../../rules/automation.mjs";
 import { rallyCost, recoveryFormula, restChoice, unusedRecoveries } from "../../../rules/recovery.mjs";
 import { SENTENCE_TYPES, grantedItems } from "../../../documents/sentence.mjs";
 import {
+  abilityCostParts,
   abilityIsUsable,
   cypherSlots,
   freeUseRows,
@@ -164,6 +166,8 @@ export default class BaseCharacterSheet extends BaseActorSheet {
         game.settings.get(SYSTEM_ID, "currencyName").trim() ||
         game.i18n.localize("CYPHER.Actor.Character.FIELDS.currency.label"),
       recoveryFormula: recoveryFormula(system.tier, system.recoveries.bonus),
+      // The same roll without the bonus, for a set that shows the bonus as a field beside it.
+      recoveryBase: recoveryFormula(system.tier),
       pools: Object.entries(CYPHER.stats).map(([key, label]) => {
         const source = context.systemSource.pools[key];
         const pool = system.pools[key];
@@ -295,7 +299,7 @@ export default class BaseCharacterSheet extends BaseActorSheet {
           .sort((a, b) => a.system.tier - b.system.tier || a.sort - b.sort)
           .map(item => ({
             item,
-            cost: item.abilityCost(),
+            cost: this.#abilityCost(item),
             action: abilityIsUsable(item.system) ? "rollItem" : null,
             formerFocus: formerNames.get(item.getFlag(SYSTEM_ID, "grantedBy")) ?? null
           }));
@@ -350,6 +354,27 @@ export default class BaseCharacterSheet extends BaseActorSheet {
         };
         break;
     }
+  }
+
+  /**
+   * An ability's cost as its row shows it.
+   * @param {Item} item
+   * @returns {{text: string, stat: string, short: string, pools: string[], payable: boolean}|null}  `short`
+   *   names the Pools in three letters; `payable` says whether one of them can pay it now.
+   */
+  #abilityCost(item) {
+    const { CYPHER } = CONFIG;
+    const { cost } = item.system;
+    const parts = abilityCostParts(cost, Object.keys(CYPHER.stats));
+    if (!parts) return null;
+    const names = parts.any ? ["CYPHER.Stat.Any"] : parts.pools.map(stat => CYPHER.statsShort[stat]);
+    const pools = names.map(name => game.i18n.localize(name)).join("/");
+    return {
+      ...item.abilityCost(),
+      short: `${parts.value}${parts.plus ? "+" : ""} ${pools}`.trim(),
+      pools: parts.pools,
+      payable: canPay(cost, this.actor.system.pools)
+    };
   }
 
   /**

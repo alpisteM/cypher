@@ -1,11 +1,11 @@
 <section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
   {{#if sentenceItems.length}}
     <ul class="item-list sentence-list">
-      <li class="item-list-header"><h4 class="cy-heading">{{localize "CYPHER.Sheet.Character"}}</h4></li>
+      <li class="item-list-header"><h4 class="cy-title">{{localize "CYPHER.Sheet.Character"}}</h4></li>
       <li class="sentence-cards">
         <ul class="plain">
           {{#each sentenceItems as |item|}}
-            <li class="item draggable sentence-card cy-row" data-item-row data-item-id="{{item.id}}">
+            <li class="item draggable sentence-card" data-item-row data-item-id="{{item.id}}">
               {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
               {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
               <small class="item-type">{{#if (lookup @root.formerFoci item.id)}}{{localize "CYPHER.Sheet.FormerFocusType"}}{{else}}{{localize (concat "TYPES.Item." item.type)}}{{/if}}</small>
@@ -20,7 +20,7 @@
 
   {{#if superhero}}
     <section class="superhero-panel">
-      <h4 class="cy-heading">{{localize "CYPHER.Superhero.Title"}}</h4>
+      <h4 class="cy-title">{{localize "CYPHER.Superhero.Title"}}</h4>
       {{#if locked}}
         <p class="superhero-summary">
           {{localize "CYPHER.Superhero.RankPool" rank=superhero.rank}}
@@ -73,30 +73,38 @@
     </section>
   {{/if}}
 
-  <ul class="item-list ability-list">
+  <ul class="item-list ability-list {{#if grouping.on}}grouped{{/if}}">
     {{> "systems/cypher/templates/actor/character/item-list-header.hbs"
       label="CYPHER.Sheet.Abilities"
       type="ability"
       columns=columns.ability
+      grouping=grouping
     }}
-    {{#each abilities as |entry|}}
-      <li class="item draggable cy-row" data-item-row data-item-id="{{entry.item.id}}">
-        {{> "systems/cypher/templates/actor/character/item-icon.hbs"
-          item=entry.item
-          action=entry.action
-          icon="fa-dice-d20"
-          label="CYPHER.Sheet.UseAbility"
-        }}
-        {{> "systems/cypher/templates/actor/character/item-name.hbs" item=entry.item}}
-        {{#if entry.formerFocus}}<small class="item-source former-focus">{{localize "CYPHER.Sheet.FormerFocus" name=entry.formerFocus}}</small>{{/if}}
-        <span class="item-detail">
-          {{#if entry.cost}}<span class="cy-cost {{entry.cost.stat}}">{{entry.cost.text}}</span>{{else}}<span class="dim">—</span>{{/if}}
-        </span>
-        <span class="item-detail">{{localize (lookup @root.config.abilityActivations entry.item.system.activation)}}</span>
-        <span class="item-detail">{{entry.item.system.tier}}</span>
-        {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
-        {{> "systems/cypher/templates/actor/character/item-description.hbs" item=entry.item}}
-      </li>
+    {{#each groups as |group|}}
+      {{#if group.label}}<li class="group-title">{{localize group.label}}</li>{{/if}}
+      {{#each group.rows as |entry|}}
+        <li class="item draggable" data-item-row data-item-id="{{entry.item.id}}">
+          {{> "systems/cypher/templates/actor/character/item-icon.hbs"
+            item=entry.item
+            action=entry.action
+            icon="roll"
+            label="CYPHER.Sheet.UseAbility"
+          }}
+          {{> "systems/cypher/templates/actor/character/item-name.hbs" item=entry.item}}
+          {{#if entry.formerFocus}}<small class="item-source former-focus">{{localize "CYPHER.Sheet.FormerFocus" name=entry.formerFocus}}</small>{{/if}}
+          <span class="item-detail">
+            {{#with entry.cost as |cost|}}
+              <span class="cost {{#each cost.pools as |stat|}}{{stat}} {{/each}}{{#unless cost.payable}}short{{/unless}}" aria-label="{{cost.text}}">{{cost.short}}</span>
+            {{else}}
+              <span class="dim">—</span>
+            {{/with}}
+          </span>
+          <span class="item-detail grouped-by">{{localize (lookup @root.config.abilityActivations entry.item.system.activation)}}</span>
+          <span class="item-detail tier">{{entry.item.system.tier}}</span>
+          {{> "systems/cypher/templates/actor/character/item-controls.hbs"}}
+          {{> "systems/cypher/templates/actor/character/item-description.hbs" item=entry.item}}
+        </li>
+      {{/each}}
     {{/each}}
   </ul>
 </section>

@@ -11,6 +11,13 @@ CYPHER.stats = {
   intellect: "CYPHER.Stat.Intellect"
 };
 
+/** Three-letter names, for a cost in a narrow column. */
+CYPHER.statsShort = {
+  might: "CYPHER.StatShort.Might",
+  speed: "CYPHER.StatShort.Speed",
+  intellect: "CYPHER.StatShort.Intellect"
+};
+
 /** Task difficulty 0–10; target number = difficulty × 3. */
 CYPHER.difficulties = {
   0: "CYPHER.Difficulty.Routine",

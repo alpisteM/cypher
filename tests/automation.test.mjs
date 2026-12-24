@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CYPHER } from "../module/config.mjs";
 import {
+  canPay,
   AUTOMATION_KEYS,
   AUTOMATION_SECTIONS,
   applyButtonsShown,
@@ -589,5 +590,44 @@ describe("damageRaised", () => {
     expect(damageRaised({ task, damage: null })).toBe(0);
     expect(damageRaised({ task: { damageAppliedAmount: 4 }, damage: 6 })).toBe(0);
     expect(damageRaised({ task: { damageApplied: true }, damage: 6 })).toBe(0);
+  });
+});
+
+describe("canPay", () => {
+  const pools = {
+    might: { value: 1, edge: 0 },
+    speed: { value: 0, edge: 3 },
+    intellect: { value: 2, edge: 1 }
+  };
+
+  it("compares the cost after Edge with the Pool", () => {
+    expect(canPay({ value: 3, pools: ["intellect"] }, pools)).toBe(true);
+    expect(canPay({ value: 4, pools: ["intellect"] }, pools)).toBe(false);
+  });
+
+  it("needs only one of the Pools that pay the cost", () => {
+    expect(canPay({ value: 2, pools: ["might", "intellect"] }, pools)).toBe(true);
+    expect(canPay({ value: 2, pools: ["might", "speed"] }, pools)).toBe(false);
+  });
+
+  it("gets nothing from a Pool at 0, even when Edge covers the cost (p. 290)", () => {
+    expect(canPay({ value: 1, pools: ["speed"] }, pools)).toBe(false);
+  });
+
+  it("adds a weakness to the cost (INT-32)", () => {
+    expect(canPay({ value: 2, pools: ["might"] }, { might: { value: 2, edge: -1 } })).toBe(false);
+  });
+
+  it("pays when Edge covers the cost and the Pool has any points", () => {
+    expect(canPay({ value: 3, pools: ["might"] }, { might: { value: 1, edge: 3 } })).toBe(true);
+  });
+
+  it("charges Might when no Pool is set, as the roll does", () => {
+    expect(canPay({ value: 1, pools: [] }, pools)).toBe(true);
+    expect(canPay({ value: 2, pools: [] }, pools)).toBe(false);
+  });
+
+  it("always pays for an ability with no cost", () => {
+    expect(canPay({ value: 0, pools: [] }, pools)).toBe(true);
   });
 });

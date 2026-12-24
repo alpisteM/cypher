@@ -7,11 +7,11 @@
       freeUse=weaponUse
     }}
     {{#each weapons as |item|}}
-      <li class="item draggable cy-row" data-item-row data-item-id="{{item.id}}">
+      <li class="item draggable" data-item-row data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs"
           item=item
           action="rollItem"
-          icon="fa-dice-d20"
+          icon="roll"
           label="CYPHER.Sheet.Attack"
         }}
         {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
@@ -32,7 +32,7 @@
     }}
     {{#if armorEffects}}<li class="armor-effects">{{armorEffects}}</li>{{/if}}
     {{#each armor as |item|}}
-      <li class="item draggable cy-row" data-item-row data-item-id="{{item.id}}">
+      <li class="item draggable" data-item-row data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
         {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
         <span class="item-detail">
@@ -52,7 +52,7 @@
       columns=gearColumns
     }}
     {{#each equipment as |item|}}
-      <li class="item draggable cy-row" data-item-row data-item-id="{{item.id}}">
+      <li class="item draggable" data-item-row data-item-id="{{item.id}}">
         {{> "systems/cypher/templates/actor/character/item-icon.hbs" item=item}}
         {{> "systems/cypher/templates/actor/character/item-name.hbs" item=item}}
         {{#if item.system.broken}}

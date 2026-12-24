@@ -743,3 +743,249 @@
     }
   }
 }
+
+/* What the system's own sheets share: the window's body, titles, item icons and rich text. */
+
+/* Registered so the gauges can animate their fill. */
+@property --cy-pct {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+/* -------------------------------------------- */
+/*  Sheets                                      */
+/* -------------------------------------------- */
+
+@layer cypher.base {
+  .cypher.sheet {
+    .window-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cy-gap);
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--cy-gap);
+      flex: none;
+
+      .profile {
+        flex: none;
+        width: 96px;
+        height: 96px;
+        object-fit: cover;
+        border: 1px solid var(--color-border);
+        border-radius: var(--cy-radius);
+        cursor: pointer;
+      }
+      .identity {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+      input.name {
+        font-family: var(--font-h1, var(--font-header));
+        font-size: var(--font-size-24);
+        height: auto;
+      }
+    }
+
+    .vitals {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+      .form-group {
+        flex: 0 0 auto;
+        label {
+          flex: none;
+        }
+        input[type="number"] {
+          width: 3.5rem;
+          text-align: center;
+        }
+      }
+    }
+
+    .tab {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .tab:not(.active) {
+      display: none;
+    }
+
+    fieldset {
+      border: 1px solid var(--color-border);
+      border-radius: var(--cy-radius);
+    }
+
+    button.icon {
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      &:disabled {
+        opacity: 0.35;
+      }
+    }
+
+    .hint {
+      color: var(--color-text-subtle);
+      font-size: var(--font-size-12);
+      margin: 0;
+    }
+  }
+}
+
+@layer cypher.components {
+  /* The icon of an item with an action (character lists, NPC attacks and abilities): on hover or keyboard
+     focus it shows what a click does. Same weight as the list rules it sits beside. */
+  .cypher.sheet :is(.item-list, .npc-attacks, .npc-abilities) button.item-act {
+    position: relative;
+    display: block;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    color: #fff;
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+      transition:
+        filter 120ms ease,
+        transform 120ms ease;
+    }
+    /* Covers the whole icon: core gives button icons a fixed width, which left a dark strip on one side. */
+    i {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: auto;
+      height: auto;
+      margin: 0;
+      font-size: var(--font-size-14);
+      line-height: 1;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--cy-red) 55%, transparent) 0%,
+        rgb(20 10 14 / 45%) 75%
+      );
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+      border-radius: inherit;
+      text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+      opacity: 0;
+      transform: scale(0.7);
+      transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    }
+    &:hover:not(:disabled),
+    &:focus-visible {
+      img {
+        filter: brightness(0.7) saturate(0.8);
+        transform: scale(1.08);
+      }
+      i {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cy-gold);
+      outline-offset: -2px;
+    }
+    &:disabled {
+      cursor: default;
+      img {
+        filter: grayscale(1);
+        opacity: 0.6;
+      }
+    }
+  }
+
+  .cypher.sheet prose-mirror {
+    min-height: 10rem;
+    /* Read mode grows with its content: the sheet body or tab is the only thing that scrolls. Core
+       positions the content absolutely, which would let it spill over what comes next. */
+    &.inactive {
+      height: auto;
+      overflow: visible;
+      .editor-content {
+        position: static;
+        height: auto;
+        overflow: visible;
+      }
+    }
+    /* While editing, the text scrolls inside the editor so its toolbar stays in view. */
+    &.active {
+      height: 24rem;
+    }
+  }
+
+  /* Text with a rule in its tooltip. */
+  .cypher.character .rule-hint,
+  .cypher .cypher-task-dialog .rule-hint {
+    cursor: help;
+  }
+
+  /*
+   * Titles (book chapter rule), in every window but the character sheet, which has its own: a solid red bar
+   * over the title breaks into slanted segments, then steps down at 45 degrees and continues as a
+   * double line. The ::after paints the segments and the step, and masks the bar with the colour
+   * behind the title (--cy-heading-bg on panels that are not the page colour).
+   */
+  .application.cypher :not(.status) > .cy-heading:not(legend) {
+    position: relative;
+    align-items: flex-end;
+    min-height: 24px;
+    padding-top: 8px;
+    line-height: 1.2;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(100% - 2rem);
+      height: 5px;
+      pointer-events: none;
+      background: var(--cy-red);
+    }
+    &::after {
+      position: relative;
+      align-self: stretch;
+      min-width: 5rem;
+      height: auto;
+      margin-top: -8px;
+      background:
+        var(--cy-heading-mark) left 0 top 0 / 76px 22px no-repeat,
+        linear-gradient(var(--cy-red), var(--cy-red)) left 76px top 19px / calc(100% - 76px) 2px no-repeat,
+        linear-gradient(
+            color-mix(in srgb, var(--cy-red) 70%, transparent),
+            color-mix(in srgb, var(--cy-red) 70%, transparent)
+          )
+          left 76px top 15.5px / calc(100% - 76px) 1px no-repeat,
+        linear-gradient(var(--cy-heading-bg, var(--cy-bg)), var(--cy-heading-bg, var(--cy-bg))) left 0 top 0 /
+          100% 5px no-repeat;
+    }
+    .hint {
+      align-self: stretch;
+      display: flex;
+      align-items: flex-end;
+      margin: -8px 0 0 -0.5rem;
+      padding-left: 0.5rem;
+      background: var(--cy-heading-bg, var(--cy-bg));
+    }
+  }
+}

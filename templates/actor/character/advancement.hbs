@@ -1,136 +1,130 @@
 <section class="tab advancement {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
   <section class="advancements">
-    <h4 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.advancements.label"}}</h4>
+    <h4 class="cy-title ruled">{{localize "CYPHER.Actor.Character.FIELDS.advancements.label"}}</h4>
     {{#if xpSplitHint}}<p class="hint">{{localize xpSplitHint}}</p>{{/if}}
-    {{#if locked}}
-      <ol class="plain advancement-list">
-        {{#each advancements as |adv|}}
-          <li class="cy-row {{#if adv.bought}}bought{{/if}}">
+    <ul class="advancement-list">
+      {{#each advancements as |adv|}}
+        <li class="{{#if adv.bought}}bought{{/if}}">
+          {{#if @root.locked}}
+            <span class="advancement-state">
+              {{#if adv.bought}}
+                <i class="fa-solid fa-check" inert></i>
+              {{else if @root.editable}}
+                <button type="button" class="buy" data-action="buyAdvancement" data-key="{{adv.key}}"
+                  aria-label="{{localize 'CYPHER.Sheet.Buy'}}: {{localize adv.label}}"
+                  {{#if adv.reason}}disabled data-tooltip="{{localize adv.reason}}"{{/if}}
+                >{{localize "CYPHER.Sheet.BuyCost" xp=@root.config.advancementCost}}</button>
+              {{/if}}
+            </span>
             <span class="name"><span class="rule-hint" data-tooltip="{{adv.hint}}">{{localize adv.label}}</span>{{#if adv.otherChoice}} ({{localize adv.otherChoice}}){{/if}}</span>
-            {{#if adv.bought}}
-              <i class="fa-solid fa-circle-check bought-mark" inert></i>
-            {{else if @root.editable}}
-              <button type="button" class="cy-button" data-action="buyAdvancement" data-key="{{adv.key}}"
-                {{#if adv.reason}}disabled data-tooltip="{{localize adv.reason}}"{{/if}}>
-                {{localize "CYPHER.Sheet.Buy"}} · {{localize "CYPHER.Sheet.BuyCost" xp=@root.config.advancementCost}}
-              </button>
-            {{/if}}
-          </li>
-        {{/each}}
-      </ol>
-    {{else}}
-      <p class="hint">{{localize "CYPHER.Sheet.AdvancementHint"}}</p>
-      <ul class="plain advancement-list">
-        {{#each advancements as |adv|}}
-          <li class="cy-row">
-            <label class="advancement-check">
-              {{formInput adv.field value=adv.bought}}
+          {{else}}
+            <label>
+              <span class="advancement-state">{{formInput adv.field value=adv.bought}}</span>
               <span class="name rule-hint" data-tooltip="{{adv.hint}}">{{localize adv.label}}</span>
             </label>
-          </li>
-        {{/each}}
-      </ul>
-      {{formGroup systemFields.advancements.fields.otherChoice value=systemSource.advancements.otherChoice localize=true}}
-    {{/if}}
+            {{#if (eq adv.key "other")}}
+              {{formInput @root.systemFields.advancements.fields.otherChoice value=@root.systemSource.advancements.otherChoice localize=true classes="field"
+                aria=(object label=(localize "CYPHER.Actor.Character.FIELDS.advancements.otherChoice.label"))}}
+            {{/if}}
+          {{/if}}
+        </li>
+      {{/each}}
+    </ul>
     {{#if advanceTo}}
-      <div class="pending">
-        <button type="button" class="cy-button cy-button--primary" data-action="advanceTier">
-          <i class="fa-solid fa-stairs" inert></i> {{localize "CYPHER.Card.Apply.AdvanceTier" tier=advanceTo}}
-        </button>
-      </div>
+      <button type="button" class="pending" data-action="advanceTier">
+        {{localize "CYPHER.Card.Apply.AdvanceTier" tier=advanceTo}} <i class="fa-solid fa-chevron-right" inert></i>
+      </button>
     {{/if}}
     {{#if pending.any}}
-      <div class="pending">
-        {{#if pending.focus}}
-          <button type="button" class="cy-button cy-button--primary" data-action="pickFreeAbility" data-kind="focus">
-            <i class="fa-solid fa-bolt" inert></i> {{localize "CYPHER.Sheet.PendingFocus" count=pending.focus}}
-          </button>
-        {{/if}}
-        {{#if pending.genre}}
-          <button type="button" class="cy-button cy-button--primary" data-action="pickFreeAbility" data-kind="genre">
-            {{#if pending.skill}}
-              <i class="fa-solid fa-graduation-cap" inert></i> {{localize "CYPHER.Sheet.PendingSkill" count=pending.genre}}
-            {{else}}
-              <i class="fa-solid fa-star" inert></i> {{localize "CYPHER.Sheet.PendingGenre" count=pending.genre}}
-            {{/if}}
-          </button>
-        {{/if}}
-      </div>
+      {{#if pending.focus}}
+        <button type="button" class="pending" data-action="pickFreeAbility" data-kind="focus">
+          {{localize "CYPHER.Sheet.PendingFocus" count=pending.focus}} <i class="fa-solid fa-chevron-right" inert></i>
+        </button>
+      {{/if}}
+      {{#if pending.genre}}
+        <button type="button" class="pending" data-action="pickFreeAbility" data-kind="genre">
+          {{localize (ifThen pending.skill "CYPHER.Sheet.PendingSkill" "CYPHER.Sheet.PendingGenre") count=pending.genre}} <i class="fa-solid fa-chevron-right" inert></i>
+        </button>
+      {{/if}}
     {{/if}}
-    {{!-- A field of its own, not an advancement row: the number sits in a value block like Tier and Effort. --}}
-    <label class="resource-points">
-      <span class="resource-points-label">{{localize "CYPHER.Actor.Character.FIELDS.resourcePoints.label"}}</span>
-      <span class="cy-value cy-value--accent">
-        {{!-- A plain number: formInput turns a field with a max into a range slider. --}}
-        <input type="number" class="cy-value-number" name="system.resourcePoints" value="{{systemSource.resourcePoints}}" min="0" max="99" step="1">
-      </span>
-    </label>
   </section>
 
+  <label class="cy-title resource-points">
+    {{localize "CYPHER.Actor.Character.FIELDS.resourcePoints.label"}}
+    {{!-- A plain number: formInput turns a field with a max into a range slider. --}}
+    <input type="number" class="field" name="system.resourcePoints" value="{{systemSource.resourcePoints}}" min="0" max="99" step="1">
+  </label>
+
   <section class="arcs">
-    <h4 class="cy-heading">
+    <h4 class="cy-title ruled">
       {{localize "CYPHER.Actor.Character.FIELDS.arcs.label"}}
       {{#if editable}}
         <button type="button" class="cy-add" data-action="newArc"
           aria-label="{{localize 'CYPHER.Sheet.NewArc'}}"><i class="fa-solid fa-plus" inert></i></button>
       {{/if}}
     </h4>
-    <ol class="plain arc-list">
-      {{#each arcs as |arc|}}
-        {{#unless @root.locked}}
-          {{!-- Edit mode: every value a button changes can be fixed by hand. --}}
-          <li class="arc arc-edit {{arc.status}}" data-arc-id="{{arc.id}}">
-            <div class="arc-header">
-              <input type="text" name="system.arcs.{{@index}}.name" value="{{arc.name}}"
-                aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.name.label'}}"
-                placeholder="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.name.label'}}">
-              <button type="button" class="arc-remove" data-action="removeArc"
-                data-tooltip="CYPHER.Sheet.RemoveArc" aria-label="{{localize 'CYPHER.Sheet.RemoveArc'}}"
-              ><i class="fa-solid fa-trash" inert></i></button>
-            </div>
-            <textarea name="system.arcs.{{@index}}.description" rows="2"
-              aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.description.label'}}"
-              placeholder="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.description.label'}}">{{arc.description}}</textarea>
-            <div class="arc-fields">
-              <label>
-                <span>{{localize "CYPHER.Actor.Character.FIELDS.arcs.element.status.label"}}</span>
-                <select name="system.arcs.{{@index}}.status">
-                  {{selectOptions @root.config.arcStatuses selected=arc.status localize=true}}
-                </select>
-              </label>
-              <label>
-                <span>{{localize "CYPHER.Actor.Character.FIELDS.arcs.element.steps.label"}}</span>
-                <input type="number" name="system.arcs.{{@index}}.steps" value="{{arc.steps}}" min="0" step="1">
-              </label>
-            </div>
-          </li>
-        {{else}}
-        <li class="arc {{arc.status}}" data-arc-id="{{arc.id}}">
-          <div class="arc-header">
+    {{#each arcs as |arc|}}
+      {{#if @root.locked}}
+        <article class="arc {{arc.status}}" data-arc-id="{{arc.id}}">
+          <header>
             <strong>{{arc.name}}</strong>
-            <span class="hint">{{localize arc.statusLabel}} · {{localize "CYPHER.Sheet.ArcSteps" steps=arc.steps}}</span>
-          </div>
+            <span class="arc-state">{{localize arc.statusLabel}}</span>
+            {{#if arc.steps}}
+              <span class="arc-steps" role="img" aria-label="{{localize 'CYPHER.Sheet.ArcSteps' steps=arc.steps}}"
+                data-tooltip="{{localize 'CYPHER.Sheet.ArcSteps' steps=arc.steps}}">{{#each arc.marks}}<i></i>{{/each}}</span>
+            {{/if}}
+          </header>
           {{#if arc.description}}<p>{{arc.description}}</p>{{/if}}
-          <div class="arc-controls">
-            {{#if @root.isGM}}
-              {{#if arc.active}}
-                <button type="button" class="cy-button" data-action="arcEvent" data-event="step">{{localize "CYPHER.Sheet.ArcStep"}}</button>
-                <button type="button" class="cy-button" data-action="arcEvent" data-event="climaxSuccess">{{localize "CYPHER.Sheet.ArcClimaxSuccess"}}</button>
-                <button type="button" class="cy-button" data-action="arcEvent" data-event="climaxFailure">{{localize "CYPHER.Sheet.ArcClimaxFailure"}}</button>
+          {{#if (and arc.open (or @root.isGM @root.editable))}}
+            <footer>
+              {{#if @root.isGM}}
+                <div class="cy-strip">
+                  {{#if arc.active}}
+                    <button type="button" data-action="arcEvent" data-event="step">{{localize "CYPHER.Sheet.ArcStep"}}</button>
+                    <button type="button" data-action="arcEvent" data-event="climaxSuccess">{{localize "CYPHER.Sheet.ArcClimaxSuccess"}}</button>
+                    <button type="button" data-action="arcEvent" data-event="climaxFailure">{{localize "CYPHER.Sheet.ArcClimaxFailure"}}</button>
+                  {{/if}}
+                  {{#if arc.succeeded}}
+                    <button type="button" data-action="arcEvent" data-event="resolution">{{localize "CYPHER.Sheet.ArcResolution"}}</button>
+                  {{/if}}
+                </div>
               {{/if}}
-              {{#if arc.succeeded}}
-                <button type="button" class="cy-button" data-action="arcEvent" data-event="resolution">{{localize "CYPHER.Sheet.ArcResolution"}}</button>
+              {{#if @root.editable}}
+                <button type="button" class="arc-quit" data-action="arcEvent" data-event="abandon">{{localize "CYPHER.Sheet.ArcAbandon"}}</button>
               {{/if}}
-            {{/if}}
-            {{#if (and @root.editable arc.open)}}
-              <button type="button" class="cy-button" data-action="arcEvent" data-event="abandon">{{localize "CYPHER.Sheet.ArcAbandon"}}</button>
-            {{/if}}
-          </div>
-        </li>
-        {{/unless}}
+            </footer>
+          {{/if}}
+        </article>
       {{else}}
-        <li class="hint">{{localize "CYPHER.Sheet.NoArcs"}}</li>
-      {{/each}}
-    </ol>
+        {{!-- Edit mode: every value a button changes can be fixed by hand. --}}
+        <article class="arc editing {{arc.status}}" data-arc-id="{{arc.id}}">
+          <header>
+            <input type="text" class="field" name="system.arcs.{{@index}}.name" value="{{arc.name}}"
+              aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.name.label'}}"
+              placeholder="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.name.label'}}">
+            <button type="button" class="icon" data-action="removeArc"
+              data-tooltip="CYPHER.Sheet.RemoveArc" aria-label="{{localize 'CYPHER.Sheet.RemoveArc'}}"
+            ><i class="fa-solid fa-trash" inert></i></button>
+          </header>
+          <textarea class="field" name="system.arcs.{{@index}}.description" rows="2"
+            aria-label="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.description.label'}}"
+            placeholder="{{localize 'CYPHER.Actor.Character.FIELDS.arcs.element.description.label'}}">{{arc.description}}</textarea>
+          <footer>
+            <label>
+              {{localize "CYPHER.Actor.Character.FIELDS.arcs.element.status.label"}}
+              <select class="field" name="system.arcs.{{@index}}.status">
+                {{selectOptions @root.config.arcStatuses selected=arc.status localize=true}}
+              </select>
+            </label>
+            <label>
+              {{localize "CYPHER.Actor.Character.FIELDS.arcs.element.steps.label"}}
+              <input type="number" class="field" name="system.arcs.{{@index}}.steps" value="{{arc.steps}}" min="0" step="1">
+            </label>
+          </footer>
+        </article>
+      {{/if}}
+    {{else}}
+      <p class="item-empty">{{localize "CYPHER.Sheet.NoArcs"}}</p>
+    {{/each}}
   </section>
 </section>

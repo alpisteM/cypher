@@ -11,6 +11,8 @@
 - The chat card of a 19 or 20 says which effect it has (`.effect-minor`, `.effect-major`), for modules that restyle the cards.
 - The row menu of items and effects works with the keyboard: arrows, Enter and Escape.
 - New items with a Portuguese name get an icon from it, as English names do.
+- Abilities can be grouped by activation and skills by level: click the column's title. Each user's choice is remembered.
+- An ability's cost is greyed out when no Pool that pays it has enough points.
 
 ### Fixed
 
@@ -37,6 +39,7 @@
 
 ### Changed
 
+- The character sheet has a new look: a portrait column with wounds, recoveries and the cypher limit always in view, the Pools as dials, its own icons and fonts, and an Edit mode that keeps everything in place.
 - The effect row menu offers Edit and Delete in Play mode too, like the item row menu.
 - With no GM connected, a player can still spend, refund and apply results on their own cards.
 
