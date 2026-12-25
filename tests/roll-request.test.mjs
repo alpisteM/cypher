@@ -122,8 +122,8 @@ it("requestDifficulty takes a level, clamped, or 3", () => {
 
 describe("an open request, with nobody chosen", () => {
   it("is valid, with a consequence on a hazard", () => {
-    expect(validateRequest({ actors: [] })).toEqual({ valid: true });
-    expect(validateRequest({ actors: [], hazard: { wound: null } })).toEqual({
+    expect(validateRequest({ pickedPool: true, actors: [] })).toEqual({ valid: true });
+    expect(validateRequest({ pickedPool: true, actors: [], hazard: { wound: null } })).toEqual({
       valid: false,
       reason: "noConsequence"
     });
@@ -152,15 +152,31 @@ it("a request with chosen characters announces a concealed difficulty once all a
 });
 
 it("validateRequest needs a consequence on a hazard", () => {
-  expect(validateRequest({ actors: ["a"] })).toEqual({ valid: true });
-  expect(validateRequest({ actors: ["a"], hazard: { wound: null, poolDamage: { amount: 0 } } })).toEqual({
+  expect(validateRequest({ pickedPool: true, actors: ["a"] })).toEqual({ valid: true });
+  expect(
+    validateRequest({ pickedPool: true, actors: ["a"], hazard: { wound: null, poolDamage: { amount: 0 } } })
+  ).toEqual({
     valid: false,
     reason: "noConsequence"
   });
-  expect(validateRequest({ actors: ["a"], hazard: { wound: "minor" } })).toEqual({ valid: true });
+  expect(validateRequest({ pickedPool: true, actors: ["a"], hazard: { wound: "minor" } })).toEqual({
+    valid: true
+  });
   expect(
-    validateRequest({ actors: ["a"], hazard: { wound: null, poolDamage: { stat: "might", amount: 2 } } })
+    validateRequest({
+      pickedPool: true,
+      actors: ["a"],
+      hazard: { wound: null, poolDamage: { stat: "might", amount: 2 } }
+    })
   ).toEqual({ valid: true });
+});
+
+it("validateRequest needs a Pool picked, for the roll and for the damage", () => {
+  expect(validateRequest({ pickedPool: false })).toEqual({ valid: false, reason: "noPool" });
+  expect(validateRequest({ pickedPool: false, hazard: { wound: "minor" } }).reason).toBe("noPool");
+  expect(
+    validateRequest({ pickedPool: true, hazard: { wound: "minor", poolDamage: { stat: null, amount: 2 } } })
+  ).toEqual({ valid: false, reason: "noDamagePool" });
 });
 
 describe("revealableActors", () => {

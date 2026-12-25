@@ -10,14 +10,14 @@
             <small class="condition">{{localize row.condition}}</small>
             <p class="sentence">{{row.sentence}}</p>
           {{else}}
+            {{#if @root.isGM}}<input type="checkbox" class="mark" id="{{@root.rootId}}-mark-{{row.id}}" data-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" />{{/if}}
             <button type="button" class="name" data-action="openSheet">{{row.name}}</button>
             <small class="player">{{row.players}}</small>
             {{#if @root.editing}}
               <button type="button" class="leave" data-action="removeMember" data-tooltip="CYPHER.PartySheet.Remove" aria-label="{{localize 'CYPHER.PartySheet.Remove'}}: {{row.name}}"><i class="fa-solid fa-user-minus" inert></i></button>
             {{/if}}
             {{! A click marks the character; a drag to the canvas makes its token. }}
-            <label class="orb" draggable="true" data-drag-actor="{{row.id}}">
-              {{#if @root.isGM}}<input type="checkbox" data-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" />{{/if}}
+            <label class="orb" {{#if @root.isGM}}for="{{@root.rootId}}-mark-{{row.id}}"{{/if}} draggable="true" data-drag-actor="{{row.id}}">
               {{#each row.pools as |pool|}}<i class="arc dial {{pool.key}}" style="--from: {{pool.from}}deg; --max: {{pool.max}}; --val: {{pool.value}}" inert></i>{{/each}}
               <img src="{{row.img}}" alt="" draggable="false" />
               <span

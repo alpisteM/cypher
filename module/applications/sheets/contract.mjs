@@ -234,6 +234,8 @@ export const SHEET_CONTRACT = {
     },
     optional: { selectAll: [], groupIntrusion: [], selectAllAwards: [], revealAll: [] },
     optionalHooks: {
+      "data-select-all":
+        "A checkbox with the `selectAll` action: ticked with everyone marked, a dash with some.",
       "data-award-select": "A hidden award's checkbox, with its row id.",
       "data-award-all": "The checkbox that marks every hidden award.",
       "data-reveal": "The button that reveals the marked rows, disabled while nothing is marked.",

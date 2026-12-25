@@ -6,6 +6,13 @@ import { playerColor } from "./party/players.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
+/** What the footer asks for while the request can't be sent, by `validateRequest`'s reason. */
+const MISSING = {
+  noPool: "CYPHER.RollRequest.NoPool",
+  noConsequence: "CYPHER.RollRequest.NoConsequence",
+  noDamagePool: "CYPHER.RollRequest.NoDamagePool"
+};
+
 /**
  * The GM's roll request window: asks one or more characters for a task or a hazard roll. Selected
  * tokens fill in who rolls and the targeted token sets the difficulty. Nothing re-renders while the
@@ -98,11 +105,11 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
         checked: Number(level) === difficulty
       }));
     const stats = Object.entries(CYPHER.stats).map(([key, label]) => ({ key, label: t(label) }));
-    context.stats = stats.map(stat => ({ ...stat, checked: stat.key === "might" }));
-    context.poolStats = context.stats;
-    const defense = preset?.hazard?.stat ?? "";
-    context.defenses = [{ key: "", label: t("CYPHER.RollRequest.BlockOrDodge"), class: "" }, ...stats].map(
-      entry => ({ ...entry, checked: entry.key === defense })
+    context.poolStats = stats;
+    // No Pool starts picked, so the GM can't send one by oversight. The last choice is a hazard's own.
+    const picked = preset?.hazard ? (preset.hazard.stat ?? "") : null;
+    context.stats = [...stats, { key: "", label: t("CYPHER.RollRequest.BlockOrDodge"), class: "either" }].map(
+      entry => ({ class: entry.key, ...entry, checked: entry.key === picked })
     );
     const wound = preset?.hazard?.wound ?? "";
     context.wounds = [
@@ -140,18 +147,20 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     const form = this.element;
     const data = new foundry.applications.ux.FormDataExtended(form).object;
     const amount = Math.max(Math.trunc(Number(data.poolAmount)) || 0, 0);
+    const picked = form.querySelector("input[name=stat]:checked")?.value;
     const hazard = data.hazard
       ? {
           wound: data.wound || null,
-          poolDamage: amount > 0 ? { stat: data.poolStat, amount } : null,
+          poolDamage: amount > 0 ? { stat: data.poolStat || null, amount } : null,
           // Only block and dodge read the area (p. 307): a stat defense has no use for it.
-          area: !!data.area && !data.defense,
-          stat: data.defense || null
+          area: !!data.area && !picked,
+          stat: picked || null
         }
       : null;
     return {
       label: data.label?.trim() ?? "",
-      stat: data.stat,
+      stat: picked || null,
+      pickedPool: picked !== undefined,
       difficulty: Number(data.difficulty),
       visibility: data.visibility,
       hint: data.visibility === "hint" ? (data.hint?.trim() ?? "") : "",
@@ -162,7 +171,7 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
   }
 
   /**
-   * What a failed roll of this hazard costs, or what is still missing.
+   * What a failed roll of this hazard costs.
    * @param {object} hazard
    * @returns {string}
    */
@@ -177,7 +186,6 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
       const stat = game.i18n.localize(CYPHER.stats[poolDamage.stat]);
       parts.push(t("CYPHER.NPCAttack.PoolDamage", { amount: poolDamage.amount, stat }));
     }
-    if (!parts.length) return game.i18n.localize("CYPHER.RollRequest.NoConsequence");
     return t("CYPHER.RollRequest.OnFailure", { consequence: parts.join(" + ") });
   }
 
@@ -188,24 +196,29 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     const amount = Number(form.querySelector("input[name=poolAmount]").value) > 0;
     form.querySelector(".rr-pool .cy-choices").classList.toggle("off", !amount);
     for (const input of form.querySelectorAll("input[name=poolStat]")) input.disabled = !amount;
-    const defense = form.querySelector("input[name=defense]:checked")?.value;
+    // Block or Dodge joins the Pools only on a hazard; the rest of the row stays as it was.
+    const isHazard = form.querySelector("input[name=hazard]").checked;
+    const either = form.querySelector(".pool-row .either");
+    either.hidden = !isHazard;
+    if (!isHazard) either.querySelector("input").checked = false;
+    const defense = form.querySelector("input[name=stat]:checked")?.value;
     form.querySelector("input[name=area]").disabled = !!defense;
     form.querySelector(".rr-area").classList.toggle("off", !!defense);
     const request = this.#readRequest();
+    const { valid, reason } = validateRequest(request);
     form.querySelector(".hint-row").hidden = request.visibility !== "hint";
     form.querySelector(".rr-anyone").hidden = request.actors.length > 0;
-    // A hazard's defense decides the Pool, so it takes the Stat's place.
-    form.querySelector(".pool-row").hidden = !!request.hazard;
     form.querySelector(".rr-fold").hidden = !request.hazard;
     const summary = form.querySelector(".rr-summary");
-    summary.textContent = request.hazard ? this.#summary(request.hazard) : "";
-    summary.classList.toggle("missing", !!request.hazard && !validateRequest(request).valid);
+    if (!valid) summary.textContent = game.i18n.localize(MISSING[reason]);
+    else summary.textContent = request.hazard ? this.#summary(request.hazard) : "";
+    summary.classList.toggle("missing", !valid);
     // Tooltips need a hover: the picked difficulty also shows by name.
     const picked = form.querySelector("input[name=difficulty]:checked");
     form.querySelector("[data-current=difficulty]").textContent =
       picked?.closest("label").dataset.tooltip ?? "";
     form.querySelector("[data-step='-1']").disabled = !request.hazard?.poolDamage;
-    form.querySelector("button[type=submit]").disabled = !validateRequest(request).valid;
+    form.querySelector("button[type=submit]").disabled = !valid;
   }
 
   /**
@@ -225,7 +238,7 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
    * @this {RollRequest}
    */
   static async #onSubmit() {
-    const request = this.#readRequest();
-    if (validateRequest(request).valid) await createRequest(request);
+    const { pickedPool, ...request } = this.#readRequest();
+    if (validateRequest({ ...request, pickedPool }).valid) await createRequest(request);
   }
 }

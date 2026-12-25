@@ -1194,10 +1194,6 @@
         }
       }
     }
-    .rr-defense {
-      display: grid;
-      grid-template-columns: auto repeat(3, minmax(0, 1fr));
-    }
     .rr-pool {
       display: flex;
       gap: 0.25rem;

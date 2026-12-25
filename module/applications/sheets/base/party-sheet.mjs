@@ -319,6 +319,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this.#syncSelection();
     if (!options.isFirstRender) return;
     this.element.addEventListener("change", event => this.#onChange(event));
     // The toggle event doesn't bubble, so it is caught on the way down.
@@ -501,6 +502,12 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
 
   /** Show the selection everywhere without a render, so the focus stays on the box. */
   #syncSelection() {
+    const all = this.element.querySelector("input[data-select-all]");
+    if (all) {
+      const { marked, members } = this;
+      all.checked = marked.length > 0 && marked.length === members.length;
+      all.indeterminate = marked.length > 0 && !all.checked;
+    }
     for (const box of this.element.querySelectorAll("input[data-select]")) {
       box.checked = this.#marked.has(box.dataset.select);
     }

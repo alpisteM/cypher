@@ -28,5 +28,8 @@
     {{#each tabs as |tab|}}
       <button type="button" class="{{tab.cssClass}}" data-action="tab" data-group="{{tab.group}}" data-tab="{{tab.id}}" role="tab" aria-selected="{{tab.active}}">{{localize tab.label}}{{#if tab.count}} ({{tab.count}}){{/if}}</button>
     {{/each}}
+    {{#if isGM}}
+      <label class="mark-all"><input type="checkbox" data-action="selectAll" data-select-all />{{localize "CYPHER.XPManager.SelectAll"}}</label>
+    {{/if}}
   </nav>
 </header>

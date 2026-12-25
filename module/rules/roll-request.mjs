@@ -96,12 +96,17 @@ export function runsOnThisClient({ activeGMOnly = false, hasActiveGM = true, isA
  * Whether a request can be sent. With no characters chosen it is open: anyone with one can answer.
  * @param {object} request
  * @param {string[]} request.actors
- * @param {{wound?: string|null, poolDamage?: {amount?: number}}|null} [request.hazard]
- * @returns {{valid: boolean, reason?: "noConsequence"}}
+ * @param {boolean} request.pickedPool   A Pool is chosen or, on a hazard, Block or Dodge.
+ * @param {{wound?: string|null, poolDamage?: {stat?: string|null, amount?: number}}|null} [request.hazard]
+ * @returns {{valid: boolean, reason?: "noPool"|"noConsequence"|"noDamagePool"}}
  */
-export function validateRequest({ hazard }) {
+export function validateRequest({ pickedPool, hazard }) {
+  if (!pickedPool) return { valid: false, reason: "noPool" };
   if (hazard && !hazard.wound && !(hazard.poolDamage?.amount > 0)) {
     return { valid: false, reason: "noConsequence" };
+  }
+  if (hazard?.poolDamage?.amount > 0 && !hazard.poolDamage.stat) {
+    return { valid: false, reason: "noDamagePool" };
   }
   return { valid: true };
 }

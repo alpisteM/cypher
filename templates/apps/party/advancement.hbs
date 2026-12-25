@@ -2,8 +2,9 @@
   <ul class="party-cards {{#if narrow}}narrow{{/if}}" style="--columns: {{columns}}">
     {{#each rows as |row|}}
       <li class="card story" data-actor-id="{{row.id}}" {{#if row.playerColor}}style="--player: {{row.playerColor}}"{{/if}}>
+        <input type="checkbox" class="mark" id="{{@root.rootId}}-mark-story-{{row.id}}" data-select="{{row.id}}" aria-label="{{row.name}}" />
         <header>
-          <img src="{{row.img}}" alt="" />
+          <label for="{{@root.rootId}}-mark-story-{{row.id}}"><img src="{{row.img}}" alt="" /></label>
           <span>
             <button type="button" class="name" data-action="openSheet">{{row.name}}</button>
             <small class="player">{{localize "CYPHER.Actor.Character.FIELDS.tier.label"}} {{row.tier}}{{#if row.players}} · {{row.players}}{{/if}}</small>

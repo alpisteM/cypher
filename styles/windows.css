@@ -711,10 +711,61 @@
       gap: 12px;
       margin: 6px 0 0 29px;
     }
-    .rr-defense {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      .cy-choice:first-child {
-        grid-column: 1 / -1;
+    /* The Pools: plain until one is picked, then that one is lit and the others fade. */
+    :is(.pool-row, .rr-pool) {
+      .cy-choice {
+        --tone: var(--pool, #8a76b0);
+        span {
+          padding: 0 6px;
+          background: var(--plate-off);
+          line-height: 1.1;
+          color: #cfc8d4;
+          &::before {
+            opacity: 0.9;
+          }
+        }
+        &.either span {
+          min-height: 44px;
+          font-weight: 600;
+        }
+        &:hover span {
+          background: color-mix(in srgb, var(--tone) 30%, var(--plate-off));
+          color: #fff;
+        }
+        &:has(input:checked) span {
+          background: linear-gradient(
+            color-mix(in srgb, var(--tone) 80%, #17141b),
+            color-mix(in srgb, var(--tone) 62%, #17141b)
+          );
+          box-shadow:
+            0 0 0 2px #17141b,
+            0 0 0 4px #fff;
+          text-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+          color: #fff;
+          &::before {
+            background: #fff;
+            opacity: 1;
+          }
+        }
+      }
+      .cy-choices:has(input:checked) .cy-choice:not(:has(input:checked), :hover) span {
+        color: #8f8795;
+        &::before {
+          opacity: 0.4;
+        }
+      }
+    }
+    /* Four in the row: the longest name still fits its place. */
+    .pool-row:has(.either:not([hidden])) .cy-choice {
+      min-width: 0;
+      span {
+        gap: 4px;
+        min-width: 0;
+        padding: 0 3px;
+        font-size: 0.875rem;
+      }
+      &:has(input:checked) {
+        z-index: 1;
       }
     }
     .rr-field:has(.rr-pool) {

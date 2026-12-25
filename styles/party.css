@@ -181,6 +181,37 @@
     }
   }
 
+  /* The marks are on the characters' cards, so the box for all of them shows only over those. */
+  .application.cypher.classic.party-sheet {
+    :is(.mark, .mark-all input) {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .mark-all {
+      display: flex;
+      align-items: center;
+      align-self: center;
+      gap: 9px;
+      margin-left: auto;
+      padding-right: 12px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      color: #d3ccd6;
+      cursor: pointer;
+      &:hover {
+        color: var(--gold);
+      }
+    }
+    &:not(:has(.tab.active .mark)) .mark-all {
+      display: none;
+    }
+  }
+
   /* -------------------------------------------- */
   /*  Cards                                       */
   /* -------------------------------------------- */
@@ -220,13 +251,26 @@
         font-size: 1.3125rem;
       }
     }
-    .card:has([data-select]:checked) .orb {
-      box-shadow:
-        0 0 0 3px #110f14,
-        0 0 0 5.5px #fff;
+    /* Marked: a tick in the corner and a gold rim; the others step back. */
+    .mark {
+      position: absolute;
+      z-index: 1;
+      top: 10px;
+      right: 10px;
     }
-    &:has([data-select]:checked) .card:not(:has([data-select]:checked), :hover, :focus-within) {
-      opacity: 0.55;
+    .mark ~ .name {
+      max-width: calc(100% - 44px);
+    }
+    .card:has(.mark:checked) {
+      box-shadow:
+        0 0 0 2.5px #e2b64f,
+        0 0 20px rgb(226 182 79 / 28%);
+    }
+    &:has(.mark:checked) .card:not(:has(.mark:checked)) {
+      opacity: 0.5;
+      &:is(:hover, :focus-within) {
+        opacity: 0.85;
+      }
     }
 
     /* The portrait inside its three Pools: each an arc with a segment per point. */
@@ -253,23 +297,11 @@
         object-fit: cover;
         object-position: top;
       }
-      input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        opacity: 0;
-      }
-      &:has(input) {
+      &[for] {
         cursor: pointer;
         &:hover img {
           filter: brightness(1.1);
         }
-      }
-      &:has(:focus-visible) {
-        outline: 2px solid var(--gold);
-        outline-offset: 6px;
       }
     }
     &.narrow .xp {
@@ -729,8 +761,17 @@
         object-fit: cover;
         object-position: top;
       }
+      label {
+        flex: none;
+        cursor: pointer;
+        &:hover img {
+          filter: brightness(1.1);
+        }
+      }
       span {
+        flex: 1;
         min-width: 0;
+        padding-right: 26px;
       }
       .player {
         display: block;
@@ -739,7 +780,8 @@
     }
     .growth {
       display: grid;
-      gap: 5px;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 6px 8px;
       margin-bottom: 15px;
       li {
         display: flex;
@@ -791,6 +833,7 @@
     text-align: center;
     span {
       max-width: 100%;
+      padding: 0;
     }
     .name {
       margin-inline: auto;
