@@ -866,7 +866,7 @@
 }
 
 /* -------------------------------------------- */
-/*  The Classic look (class `classic`): the character, NPC and item sheets  */
+/*  The Classic look (class `classic`): every Classic sheet    */
 /* -------------------------------------------- */
 
 /* The sheet's typefaces (SIL Open Font License, assets/fonts/OFL.txt). */
@@ -1634,6 +1634,102 @@
           background: #fff;
         }
       }
+    }
+  }
+}
+
+/* -------------------------------------------- */
+/*  Buttons with words, and the limited view    */
+/* -------------------------------------------- */
+
+@layer cypher.components {
+  /* A raised button, so it never reads as a tab. */
+  .application.cypher.classic .raised {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    height: 36px;
+    margin: 0;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(#4b4c53, #3a3b41);
+    box-shadow: 0 2px 5px rgb(0 0 0 / 35%);
+    font: 600 0.9375rem/1 var(--cy-font);
+    text-decoration: none;
+    text-shadow: none;
+    white-space: nowrap;
+    color: #f3f3f6;
+    cursor: pointer;
+    i {
+      margin: 0;
+      color: #b7b8c0;
+    }
+    &:hover:not(:disabled) {
+      background: linear-gradient(#5d5e67, #484950);
+      color: #fff;
+    }
+    &:active:not(:disabled) {
+      translate: 0 1px;
+      box-shadow: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cy-gold-light);
+      outline-offset: 1px;
+    }
+    &.small {
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+    }
+    &.gold {
+      background: linear-gradient(#5d4c26, #47391b);
+      color: #ffd982;
+      i {
+        color: inherit;
+      }
+      &:hover:not(:disabled) {
+        background: linear-gradient(#735e30, #584722);
+        color: #ffe5a6;
+      }
+    }
+  }
+
+  /* A user with limited permission: the picture, the name and the description. */
+  .application.cypher.classic .limited-view {
+    grid-area: 1 / 1 / -1 / -1;
+    display: flex;
+    gap: 18px;
+    padding: 30px 18px 18px;
+    overflow-y: auto;
+    .picture {
+      flex: none;
+      width: 248px;
+      height: 248px;
+      border: 0;
+      border-radius: 4px;
+      object-fit: cover;
+      object-position: 50% 20%;
+      &[data-action] {
+        cursor: pointer;
+      }
+    }
+    .limited-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .name {
+      margin: 0;
+      border: 0;
+      font: 700 2.375rem/1.1 var(--cy-font-title);
+      color: #fff;
+    }
+    .limited-text .prose {
+      padding-left: 0;
     }
   }
 }

@@ -7,14 +7,17 @@
 const { DialogV2 } = foundry.applications.api;
 
 /**
- * Ask for the damage and apply it to the NPC.
- * @param {Actor} actor
+ * Ask for the damage and apply it.
+ * @param {Actor} actor            An NPC or a vehicle.
+ * @param {object} [options]
+ * @param {string} [options.name]    What is hit, if not the actor itself.
+ * @param {string} [options.partId]  The vehicle part hit.
  */
-async function promptDamage(actor) {
+export async function promptDamage(actor, { name = actor.name, partId } = {}) {
   const t = key => game.i18n.localize(key);
   const armorRow = `<label class="checkbox"><input type="checkbox" name="ignoreArmor" /> ${t("CYPHER.Combat.IgnoreArmor")}</label>`;
   const data = await DialogV2.input({
-    window: { title: game.i18n.format("CYPHER.Combat.DamageTitle", { name: actor.name }) },
+    window: { title: game.i18n.format("CYPHER.Combat.DamageTitle", { name }) },
     classes: ["cypher"],
     content: `<div class="form-group"><label>${t("CYPHER.Sheet.DamageAmount")}</label>
       <input type="number" name="amount" min="1" step="1" autofocus /></div>${armorRow}`,
@@ -22,7 +25,7 @@ async function promptDamage(actor) {
   });
   const amount = Number.parseInt(data?.amount);
   if (!(amount > 0)) return;
-  await actor.applyDamage(amount, { ignoreArmor: !!data.ignoreArmor });
+  await actor.applyDamage(amount, { partId, ignoreArmor: !!data.ignoreArmor });
 }
 
 /**

@@ -10,8 +10,7 @@ export const TEMPLATES = "systems/cypher/templates";
 export const CLASSES = ["cypher", "themed", "theme-dark", "frameless"];
 
 /**
- * On the sheets redesigned with the shared look of `styles/base.css` ("The Classic look"): the character,
- * the NPC and the items so far.
+ * The shared look of `styles/base.css` ("The Classic look").
  */
 export const LOOK = "classic";
 

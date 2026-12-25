@@ -5,7 +5,8 @@
  * - `actions`: every action the set must offer (`data-action`), with the `data-*` attributes its
  *   handler reads from the element or, where marked "closest", from an ancestor.
  * - `optional`: actions the base also handles; the set may leave them out.
- * - `hooks`: attributes the base looks for besides those, and what each marks.
+ * - `hooks`: attributes the base looks for besides those, and what each marks. `optionalHooks`: those the
+ *   set may leave out, with the action or the state they serve.
  * - `fields`: input names the base reads in its own way. Any other input is named by its data path.
  * - `context`: what every part's context holds (`contextByType`: more of it, for some Item types).
  * - `sections`: what each context section adds; `SECTIONS` on the sheet says which part shows which.
@@ -170,17 +171,19 @@ export const SHEET_CONTRACT = {
     actions: {
       ...IMAGE,
       ...MODE,
-      applyDamage: [],
       addPart: [],
       removePart: ["data-part-id (closest)"],
       stepLost: ["data-delta", "data-part-id (closest)"],
       stepExcess: ["data-delta", "data-part-id (closest)"],
       requestMight: ["data-part-id (closest)"]
     },
-    optional: optionalBut(),
+    // A set offers one of the two ways to damage: a box for the whole vehicle, or a button on each part.
+    optional: { ...optionalBut(), applyDamage: [], damagePart: ["data-part-id (closest)"] },
     hooks: {
       "data-argument":
-        "An input that is an action's argument, with no name: `amount`, `part` and `ignoreArmor` for applyDamage, `kind` for addPart.",
+        "An input that is an action's argument, with no name: `kind` for addPart; `amount`, `part` and `ignoreArmor` for applyDamage."
+    },
+    optionalHooks: {
       "data-fold": "On a `<details>`, with a key of its own: `open.<key>` in the context keeps it open."
     },
     fields: ["system.parts.<index>.<field>"],
@@ -203,13 +206,11 @@ export const SHEET_CONTRACT = {
     actions: {
       ...MODE,
       openSheet: ["data-actor-id (closest)"],
-      selectAll: [],
       award: ["data-amount"],
       arcEvent: ["data-event", "data-arc-id (closest)", "data-actor-id (closest)"],
       addMember: ["data-actor-id"],
       removeMember: ["data-actor-id (closest)"],
-      gmIntrusion: ["data-actor-id (closest)"],
-      groupIntrusion: [],
+      gmIntrusion: ["data-actor-id (closest), or none: the one marked character, or the group"],
       draw: [],
       choose: [],
       addItem: [],
@@ -217,8 +218,7 @@ export const SHEET_CONTRACT = {
       discard: ["data-row-id (closest)"],
       discardAll: [],
       give: ["data-row-id (closest)"],
-      reveal: [],
-      selectAllAwards: [],
+      reveal: ["data-row-id (closest), or none: the marked rows"],
       claim: ["data-row-id (closest)"],
       done: [],
       pick: ["data-actor-id", "data-row-id (closest)"],
@@ -232,13 +232,15 @@ export const SHEET_CONTRACT = {
       editPortrait: [],
       newDay: []
     },
-    optional: {},
-    hooks: {
-      "data-select": "A character's checkbox, with their id.",
+    optional: { selectAll: [], groupIntrusion: [], selectAllAwards: [], revealAll: [] },
+    optionalHooks: {
       "data-award-select": "A hidden award's checkbox, with its row id.",
       "data-award-all": "The checkbox that marks every hidden award.",
-      "data-reveal": "The reveal button, disabled while nothing is marked.",
-      "data-reveal-label": "Inside it, the text with the number marked.",
+      "data-reveal": "The button that reveals the marked rows, disabled while nothing is marked.",
+      "data-reveal-label": "Inside it, the text with the number marked."
+    },
+    hooks: {
+      "data-select": "A character's checkbox, with their id. With none marked, the buttons act on everyone.",
       "data-party-name": "The input with the Party's name.",
       "data-drag-actor": "What drags a character, with their id.",
       "data-drop-awards": "Where an Item is dropped to become an award.",

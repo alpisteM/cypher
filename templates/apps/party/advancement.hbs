@@ -1,59 +1,44 @@
-<section class="tab advancement-panel {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  <table>
-    <thead>
-      <tr>
-        <th>{{localize "CYPHER.XPManager.Character"}}</th>
-        <th>{{localize "CYPHER.Actor.Character.FIELDS.tier.label"}}</th>
-        {{#each advancementHeads as |head|}}
-          <th class="advancement" data-tooltip="{{localize head.label}}">{{localize head.abbr}}</th>
-        {{/each}}
-        <th>{{localize "CYPHER.Actor.Character.FIELDS.arcs.label"}}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {{#each rows as |row|}}
-        <tr data-actor-id="{{row.id}}">
-          <td class="character">
-            <div class="who">
-              <img src="{{row.img}}" alt="" {{#if row.playerColor}}style="--player-color: {{row.playerColor}}"{{/if}} />
-              <div class="names">
-                <button type="button" class="cy-link" data-action="openSheet">{{row.name}}</button>
-                {{#if row.players}}<span class="hint">{{row.players}}</span>{{/if}}
-              </div>
-            </div>
-          </td>
-          <td class="number">{{row.tier}}</td>
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <ul class="party-cards {{#if narrow}}narrow{{/if}}" style="--columns: {{columns}}">
+    {{#each rows as |row|}}
+      <li class="card story" data-actor-id="{{row.id}}" {{#if row.playerColor}}style="--player: {{row.playerColor}}"{{/if}}>
+        <header>
+          <img src="{{row.img}}" alt="" />
+          <span>
+            <button type="button" class="name" data-action="openSheet">{{row.name}}</button>
+            <small class="player">{{localize "CYPHER.Actor.Character.FIELDS.tier.label"}} {{row.tier}}{{#if row.players}} · {{row.players}}{{/if}}</small>
+          </span>
+        </header>
+        <ul class="growth">
           {{#each row.advancements as |adv|}}
-            <td class="advancement"><i class="fa-{{#if adv.bought}}solid{{else}}regular{{/if}} fa-square" role="img" aria-label="{{localize adv.label}}"></i></td>
+            <li class="{{#if adv.bought}}on{{/if}}">
+              <i class="fa-{{#if adv.bought}}solid{{else}}regular{{/if}} fa-square" role="checkbox" aria-readonly="true" aria-checked="{{#if adv.bought}}true{{else}}false{{/if}}" aria-label="{{localize adv.label}}"></i>
+              {{localize (concat "CYPHER.PartySheet.AdvancementShort." adv.key)}}
+            </li>
           {{/each}}
-          <td>
-            {{#each row.arcs as |arc|}}
-              <div class="arc" data-arc-id="{{arc.id}}">
-                <span class="arc-title">
-                  <span class="name">{{arc.name}}</span>
-                  <span class="hint">{{localize "CYPHER.Sheet.ArcSteps" steps=arc.steps}}</span>
-                </span>
-                <span class="arc-buttons">
-                {{#if arc.active}}
-                  <button type="button" data-action="arcEvent" data-event="step">{{localize "CYPHER.Sheet.ArcStep"}}</button>
-                  <button type="button" class="icon" data-action="arcEvent" data-event="climaxSuccess"
-                    data-tooltip="CYPHER.Sheet.ArcClimaxSuccess" aria-label="{{localize 'CYPHER.Sheet.ArcClimaxSuccess'}}"><i class="fa-solid fa-check" inert></i></button>
-                  <button type="button" class="icon" data-action="arcEvent" data-event="climaxFailure"
-                    data-tooltip="CYPHER.Sheet.ArcClimaxFailure" aria-label="{{localize 'CYPHER.Sheet.ArcClimaxFailure'}}"><i class="fa-solid fa-xmark" inert></i></button>
-                {{/if}}
-                {{#if arc.succeeded}}
-                  <button type="button" data-action="arcEvent" data-event="resolution">{{localize "CYPHER.Sheet.ArcResolution"}}</button>
-                {{/if}}
-                </span>
-              </div>
-            {{else}}
-              <span class="hint">{{localize "CYPHER.XPManager.NoArc"}}</span>
-            {{/each}}
-          </td>
-        </tr>
-      {{else}}
-        <tr><td colspan="{{colspan}}" class="hint">{{localize "CYPHER.XPManager.NoCharacters"}}</td></tr>
-      {{/each}}
-    </tbody>
-  </table>
+        </ul>
+        {{#each row.arcs as |arc|}}
+          <div class="arc" data-arc-id="{{arc.id}}">
+            <b>{{arc.name}}</b>
+            <small>{{localize "CYPHER.Sheet.ArcSteps" steps=arc.steps}}</small>
+            <span class="arc-buttons">
+              {{#if arc.active}}
+                <button type="button" class="raised small" data-action="arcEvent" data-event="step">{{localize "CYPHER.Sheet.ArcStep"}}</button>
+                <button type="button" class="icon" data-action="arcEvent" data-event="climaxSuccess"
+                  data-tooltip="CYPHER.Sheet.ArcClimaxSuccess" aria-label="{{localize 'CYPHER.Sheet.ArcClimaxSuccess'}}"><i class="fa-solid fa-check" inert></i></button>
+                <button type="button" class="icon" data-action="arcEvent" data-event="climaxFailure"
+                  data-tooltip="CYPHER.Sheet.ArcClimaxFailure" aria-label="{{localize 'CYPHER.Sheet.ArcClimaxFailure'}}"><i class="fa-solid fa-xmark" inert></i></button>
+              {{/if}}
+              {{#if arc.succeeded}}
+                <button type="button" class="raised small" data-action="arcEvent" data-event="resolution">{{localize "CYPHER.Sheet.ArcResolution"}}</button>
+              {{/if}}
+            </span>
+          </div>
+        {{else}}
+          <small class="nothing">{{localize "CYPHER.XPManager.NoArc"}}</small>
+        {{/each}}
+      </li>
+    {{/each}}
+  </ul>
+  {{#unless rows.length}}<p class="nothing">{{localize "CYPHER.XPManager.NoCharacters"}}</p>{{/unless}}
 </section>

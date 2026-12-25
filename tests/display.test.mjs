@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  sentenceParts,
-  spentLine,
+  ANY_POOL,
   abilityCostParts,
   abilityIsUsable,
-  ANY_POOL,
   cypherKindLabel,
   cypherSlots,
   diceLine,
+  difficultyParts,
   equipmentLayout,
   factText,
   freeUseRows,
@@ -21,6 +20,8 @@ import {
   readPoolChoices,
   resolveCostPools,
   ringPercent,
+  sentenceParts,
+  spentLine,
   stepParts,
   stepSources,
   stepValue,
@@ -645,5 +646,20 @@ describe("groupRows", () => {
       ["enabler", ["a", "c"]],
       ["odd", ["d"]]
     ]);
+  });
+});
+
+describe("difficultyParts", () => {
+  it("splits the difficulty from what is said about it", () => {
+    expect(difficultyParts("5")).toEqual({ number: "5", note: "" });
+    expect(difficultyParts("4 (failure: out of control)")).toEqual({
+      number: "4",
+      note: "Failure: out of control"
+    });
+    expect(difficultyParts("4, a step easier when slow")).toEqual({
+      number: "4",
+      note: "A step easier when slow"
+    });
+    expect(difficultyParts("The driver's level")).toEqual({ number: "", note: "The driver's level" });
   });
 });

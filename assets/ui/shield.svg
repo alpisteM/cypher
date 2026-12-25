@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 68">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset=".45" stop-color="#9da0a9"/><stop offset="1" stop-color="#4c4e56"/></linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#666972"/><stop offset="1" stop-color="#33353b"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4d55"/><stop offset="1" stop-color="#222327"/></linearGradient>
+  </defs>
+  <path fill="url(#rim)" d="M30 1C22 6 12 8.500 3 9V33C3 49 14 60 30 67C46 60 57 49 57 33V9C48 8.500 38 6 30 1Z"/>
+  <path fill="#17181b" d="M30 5.500C22.500 9.700 14.500 11.800 6.500 12.500V33C6.500 46.800 15.800 56.600 30 63.200C44.200 56.600 53.500 46.800 53.500 33V12.500C45.500 11.800 37.500 9.700 30 5.500Z"/>
+  <path fill="url(#left)" d="M30 7.300C23 11 15.500 13.200 8 13.900V33C8 46 16.700 55.200 30 61.500Z"/>
+  <path fill="url(#right)" d="M30 7.300C37 11 44.500 13.200 52 13.900V33C52 46 43.300 55.200 30 61.500Z"/>
+  <path fill="none" stroke="#fff" stroke-opacity=".28" d="M8.500 14.400C16 13.600 23.300 11.400 30 7.900C36.700 11.400 44 13.600 51.500 14.400"/>
+</svg>

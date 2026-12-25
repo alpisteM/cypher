@@ -1868,7 +1868,7 @@
       "Tab": {
         "party": "Grupo",
         "advancement": "Avanço e Arcos",
-        "awards": "Recompensas"
+        "awards": "Itens"
       },
       "Condition": {
         "dead": "Morto",
@@ -1921,7 +1921,17 @@
       "Actions": "Ações do grupo",
       "AwardXP": "Conceder XP",
       "Name": "Nome do grupo",
-      "GroupIntrusionHint": "Cada personagem escolhido recebe 1 XP e não divide nenhum."
+      "GroupIntrusionHint": "Cada personagem escolhido recebe 1 XP e não divide nenhum.",
+      "GMIntrusionShort": "Intromissão do mestre",
+      "AddMember": "Adicionar",
+      "CyphersLine": "Cifras: {count} de {limit}",
+      "AdvancementShort": {
+        "capabilities": "Reservas",
+        "perfection": "Margem",
+        "effort": "Esforço",
+        "skill": "Perícia",
+        "other": "Outro"
+      }
     },
     "Awards": {
       "Chose": "escolheu",
@@ -1954,7 +1964,7 @@
       "Empty": "Adicione itens aqui, ou solte um. Os jogadores não veem nada até você revelar.",
       "Revealed": "{count} itens estão disponíveis para pedidos",
       "RevealedOne": "1 item está disponível para pedidos",
-      "OpenClaims": "Abrir Recompensas",
+      "OpenClaims": "Abrir os itens",
       "Claims": "Pedidos",
       "Hidden": "Oculto",
       "HiddenHint": "Só você vê isto até revelar.",
@@ -1968,7 +1978,18 @@
       "PartyGone": "Esse grupo não existe mais.",
       "WhoClaims": "Para quem é isto?",
       "Choose": "Escolher",
-      "NotMember": "Você não tem personagem neste grupo."
+      "NotMember": "Você não tem personagem neste grupo.",
+      "Claimable": "Os jogadores podem pedir",
+      "Found": "Itens encontrados",
+      "HiddenTitle": "Oculto dos jogadores",
+      "Wants": "Quem quer",
+      "GoesTo": "Vai para",
+      "NoOne": "Ninguém ainda",
+      "StillChoosing": "Ainda escolhendo: {names}",
+      "AllChose": "Todos já escolheram",
+      "RollTie": "Rolar empate",
+      "Reveal": "Revelar",
+      "RevealAll": "Revelar todos"
     },
     "Inventory": {
       "Table": "Tabela",
@@ -1989,8 +2010,7 @@
       "SelectAll": "Selecionar todos",
       "ForceAdvancement": "10 XP ou mais: o Mestre pode pedir ao jogador que gaste parte num avanço.",
       "NoArc": "Nenhum arco ativo",
-      "NoCharacters": "Não há personagens.",
-      "NoneSelected": "Selecione pelo menos um personagem."
+      "NoCharacters": "Não há personagens."
     },
     "Creator": {
       "Title": "Criar Personagem: {name}",
@@ -2113,6 +2133,12 @@
       }
     },
     "Vehicle": {
+      "Tab": {
+        "parts": "Partes",
+        "driving": "Condução",
+        "description": "Descrição",
+        "notes": "Notas"
+      },
       "Part": {
         "body": "Carroceria",
         "control": "Controle",
@@ -2193,7 +2219,8 @@
         "RegainValue": "6",
         "Collision": "Evitar uma colisão",
         "CollisionValue": "Como um obstáculo; dificultado se fora de controle; dois passos contra um veículo em movimento, três se ele pretende colidir"
-      }
+      },
+      "DamagePart": "Causar dano a esta parte"
     },
     "Combat": {
       "Timing": {

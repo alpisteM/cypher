@@ -1,0 +1,8 @@
+{{!-- A gauge with a mark per level, and the two buttons that move it: action, label, marks, less, more, editable. --}}
+<span class="gauge" role="img" aria-label="{{label}}">{{#each marks as |on|}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>
+{{#if editable}}
+  <span class="steps">
+    <button type="button" class="icon" data-action="{{action}}" data-delta="-1" aria-label="{{less}}"><i class="fa-solid fa-minus" inert></i></button>
+    <button type="button" class="icon" data-action="{{action}}" data-delta="1" aria-label="{{more}}"><i class="fa-solid fa-plus" inert></i></button>
+  </span>
+{{/if}}

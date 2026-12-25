@@ -482,3 +482,14 @@ export function sentenceParts(sentence, blank) {
     foci
   };
 }
+
+/**
+ * A line of the vehicle reference in two: the difficulty it starts with, if any, and what is said about it.
+ * @param {string} text   E.g. "4 (failure: out of control)" or "The driver's level".
+ * @returns {{number: string, note: string}}
+ */
+export function difficultyParts(text) {
+  const [, number = "", rest] = text.match(/^(\d+)?[\s,]*(.*)$/s);
+  const note = rest.replace(/^\((.*)\)$/s, "$1");
+  return { number, note: note.charAt(0).toUpperCase() + note.slice(1) };
+}

@@ -1,0 +1,10 @@
+<section class="tab {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <ul class="driving">
+    {{#each reference as |line|}}
+      <li>
+        <b>{{#if line.number}}{{line.number}}{{else}}–{{/if}}</b>
+        <span>{{line.label}}{{#if line.note}}<small>{{line.note}}</small>{{/if}}</span>
+      </li>
+    {{/each}}
+  </ul>
+</section>

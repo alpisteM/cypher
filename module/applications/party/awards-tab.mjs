@@ -300,13 +300,26 @@ export default class AwardsTab {
   }
 
   /**
-   * Reveal the marked rows for claims.
+   * Reveal a row for claims, or the marked ones from a button outside the rows.
+   * @param {Actor} party
+   * @param {string} [itemId]
+   */
+  async reveal(party, itemId) {
+    const itemIds = itemId ? [itemId] : [...this.#selected];
+    if (!itemIds.length) return;
+    for (const id of itemIds) this.#selected.delete(id);
+    await revealAwards(party, itemIds);
+  }
+
+  /**
+   * Reveal every hidden row for claims.
    * @param {Actor} party
    */
-  async reveal(party) {
-    if (!this.#selected.size) return;
-    const itemIds = [...this.#selected];
+  async revealAll(party) {
     this.#selected.clear();
-    await revealAwards(party, itemIds);
+    await revealAwards(
+      party,
+      awardRows(party, "hidden").map(row => row.item.id)
+    );
   }
 }

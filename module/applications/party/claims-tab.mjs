@@ -36,7 +36,8 @@ export default class ClaimsTab {
   async prepareContext(party, members) {
     const { TextEditor } = foundry.applications.ux;
     const claims = awardRows(party, "claims");
-    const nameOf = id => members.find(actor => actor.id === id)?.name ?? "?";
+    const memberOf = id => members.find(actor => actor.id === id);
+    const nameOf = id => memberOf(id)?.name ?? "?";
     const own = members.filter(actor => actor.isOwner).map(actor => actor.id);
     const rows = await Promise.all(
       claims.map(async ({ item, award }) => {
@@ -50,6 +51,7 @@ export default class ClaimsTab {
           description: await TextEditor.implementation.enrichHTML(item.system.description ?? "", {
             secrets: false
           }),
+          askers: award.interested.map(id => ({ name: nameOf(id), img: memberOf(id)?.img })),
           asked: award.interested.map(nameOf).join(", "),
           winnerName: winner ? nameOf(winner) : null,
           wanted: award.interested.some(id => own.includes(id)),
@@ -86,6 +88,7 @@ export default class ClaimsTab {
       members.map(actor => ({
         id: actor.id,
         name: actor.name,
+        img: actor.img,
         count: actor.itemTypes.cypher.length,
         limit: actor.system.cypherLimit
       })),

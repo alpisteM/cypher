@@ -23,6 +23,7 @@ export default class AdvancementTab {
         playerColor: playerColor(actor),
         tier: system.tier,
         advancements: advancementKeys.map(key => ({
+          key,
           label: CYPHER.advancements[key],
           bought: system.advancements[key]
         })),

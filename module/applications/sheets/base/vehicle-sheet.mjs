@@ -1,4 +1,5 @@
 import { partHint, requestMightRoll } from "../../../chat/vehicle-card.mjs";
+import { promptDamage } from "../../../combat-damage.mjs";
 import { targetableParts } from "../../../rules/vehicle.mjs";
 import BaseActorSheet from "./actor-sheet.mjs";
 
@@ -27,6 +28,7 @@ export default class BaseVehicleSheet extends BaseActorSheet {
   static DEFAULT_OPTIONS = {
     actions: {
       applyDamage: BaseVehicleSheet.#onApplyDamage,
+      damagePart: BaseVehicleSheet.#onDamagePart,
       addPart: BaseVehicleSheet.#onAddPart,
       removePart: BaseVehicleSheet.#onRemovePart,
       stepLost: BaseVehicleSheet.#onStepLost,
@@ -83,6 +85,8 @@ export default class BaseVehicleSheet extends BaseActorSheet {
     const t = key => game.i18n.localize(key);
     const source = this.actor._source.system.parts;
     const kindLabel = kind => t(CYPHER.vehicleParts[kind]);
+    const open = targetableParts(system.parts);
+    const targets = new Set(open.map(part => part.id));
     const rows = system.parts.map((part, index) => {
       const down = part.state === "broken" || part.state === "destroyed";
       return {
@@ -92,6 +96,7 @@ export default class BaseVehicleSheet extends BaseActorSheet {
         kindLabel: kindLabel(part.kind),
         stateLabel: t(`CYPHER.Vehicle.State.${part.state}`),
         atZero: part.current === 0,
+        target: targets.has(part.id),
         hint: down ? partHint(part.kind, part.state) : "",
         mightRoll: game.user.isGM && part.state === "broken" && MIGHT_KINDS.has(part.kind)
       };
@@ -99,7 +104,6 @@ export default class BaseVehicleSheet extends BaseActorSheet {
     const groups = Object.keys(CYPHER.vehicleParts)
       .map(kind => ({ kind, label: kindLabel(kind), rows: rows.filter(row => row.kind === kind) }))
       .filter(group => group.rows.length);
-    const open = targetableParts(system.parts);
     const preferred = (open.find(part => part.kind === "body") ?? open[0])?.id;
     return Object.assign(context, {
       locked: this.locked,
@@ -180,6 +184,19 @@ export default class BaseVehicleSheet extends BaseActorSheet {
    */
   static async #onApplyDamage() {
     await this.#applyTypedDamage();
+  }
+
+  /**
+   * Ask how much damage hits this part, and apply it.
+   * @this {BaseVehicleSheet}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target
+   */
+  static async #onDamagePart(_event, target) {
+    const part = this.#part(target);
+    if (!part) return;
+    const name = part.name || game.i18n.localize(CONFIG.CYPHER.vehicleParts[part.kind]);
+    await promptDamage(this.actor, { name, partId: part.id });
   }
 
   /**

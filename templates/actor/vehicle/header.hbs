@@ -1,16 +1,11 @@
 <header class="sheet-header">
-  <div class="vehicle-band">
-    <img
-      class="profile"
-      src="{{actor.img}}"
-      alt="{{actor.name}}"
-      data-action="editImage"
-      tabindex="0"
-      role="button"
-      data-edit="img"
-    />
+  <div class="picture">
+    <img src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" tabindex="0" role="button" data-edit="img" />
+    {{#unless locked}}<span class="portrait-hint" inert><i class="fa-solid fa-camera" inert></i></span>{{/unless}}
+  </div>
+  <div class="dash">
     <input
-      class="name"
+      class="name {{#unless locked}}field{{/unless}}"
       type="text"
       name="name"
       value="{{actor.name}}"
@@ -18,52 +13,28 @@
       aria-label="{{localize 'Name'}}"
       {{disabled locked}}
     />
-    <label class="vehicle-level" data-tooltip="{{localize systemFields.level.label}}">
-      {{formInput systemFields.level value=systemSource.level type="number" max=maxLevel aria=(object label=(localize systemFields.level.label)) disabled=locked}}
-    </label>
-  </div>
-
-  <div class="vehicle-line">
-    <label class="vehicle-armor" data-tooltip="{{localize systemFields.armor.hint}}">
-      <span class="vehicle-label">{{localize systemFields.armor.label}}:</span>
-      {{formInput systemFields.armor value=systemSource.armor type="number" disabled=locked}}
-    </label>
-    {{#if system.destroyed}}
-      <span class="object-state destroyed">{{localize "CYPHER.Vehicle.Status.destroyed"}}</span>
-    {{/if}}
-    {{#if editable}}
-      <div class="vehicle-damage">
-        {{#if targets.length}}
-          {{! No names: these are an action's arguments, never part of the form. }}
-          <input
-            id="{{rootId}}-damage"
-            class="damage-amount"
-            data-argument="amount"
-            type="number"
-            min="0"
-            step="1"
-            placeholder="{{localize 'CYPHER.Sheet.DamageAmount'}}"
-            aria-label="{{localize 'CYPHER.Sheet.DamageAmount'}}"
-          />
-          <select class="damage-part" data-argument="part" aria-label="{{localize 'CYPHER.Card.DamagePartLabel'}}">
-            {{#each targets as |target|}}
-              <option value="{{target.id}}" {{#if target.selected}}selected{{/if}}>{{target.label}}</option>
-            {{/each}}
-          </select>
-          <label class="checkbox" data-tooltip="CYPHER.Sheet.ApplyDamageIgnoreArmor">
-            <input class="damage-ignore" data-argument="ignoreArmor" type="checkbox" aria-label="{{localize 'CYPHER.Sheet.ApplyDamageIgnoreArmor'}}" />
-            <i class="fa-solid fa-shield-slash" inert></i>
-          </label>
-          <button
-            type="button"
-            data-action="applyDamage"
-            data-tooltip="CYPHER.Sheet.ApplyDamage"
-            aria-label="{{localize 'CYPHER.Sheet.ApplyDamage'}}"
-          ><i class="fa-solid fa-burst" inert></i></button>
-        {{else}}
-          <span class="hint">{{localize "CYPHER.Vehicle.NothingToHit"}}</span>
-        {{/if}}
-      </div>
-    {{/if}}
+    <div class="dials">
+      {{! Ten marks around the number, lit up to it. }}
+      <label class="dial-level" style="--level: {{system.level}}">
+        <span class="face">
+          {{#if locked}}
+            <b>{{system.level}}</b>
+          {{else}}
+            {{formInput systemFields.level value=systemSource.level type="number" max=maxLevel classes="field"}}
+          {{/if}}
+        </span>
+        <small>{{localize systemFields.level.label}}</small>
+      </label>
+      <label class="dial-armor">
+        <span class="face">
+          {{#if locked}}
+            <b>{{system.armor}}</b>
+          {{else}}
+            {{formInput systemFields.armor value=systemSource.armor type="number" classes="field"}}
+          {{/if}}
+        </span>
+        <small>{{localize systemFields.armor.label}}</small>
+      </label>
+    </div>
   </div>
 </header>

@@ -1,0 +1,1026 @@
+/*
+ * The Classic Party sheet: the shared look (base.css) in neutral graphite. One whole card per character,
+ * tinted with their player's colour (--player); a marked card is lit and the others step back.
+ */
+
+@layer cypher.components {
+  .application.cypher.classic.party-sheet {
+    --cy-bg: #202125;
+    --cy-panel: #2a2b30;
+    --cy-line: #38393f;
+    --cy-line-strong: #4a4b52;
+    --cy-muted: #a5a5ad;
+    --page-glow: #202125;
+    --card: #2a2b30;
+    --gold: #ffd982;
+    --gem: linear-gradient(135deg, #e6d4ff 0 32%, #a883e6 32% 62%, #7450b8 62%);
+    --gem-shape: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%);
+
+    min-width: 640px;
+    max-height: 92vh;
+    border-radius: 10px;
+
+    .window-content {
+      grid-template: "header" auto "main" minmax(0, 1fr) / minmax(0, 1fr);
+      /* A blur would hold the floating menus, which are fixed to the screen. */
+      backdrop-filter: none;
+    }
+    > .window-header button.header-control {
+      color: #d9dee2;
+    }
+    .tab {
+      padding: 16px;
+      scrollbar-gutter: auto;
+      scrollbar-color: #55565c transparent;
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      margin: 0;
+    }
+    small {
+      font-size: 0.8125rem;
+    }
+    .nothing {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #96979f;
+    }
+
+    /* A button that is only its text. */
+    button.name {
+      display: block;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      text-decoration: none;
+      &:hover {
+        color: #fff;
+        text-shadow: 0 0 14px var(--player, #fff);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+    }
+    .name {
+      max-width: 100%;
+      overflow: hidden;
+      font: 700 1.25rem/1.15 var(--cy-font-title);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #f1f1f4;
+    }
+    .player {
+      max-width: 100%;
+      min-height: 1.2em;
+      overflow: hidden;
+      font-size: 0.875rem;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: color-mix(in srgb, var(--player, #bbb) 45%, #fff);
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Header                                      */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.party-sheet .party-top {
+    grid-area: header;
+    position: relative;
+    padding: 13px 20px 0 110px;
+    background: linear-gradient(#36373d, #2d2e33);
+
+    .party-name {
+      width: calc(100% - 110px);
+      height: 34px;
+      margin: 0;
+      padding: 0 0 0 16px;
+      overflow: hidden;
+      border: 0;
+      font: 600 1.625rem/34px var(--cy-font-title);
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #fff;
+      &.field {
+        width: calc(100% - 117px);
+        margin-left: 7px;
+        padding: 0 9px;
+      }
+    }
+    /* The party's picture is a medallion, like its characters'. */
+    .crest {
+      position: absolute;
+      top: 9px;
+      left: 20px;
+      width: 74px;
+      height: 74px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      box-shadow: none;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 3px #1f2024,
+          0 0 0 4.5px #6d6f78,
+          0 5px 14px rgb(0 0 0 / 45%);
+        object-fit: cover;
+      }
+      i {
+        position: absolute;
+        bottom: -5px;
+        left: 50%;
+        margin: 0;
+        padding: 5px;
+        border-radius: 50%;
+        background: #45464d;
+        box-shadow: 0 0 0 3px #2e2f34;
+        font-size: 0.8125rem;
+        line-height: 1;
+        color: #fff;
+        translate: -50% 0;
+      }
+      &:is(button):is(:hover, :focus-visible) img {
+        filter: brightness(1.12);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 6px;
+      }
+    }
+    /* The open tab is one with the page. */
+    .party-tabs {
+      display: flex;
+      justify-content: flex-start;
+      gap: 4px;
+      margin: 0;
+      padding: 8px 0 0;
+      border: 0;
+      button {
+        flex: 0 1 auto;
+        width: auto;
+        height: 38px;
+        margin: 0;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 9px 9px 0 0;
+        background: none;
+        box-shadow: none;
+        outline: none;
+        font: 600 1rem/1 var(--cy-font);
+        text-decoration: none;
+        text-shadow: none;
+        white-space: nowrap;
+        color: #b4b5bd;
+        &:hover {
+          background: rgb(255 255 255 / 5%);
+          color: #fff;
+        }
+        &.active {
+          background: var(--cy-bg);
+          color: #fff;
+        }
+        &:focus-visible {
+          outline: 2px solid var(--gold);
+          outline-offset: -2px;
+        }
+      }
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Cards                                       */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.party-sheet .party-cards {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 240px));
+    justify-content: center;
+    gap: 10px;
+    &.adding {
+      grid-template-columns: repeat(var(--columns), minmax(0, 240px)) 76px;
+    }
+    &.narrow {
+      gap: 7px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+      padding: 13px 12px 14px;
+      border-radius: 10px;
+      background: linear-gradient(color-mix(in srgb, var(--player, #888) 13%, #2c2d32), var(--card) 190px);
+      transition: opacity 180ms;
+    }
+    &.narrow .card {
+      padding-inline: 7px;
+    }
+    .card:has([data-select]:checked) {
+      background: linear-gradient(color-mix(in srgb, var(--player, #888) 34%, #303137), #35363c 260px);
+      .orb img {
+        box-shadow: 0 0 0 3px #fff;
+      }
+    }
+    &:has([data-select]:checked) .card:not(:has([data-select]:checked), :hover, :focus-within) {
+      opacity: 0.55;
+    }
+
+    /* The portrait inside its three Pools, each an arc that empties. */
+    .orb {
+      position: relative;
+      flex: none;
+      width: min(100%, 138px);
+      margin: 10px 0 0;
+      aspect-ratio: 1;
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      img {
+        position: absolute;
+        inset: 9.5%;
+        width: 81%;
+        height: 81%;
+        border: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px var(--card);
+        object-fit: cover;
+        object-position: top;
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+      }
+      &:has(input) {
+        cursor: pointer;
+        &:hover img {
+          filter: brightness(1.1);
+        }
+      }
+      &:has(:focus-visible) {
+        border-radius: 50%;
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+    }
+    path {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dasharray 300ms;
+      &.track {
+        opacity: 0.2;
+      }
+      &.might {
+        stroke: #ea5a4e;
+      }
+      &.speed {
+        stroke: #46c972;
+      }
+      &.intellect {
+        stroke: #48a6ea;
+      }
+    }
+    .xp {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      min-width: 30px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 13px;
+      background: #3b3222;
+      box-shadow: 0 0 0 3px var(--card);
+      font: 700 1.0625rem/1 var(--cy-font-title);
+      color: var(--gold);
+      translate: -50% 0;
+      /* Enough for the GM to ask for an advancement. */
+      &.ready {
+        background: #d9ae48;
+        color: #231b08;
+      }
+    }
+
+    .pools {
+      display: flex;
+      gap: 15px;
+      margin-top: 14px;
+      font: 700 1.25rem/1.1 var(--cy-font-title);
+      .might {
+        color: #ff9b8a;
+      }
+      .speed {
+        color: #8ee6a4;
+      }
+      .intellect {
+        color: #8ccbff;
+      }
+    }
+    /* A box per wound; the empty ones keep a trace of their colour. Many of them narrow to fit. */
+    .wounds {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      max-width: 100%;
+      margin-top: 7px;
+      span {
+        display: flex;
+        gap: 2px;
+        min-width: 0;
+      }
+      i {
+        flex: 0 1 5px;
+        width: 5px;
+        min-width: 2px;
+        height: 12px;
+        margin: 0;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--wound) 20%, #3a3b41);
+        &.on {
+          background: var(--wound);
+        }
+      }
+      .minor {
+        --wound: #ecc93c;
+      }
+      .moderate {
+        --wound: #ee8a35;
+      }
+      .major {
+        --wound: #e2504a;
+      }
+    }
+    .condition {
+      min-height: 20px;
+      margin-top: 5px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #ffb37a;
+    }
+    .orb + .condition {
+      margin-top: 14px;
+      color: #cfcfd6;
+    }
+    .sentence {
+      margin: 8px 0 0;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      text-align: center;
+      color: #cfcfd6;
+    }
+    .recoveries {
+      align-self: stretch;
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 3px;
+      margin-top: 7px;
+      span {
+        padding: 6px 0;
+        border-radius: 5px;
+        background: #44454c;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        color: #fff;
+        &.used {
+          background: #242529;
+          text-decoration: line-through;
+          color: #8b8c94;
+        }
+      }
+    }
+    &.narrow .recoveries {
+      gap: 2px;
+      span {
+        font-size: 0.6875rem;
+      }
+    }
+
+    .gems {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      margin-top: 13px;
+      .case {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        min-width: 32px;
+        min-height: 27px;
+        padding: 5px 9px;
+        border-radius: 14px;
+        background: rgb(255 255 255 / 6%);
+      }
+      i {
+        flex: none;
+        width: 13px;
+        height: 17px;
+        margin: 0;
+        clip-path: var(--gem-shape);
+        background: #45464d;
+        &.on {
+          background: var(--gem);
+        }
+      }
+      /* The same gem, with a thin red line along its edge. */
+      .past {
+        position: relative;
+        background: #ff5a50;
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 1.5px;
+          clip-path: inherit;
+          background: var(--gem);
+        }
+      }
+    }
+    .cypher-names {
+      max-width: 100%;
+      margin-top: 9px;
+      text-align: center;
+      line-height: 1.6;
+      color: #dcdce1;
+      &[hidden] {
+        display: none;
+      }
+      li {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .leave {
+      position: absolute;
+      z-index: 1;
+      top: 50px;
+      right: 6px;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #45464d;
+      box-shadow: 0 0 0 3px var(--card);
+      font-size: 0.8125rem;
+      color: #ffaca0;
+      i {
+        margin: 0;
+      }
+      &:is(:hover, :focus-visible) {
+        background: #62646c;
+        color: #fff;
+      }
+    }
+    .add-member {
+      grid-row: 1;
+      grid-column: -2 / -1;
+      align-self: center;
+      summary {
+        display: grid;
+        justify-items: center;
+        gap: 9px;
+        font: 700 1rem/1 var(--cy-font-title);
+        color: var(--cy-muted);
+        i {
+          display: grid;
+          place-items: center;
+          width: 58px;
+          height: 58px;
+          margin: 0;
+          border-radius: 50%;
+          background: #2c2d32;
+          font-size: 1.375rem;
+        }
+        &:is(:hover, :focus-visible) {
+          color: #fff;
+          i {
+            background: #3a3b41;
+          }
+        }
+      }
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Under the cards                             */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.party-sheet {
+    /* It hangs from the cards whose lists it opens. */
+    .cyphers-handle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+      height: 28px;
+      margin: 5px auto 0;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 4px 4px 12px 12px;
+      background: var(--card);
+      box-shadow: none;
+      outline: none;
+      font: 600 0.875rem/1 var(--cy-font);
+      text-decoration: none;
+      color: #d5d6dc;
+      i {
+        margin: 0;
+        font-size: 0.625rem;
+        transition: rotate 150ms;
+      }
+      .gem {
+        width: 11px;
+        height: 14px;
+        clip-path: var(--gem-shape);
+        background: var(--gem);
+      }
+      &[aria-expanded="true"] .fa-chevron-down {
+        rotate: 180deg;
+      }
+      &:hover {
+        background: #3a3b41;
+        color: #fff;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--gold);
+      }
+    }
+    .party-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      .icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        font-size: 1.0625rem;
+        &:is(:hover, :focus-visible) {
+          background: #3a3b41;
+        }
+      }
+      .place {
+        margin-left: auto;
+      }
+    }
+
+    /* Menus of real buttons, so the keyboard reaches them. The sheet places them over the window. */
+    details[data-menu] {
+      flex: none;
+      > summary {
+        list-style: none;
+        cursor: pointer;
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
+    }
+    .floating {
+      position: fixed;
+      z-index: 10;
+      display: grid;
+      gap: 2px;
+      max-height: 50vh;
+      padding: 6px;
+      overflow-y: auto;
+      border-radius: 9px;
+      background: #38393f;
+      box-shadow: 0 10px 28px rgb(0 0 0 / 55%);
+      button {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 9px;
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 5px;
+        background: none;
+        box-shadow: none;
+        font: 600 0.9375rem/1 var(--cy-font);
+        text-decoration: none;
+        white-space: nowrap;
+        color: #f1f1f4;
+        i {
+          width: 16px;
+          margin: 0;
+          text-align: center;
+          color: #b7b8c0;
+        }
+        &:is(:hover, :focus-visible) {
+          background: #51525a;
+          color: #fff;
+        }
+      }
+      &.amounts {
+        grid-auto-flow: column;
+        button {
+          justify-content: center;
+          width: 42px;
+          padding: 0;
+          font: 700 1.1875rem/1 var(--cy-font-title);
+          color: var(--gold);
+        }
+      }
+    }
+    .more {
+      > summary {
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 26px;
+        border-radius: 5px;
+        color: var(--cy-muted);
+        i {
+          margin: 0;
+        }
+        &:is(:hover, :focus-visible) {
+          color: #fff;
+        }
+      }
+      @media (hover: hover) {
+        &:not([open]) {
+          opacity: 0;
+        }
+      }
+    }
+    :is(li, .line):is(:hover, :focus-within) > .more {
+      opacity: 1;
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Advancement & Arcs                          */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.party-sheet .party-cards .story {
+    align-items: stretch;
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 13px;
+      img {
+        flex: none;
+        width: 50px;
+        height: 50px;
+        border: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: top;
+      }
+      span {
+        min-width: 0;
+      }
+      .player {
+        display: block;
+        margin-top: 2px;
+      }
+    }
+    .growth {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 15px;
+      li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        line-height: 1.25;
+        color: #96979f;
+        &.on {
+          color: #f1f1f4;
+        }
+      }
+      i {
+        flex: none;
+        width: 10px;
+        height: 10px;
+        margin: 0;
+        overflow: hidden;
+        border-radius: 3px;
+        background: #3f4046;
+        font-size: 0;
+      }
+      .on i {
+        background: #d9ae48;
+      }
+    }
+    .arc {
+      & + .arc {
+        margin-top: 11px;
+      }
+      b {
+        display: block;
+        overflow-wrap: anywhere;
+        font-weight: 600;
+        line-height: 1.25;
+        color: #ececf0;
+      }
+      small {
+        color: var(--cy-muted);
+      }
+    }
+    .arc-buttons {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      margin-top: 5px;
+    }
+  }
+  .application.cypher.classic.party-sheet .party-cards.narrow .story header {
+    flex-direction: column;
+    gap: 7px;
+    text-align: center;
+    span {
+      max-width: 100%;
+    }
+    .name {
+      margin-inline: auto;
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Items                                       */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.party-sheet [data-drop-awards] {
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 34px;
+      margin-bottom: 11px;
+      padding: 0 8px;
+      h4 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 auto 0 0;
+        border: 0;
+        font: 700 1.1875rem/1.2 var(--cy-font-title);
+        color: #fff;
+        i {
+          margin: 0;
+          font-size: 0.9375rem;
+          color: var(--cy-muted);
+        }
+      }
+      small {
+        font-size: 0.9375rem;
+        color: #c9cad1;
+      }
+    }
+    .what {
+      min-width: 0;
+      > summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        list-style: none;
+        cursor: pointer;
+        &::-webkit-details-marker {
+          display: none;
+        }
+        &:focus-visible {
+          border-radius: 7px;
+          outline: 2px solid var(--gold);
+          outline-offset: 2px;
+        }
+      }
+      img {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 7px;
+        object-fit: cover;
+      }
+      summary span {
+        min-width: 0;
+      }
+      b {
+        display: block;
+        overflow: hidden;
+        font-weight: 600;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #fff;
+      }
+      small {
+        color: var(--cy-muted);
+      }
+      .description {
+        padding: 6px 2px 2px;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        color: #cfcfd6;
+        > :first-child {
+          margin-top: 0;
+        }
+        > :last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    .claims {
+      :is(.heads, li) {
+        display: grid;
+        grid-template-columns: 226px minmax(0, 1fr) minmax(132px, auto) 20px;
+        align-items: center;
+        gap: 12px;
+      }
+      .heads {
+        padding: 0 10px 5px 9px;
+        font-size: 0.8125rem;
+        color: var(--cy-muted);
+      }
+      ul {
+        display: grid;
+        gap: 7px;
+      }
+      li {
+        min-height: 60px;
+        padding: 8px 10px 8px 9px;
+        border-radius: 9px;
+        background: #2e2f34;
+      }
+      /* The open text takes the room the names leave. */
+      li:has(.what[open]) {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(132px, auto) 20px;
+        align-items: start;
+      }
+      .nothing:is(p) {
+        padding: 0 8px;
+      }
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: auto;
+      max-width: 160px;
+      height: 32px;
+      margin: 0;
+      padding: 0 12px 0 3px;
+      border: 0;
+      border-radius: 16px;
+      background: #414249;
+      box-shadow: none;
+      font: 600 0.9375rem/1.2 var(--cy-font);
+      text-decoration: none;
+      color: #ececf0;
+      img {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: top;
+      }
+      span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      i {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: #ffb04a;
+      }
+      &:is(button):hover {
+        background: #55565f;
+        color: #fff;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+      }
+      &.winner {
+        background: #ddb552;
+        color: #231b08;
+        i {
+          color: #8a2b14;
+        }
+        &:hover {
+          background: #ebc566;
+          color: #231b08;
+        }
+      }
+    }
+    .goes {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font: 700 1.125rem/1.1 var(--cy-font-title);
+      color: var(--gold);
+      i {
+        margin: 0;
+        font-size: 0.8125rem;
+        opacity: 0.7;
+      }
+    }
+    .finish {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 11px;
+    }
+
+    /* What the players don't see lies in the dark, down to the window's edge. */
+    .hidden-awards {
+      margin: 20px -16px -16px;
+      padding: 15px 16px 18px;
+      background: #18181b;
+      ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 8px;
+      }
+      li {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 20px 7px 7px;
+        border-radius: 9px;
+        background: #232428;
+        &:has(.what[open]) {
+          align-items: flex-start;
+        }
+      }
+      .what {
+        flex: 1;
+        > summary {
+          gap: 8px;
+        }
+        img {
+          width: 34px;
+          height: 34px;
+        }
+        b {
+          overflow-wrap: anywhere;
+          white-space: normal;
+        }
+      }
+      li > .raised {
+        flex: none;
+        padding: 0 8px;
+      }
+      li > .more {
+        position: absolute;
+        top: 11px;
+        right: 1px;
+      }
+    }
+  }
+}

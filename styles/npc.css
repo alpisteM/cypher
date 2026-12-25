@@ -585,36 +585,4 @@
       }
     }
   }
-
-  /* A user with limited permission: the picture, the name and the description. */
-  .application.cypher.classic.npc .npc-limited {
-    grid-area: 1 / 1 / -1 / -1;
-    display: flex;
-    gap: 18px;
-    padding: 30px 18px 18px;
-    overflow-y: auto;
-    .picture {
-      flex: none;
-      width: 248px;
-      height: 248px;
-      border: 0;
-      border-radius: 4px;
-      object-fit: cover;
-      object-position: 50% 20%;
-      cursor: pointer;
-    }
-    .limited-text {
-      flex: 1;
-      min-width: 0;
-    }
-    .name {
-      margin: 0;
-      border: 0;
-      font: 700 2.375rem/1.1 var(--cy-font-title);
-      color: #fff;
-    }
-    .prose {
-      padding-left: 0;
-    }
-  }
 }

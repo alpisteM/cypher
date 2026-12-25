@@ -33,6 +33,7 @@
     "styles/character.css",
     "styles/npc.css",
     "styles/vehicle.css",
+    "styles/party.css",
     "styles/chat.css",
     "styles/items.css",
     "styles/apps.css"

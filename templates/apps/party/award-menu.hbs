@@ -1,0 +1,5 @@
+{{!-- A row's or a section's menu: key, label, and the buttons inside. --}}
+<details class="more" data-menu="{{key}}" data-menu-align="end">
+  <summary aria-label="{{label}}"><i class="fa-solid fa-ellipsis-vertical" inert></i></summary>
+  <div class="floating" data-menu-items>{{> @partial-block}}</div>
+</details>

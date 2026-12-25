@@ -1,11 +1,7 @@
-<section class="vehicle-limited">
-  <header class="sheet-header">
-    <div class="vehicle-band">
-      <img class="profile" src="{{actor.img}}" alt="{{actor.name}}" />
-      <h2 class="name">{{actor.name}}</h2>
-    </div>
-  </header>
-  {{#if system.description}}
-    <div class="vehicle-prose">{{{enriched.description}}}</div>
-  {{/if}}
+<section class="limited-view">
+  <img class="picture" src="{{actor.img}}" alt="{{actor.name}}" />
+  <div class="limited-text">
+    <h2 class="name">{{actor.name}}</h2>
+    {{#if system.description}}<div class="prose">{{{enriched.description}}}</div>{{/if}}
+  </div>
 </section>

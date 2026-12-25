@@ -1,354 +1,409 @@
 /*
- * Vehicle sheet: a band with the name and level, the Armor and quick damage line, then the parts grouped
- * by kind, each row with its level, steppers and state.
+ * The Classic vehicle sheet: the shared look (base.css) in neutral graphite. The picture sits flush in the
+ * corner; the level is a speedometer and Armor a shield. A part's colour is its state.
  */
 
 @layer cypher.components {
-  .application.cypher.vehicle {
-    min-width: 440px;
-    min-height: 360px;
+  .application.cypher.classic.vehicle {
+    --cy-bg: #131315;
+    --cy-panel: #222225;
+    --cy-row: #19191c;
+    --cy-line: #2c2d31;
+    --cy-line-strong: #44454b;
+    --cy-muted: #a5a5ab;
+    --mark: #a4a6ab;
+    --tab-rim: #a4a6ab;
+    --tab-deep: #46474c;
+    --tab-glow: #3d3e43;
+    --tab-fade: #26272a;
+    --tab-page: #19191c;
+    --tab-line: #333438;
+    --page-glow: #1f1f23;
+
+    min-width: 540px;
+    min-height: 400px;
 
     .window-content {
-      gap: 0;
+      grid-template: "header" auto "tabs" auto "main" minmax(0, 1fr) / minmax(0, 1fr);
+    }
+    .tab {
+      padding: 14px 12px 16px 18px;
+      scrollbar-color: #55565c transparent;
+    }
+    ul {
+      margin: 0;
       padding: 0;
+      list-style: none;
+    }
+    li {
+      margin: 0;
+    }
+    small {
+      font-size: 0.8125rem;
     }
   }
 
-  .cypher.vehicle .sheet-header {
-    flex-direction: column;
-    align-items: stretch;
+  /* -------------------------------------------- */
+  /*  Header                                      */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.vehicle .sheet-header {
+    grid-area: header;
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr);
     gap: 0;
     margin: 0;
     padding: 0;
-    border: none;
-  }
+    border: 0;
+    background: linear-gradient(110deg, #34353a, #19191c 85%);
 
-  .cypher.vehicle .vehicle-band {
-    --fold: 14px;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    /* The top strip is left to the window controls; the bottom 2px are the rule. */
-    padding: calc(0.45rem + var(--cy-frame-strip, 0px)) 0.75rem calc(0.45rem + 2px);
-    background:
-      linear-gradient(
-          45deg,
-          transparent calc(var(--fold) * 0.7071),
-          var(--cy-red) calc(var(--fold) * 0.7071),
-          var(--cy-red) calc(var(--fold) * 0.7071 + 2px),
-          transparent calc(var(--fold) * 0.7071 + 2px)
-        )
-        left bottom / calc(var(--fold) + 4px) calc(var(--fold) + 4px) no-repeat,
-      linear-gradient(var(--cy-red), var(--cy-red)) right bottom / calc(100% - var(--fold)) 2px no-repeat,
-      var(--cy-panel);
-    color: #fff;
-
-    .profile {
-      flex: none;
-      width: 40px;
-      height: 40px;
-      border: none;
-      border-radius: 0;
-      background: var(--cy-red-dark);
-      &:focus-visible {
-        outline-offset: -2px;
+    .picture {
+      position: relative;
+      height: 172px;
+      background: #0d0d0f;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        border-radius: 6px 0 0;
+        object-fit: cover;
       }
+    }
+    .portrait-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgb(20 20 22 / 78%);
+      font-size: 0.75rem;
+      color: #fff;
+      pointer-events: none;
+      i {
+        margin: 0;
+      }
+    }
+    .dash {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      padding: 20px 18px 12px 22px;
     }
     input.name {
-      flex: 1;
-      min-width: 0;
-      height: auto;
-      padding: 0 0.2rem;
-      border-color: transparent;
+      width: 100%;
+      height: 38px;
+      padding: 0;
+      border: 0;
       background: none;
-      font-family: var(--cy-font);
-      font-size: 1.3rem;
-      font-weight: 700;
-      font-stretch: condensed;
-      letter-spacing: 0.04em;
+      font: 700 2.25rem/1.05 var(--cy-font-title);
+      text-align: left;
+      text-overflow: ellipsis;
+      color: #fff;
+      &.field {
+        width: calc(100% + 8px);
+        margin-left: -8px;
+        padding: 0 8px;
+        background: rgb(8 6 10 / 38%);
+      }
+    }
+    .dials {
+      display: flex;
+      align-items: flex-end;
+      gap: 22px;
+      label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      small {
+        font-weight: 500;
+        color: #c9cbd0;
+      }
+      b,
+      .field {
+        font: 700 2rem/1 var(--cy-font-title);
+        color: #fff;
+      }
+      .field {
+        width: 34px;
+        height: 32px;
+        font-size: 1.625rem;
+      }
+    }
+    .face {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+    }
+    .dial-level .face {
+      width: 74px;
+      height: 62px;
+      padding-top: 10px;
+      &::before {
+        --step: 24deg;
+        inset: 0 0 -12px;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 240deg,
+          #8b8e95,
+          #fff calc(var(--step) * var(--level)),
+          rgb(180 182 190 / 20%) 0 240deg,
+          transparent 0
+        );
+        mask:
+          radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px)),
+          repeating-conic-gradient(from 240deg, #000 0 calc(var(--step) - 5deg), transparent 0 var(--step));
+        mask-composite: intersect;
+      }
+    }
+    .dial-armor .face {
+      width: 60px;
+      height: 68px;
+      padding-bottom: 5px;
+      text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+      &::before {
+        background: url("../assets/ui/shield.svg") center / contain no-repeat;
+        filter: drop-shadow(0 3px 5px rgb(0 0 0 / 45%));
+      }
+    }
+  }
+
+  /* -------------------------------------------- */
+  /*  Parts                                       */
+  /* -------------------------------------------- */
+
+  .application.cypher.classic.vehicle .parts-tab {
+    .vehicle-status {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      color: #ffc08a;
+      i {
+        margin-right: 4px;
+      }
+    }
+    .parts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      align-items: start;
+      gap: 10px;
+    }
+    .part {
+      --state: #92969d;
+      --state-lit: #e4e6ea;
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 2px 10px;
+      padding: 11px 13px 10px;
+      border-radius: 6px;
+      background: #212124;
+      &.damaged {
+        --state: #d9a92a;
+        --state-lit: #f5dc7a;
+      }
+      &.broken {
+        --state: #e07b2a;
+        --state-lit: #ffc08a;
+      }
+      &.destroyed {
+        --state: #d0403a;
+        --state-lit: #ff9a92;
+      }
+      /* A part that is down takes the whole row: what that means stands beside it. */
+      &:is(.broken, .destroyed) {
+        grid-column: 1 / -1;
+        grid-template-columns: 34px minmax(0, 1fr) auto minmax(0, 1.15fr);
+        .part-line {
+          grid-column: 1 / 4;
+        }
+      }
+    }
+    .part-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      clip-path: var(--hexagon);
+      background: color-mix(in srgb, var(--state) 34%, #17171a);
+      color: var(--state-lit);
+      i {
+        margin: 0;
+      }
+    }
+    .part-who {
+      min-width: 0;
+      small {
+        display: block;
+        color: var(--cy-muted);
+      }
+      em {
+        font-style: normal;
+        font-weight: 600;
+        color: var(--state-lit);
+      }
+    }
+    .part-name {
+      display: block;
+      overflow: hidden;
+      font-size: 1rem;
+      font-weight: 600;
       line-height: 1.2;
       text-overflow: ellipsis;
-      text-transform: uppercase;
+      white-space: nowrap;
       color: #fff;
-      &:disabled {
+      &.field {
+        width: 100%;
+        height: 24px;
+        padding: 0 6px;
+        text-align: left;
+      }
+    }
+    .part-level {
+      display: flex;
+      align-items: baseline;
+      gap: 1px;
+      font: 600 1rem/1 var(--cy-font-title);
+      color: var(--cy-muted);
+      b {
+        font-size: 1.75rem;
+        font-weight: 700;
         color: #fff;
-        opacity: 1;
       }
-      &:hover:not(:disabled),
-      &:focus {
-        border-color: rgb(255 255 255 / 45%);
-        background: rgb(0 0 0 / 25%);
-      }
-    }
-    .mode-toggle:hover:not(:disabled),
-    .mode-toggle:focus-visible {
-      background: var(--cy-red-dark);
-      border-color: #fff;
-    }
-  }
-
-  .cypher.vehicle .vehicle-level {
-    display: flex;
-    flex: none;
-    align-items: baseline;
-    gap: 0.3rem;
-    font-size: 1.6rem;
-    font-weight: 700;
-    line-height: 1.1;
-    small {
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-    input {
-      width: 2.6rem;
-      height: 1.8rem;
-      padding: 0;
-      border-color: rgb(255 255 255 / 45%);
-      background: rgb(0 0 0 / 25%);
-      font-size: 1.4rem;
-      font-weight: 700;
-      text-align: center;
-      color: #fff;
-    }
-  }
-
-  .cypher.vehicle .vehicle-label {
-    margin: 0;
-    padding: 0;
-    border: none;
-    font-size: inherit;
-    font-weight: 700;
-    color: var(--cy-gold);
-  }
-
-  .cypher.vehicle .vehicle-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.6rem;
-    min-height: 2.6rem;
-    padding: 0.4rem 0.9rem;
-    border-bottom: 1px solid var(--cy-line);
-
-    .hint {
-      color: var(--cy-muted);
-    }
-  }
-
-  .cypher.vehicle .vehicle-damage {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 0.2rem;
-    margin-left: auto;
-    input {
-      width: 4.4rem;
-      height: 1.6rem;
-      padding: 0 0.3rem;
-      text-align: center;
-    }
-    button {
-      width: 1.6rem;
-      height: 1.6rem;
-      min-height: 0;
-      padding: 0;
-      font-size: var(--font-size-12);
-      i {
-        margin: 0;
+      .field {
+        width: 26px;
+        height: 22px;
+        font: inherit;
       }
     }
-  }
-
-  .cypher.vehicle .vehicle-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-height: 0;
-    padding: 0.6rem 0.9rem 0.9rem;
-    overflow-y: auto;
-  }
-
-  .cypher.vehicle .vehicle-body prose-mirror.inactive {
-    min-height: 2rem;
-  }
-
-  .cypher.vehicle .vehicle-prose > :first-child {
-    margin-top: 0;
-  }
-
-  .cypher.vehicle .vehicle-prose > :last-child {
-    margin-bottom: 0;
-  }
-
-  .cypher.vehicle .vehicle-fold {
-    border-top: 1px solid var(--cy-line);
-    summary {
-      padding: 0.35rem 0;
-      color: var(--cy-muted);
-      cursor: pointer;
-      &:hover {
-        color: var(--cy-text);
-      }
-    }
-  }
-
-  .cypher.vehicle input[type="number"] {
-    appearance: textfield;
-    &::-webkit-inner-spin-button,
-    &::-webkit-outer-spin-button {
-      appearance: none;
-      margin: 0;
-    }
-  }
-
-  .cypher.vehicle .vehicle-limited .vehicle-prose {
-    padding: 0.5rem;
-  }
-
-  .cypher.vehicle .vehicle-armor {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    input {
-      width: 2.6rem;
-      height: 1.6rem;
-      padding: 0;
-      text-align: center;
-    }
-  }
-
-  .cypher.vehicle .vehicle-damage {
-    select {
-      max-width: 9rem;
-      height: 1.6rem;
-    }
-    .checkbox {
-      display: inline-flex;
+    .part-line {
+      grid-column: 1 / -1;
+      display: flex;
       align-items: center;
-      gap: 0.15rem;
-      color: var(--cy-muted);
+      gap: 8px;
+      height: 24px;
+      margin-top: 4px;
+      small {
+        flex: none;
+        color: #ff9a92;
+      }
+      &.excess {
+        --state: #d0403a;
+        --state-lit: #ff9a92;
+      }
     }
-  }
-
-  .cypher.vehicle .vehicle-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .cypher.vehicle .vehicle-part {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.25rem 0.5rem;
-    border-left: 3px solid var(--cy-line);
-    background: var(--cy-panel);
-
-    &.state-damaged {
-      border-left-color: var(--cy-wound-minor, var(--cy-gold));
+    .gauge {
+      flex: 1;
+      display: flex;
+      gap: 3px;
+      height: 11px;
+      transform: skewX(var(--slant));
+      i {
+        flex: 1;
+        margin: 0;
+        background: color-mix(in srgb, var(--state) 20%, #17171a);
+        &.on {
+          background: linear-gradient(var(--state-lit), var(--state) 60%);
+        }
+      }
     }
-    &.state-broken {
-      border-left-color: var(--cy-wound-moderate);
+    .steps {
+      flex: none;
+      display: flex;
     }
-    &.state-destroyed {
-      border-left-color: var(--cy-wound-major-text);
-      opacity: 0.8;
+    .harm {
+      margin-left: -6px;
+      color: #e8998c;
+      &:is(:hover, :focus-visible):not(:disabled) {
+        color: #ffc2b6;
+      }
     }
     .part-hint {
-      margin: 0;
-      color: var(--cy-muted);
-      font-size: var(--font-size-12);
-    }
-    .part-might {
-      align-self: flex-start;
-    }
-  }
-
-  .cypher.vehicle .vehicle-part-row {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-
-    .part-name {
-      flex: 1;
-      min-width: 5rem;
-    }
-    .part-level,
-    .part-excess {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      gap: 0.15rem;
-      white-space: nowrap;
-    }
-    .part-excess {
-      color: var(--cy-muted);
-    }
-    .part-own-level {
-      width: 2.2rem;
-      height: 1.5rem;
-      padding: 0;
-      text-align: center;
-    }
-    .cy-step,
-    .part-remove {
-      width: 1.4rem;
-      height: 1.4rem;
-      min-height: 0;
-      padding: 0;
-      font-size: var(--font-size-11);
-      i {
+      grid-area: 1 / 4 / 4 / 5;
+      align-self: start;
+      display: grid;
+      justify-items: start;
+      gap: 8px;
+      margin-left: 14px;
+      p {
         margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.35;
+        color: #cfcfd4;
       }
     }
-    .part-state {
-      flex: none;
-      min-width: 4.5rem;
-      font-weight: 700;
-      text-align: right;
+    .remove {
+      position: absolute;
+      top: 1px;
+      right: 0;
+      font-size: 0.6875rem;
+    }
+    .add-part {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      .field {
+        width: 170px;
+        height: 28px;
+        padding: 0 6px;
+      }
     }
   }
-
-  .cypher.vehicle .state-damaged .part-state {
-    color: var(--cy-gold);
-  }
-  .cypher.vehicle .state-broken .part-state {
-    color: var(--cy-wound-moderate);
-  }
-  .cypher.vehicle .state-destroyed .part-state {
-    color: var(--cy-wound-major-text);
+  .application.cypher.classic.vehicle .part:has(> .remove) {
+    padding-right: 24px;
   }
 
-  .cypher.vehicle .vehicle-add {
-    display: flex;
-    gap: 0.4rem;
-    select {
-      flex: 1;
-    }
-    button {
-      flex: none;
-      width: auto;
-    }
-  }
+  /* -------------------------------------------- */
+  /*  Driving                                     */
+  /* -------------------------------------------- */
 
-  .cypher.vehicle .vehicle-status {
-    margin: 0;
-    padding-left: 1.2rem;
-    color: var(--cy-wound-moderate);
-  }
-
-  .cypher.vehicle .vehicle-reference {
+  .application.cypher.classic.vehicle .driving {
     display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.15rem 0.8rem;
-    margin: 0 0 0.4rem;
-    dt {
-      color: var(--cy-gold);
-      font-weight: 700;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 18px;
+    li {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
     }
-    dd {
-      margin: 0;
+    b {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      clip-path: var(--hexagon);
+      background: #44454b;
+      font: 700 1.25rem/1 var(--cy-font-title);
+      color: #fff;
+    }
+    span {
+      font-weight: 600;
+      line-height: 1.25;
+      color: #fff;
+    }
+    small {
+      display: block;
+      margin-top: 2px;
+      font-weight: 400;
+      color: var(--cy-muted);
     }
   }
 }

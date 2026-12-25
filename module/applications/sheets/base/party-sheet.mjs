@@ -44,6 +44,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
       discardAll: BasePartySheet.#onAwardsAction,
       give: BasePartySheet.#onAwardsAction,
       reveal: BasePartySheet.#onAwardsAction,
+      revealAll: BasePartySheet.#onAwardsAction,
       selectAllAwards: BasePartySheet.#onSelectAllAwards,
       claim: BasePartySheet.#onClaimsAction,
       done: BasePartySheet.#onClaimsAction,
@@ -109,6 +110,15 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
    */
   get marked() {
     return this.members.filter(actor => this.#marked.has(actor.id));
+  }
+
+  /**
+   * Who the GM's buttons act on: the characters marked, or everyone when none is.
+   * @returns {Actor[]}
+   */
+  get chosen() {
+    const { marked } = this;
+    return marked.length ? marked : this.members;
   }
 
   /** Unmark whoever is no longer listed. */
@@ -227,6 +237,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
           max: wound.max
         })
       })),
+      cyphers: { ...row.cyphers, names: actor.itemTypes.cypher.map(item => item.name) },
       recoveries,
       recoveriesLabel: recoveries.map(recovery => recovery.label).join(", ")
     };
@@ -515,14 +526,15 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
   }
 
   /**
-   * Story award to the marked characters.
+   * Story award to the marked characters, or to every member when none is marked.
    * @this {BasePartySheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
   static async #onAward(_event, target) {
-    const actors = this.marked;
-    if (!actors.length) return ui.notifications.warn(game.i18n.localize("CYPHER.XPManager.NoneSelected"));
+    this.#closeMenus();
+    const actors = this.chosen;
+    if (!actors.length) return;
     await CONFIG.Actor.documentClass.awardStoryXP(actors, Number(target.dataset.amount));
   }
 
@@ -546,6 +558,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
    * @param {HTMLElement} target
    */
   static async #onAddMember(_event, target) {
+    this.#closeMenus();
     await this.#attempt(() => addMember(this.document, target.dataset.actorId));
   }
 
@@ -560,27 +573,30 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
   }
 
   /**
+   * A GM intrusion on the character the button belongs to. A button that belongs to nobody acts on the
+   * one marked character, or on the group.
    * @this {BasePartySheet}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
   static async #onGMIntrusion(_event, target) {
-    const { actorId } = target.closest("[data-actor-id]").dataset;
-    await game.actors.get(actorId)?.gmIntrusion();
+    const { marked } = this;
+    const own = target.closest("[data-actor-id]");
+    if (!own && marked.length !== 1) return this.#intrudeOnGroup();
+    await (own ? game.actors.get(own.dataset.actorId) : marked[0])?.gmIntrusion();
   }
 
   /**
    * A GM intrusion on the whole group (GM p. 15): pick who it affects; each gets 1 XP and shares none.
    * Each picked character gets the usual intrusion card.
-   * @this {BasePartySheet}
    */
-  static async #onGroupIntrusion() {
+  async #intrudeOnGroup() {
     const members = this.members;
     if (!members.length) return;
-    const marked = new Set(this.marked.map(actor => actor.id));
+    const chosen = new Set(this.chosen.map(actor => actor.id));
     const content = members
       .map(actor => {
-        const checked = !marked.size || marked.has(actor.id) ? "checked" : "";
+        const checked = chosen.has(actor.id) ? "checked" : "";
         const name = foundry.utils.escapeHTML(actor.name);
         return `<label class="checkbox"><input type="checkbox" name="${actor.id}" ${checked} /> ${name}</label>`;
       })
@@ -593,6 +609,13 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
     for (const actor of members) {
       if (picked[actor.id]) await actor.gmIntrusion({ group: true });
     }
+  }
+
+  /**
+   * @this {BasePartySheet}
+   */
+  static async #onGroupIntrusion() {
+    await this.#intrudeOnGroup();
   }
 
   /**
@@ -638,7 +661,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
    * @this {BasePartySheet}
    */
   static #onRollRequest() {
-    RollRequest.open({ actorUuids: this.marked.map(actor => actor.uuid) });
+    RollRequest.open({ actorUuids: this.chosen.map(actor => actor.uuid) });
   }
 
   /**
@@ -650,8 +673,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
   static async #onPlaceTokens(event) {
     const point = viewCenter();
     if (!point) return ui.notifications.warn("CYPHER.PartySheet.PlaceNoScene", { localize: true });
-    const marked = this.marked;
-    await this.#attempt(() => placeParty(this.document, point, event, marked.length ? marked : this.members));
+    await this.#attempt(() => placeParty(this.document, point, event, this.chosen));
   }
 
   /**

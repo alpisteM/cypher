@@ -1,0 +1,8 @@
+{{!-- An award's picture, name and kind; its text opens under them. --}}
+<details class="what" data-description {{#if row.open}}open{{/if}}>
+  <summary>
+    <img src="{{row.img}}" alt="" />
+    <span><b>{{row.name}}</b><small>{{localize row.type}}</small></span>
+  </summary>
+  <div class="description">{{{row.description}}}</div>
+</details>

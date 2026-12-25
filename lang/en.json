@@ -1868,7 +1868,7 @@
       "Tab": {
         "party": "Party",
         "advancement": "Advancement & Arcs",
-        "awards": "Item Awards"
+        "awards": "Items"
       },
       "Condition": {
         "dead": "Dead",
@@ -1921,7 +1921,17 @@
       "Actions": "Party actions",
       "AwardXP": "Award XP",
       "Name": "Party name",
-      "GroupIntrusionHint": "Each character picked gets 1 XP and shares none."
+      "GroupIntrusionHint": "Each character picked gets 1 XP and shares none.",
+      "GMIntrusionShort": "GM intrusion",
+      "AddMember": "Add",
+      "CyphersLine": "Cyphers: {count} of {limit}",
+      "AdvancementShort": {
+        "capabilities": "Pools",
+        "perfection": "Edge",
+        "effort": "Effort",
+        "skill": "Skill",
+        "other": "Other"
+      }
     },
     "Awards": {
       "Chose": "chose",
@@ -1954,7 +1964,7 @@
       "Empty": "Add items here, or drop one. Players see nothing until you reveal it.",
       "Revealed": "{count} items are up for claims",
       "RevealedOne": "1 item is up for claims",
-      "OpenClaims": "Open Item Awards",
+      "OpenClaims": "Open the items",
       "Claims": "Claims",
       "Hidden": "Hidden",
       "HiddenHint": "Only you see this until you reveal it.",
@@ -1968,7 +1978,18 @@
       "PartyGone": "That party no longer exists.",
       "WhoClaims": "Who is this for?",
       "Choose": "Choose",
-      "NotMember": "You have no character in this party."
+      "NotMember": "You have no character in this party.",
+      "Claimable": "Players can claim",
+      "Found": "Found items",
+      "HiddenTitle": "Hidden from players",
+      "Wants": "Who wants it",
+      "GoesTo": "Goes to",
+      "NoOne": "No one yet",
+      "StillChoosing": "Still choosing: {names}",
+      "AllChose": "Everyone has chosen",
+      "RollTie": "Roll tie",
+      "Reveal": "Reveal",
+      "RevealAll": "Reveal all"
     },
     "Inventory": {
       "Table": "Table",
@@ -1989,8 +2010,7 @@
       "SelectAll": "Select all",
       "ForceAdvancement": "10 or more XP: the GM may ask the player to spend some on an advancement.",
       "NoArc": "No active arc",
-      "NoCharacters": "There are no characters.",
-      "NoneSelected": "Select at least one character."
+      "NoCharacters": "There are no characters."
     },
     "Creator": {
       "Title": "Create Character: {name}",
@@ -2113,6 +2133,12 @@
       }
     },
     "Vehicle": {
+      "Tab": {
+        "parts": "Parts",
+        "driving": "Driving",
+        "description": "Description",
+        "notes": "Notes"
+      },
       "Part": {
         "body": "Body",
         "control": "Control",
@@ -2193,7 +2219,8 @@
         "RegainValue": "6",
         "Collision": "Avoid a collision",
         "CollisionValue": "As an obstacle; hindered if out of control; two steps against a moving vehicle, three if it means to hit"
-      }
+      },
+      "DamagePart": "Damage this part"
     },
     "Combat": {
       "Timing": {

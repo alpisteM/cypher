@@ -43,6 +43,8 @@
 - The NPC sheet has a new look in the same style: the picture square and clear, the target number with the level, Armor as a shield in front of health, and each modification's level right before its name. Its rows have a menu: Open, Send to chat, Delete.
 - Item sheets have a new look in the same style: the picture in the middle with the main values on its sides, each in a shape of its own, a colour for each type of item, and the other details side by side. The Compendium Browser shows items the same way.
 - An item is equipped from the character's sheet alone. Gear that carries effects now has that button there, as shields do.
+- The vehicle sheet has a new look: level as a gauge, Armor as a shield, a card per part whose colour tells its state, and the driving difficulties in a tab. Each part has its own damage button.
+- The Party sheet has a new look: a card per character, with the Pools as arcs around the portrait. A click on a portrait marks a character; the GM's buttons act on the marked ones, or on everyone when nobody is marked. Item Awards is now the Items tab, with a button to reveal each item or all of them.
 - Chat cards have a new look in the same style: a light in the corner in the colour of the Pool, leaning buttons, and the roll on a plate that shows the result (green for a success, red for a failure, a gold rim on a minor effect, all gold on a major effect).
 - The effect row menu offers Edit and Delete in Play mode too, like the item row menu.
 - With no GM connected, a player can still spend, refund and apply results on their own cards.

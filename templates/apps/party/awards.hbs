@@ -1,133 +1,112 @@
-<section class="tab awards-panel {{tab.cssClass}}" data-drop-awards data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  {{#if isGM}}
-    <header class="awards-tools">
-      <div class="award-add" role="group" aria-label="{{localize 'CYPHER.Awards.Add'}}">
-        <button type="button" data-action="draw"><i class="fa-solid fa-dice" inert></i> {{localize "CYPHER.Awards.AddDraw"}}</button>
-        <button type="button" data-action="choose"><i class="fa-solid fa-gem" inert></i> {{localize "CYPHER.Awards.AddCypher"}}</button>
-        <button type="button" data-action="addItem"><i class="fa-solid fa-box-open" inert></i> {{localize "CYPHER.Awards.AddItem"}}</button>
-      </div>
-      <button type="button" class="cy-button" data-action="reveal" data-reveal {{#unless selectedCount}}disabled{{/unless}}>
-        <i class="fa-solid fa-eye" inert></i> <span data-reveal-label>{{localize "CYPHER.Awards.RevealSelected" count=selectedCount}}</span>
-      </button>
-      {{#if hiddenRows.length}}
-        <button type="button" class="cy-button" data-action="discardAll"><i class="fa-solid fa-trash" inert></i> {{localize "CYPHER.Awards.DiscardAll"}}</button>
-      {{/if}}
-      {{#if rows.length}}
-        <div class="claims-actions">
-          {{#if anyTie}}
-            <button type="button" class="cy-button" data-action="rollAll"><i class="fa-solid fa-dice" inert></i> {{localize "CYPHER.Awards.RollAll"}}</button>
-          {{/if}}
-          <button type="button" class="cy-button" data-action="awardAll" {{#unless canAward}}disabled{{/unless}}><i class="fa-solid fa-gift" inert></i> {{awardLabel}}</button>
-          <button type="button" class="cy-button" data-action="endAll"><i class="fa-solid fa-xmark" inert></i> {{localize "CYPHER.Awards.EndClaims"}}</button>
-        </div>
-      {{/if}}
-    </header>
-    {{#if strip.length}}
-      <ul class="claims-strip">
-        {{#each strip as |member|}}
-          <li class="{{#if member.done}}done{{/if}}"><i class="fa-solid {{#if member.done}}fa-check{{else}}fa-hourglass-half{{/if}}" inert></i> {{member.name}}: {{#if member.done}}{{localize "CYPHER.Awards.Chose"}}{{else}}{{localize "CYPHER.Awards.Choosing"}}{{/if}}</li>
-        {{/each}}
-      </ul>
-    {{/if}}
-  {{else if (and rows.length canClaim)}}
-    <header class="awards-tools">
-      <div class="claims-actions">
-        <button type="button" class="cy-button want" data-action="done" aria-pressed="{{isDone}}"><i class="fa-solid fa-check" inert></i> {{localize "CYPHER.Awards.Done"}}</button>
-      </div>
-    </header>
-  {{/if}}
-  <table>
-    <thead>
-      <tr>
-        {{#if isGM}}
-          <th class="select">
-            <input type="checkbox" data-action="selectAllAwards" data-award-all {{checked allSelected}} {{#unless hiddenRows.length}}disabled{{/unless}} aria-label="{{localize 'CYPHER.Awards.SelectAllHidden'}}" data-tooltip="CYPHER.Awards.SelectAllHidden" />
-          </th>
+<section class="tab {{tab.cssClass}}" data-drop-awards data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <section class="claims">
+    <header class="line">
+      <h4>{{#if isGM}}{{localize "CYPHER.Awards.Claimable"}}{{else}}{{localize "CYPHER.Awards.Found"}}{{/if}}</h4>
+      {{#if isGM}}
+        {{#if strip.length}}
+          <small>{{#if choosing}}{{localize "CYPHER.Awards.StillChoosing" names=choosing}}{{else}}{{localize "CYPHER.Awards.AllChose"}}{{/if}}</small>
         {{/if}}
-        <th class="what">{{localize "CYPHER.Inventory.Item"}}</th>
-        <th class="type">{{localize "CYPHER.Inventory.Type"}}</th>
-        <th class="claims">{{localize "CYPHER.Awards.Claims"}}</th>
-        {{#if isGM}}<th class="controls"></th>{{/if}}
-      </tr>
-    </thead>
-    <tbody>
-      {{#each rows as |row|}}
-        <tr data-row-id="{{row.id}}">
-          {{#if @root.isGM}}<td class="select"></td>{{/if}}
-          <td class="what">
-            <details data-description {{#if row.open}}open{{/if}}>
-              <summary><img src="{{row.img}}" alt="" /> {{row.name}}</summary>
-              <div class="description">{{{row.description}}}</div>
-            </details>
-          </td>
-          <td class="type">{{localize row.type}}</td>
-          <td class="claims">
-            <div class="claims-settle">
+        {{#if rows.length}}
+          {{#> "systems/cypher/templates/apps/party/award-menu.hbs" key="claims" label=(localize "CYPHER.Awards.Claimable")}}
+            {{#if anyTie}}<button type="button" data-action="rollAll"><i class="cy-icon roll" inert></i>{{localize "CYPHER.Awards.RollAll"}}</button>{{/if}}
+            <button type="button" data-action="endAll"><i class="fa-solid fa-eye-slash" inert></i>{{localize "CYPHER.Awards.EndClaims"}}</button>
+          {{/"systems/cypher/templates/apps/party/award-menu.hbs"}}
+        {{/if}}
+      {{else if (and rows.length canClaim)}}
+        <button type="button" class="raised small {{#if isDone}}gold{{/if}}" data-action="done" aria-pressed="{{isDone}}"><i class="fa-solid fa-check" inert></i>{{localize "CYPHER.Awards.Done"}}</button>
+      {{/if}}
+    </header>
+    {{#if rows.length}}
+      <div class="heads" aria-hidden="true">
+        <span>{{localize "CYPHER.Inventory.Item"}}</span>
+        <span>{{localize "CYPHER.Awards.Wants"}}</span>
+        <span>{{#if isGM}}{{localize "CYPHER.Awards.GoesTo"}}{{/if}}</span>
+      </div>
+      <ul>
+        {{#each rows as |row|}}
+          <li data-row-id="{{row.id}}">
+            {{> "systems/cypher/templates/apps/party/award-item.hbs" row=row}}
+            <div class="chips">
               {{#if @root.isGM}}
-                {{#if row.nobody}}
-                  <span class="hint">{{localize "CYPHER.Awards.BackToAwards"}}</span>
-                {{else}}
-                  {{#each row.candidates as |candidate|}}
-                    <button type="button" class="cy-button candidate {{#if candidate.winner}}winner{{/if}}" data-action="pick" data-actor-id="{{candidate.id}}" aria-pressed="{{candidate.winner}}" {{#if candidate.over}}data-tooltip="CYPHER.Inventory.OverLimit"{{/if}}>
-                      {{#if candidate.winner}}<i class="fa-solid fa-crown" inert></i>{{/if}}
-                      {{candidate.name}}
-                      {{#if candidate.over}}<i class="fa-solid fa-triangle-exclamation warn" role="img" aria-label="{{localize 'CYPHER.Inventory.OverLimit'}}"></i>{{/if}}
-                    </button>
-                  {{/each}}
-                  {{#if row.tie}}
-                    <button type="button" class="cy-button" data-action="roll"><i class="fa-solid fa-dice-d20" inert></i> {{localize "CYPHER.Awards.Roll"}}</button>
-                  {{/if}}
-                {{/if}}
+                {{#each row.candidates as |candidate|}}
+                  <button type="button" class="chip {{#if candidate.winner}}winner{{/if}}" data-action="pick" data-actor-id="{{candidate.id}}" aria-pressed="{{candidate.winner}}" {{#if candidate.over}}data-tooltip="CYPHER.Inventory.OverLimit"{{/if}}>
+                    <img src="{{candidate.img}}" alt="" /><span>{{candidate.name}}</span>
+                    {{#if candidate.over}}<i class="fa-solid fa-triangle-exclamation" role="img" aria-label="{{localize 'CYPHER.Inventory.OverLimit'}}"></i>{{/if}}
+                  </button>
+                {{/each}}
               {{else}}
-                {{#if row.asked}}<span class="hint">{{localize "CYPHER.Awards.Asked" names=row.asked}}</span>{{/if}}
-                {{#if row.winnerName}}<strong>{{localize "CYPHER.Awards.Winner" name=row.winnerName}}</strong>{{/if}}
-                {{#if @root.canClaim}}
-                  <button type="button" class="cy-button want" data-action="claim" aria-pressed="{{row.wanted}}"><i class="fa-solid fa-hand" inert></i> {{localize "CYPHER.Awards.Want"}}</button>
+                {{#each row.askers as |asker|}}<span class="chip"><img src="{{asker.img}}" alt="" /><span>{{asker.name}}</span></span>{{/each}}
+              {{/if}}
+              {{#unless row.askers.length}}<small class="nothing">{{localize "CYPHER.Awards.NoOne"}}</small>{{/unless}}
+            </div>
+            <div class="end">
+              {{#if @root.isGM}}
+                {{#if row.tie}}
+                  <button type="button" class="raised small" data-action="roll"><i class="cy-icon roll" inert></i>{{localize "CYPHER.Awards.RollTie"}}</button>
+                {{else if row.winnerName}}
+                  <span class="goes"><i class="fa-solid fa-arrow-right" inert></i>{{row.winnerName}}</span>
                 {{/if}}
+              {{else if @root.canClaim}}
+                <button type="button" class="raised small {{#if row.wanted}}gold{{/if}}" data-action="claim" aria-pressed="{{row.wanted}}"><i class="fa-solid fa-{{#if row.wanted}}check{{else}}hand{{/if}}" inert></i>{{localize "CYPHER.Awards.Want"}}</button>
               {{/if}}
             </div>
-          </td>
-          {{#if @root.isGM}}
-            <td class="controls">
-              <details class="party-menu end" data-menu-align="end" data-menu="row-{{row.id}}">
-                <summary aria-label="{{row.menuLabel}}"><i class="fa-solid fa-ellipsis" inert></i></summary>
-                <div class="party-menu-items" data-menu-items>
-                  <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i> {{localize "CYPHER.Awards.GiveTo"}}</button>
-                  <button type="button" data-action="withdraw"><i class="fa-solid fa-eye-slash" inert></i> {{localize "CYPHER.Awards.Withdraw"}}</button>
-                </div>
-              </details>
-            </td>
-          {{/if}}
-        </tr>
-      {{/each}}
-      {{#each hiddenRows as |row|}}
-        <tr class="hidden-award" data-row-id="{{row.id}}">
-          <td class="select"><input type="checkbox" data-award-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" /></td>
-          <td class="what">
-            <details data-description {{#if row.open}}open{{/if}}>
-              <summary><img src="{{row.img}}" alt="" /> {{row.name}}</summary>
-              <div class="description">{{{row.description}}}</div>
-            </details>
-          </td>
-          <td class="type">{{localize row.type}}</td>
-          <td class="claims"><span class="hint" data-tooltip="CYPHER.Awards.HiddenHint"><i class="fa-solid fa-eye-slash" inert></i> {{localize "CYPHER.Awards.Hidden"}}</span></td>
-          <td class="controls">
-            <details class="party-menu end" data-menu-align="end" data-menu="row-{{row.id}}">
-              <summary aria-label="{{row.menuLabel}}"><i class="fa-solid fa-ellipsis" inert></i></summary>
-              <div class="party-menu-items" data-menu-items>
-                <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i> {{localize "CYPHER.Awards.GiveTo"}}</button>
-                {{#if row.canReroll}}
-                  <button type="button" data-action="reroll"><i class="fa-solid fa-rotate" inert></i> {{localize "CYPHER.Awards.Reroll"}}</button>
-                {{/if}}
-                <button type="button" data-action="discard"><i class="fa-solid fa-trash" inert></i> {{localize "CYPHER.Awards.Discard"}}</button>
-              </div>
-            </details>
-          </td>
-        </tr>
-      {{/each}}
-      {{#unless (or rows.length hiddenRows.length)}}
-        <tr><td colspan="{{#if isGM}}5{{else}}3{{/if}}" class="hint">{{#if isGM}}{{localize "CYPHER.Awards.Empty"}}{{else}}{{localize "CYPHER.Awards.NoClaims"}}{{/if}}</td></tr>
-      {{/unless}}
-    </tbody>
-  </table>
+            {{#if @root.isGM}}
+              {{#> "systems/cypher/templates/apps/party/award-menu.hbs" key=(concat "row-" row.id) label=row.menuLabel}}
+                <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i>{{localize "CYPHER.Awards.GiveTo"}}</button>
+                <button type="button" data-action="withdraw"><i class="fa-solid fa-eye-slash" inert></i>{{localize "CYPHER.Awards.Withdraw"}}</button>
+              {{/"systems/cypher/templates/apps/party/award-menu.hbs"}}
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+      {{#if anyWon}}
+        <div class="finish">
+          <button type="button" class="raised gold" data-action="awardAll" {{disabled (not canAward)}}><i class="fa-solid fa-gift" inert></i>{{awardLabel}}</button>
+        </div>
+      {{/if}}
+    {{else}}
+      <p class="nothing">{{localize "CYPHER.Awards.NoClaims"}}</p>
+    {{/if}}
+  </section>
+
+  {{#if isGM}}
+    <section class="hidden-awards">
+      <header class="line">
+        <h4><i class="fa-solid fa-eye-slash" inert></i>{{localize "CYPHER.Awards.HiddenTitle"}}</h4>
+        {{#if hiddenRows.length}}
+          {{#> "systems/cypher/templates/apps/party/award-menu.hbs" key="hidden" label=(localize "CYPHER.Awards.HiddenTitle")}}
+            <button type="button" data-action="discardAll"><i class="fa-solid fa-trash" inert></i>{{localize "CYPHER.Awards.DiscardAll"}}</button>
+          {{/"systems/cypher/templates/apps/party/award-menu.hbs"}}
+        {{/if}}
+        {{#if (gt hiddenRows.length 1)}}
+          <button type="button" class="raised small" data-action="revealAll"><i class="fa-solid fa-eye" inert></i>{{localize "CYPHER.Awards.RevealAll"}}</button>
+        {{/if}}
+        <details data-menu="add" data-menu-align="end">
+          <summary class="raised small"><i class="fa-solid fa-plus" inert></i>{{localize "CYPHER.Awards.Add"}}</summary>
+          <div class="floating" data-menu-items>
+            <button type="button" data-action="draw"><i class="fa-solid fa-dice" inert></i>{{localize "CYPHER.Awards.AddDraw"}}</button>
+            <button type="button" data-action="choose"><i class="fa-solid fa-gem" inert></i>{{localize "CYPHER.Awards.AddCypher"}}</button>
+            <button type="button" data-action="addItem"><i class="fa-solid fa-box-open" inert></i>{{localize "CYPHER.Awards.AddItem"}}</button>
+          </div>
+        </details>
+      </header>
+      {{#if hiddenRows.length}}
+        <ul>
+          {{#each hiddenRows as |row|}}
+            <li data-row-id="{{row.id}}">
+              {{> "systems/cypher/templates/apps/party/award-item.hbs" row=row}}
+              <button type="button" class="raised small" data-action="reveal"><i class="fa-solid fa-eye" inert></i>{{localize "CYPHER.Awards.Reveal"}}</button>
+              {{#> "systems/cypher/templates/apps/party/award-menu.hbs" key=(concat "row-" row.id) label=row.menuLabel}}
+                <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i>{{localize "CYPHER.Awards.GiveTo"}}</button>
+                {{#if row.canReroll}}<button type="button" data-action="reroll"><i class="fa-solid fa-rotate" inert></i>{{localize "CYPHER.Awards.Reroll"}}</button>{{/if}}
+                <button type="button" data-action="discard"><i class="fa-solid fa-trash" inert></i>{{localize "CYPHER.Awards.Discard"}}</button>
+              {{/"systems/cypher/templates/apps/party/award-menu.hbs"}}
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="nothing">{{localize "CYPHER.Awards.Empty"}}</p>
+      {{/if}}
+    </section>
+  {{/if}}
 </section>

@@ -74,7 +74,7 @@ describe("missingFromTemplates", () => {
     const missing = missingFromTemplates("vehicle", ['<details data-fold="x">'], {
       elsewhere: ["toggleMode"]
     });
-    expect(missing.actions).toContain("applyDamage");
+    expect(missing.actions).toContain("stepLost");
     expect(missing.actions).not.toContain("toggleMode");
     expect(missing.hooks).toEqual(["data-argument"]);
   });
@@ -102,8 +102,12 @@ describe("the effect editor", () => {
 });
 
 describe("the vehicle's parts", () => {
+  it("can be damaged in Classic, each from its own button", () => {
+    expect(offeredActions(CLASSIC.vehicle.join("\n"))).toContain("damagePart");
+  });
+
   it("are sent only in Edit mode: the array is saved whole, and Play mode disables name and level", () => {
-    const body = readFileSync(path.join(TEMPLATES, "actor/vehicle/body.hbs"), "utf8");
+    const body = readFileSync(path.join(TEMPLATES, "actor/vehicle/parts.hbs"), "utf8");
     const editing = [...body.matchAll(/\{\{#unless @root\.locked\}\}([\s\S]*?)\{\{\/unless\}\}/g)]
       .map(([, inside]) => inside)
       .join("");
@@ -138,7 +142,7 @@ describe("a user who can only view the document", () => {
 });
 
 describe.each(Object.keys(SHEET_CONTRACT))("the %s sheet", sheet => {
-  const { actions, optional, sections } = SHEET_CONTRACT[sheet];
+  const { actions, optional, optionalHooks = {}, hooks, sections } = SHEET_CONTRACT[sheet];
 
   it("offers in Classic every action and hook of the contract", () => {
     // Classic's mode toggle is on the window's frame, made in code.
@@ -146,6 +150,10 @@ describe.each(Object.keys(SHEET_CONTRACT))("the %s sheet", sheet => {
       actions: [],
       hooks: []
     });
+  });
+
+  it("has no hook both required and optional", () => {
+    expect(Object.keys(optionalHooks).filter(hook => hook in hooks)).toEqual([]);
   });
 
   it("offers in Classic nothing the contract doesn't list", () => {
