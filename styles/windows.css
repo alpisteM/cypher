@@ -746,4 +746,271 @@
       }
     }
   }
+
+  /* ---- Roll dialog: lit in the colour of the Pool it uses ---- */
+  .application.cypher.classic.task-roll {
+    --r: #e0483f;
+    --good: #7fdc97;
+    --bad: #ff9f7d;
+    --head: color-mix(in srgb, var(--r) 42%, #17141b);
+    &[data-stat="speed"] {
+      --r: #3fae65;
+    }
+    &[data-stat="intellect"] {
+      --r: #3d93d4;
+    }
+    /* One light behind the title and the tiles, on the window itself. */
+    background:
+      radial-gradient(340px 150px at 0 0, var(--head), transparent) no-repeat,
+      linear-gradient(#1f1a26, #151219 132px);
+    &:not(.minimized, .frameless) > .window-header {
+      min-height: 52px;
+      padding-bottom: 8px;
+      background: none;
+      .window-title {
+        font-size: 1.75rem;
+      }
+    }
+    .window-content {
+      background: none;
+    }
+    .dialog-content {
+      padding: 0 18px 8px;
+    }
+    .cypher-task-dialog {
+      gap: 10px;
+    }
+    .task-tiles {
+      gap: 10px;
+      margin: 0 -18px;
+      padding: 4px 18px 8px;
+      + .hint {
+        margin: 2px 0 -4px;
+        font-size: 0.875rem;
+      }
+    }
+    .task-tile {
+      height: 54px;
+      padding: 0 12px;
+      border-radius: 4px;
+      background: var(--well);
+      box-shadow: inset 0 0 0 1px #352f3f;
+      transition: background-color 150ms;
+      &:hover:not(:has(:disabled)) {
+        background: #1c1824;
+      }
+      > span {
+        font-size: 0.8125rem;
+        line-height: 1.2;
+        color: var(--cy-muted);
+      }
+      select:not(.field) {
+        width: 100%;
+        height: 24px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        font-weight: 600;
+        cursor: pointer;
+        &:disabled {
+          appearance: none;
+          opacity: 1;
+          color: #fff;
+          cursor: default;
+        }
+        &:focus-visible {
+          outline: 2px solid var(--cy-gold-light);
+        }
+      }
+      &.pool {
+        background: color-mix(in srgb, var(--pool) 30%, #17141b);
+        &:hover:not(:has(:disabled)) {
+          background: color-mix(in srgb, var(--pool) 38%, #17141b);
+        }
+        .cy-pool-icon {
+          font-size: 1.625rem;
+        }
+        select {
+          appearance: none;
+        }
+      }
+      .points {
+        font: 700 1.375rem/1 var(--cy-font-title);
+        color: #fff;
+        i {
+          margin: 0;
+          opacity: 0.7;
+        }
+      }
+      &.invalid .points {
+        color: var(--bad);
+      }
+    }
+    .task-row,
+    .task-rule {
+      font-size: 0.9375rem;
+      color: #dcdce1;
+    }
+    .task-row > select:not(.field) {
+      height: 30px;
+    }
+    .task-rule:hover {
+      color: #fff;
+    }
+    .step {
+      font: 700 1.25rem/1 var(--cy-font-title);
+      &.eased {
+        color: var(--good);
+      }
+      &.hindered {
+        color: var(--bad);
+      }
+    }
+    .cypher-pips {
+      margin-left: -5px;
+    }
+    .cypher-pip {
+      text-decoration: none;
+      &::before {
+        background: #393243;
+        transform: skewX(var(--slant));
+      }
+      &:hover:not(:disabled)::before {
+        background: #6a5a86;
+      }
+      &.on::before {
+        background: var(--r);
+      }
+      &.on:hover::before {
+        background: color-mix(in srgb, var(--r) 82%, #fff);
+      }
+      &.free::before {
+        background: #dcae48;
+      }
+      &.free:hover::before {
+        background: #e8bf62;
+      }
+    }
+    .assets .cypher-pip {
+      width: 24px;
+      &::before {
+        border-radius: 1px;
+        transform: none;
+      }
+      &.on::before {
+        background: #58bfae;
+      }
+      &.on:hover::before {
+        background: #6fd1c1;
+      }
+    }
+    /* One Effort, up to three uses: they share the levels counted beside the title. */
+    .task-effort {
+      margin: 6px -12px;
+      padding: 8px 12px 6px;
+      border-radius: 4px;
+      background: rgb(255 255 255 / 4%);
+      h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        margin: 0;
+        border: 0;
+        font: 700 1.125rem/1.2 var(--cy-font-title);
+        color: #fff;
+        small {
+          font: 500 0.875rem/1 var(--cy-font);
+        }
+      }
+      .task-row {
+        min-height: 32px;
+      }
+    }
+    /* Signs are for the difficulty's steps only: the damage is a total, on a hexagon. */
+    .task-damage {
+      --h: #dc7a3c;
+      --rim: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      height: 28px;
+      padding: 0 17px;
+      clip-path: var(--rim);
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--h) 85%, #fff),
+        color-mix(in srgb, var(--h) 55%, #000)
+      );
+      font: 500 0.875rem/1 var(--cy-font);
+      color: #ffe0c8;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 1.5px 2px;
+        z-index: -1;
+        clip-path: var(--rim);
+        background: linear-gradient(
+          160deg,
+          color-mix(in srgb, var(--h) 36%, #100e13),
+          color-mix(in srgb, var(--h) 14%, #100e13)
+        );
+      }
+      b {
+        margin-right: 2px;
+        font: 700 1.3125rem/1 var(--cy-font-title);
+        color: #fff;
+      }
+    }
+    .more-damage {
+      font-weight: 600;
+      color: #ffc9a3;
+    }
+    .task-more summary {
+      font-size: 0.875rem;
+      color: var(--cy-muted);
+      &:hover {
+        color: #fff;
+      }
+    }
+    .form-footer {
+      gap: 8px 14px;
+      padding: 12px 18px 14px;
+      button {
+        --cut: 10px;
+        height: 44px;
+        padding: 0 30px;
+        font-size: 1.125rem;
+      }
+    }
+    .task-goal {
+      b {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #fff;
+      }
+      small {
+        font-size: 0.875rem;
+        color: #cfcfd6;
+      }
+      &:is(.eased, .hindered) b {
+        font: 700 1.375rem/1 var(--cy-font-title);
+        color: var(--good);
+      }
+      &.hindered b {
+        color: var(--bad);
+      }
+    }
+    .task-die b {
+      font: 700 1.75rem/1 var(--cy-font-title);
+      text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+    }
+    .task-note {
+      font-size: 0.875rem;
+      color: #dcdce1;
+      &.invalid {
+        color: var(--bad);
+      }
+    }
+  }
 }

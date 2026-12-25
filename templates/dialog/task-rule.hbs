@@ -1,0 +1,6 @@
+<label class="task-rule" data-stats="{{stats}}">
+  <input type="checkbox" name="rule.{{key}}" {{checked this.checked}} {{disabled this.disabled}} />
+  <span class="name">{{text}}</span>
+  {{#if damage}}<span class="more-damage">{{damage}}</span>{{/if}}
+  <b class="step" data-steps="{{steps}}"></b>
+</label>

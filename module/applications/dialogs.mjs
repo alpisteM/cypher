@@ -66,13 +66,14 @@ const cancelButton = label => ({
 
 /**
  * Ask for what a form holds.
- * @param {DialogOptions & {ok: string}} options  `ok` names the main button.
+ * @param {DialogOptions & {ok: string, cancel?: boolean}} options  `ok` names the main button;
+ *   `cancel: false` leaves only it.
  * @returns {Promise<object|null>}  The form's data; null when cancelled.
  */
-export async function askForm({ ok, ...options }) {
+export async function askForm({ ok, cancel = true, ...options }) {
   const { FormDataExtended } = foundry.applications.ux;
   const data = await open(options, [
-    cancelButton(),
+    ...(cancel ? [cancelButton()] : []),
     {
       action: "ok",
       label: ok,

@@ -7,7 +7,6 @@ import {
   armorSpeedRule,
   cooperativeDefenseRules,
   defenseRules,
-  ruleEffect,
   effortDamagePerLevel,
   freelyUsesArmor,
   freelyUsesWeapon,
@@ -193,17 +192,6 @@ describe("cooperativeDefenseRules", () => {
   });
   it("leaves a drawn attack to Other hindering steps", () => {
     expect(row(cooperativeDefenseRules("speed"), "drawnAttack")).toBeUndefined();
-  });
-});
-
-describe("ruleEffect", () => {
-  it("tells easing rows from hindering rows, whatever their stat", () => {
-    expect(ruleEffect({ ease: 1, stats: ["might"] })).toBe("eases");
-    expect(ruleEffect({ assets: 1 })).toBe("eases");
-    expect(ruleEffect({ hinder: 2, stats: ["speed"] })).toBe("hinders");
-  });
-  it("is null for a row with no steps", () => {
-    expect(ruleEffect({ ease: 0, hinder: 0, assets: 0 })).toBeNull();
   });
 });
 

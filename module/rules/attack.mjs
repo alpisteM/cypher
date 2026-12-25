@@ -181,16 +181,6 @@ export function armorEffects(armor, armorWeights) {
 }
 
 /**
- * Which way a row moves the difficulty, for its colour in the dialog.
- * @param {TaskRule} rule
- * @returns {"eases"|"hinders"|null}  Null for a row with no steps.
- */
-export function ruleEffect({ ease = 0, hinder = 0, assets = 0 }) {
-  if (ease > 0 || assets > 0) return "eases";
-  return hinder > 0 ? "hinders" : null;
-}
-
-/**
  * The wound hindrance as a task row (one step per wound step), so the player sees it and can leave it
  * out like any other detected rule.
  * @param {number} hindrance  Steps from the character's wounds.

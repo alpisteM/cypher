@@ -1,120 +1,101 @@
-<div class="cypher cypher-task-dialog">
-  {{#if timingHint}}<p class="hint">{{localize timingHint}}</p>{{/if}}
-  {{#unless initiative}}
-    <div class="form-group">
-      <span class="cypher-task-name" id="cypher-task-stat">{{localize "CYPHER.Task.Stat"}}</span>
-      <div class="cy-choices even" role="radiogroup" aria-labelledby="cypher-task-stat">
-        {{#each stats as |choice|}}
-          {{> "systems/cypher/templates/dialog/choice.hbs"
-            name="stat"
-            value=choice.key
-            on=choice.checked
-            text=choice.label
-            class=choice.key
-            locked=@root.dialogLock.stat
-          }}
-        {{/each}}
-      </div>
-    </div>
-    {{#if (eq dialogLock.difficulty "hidden")}}
-      {{#if request.hint}}<p class="hint">{{request.hint}}</p>{{/if}}
-    {{else if setDifficulty}}
-      <p class="cypher-task-set"><strong>{{setDifficulty}}</strong></p>
-    {{else}}
-      <div class="form-group">
-        <span class="cypher-task-name" id="cypher-task-difficulty">
-          {{localize "CYPHER.Task.Difficulty"}}
-          <small data-current="difficulty"></small>
-        </span>
-        <div class="cy-choices numbers cypher-task-track{{#if openDifficulty}} open{{/if}}" role="radiogroup" aria-labelledby="cypher-task-difficulty">
-          {{#each difficulties as |choice|}}
-            {{> "systems/cypher/templates/dialog/choice.hbs"
-              name="difficulty"
-              value=choice.level
-              on=choice.checked
-              text=choice.text
-              tip=choice.label
-            }}
-          {{/each}}
-        </div>
-      </div>
-    {{/if}}
-  {{/unless}}
-  <div class="form-group">
-    <label>{{localize "TYPES.Item.skill"}}</label>
-    <select name="skill">{{selectOptions
-        skills
-        selected=skill
-        blank=(localize "CYPHER.Task.NoSkill")
-      }}</select>
-  </div>
-  {{> "systems/cypher/templates/dialog/pips.hbs"
-    name="assets"
-    value=assets
-    dots=dots.assets
-    label=(localize "CYPHER.Task.Assets")
-    hint="CYPHER.Task.AssetsHint"
-  }}
-  {{> "systems/cypher/templates/dialog/pips.hbs"
-    name="effortEase"
-    value=effort.ease
-    dots=dots.effort
-    label=(localize "CYPHER.Task.EffortEase")
-    withFree=true
-  }}
-  {{#if push}}
-    <label class="checkbox cypher-task-push" data-stat="{{push.stat}}" data-tooltip="{{push.hint}}">
-      <input type="checkbox" name="push" {{checked push.checked}} />
-      {{localize "CYPHER.Task.Push"}}
+<div class="cypher-task-dialog">
+  <div class="task-tiles">
+    <label class="task-tile pool dial" data-pool>
+      <i class="cy-pool-icon" inert></i>
+      <select name="stat" aria-label="{{localize 'CYPHER.Task.Pool'}}" {{disabled fixedStat}}>{{selectOptions stats selected=stat}}</select>
+      <strong class="points"></strong>
     </label>
-  {{/if}}
-  {{#if effortDamage}}
-    {{> "systems/cypher/templates/dialog/pips.hbs"
-      name="effortDamage"
-      value=effort.damage
-      dots=dots.effort
-      label=(localize "CYPHER.Task.EffortDamage")
-    }}
-  {{/if}}
-  {{#if abilityOptions}}
-    {{> "systems/cypher/templates/dialog/pips.hbs"
-      name="effortAbility"
-      value=effort.ability
-      dots=dots.effort
-      label=(localize "CYPHER.Task.EffortAbility")
-    }}
-  {{/if}}
-  {{#if damageField}}
-    {{> "systems/cypher/templates/dialog/stepper.hbs" name="damage" value=damage compact=true label=(localize "CYPHER.Task.BaseDamage")}}
-  {{/if}}
-  {{> "systems/cypher/templates/dialog/stepper.hbs" name="ease" value=ease compact=true label=(localize "CYPHER.Task.Ease") hint="CYPHER.Task.EaseHint"}}
-  {{> "systems/cypher/templates/dialog/stepper.hbs" name="hinder" value=hinder compact=true label=(localize "CYPHER.Task.Hinder") hint="CYPHER.Task.HinderHint"}}
-  {{#if rules.length}}
-    <fieldset class="cypher-task-rules">
-      <legend>{{localize "CYPHER.Task.Rules"}}</legend>
-      {{#each rules}}
-        <label class="checkbox {{effect}}" data-stats="{{stats}}">
-          <input type="checkbox" name="rule.{{key}}" {{checked this.checked}} {{disabled this.disabled}} />
-          {{reason}}
-        </label>
-      {{/each}}
-    </fieldset>
-  {{/if}}
-  <div class="cypher-task-summary">
-    <div class="cypher-task-cards">
-      <div class="cypher-task-card steps"><span class="key"></span><strong class="value"></strong></div>
-      <div class="cypher-task-card target"><span class="key"></span><strong class="value"></strong><small></small></div>
-      <div class="cypher-task-card cost">
-        <span class="key"></span>
-        <strong class="value"></strong>
-        <span class="cypher-task-bar"><span class="left"></span><span class="spent"></span></span>
-        <small></small>
-        <label class="checkbox cypher-task-spend">
-          <input type="checkbox" name="spend" {{checked spend}} />
-          {{localize "CYPHER.Task.SpendFromPool"}}
-        </label>
-      </div>
-    </div>
-    <ul class="cypher-task-chips"></ul>
+    {{#unless (or initiative (eq dialogLock.difficulty "hidden"))}}
+      <label class="task-tile">
+        <span>{{localize "CYPHER.Task.Difficulty"}}</span>
+        <select name="difficulty" {{disabled (eq dialogLock.difficulty "locked")}}>
+          {{#if openDifficulty}}<option value="">{{localize "CYPHER.Task.NotAnnounced"}}</option>{{/if}}
+          {{selectOptions difficulties selected=difficulty valueAttr="level" labelAttr="label"}}
+        </select>
+      </label>
+    {{/unless}}
   </div>
+  {{#if timingHint}}<p class="hint">{{localize timingHint}}</p>{{/if}}
+  {{#if (and request.hint (eq dialogLock.difficulty "hidden"))}}<p class="hint">{{request.hint}}</p>{{/if}}
+  <div class="task-list">
+    <label class="task-row">
+      <span class="name">{{localize "TYPES.Item.skill"}}</span>
+      <select name="skill">{{selectOptions skills selected=skill blank=(localize "CYPHER.Task.NoSkill")}}</select>
+      <b class="step" data-step-of="skill"></b>
+    </label>
+    {{> "systems/cypher/templates/dialog/pips.hbs"
+      name="assets"
+      value=assets
+      dots=dots.assets
+      label=(localize "CYPHER.Task.SourceAssets")
+    }}
+    {{#if sharedEffort}}
+      <section class="task-effort">
+        <h2>{{localize "CYPHER.Task.SourceEffort"}} <small data-effort-used></small></h2>
+        {{> "systems/cypher/templates/dialog/pips.hbs"
+          name="effortEase"
+          value=effort.ease
+          dots=dots.effort
+          label=(localize "CYPHER.Task.LowerDifficulty")
+        }}
+        {{#if effortDamage}}
+          {{> "systems/cypher/templates/dialog/pips.hbs"
+            name="effortDamage"
+            value=effort.damage
+            dots=dots.effort
+            label=(localize "CYPHER.Task.RaiseDamage")
+            total=true
+          }}
+        {{/if}}
+        {{#if abilityOptions}}
+          {{> "systems/cypher/templates/dialog/pips.hbs"
+            name="effortAbility"
+            value=effort.ability
+            dots=dots.effort
+            label=(localize "CYPHER.Task.ImproveAbility")
+          }}
+        {{/if}}
+      </section>
+    {{else}}
+      {{> "systems/cypher/templates/dialog/pips.hbs"
+        name="effortEase"
+        value=effort.ease
+        dots=dots.effort
+        label=(localize "CYPHER.Task.SourceEffort")
+      }}
+    {{/if}}
+    {{#if push}}
+      <label class="task-rule" data-push="{{push.stat}}">
+        <input type="checkbox" name="push" {{checked push.checked}} />
+        <span class="name">{{push.label}}</span>
+      </label>
+    {{/if}}
+    {{#each rules}}{{> "systems/cypher/templates/dialog/task-rule.hbs"}}{{/each}}
+  </div>
+  <details class="task-more" {{#if moreOpen}}open{{/if}}>
+    <summary>
+      <i class="fa-solid fa-chevron-right" inert></i>
+      {{localize "CYPHER.Task.MoreOptions"}}
+      <b class="step" data-step-of="more"></b>
+    </summary>
+    <div class="task-list">
+      {{> "systems/cypher/templates/dialog/stepper.hbs" name="ease" value=ease label=(localize "CYPHER.Task.EasedBy")}}
+      {{> "systems/cypher/templates/dialog/stepper.hbs" name="hinder" value=hinder label=(localize "CYPHER.Task.HinderedBy")}}
+      {{> "systems/cypher/templates/dialog/stepper.hbs" name="effortFree" value=free.value max=free.max label=(localize "CYPHER.Task.FreeEffort")}}
+      {{#if damageField}}
+        {{> "systems/cypher/templates/dialog/stepper.hbs" name="damage" value=damage label=(localize "CYPHER.Task.BaseDamage")}}
+      {{/if}}
+      {{#each moreRules}}{{> "systems/cypher/templates/dialog/task-rule.hbs"}}{{/each}}
+      <label class="task-rule">
+        <input type="checkbox" name="spend" {{checked spend}} />
+        <span class="name">{{localize "CYPHER.Task.SpendFromPool"}}</span>
+      </label>
+    </div>
+  </details>
+  {{! Moved into the window's foot, beside the button. }}
+  <div class="task-result">
+    <div class="task-die"><b></b></div>
+    <p class="task-goal"><b></b><small></small></p>
+  </div>
+  <p class="task-note" role="status"></p>
 </div>

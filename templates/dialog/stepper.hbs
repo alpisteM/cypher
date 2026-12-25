@@ -1,6 +1,6 @@
-<div class="form-group">
-  <label {{#if hint}}class="rule-hint" data-tooltip="{{hint}}"{{/if}}>{{label}}</label>
-  <div class="form-fields cypher-stepper{{#if compact}} compact{{/if}}">
+<div class="task-row">
+  <span class="name">{{label}}</span>
+  <div class="cypher-stepper">
     <button
       type="button"
       class="icon"
@@ -17,4 +17,5 @@
       aria-label="{{localize 'CYPHER.Sheet.Increase' label=label}}"
     ><i class="fa-solid fa-plus" inert></i></button>
   </div>
+  <b class="step" data-step-of="{{name}}"></b>
 </div>

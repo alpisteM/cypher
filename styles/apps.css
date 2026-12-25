@@ -496,272 +496,247 @@
     }
   }
 
-  /* ---- Task dialog ---- */
-  .application.cypher .cypher-task-dialog {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    .form-group {
-      margin: 0;
-      display: grid;
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-      align-items: center;
-      gap: 0.5rem;
+  /* ---- Roll dialog (module/applications/task-dialog.mjs) ---- */
+  .application.cypher.task-roll {
+    --r: var(--cy-might);
+    &[data-stat="speed"] {
+      --r: var(--cy-speed);
     }
-    .cypher-task-name {
-      color: var(--cy-muted);
-      small {
-        display: block;
-        color: var(--cy-text);
-      }
+    &[data-stat="intellect"] {
+      --r: var(--cy-intellect);
     }
-    .cypher-stepper {
-      gap: 0.25rem;
-      button {
-        flex: none;
-        width: var(--input-height);
-        height: var(--input-height);
-        padding: 0;
-        &:disabled {
-          opacity: 0.4;
-        }
-      }
-      input {
-        flex: 1;
-        min-width: 0;
-        text-align: center;
-        appearance: textfield;
-        &::-webkit-inner-spin-button,
-        &::-webkit-outer-spin-button {
-          appearance: none;
-          margin: 0;
-        }
-      }
-    }
-    /* A row tied to another stat: core gives checkbox labels a display, which beats [hidden]. */
-    .cypher-task-rules label[hidden] {
-      display: none;
-    }
-    .cypher-task-rules label.eases {
-      color: var(--cy-speed-light);
-    }
-    .cypher-task-rules label.hinders {
-      color: var(--cy-might-light);
-    }
-    .cypher-stepper.compact {
-      justify-self: start;
-      justify-content: flex-start;
-      input {
-        flex: none;
-        width: 2.5rem;
-      }
-    }
-
-    /* Difficulty row: the pick, the cells the steps pass and the final difficulty. */
-    .cypher-task-track {
-      --track-strong: var(--cy-speed);
-      --track-dark: var(--cy-speed-dark);
-      &.hindered {
-        --track-strong: var(--cy-might);
-        --track-dark: var(--cy-might-dark);
-      }
-      &.moved .cy-choice:has(input:checked) span {
-        border: 1px dashed var(--cy-muted);
-        background: var(--cy-button);
-        font-weight: normal;
-      }
-      .cy-choice.path span {
-        border-color: var(--track-dark);
-        background: var(--track-dark);
-      }
-      &.moved .cy-choice.final span {
-        border-color: var(--track-strong);
-        background: var(--track-strong);
-        color: #fff;
-        font-weight: bold;
-      }
-    }
-
-    /* Rows of dots: assets and levels of Effort. A free level of Effort is gold. */
-    /* One line whatever the number of dots: six levels of Effort and the free stepper fit side by side. */
-    .cypher-pips-row {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .cypher-pips {
-      flex: none;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    /* Boxes like the wound boxes on the sheet: green when eased, gold for a free level of Effort. */
-    .cypher-pip {
-      flex: none;
-      width: 16px;
-      height: 16px;
-      min-height: 0;
-      padding: 0;
-      border: 2px solid var(--cy-speed);
-      border-radius: 4px;
-      background: var(--cy-rail);
-      transition:
-        background-color 300ms ease,
-        box-shadow 300ms ease;
-      /* Hover only lightens the border: a fill would read as the box being marked. */
-      &:hover {
-        border-color: #fff;
-        background: var(--cy-rail);
-      }
-      /* No ring after a click; the keyboard still gets one. */
-      &:focus {
-        outline: none;
-        box-shadow: none;
-      }
-      &:focus-visible {
-        outline: 2px solid var(--cy-gold-light);
-        outline-offset: 1px;
-      }
-      &.on,
-      &.on:hover {
-        background: var(--cy-speed);
-        box-shadow: 0 0 4px color-mix(in srgb, var(--cy-speed) 45%, transparent);
-      }
-      &.free,
-      &.free:hover {
-        border-color: var(--cy-gold);
-        background: linear-gradient(135deg, var(--cy-gold-light), var(--cy-gold));
-        box-shadow: 0 0 4px rgb(201 162 74 / 35%);
-      }
-      &[hidden] {
-        display: none;
-      }
-    }
-    .cypher-stepper.free {
-      flex: none;
-      display: flex;
-      align-items: center;
-      margin-left: auto;
-      button {
-        width: 1.6rem;
-        height: 1.6rem;
-      }
-      input {
-        width: 2rem;
-        height: 1.6rem;
-      }
-      color: var(--cy-gold-light);
-      > i {
-        margin-right: 0.15rem;
-      }
-    }
-
-    /* Summary: net steps, target number and cost, then where the steps come from. */
-    .cypher-task-summary {
+    .cypher-task-dialog {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      margin-top: 0.25rem;
-      padding-top: 0.6rem;
-      border-top: 2px solid var(--cy-red);
     }
-    .cypher-task-cards {
+    /* The task: which Pool, how hard. */
+    .task-tiles {
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
       gap: 0.5rem;
     }
-    .cypher-task-card {
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-      padding: 0.4rem 0.6rem;
-      border-radius: 3px;
-      background: var(--cy-column);
-      &[hidden] {
-        display: none;
+    .task-tile {
+      display: grid;
+      align-content: center;
+      &.pool {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.5rem;
       }
-      .key {
-        color: var(--cy-muted);
-        font-size: var(--font-size-12);
-      }
-      .value {
-        font-size: 1.6rem;
-        line-height: 1.2;
-      }
-      small {
-        color: var(--cy-muted);
-        font-size: var(--font-size-11);
-      }
-      &.eased .value {
-        color: var(--cy-success);
-      }
-      &.hindered .value,
-      &.invalid .value,
-      &.invalid small {
-        color: var(--cy-wound-major-text);
+      .points {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        span {
+          opacity: 0.55;
+        }
+        i {
+          font-size: 0.625rem;
+        }
       }
     }
-    .cypher-task-card[data-stat="might"] {
-      --cy-pool: var(--cy-might);
+    .task-list {
+      display: grid;
+      gap: 2px;
     }
-    .cypher-task-card[data-stat="speed"] {
-      --cy-pool: var(--cy-speed);
-    }
-    .cypher-task-card[data-stat="intellect"] {
-      --cy-pool: var(--cy-intellect);
-    }
-    .cypher-task-spend {
+    .task-row,
+    .task-rule {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
-      margin-top: 0.2rem;
-      font-size: var(--font-size-12);
+      gap: 0.75rem;
+      min-height: 2.125rem;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .task-row {
+      > .name {
+        flex: none;
+        width: 6rem;
+      }
+      > select {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+    .task-more .task-row > .name {
+      width: 8.125rem;
+    }
+    .task-effort .task-row > .name {
+      width: 9.875rem;
+    }
+    .task-rule {
+      cursor: pointer;
       input {
+        flex: none;
         margin: 0;
       }
     }
-    .cypher-task-bar {
-      display: flex;
-      height: 0.45rem;
-      margin-top: 0.2rem;
-      overflow: hidden;
-      border: 1px solid var(--cy-line);
-      border-radius: 3px;
-      background: var(--cy-bg);
-      .left {
-        background: var(--cy-pool, var(--cy-accent));
+    .step {
+      flex: none;
+      width: 1.625rem;
+      margin-left: auto;
+      font-size: 1.125rem;
+      text-align: right;
+      &.eased {
+        color: var(--cy-success);
       }
-      .spent {
-        background: var(--cy-gold);
+      &.hindered {
+        color: var(--cy-wound-major-text);
       }
     }
-    .cypher-task-chips {
+    .more-damage {
+      flex: none;
+      margin-left: auto;
+      + .step:empty {
+        display: none;
+      }
+    }
+    /* Assets are gems, Effort is bars; a free level of Effort is gold. */
+    .cypher-pips {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
+      align-items: center;
+    }
+    .cypher-pip {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 30px;
+      min-height: 0;
       margin: 0;
       padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      &:is(:hover, :focus) {
+        background: none;
+        box-shadow: none;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--cy-gold-light);
+      }
+      &::before {
+        content: "";
+        width: 14px;
+        height: 22px;
+        background: var(--cy-line-strong);
+        transition: background-color 150ms;
+      }
+      &.on::before {
+        background: var(--r);
+      }
+      &.free::before {
+        background: var(--cy-gold);
+      }
+      &:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+    }
+    .assets .cypher-pip::before {
+      width: 14px;
+      height: 14px;
+      rotate: 45deg;
+    }
+    .task-damage {
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .task-more summary {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 1.875rem;
       list-style: none;
-      font-size: var(--font-size-12);
+      cursor: pointer;
+      i {
+        font-size: 0.625rem;
+        transition: rotate 150ms;
+      }
+    }
+    .task-more[open] summary {
+      i {
+        rotate: 90deg;
+      }
+      .step {
+        display: none;
+      }
+    }
+    .form-footer {
+      flex-wrap: wrap;
+      button {
+        flex: none;
+        width: auto;
+      }
+    }
+    .task-result {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      p {
+        margin: 0;
+      }
+      b {
+        display: block;
+      }
+    }
+    .task-goal {
+      i {
+        margin: 0 0.3rem;
+        font-size: 0.625rem;
+      }
+      &.eased {
+        color: var(--cy-success);
+      }
+      &.hindered {
+        color: var(--cy-wound-major-text);
+      }
+    }
+    .task-die {
+      position: relative;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 70px;
+      &.invalid {
+        --r: #6d6776;
+      }
+      /* Its faces, one light each (assets/icons/d20-faces.svg), over a dark body. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      &::before {
+        clip-path: polygon(50% 1%, 98% 25%, 98% 75%, 50% 99%, 2% 75%, 2% 25%);
+        background: #100e13;
+      }
+      &::after {
+        mask: url("../assets/icons/d20-faces.svg") center / 100% 100%;
+        background: var(--r);
+      }
+      b {
+        position: relative;
+        z-index: 1;
+        margin-top: 5px;
+        font-size: 1.625rem;
+        line-height: 1;
+        color: #fff;
+      }
+    }
+    .task-note {
+      order: 1;
+      flex-basis: 100%;
+      margin: 0;
       &:empty {
         display: none;
       }
-      li {
-        padding: 0.1rem 0.45rem;
-        border: 1px solid;
-        border-radius: 3px;
-      }
-      .eased {
-        border-color: var(--cy-speed-dark);
-        background: var(--cy-speed-dark);
-        color: var(--cy-speed-light);
-      }
-      .hindered {
-        border-color: var(--cy-might-dark);
-        background: var(--cy-might-dark);
-        color: var(--cy-might-light);
+      &.invalid {
+        color: var(--cy-wound-major-text);
       }
     }
   }
@@ -1306,10 +1281,6 @@
       margin: 0.25rem 0;
     }
   }
-  .cypher-task-dialog .cypher-task-push[hidden] {
-    display: none;
-  }
-
   /* ---- Effect editor: the changes as cards, every field visible at any width ---- */
   .application.cypher.cypher-effect-config .tab.changes {
     flex-direction: column;

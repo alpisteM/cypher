@@ -573,17 +573,6 @@
     }
   }
 
-  .cypher-task-dialog [hidden] {
-    display: none !important;
-  }
-
-  .cypher-task-dialog .cypher-task-preview {
-    font-weight: bold;
-    &.invalid {
-      color: var(--color-level-error);
-    }
-  }
-
   /* Lines of writes made with no click, with their Undo (module/undo-card.mjs). */
   .cypher-undo {
     margin-top: 0.25rem;
