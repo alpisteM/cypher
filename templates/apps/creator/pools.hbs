@@ -1,96 +1,91 @@
 <section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="pools">
-  <p>{{localize "CYPHER.Creator.PoolsHint"}}</p>
-  <table class="pool-table">
-    <thead>
-      <tr>
-        <th></th>
-        <th>{{localize "CYPHER.Creator.Base"}}</th>
-        <th>{{localize "CYPHER.Creator.Bonus"}}</th>
-        <th>{{localize "CYPHER.Creator.Extra"}}</th>
-        <th>{{localize "CYPHER.Creator.Total"}}</th>
-        <th>{{localize "CYPHER.Sheet.Edge"}}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {{#each pools as |pool|}}
-        <tr class="stat-{{pool.stat}}">
-          <th>{{localize pool.label}}</th>
-          <td>{{pool.base}}</td>
-          <td>+{{pool.bonus}}</td>
-          <td class="extra">
-            <button type="button" class="icon" data-action="extraPoint" data-stat="{{pool.stat}}" data-delta="-1"
-              aria-label="{{localize 'CYPHER.Creator.PointLess'}}" data-tooltip="{{localize 'CYPHER.Creator.PointLess'}}"><i class="fa-solid fa-minus" inert></i></button>
-            <span>{{pool.extra}}</span>
-            <button type="button" class="icon" data-action="extraPoint" data-stat="{{pool.stat}}" data-delta="1"
-              aria-label="{{localize 'CYPHER.Creator.PointMore'}}" data-tooltip="{{localize 'CYPHER.Creator.PointMore'}}"><i class="fa-solid fa-plus" inert></i></button>
-          </td>
-          <td><strong>{{pool.total}}</strong></td>
-          <td>{{pool.edge}}</td>
-        </tr>
-      {{/each}}
-    </tbody>
-  </table>
-  <p class="points-left {{#unless (eq pointsLeft 0)}}warning{{/unless}}">
-    {{localize "CYPHER.Creator.PointsLeft" points=pointsLeft}}
+  <p class="creator-budget{{#unless pointsLeft}} done{{/unless}}">
+    <span class="coins" aria-hidden="true">{{#each coins as |lit|}}<i class="{{#if lit}}on{{/if}}"></i>{{/each}}</span>
+    {{#if pointsLeft}}<b>{{pointsLeft}}</b> {{localize "CYPHER.Creator.PointsLeft"}}{{else}}{{localize "CYPHER.Creator.PointsSpent"}}{{/if}}
   </p>
-  {{#if weakness}}
-    <fieldset class="weakness">
-      <legend>{{localize "CYPHER.Creator.Weakness"}}</legend>
-      <p class="hint">{{localize "CYPHER.Creator.WeaknessHint"}}</p>
-      <div class="form-group">
-        <label for="{{@root.id}}-weakness-stat">{{localize "CYPHER.Creator.WeaknessStat"}}</label>
-        <div class="form-fields">
-          <select id="{{@root.id}}-weakness-stat" data-bind="weakness.stat">
-            {{selectOptions statOptions selected=weakness.stat blank=(localize "CYPHER.Creator.WeaknessNone")}}
-          </select>
+  <div class="creator-wells">
+    {{#each pools as |pool|}}
+      <section class="creator-well dial {{pool.stat}}">
+        <h3><i class="cy-pool-icon" inert></i>{{localize pool.label}}</h3>
+        <strong class="total">{{pool.total}}</strong>
+        <p>{{pool.from}}</p>
+        <div class="put">
+          <button type="button" class="raised" data-action="extraPoint" data-stat="{{pool.stat}}" data-delta="-1"
+            aria-label="{{localize 'CYPHER.Creator.PointLess'}}" {{disabled (not pool.extra)}}><i class="fa-solid fa-minus" inert></i></button>
+          <span>{{#if pool.extra}}+{{/if}}{{pool.extra}}</span>
+          <button type="button" class="raised" data-action="extraPoint" data-stat="{{pool.stat}}" data-delta="1"
+            aria-label="{{localize 'CYPHER.Creator.PointMore'}}" {{disabled @root.noPoints}}><i class="fa-solid fa-plus" inert></i></button>
         </div>
-      </div>
-      {{#if weakness.stat}}
-        <div class="form-group">
-          <label for="{{@root.id}}-weakness-edge">{{localize "CYPHER.Creator.WeaknessEdge"}}</label>
-          <div class="form-fields">
-            <select id="{{@root.id}}-weakness-edge" data-bind="weakness.edge">
-              {{selectOptions weakness.edgeOptions selected=weakness.edge blank=(localize "CYPHER.Creator.WeaknessOther")}}
-            </select>
-          </div>
-        </div>
-      {{/if}}
-    </fieldset>
-  {{/if}}
+        <span class="coins" aria-hidden="true">{{#each pool.coins}}<i class="on"></i>{{/each}}</span>
+      </section>
+    {{/each}}
+  </div>
+  {{#each poolPicks as |pick|}}
+    <div class="creator-pick" role="radiogroup" aria-label="{{pick.label}}">
+      <span>{{pick.label}}</span>
+      {{#each pick.options as |option|}}
+        <label>
+          <input type="radio" name="{{pick.path}}" data-bind="{{pick.path}}" data-stat="{{option.stat}}" value="{{option.stat}}" {{checked option.checked}} />
+          {{option.label}}
+        </label>
+      {{/each}}
+    </div>
+  {{/each}}
   {{#if powerShifts}}
-    <fieldset class="power-shifts">
-      <legend>{{localize "CYPHER.Superhero.PowerShifts"}}</legend>
-      <p class="hint">{{powerShifts.count}}</p>
-      <ul class="power-shift-list">
+    <section class="power-shifts">
+      <h3 class="cy-title">{{localize "CYPHER.Superhero.PowerShifts"}} <small>{{powerShifts.count}}</small></h3>
+      <ul class="shift-list">
         {{#each powerShifts.rows as |row|}}
-          <li class="power-shift{{#if row.special}} special{{/if}}">
+          <li>
             <span class="name" data-tooltip="{{localize row.hint}}">{{localize row.label}}</span>
-            <span class="extra">
+            <span class="cypher-stepper">
               <button type="button" class="icon" data-action="shift" data-category="{{row.key}}" data-delta="-1"
                 aria-label="{{localize 'CYPHER.Creator.PointLess'}}" {{disabled (eq row.value 0)}}><i class="fa-solid fa-minus" inert></i></button>
-              <span class="{{#if row.atMax}}at-max{{/if}}">{{row.value}}</span>
+              <b>{{row.value}}</b>
               <button type="button" class="icon" data-action="shift" data-category="{{row.key}}" data-delta="1"
                 aria-label="{{localize 'CYPHER.Creator.PointMore'}}"><i class="fa-solid fa-plus" inert></i></button>
             </span>
           </li>
         {{/each}}
       </ul>
-      <div class="form-group">
-        <label>{{localize "CYPHER.Superhero.Target.SingleAttack"}}</label>
-        <input type="text" data-bind="superhero.targets.singleAttack" value="{{powerShifts.targets.singleAttack}}" />
-      </div>
-      <div class="form-group">
-        <label>{{localize "CYPHER.Superhero.Target.Savant"}}</label>
-        <div class="form-fields">
-          <input type="text" data-bind="superhero.targets.savant.0" value="{{lookup powerShifts.targets.savant 0}}" />
-          <input type="text" data-bind="superhero.targets.savant.1" value="{{lookup powerShifts.targets.savant 1}}" />
+      <div class="creator-fields">
+        <label class="creator-field">
+          <span>{{localize "CYPHER.Superhero.Target.SingleAttack"}}</span>
+          <input type="text" data-bind="superhero.targets.singleAttack" value="{{powerShifts.targets.singleAttack}}" />
+        </label>
+        <div class="creator-field">
+          <span>{{localize "CYPHER.Superhero.Target.Savant"}}</span>
+          <span class="pair">
+            <input type="text" data-bind="superhero.targets.savant.0" value="{{lookup powerShifts.targets.savant 0}}" aria-label="{{localize 'CYPHER.Superhero.Target.Savant'}} 1" />
+            <input type="text" data-bind="superhero.targets.savant.1" value="{{lookup powerShifts.targets.savant 1}}" aria-label="{{localize 'CYPHER.Superhero.Target.Savant'}} 2" />
+          </span>
         </div>
+        <label class="creator-field">
+          <span>{{localize "CYPHER.Superhero.Target.Power"}}</span>
+          <input type="text" data-bind="superhero.targets.power" value="{{powerShifts.targets.power}}" />
+        </label>
       </div>
-      <div class="form-group">
-        <label>{{localize "CYPHER.Superhero.Target.Power"}}</label>
-        <input type="text" data-bind="superhero.targets.power" value="{{powerShifts.targets.power}}" />
+    </section>
+  {{/if}}
+  {{#if weakness}}
+    <details class="creator-more" data-more="pools" {{#if more.pools}}open{{/if}}>
+      <summary><i class="fa-solid fa-chevron-right" inert></i>{{localize "CYPHER.Task.MoreOptions"}}</summary>
+      <div class="creator-fields">
+        <label class="creator-field">
+          <span>{{localize "CYPHER.Creator.WeaknessStat"}}</span>
+          <select data-bind="weakness.stat">
+            {{selectOptions statOptions selected=weakness.stat blank=(localize "CYPHER.Creator.WeaknessNone")}}
+          </select>
+        </label>
+        {{#if weakness.stat}}
+          <label class="creator-field">
+            <span>{{localize "CYPHER.Creator.WeaknessEdge"}}</span>
+            <select data-bind="weakness.edge">
+              {{selectOptions weakness.edgeOptions selected=weakness.edge blank=(localize "CYPHER.Creator.WeaknessOther")}}
+            </select>
+          </label>
+        {{/if}}
       </div>
-      {{#each powerShifts.warnings as |warning|}}<p class="warning">{{warning}}</p>{{/each}}
-    </fieldset>
+    </details>
   {{/if}}
 </section>

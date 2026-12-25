@@ -1241,6 +1241,13 @@
     }
   }
 
+  /* The menu of the title bar shows with the pointer there. */
+  .application.cypher.classic
+    > .window-header:not(:hover)
+    [data-action="toggleControls"]:not(:focus-visible) {
+    opacity: 0;
+  }
+
   /* Play / Edit: a switch among the window controls. Its knob slides; the header is never re-rendered. */
   .application.cypher.classic > .window-header .mode-switch {
     position: relative;

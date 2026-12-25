@@ -1,14 +1,8 @@
-<footer class="creator-footer">
-  {{#if warnings.length}}
-    <span class="warning-count" tabindex="0" data-tooltip-html="{{warningsTooltip}}" data-tooltip-direction="UP">
-      <i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "CYPHER.Creator.WarningCount" count=warnings.length}}
-    </span>
-  {{/if}}
-  <button type="button" class="cy-button" data-action="step" data-delta="-1" {{disabled isFirst}}>{{localize "CYPHER.Creator.Back"}}</button>
+<footer class="form-footer creator-footer">
+  {{#unless isFirst}}<button type="button" data-action="step" data-delta="-1">{{localize "CYPHER.Creator.Back"}}</button>{{/unless}}
   {{#if isLast}}
-    <button type="button" class="cy-button cy-button--primary create" data-action="create">{{localize "CYPHER.Creator.Create"}}</button>
+    <button type="button" class="gold onward" data-action="create">{{localize "CYPHER.Creator.Create"}}</button>
   {{else}}
-    <button type="button" class="cy-button cy-button--primary" data-action="step" data-delta="1">
-      {{localize "CYPHER.Creator.Next"}}</button>
+    <button type="button" class="onward" data-action="step" data-delta="1">{{localize "CYPHER.Creator.Next"}}</button>
   {{/if}}
 </footer>

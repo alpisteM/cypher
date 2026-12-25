@@ -1,5 +1,5 @@
 <div class="skill-combo">
-  <input type="text" data-bind="{{bind}}" value="{{value}}" autocomplete="off" role="combobox"
+  <input type="text" data-bind="{{bind}}" value="{{value}}" autocomplete="off" role="combobox" aria-label="{{label}}"
     aria-autocomplete="list" aria-expanded="false" aria-controls="cypher-skills-{{bind}}" />
   <ul class="skill-options" id="cypher-skills-{{bind}}" role="listbox" hidden>
     {{#each names as |name|}}<li role="option" data-value="{{name}}">{{name}}</li>{{/each}}

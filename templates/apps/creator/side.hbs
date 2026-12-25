@@ -1,0 +1,12 @@
+<aside class="creator-side">
+  <img src="{{portrait}}" alt="" />
+  <nav class="tabs" role="tablist" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
+    {{#each steps as |step|}}
+      <button type="button" class="{{step.cssClass}}{{#if step.done}} done{{/if}}" role="tab" data-action="tab"
+        data-group="steps" data-tab="{{step.id}}" aria-selected="{{step.active}}">
+        <span class="mark">{{#if step.done}}<i class="fa-solid fa-check" inert></i>{{else}}{{step.index}}{{/if}}</span>
+        {{localize step.label}}
+      </button>
+    {{/each}}
+  </nav>
+</aside>

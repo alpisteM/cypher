@@ -1,0 +1,13 @@
+<li class="{{#unless name}}todo{{/unless}}">
+  {{#if name}}<img src="{{img}}" alt="" />{{else}}<span class="hole"></span>{{/if}}
+  <b class="name">{{#if name}}{{name}}{{else}}{{choice.label}}{{/if}}</b>
+  {{#if (gt quantity 1)}}<span class="quantity">×{{quantity}}</span>{{/if}}
+  {{#if (and price @root.manual)}}<small>{{price}}</small>{{/if}}
+  {{#if choice}}
+    <button type="button" class="raised small" data-action="chooseBundleItem" data-key="{{choice.key}}">{{#if name}}{{localize "CYPHER.Creator.Change"}}{{else}}{{localize "CYPHER.Creator.ChooseItem"}}{{/if}}</button>
+  {{/if}}
+  {{#if removable}}
+    <button type="button" class="icon" data-action="removeEquipment" data-index="{{index}}"
+      data-tooltip="{{localize 'CYPHER.Item.Sentence.Remove'}}" aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-trash" inert></i></button>
+  {{/if}}
+</li>

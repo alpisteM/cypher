@@ -1,0 +1,4 @@
+<header class="creator-who">
+  <input type="text" class="hero-name" data-bind="name" value="{{plan.name}}" placeholder="{{localize 'Name'}}" aria-label="{{localize 'Name'}}" />
+  <p>{{#each sentence as |part|}}{{#if part.strong}}<strong>{{part.text}}</strong>{{else}}{{part.text}}{{/if}} {{else}}{{localize "CYPHER.Creator.SentenceHint"}}{{/each}}</p>
+</header>

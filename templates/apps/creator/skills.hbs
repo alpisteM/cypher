@@ -1,36 +1,30 @@
 <section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="skills">
-  <p>{{localize "CYPHER.Creator.SkillsHint"}}</p>
   {{#if plan.realWorld}}<p class="hint">{{localize "CYPHER.Creator.WeaponExceptionHint"}}</p>{{/if}}
-  <div class="form-group">
-    <label>{{localize "CYPHER.Creator.BackgroundSkill"}}</label>
-    <div class="form-fields">
-      {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="coreSkills.0" value=plan.coreSkills.[0] names=@root.skillNames}}
+  <div class="creator-fields">
+    <div class="creator-field">
+      <span>{{localize "CYPHER.Creator.BackgroundSkill"}}</span>
+      {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="coreSkills.0" value=plan.coreSkills.[0] names=skillNames label=(localize "CYPHER.Creator.BackgroundSkill")}}
+    </div>
+    <div class="creator-field">
+      <span>{{localize "CYPHER.Creator.CoreSkill"}}</span>
+      {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="coreSkills.1" value=plan.coreSkills.[1] names=skillNames label=(localize "CYPHER.Creator.CoreSkill")}}
     </div>
   </div>
-  <div class="form-group">
-    <label>{{localize "CYPHER.Creator.CoreSkill"}}</label>
-    <div class="form-fields">
-      {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="coreSkills.1" value=plan.coreSkills.[1] names=@root.skillNames}}
-    </div>
-  </div>
-  <fieldset>
-    <legend>{{localize "CYPHER.Creator.OptionalSkill"}}</legend>
-    <p class="hint">{{localize "CYPHER.Creator.OptionalSkillHint"}}</p>
-    <div class="form-group">
-      <label>{{localize "CYPHER.Creator.ThirdSkill"}}</label>
-      <div class="form-fields">
-        {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="thirdSkill" value=plan.thirdSkill names=@root.skillNames}}
+  {{#if grantedSkills.length}}
+    <h3 class="cy-title">{{localize "CYPHER.Creator.GrantedSkills"}}</h3>
+    <ul class="creator-granted">{{#each grantedSkills as |name|}}<li>{{name}}</li>{{/each}}</ul>
+  {{/if}}
+  <details class="creator-more" data-more="skills" {{#if more.skills}}open{{/if}}>
+    <summary><i class="fa-solid fa-chevron-right" inert></i>{{localize "CYPHER.Task.MoreOptions"}}</summary>
+    <div class="creator-fields">
+      <div class="creator-field">
+        <span>{{localize "CYPHER.Creator.ThirdSkill"}}</span>
+        {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="thirdSkill" value=plan.thirdSkill names=skillNames label=(localize "CYPHER.Creator.ThirdSkill")}}
+      </div>
+      <div class="creator-field">
+        <span>{{localize "CYPHER.Creator.InabilityTrade"}}</span>
+        {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="inability" value=plan.inability names=skillNames label=(localize "CYPHER.Creator.InabilityTrade")}}
       </div>
     </div>
-    <div class="form-group">
-      <label>{{localize "CYPHER.Skill.Inability"}}</label>
-      <div class="form-fields">
-        {{> "systems/cypher/templates/apps/creator/skill-combo.hbs" bind="inability" value=plan.inability names=@root.skillNames}}
-      </div>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>{{localize "CYPHER.Creator.GrantedSkills"}}</legend>
-    <div>{{#each grantedSkills as |name|}}<span class="tag">{{name}}</span>{{else}}<p class="hint">{{localize "CYPHER.Creator.NoGrantedSkills"}}</p>{{/each}}</div>
-  </fieldset>
+  </details>
 </section>

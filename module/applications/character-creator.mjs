@@ -8,7 +8,6 @@ import {
   poolChoiceBonuses,
   poolTotals,
   typeWeaponGrants,
-  weaknessEdgeDelta,
   withoutSlotChoices
 } from "../rules/creation.mjs";
 import { getSetting } from "../settings.mjs";
@@ -16,8 +15,9 @@ import { shiftTotal, shiftWarnings, superheroicsChoices } from "../rules/superhe
 import { categoryFor } from "../rules/browser-categories.mjs";
 import { browserEntries, realWorldData } from "./browser-data.mjs";
 import CompendiumBrowser from "./compendium-browser.mjs";
+import { WINDOW } from "./dialogs.mjs";
 import { ABILITY_PICK_TEMPLATE, abilityPickContext, focusOptions } from "./sentence-choices.mjs";
-import { choiceLabel } from "./sheets/base/item-sheet.mjs";
+import { choiceLabel, choiceName } from "./sheets/base/item-sheet.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -25,7 +25,21 @@ const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localiz
 /** The wizard's steps, in order. */
 const STEPS = ["sentence", "pools", "skills", "equipment", "summary"];
 
-/** Sentence slots: which Item type each takes. The second descriptor only shows for some species. */
+/** The step where each warning is solved; the sentence for the ones not here. */
+const WARNING_STEPS = {
+  extraPoints: "pools",
+  edgeChoice: "pools",
+  weaknessNoEdge: "pools",
+  weaknessWithEdge: "pools",
+  duplicateSkill: "skills",
+  overlappingSkill: "skills",
+  thirdSkillNoInability: "skills",
+  bundleCount: "equipment",
+  bundleChoice: "equipment",
+  weaponChoice: "equipment"
+};
+
+/** Sentence slots, in the sentence's order: which Item type each takes. The second descriptor only shows for some species. */
 const SLOTS = {
   descriptor: "descriptor",
   descriptor2: "descriptor",
@@ -88,6 +102,9 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
   /** UUIDs of the focus abilities showing their description, kept across renders. */
   #openAbilities = new Set();
 
+  /** Steps whose More options the user opened or closed, kept across renders. */
+  #more = {};
+
   /** Everything chosen so far. */
   #plan = {
     name: "",
@@ -117,8 +134,8 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
 
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["cypher", "themed", "theme-dark", "character-creator"],
-    position: { width: 760, height: 680 },
+    classes: [...WINDOW, "frameless", "character-creator"],
+    position: { width: 800, height: 640 },
     window: { icon: "fa-solid fa-wand-magic-sparkles", resizable: true },
     actions: {
       chooseSlot: CharacterCreator.#onChooseSlot,
@@ -134,10 +151,11 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
 
   /** @override */
   static PARTS = {
-    tabs: { template: "templates/generic/tab-navigation.hbs" },
+    side: { template: "systems/cypher/templates/apps/creator/side.hbs" },
+    who: { template: "systems/cypher/templates/apps/creator/who.hbs" },
     sentence: {
       template: "systems/cypher/templates/apps/creator/sentence.hbs",
-      templates: [ABILITY_PICK_TEMPLATE],
+      templates: [ABILITY_PICK_TEMPLATE, "systems/cypher/templates/apps/creator/skill-combo.hbs"],
       scrollable: [""]
     },
     pools: { template: "systems/cypher/templates/apps/creator/pools.hbs", scrollable: [""] },
@@ -146,7 +164,11 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
       templates: ["systems/cypher/templates/apps/creator/skill-combo.hbs"],
       scrollable: [""]
     },
-    equipment: { template: "systems/cypher/templates/apps/creator/equipment.hbs", scrollable: [""] },
+    equipment: {
+      template: "systems/cypher/templates/apps/creator/equipment.hbs",
+      templates: ["systems/cypher/templates/apps/creator/gear-row.hbs"],
+      scrollable: [""]
+    },
     summary: { template: "systems/cypher/templates/apps/creator/summary.hbs", scrollable: [""] },
     footer: { template: "systems/cypher/templates/apps/creator/footer.hbs" }
   };
@@ -204,14 +226,15 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
   }
 
   /**
-   * Choices for a slot's item, in the shape CypherActor#applySentenceItem takes.
+   * Choices for a slot's item, in the shape CypherActor#applySentenceItem takes. An Edge not placed yet
+   * is blank.
    * @param {string} slot
    * @returns {import("../documents/sentence.mjs").SentenceChoices}
    */
   #choicesFor(slot) {
     const item = this.#item(slot);
     const stored = this.#plan.choices[slot] ?? {};
-    const edge = Array.from({ length: item?.system.edge ?? 0 }, (_, i) => stored.edge?.[i] ?? "might");
+    const edge = Array.from({ length: item?.system.edge ?? 0 }, (_, i) => stored.edge?.[i] ?? "");
     const skills = (item?.system.skills ?? []).map(({ choices }, i) => stored.skills?.[i] ?? choices[0]);
     let pools = (item?.system.poolChoices ?? []).map(({ stats }, i) => stored.pools?.[i] ?? [...stats][0]);
     const choices = { edge, skills, pools };
@@ -243,7 +266,7 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
       const item = this.#item(slot);
       if (!item) continue;
       pools.push(item.system.pools, poolChoiceBonuses(item.system.poolChoices, this.#choicesFor(slot).pools));
-      for (const stat of this.#choicesFor(slot).edge) edge[stat] += 1;
+      for (const stat of this.#choicesFor(slot).edge) if (stat) edge[stat] += 1;
     }
     return { pools, edge };
   }
@@ -348,12 +371,10 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
     const { CYPHER } = CONFIG;
     this.#realWorldData ??= await realWorldData();
     const bundleSource = this.#plan.realWorld ? this.#realWorldData : this.#item("type");
-    const actionWounds = this.#actionWounds;
     const statOptions = Object.fromEntries(Object.entries(CYPHER.stats).map(([k, v]) => [k, t(v)]));
     const bonuses = this.#bonuses;
     const totals = poolTotals({ bonuses: bonuses.pools, extra: this.#plan.extra });
     const weakness = this.#weakness;
-    const weaknessEdge = weaknessEdgeDelta({}, weakness);
     const step = this.tabGroups.steps ?? "sentence";
     const warnings = creationWarnings(this.#rulesPlan);
     const needed = CYPHER.creation.focusPicks;
@@ -368,27 +389,18 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
       })
     );
 
-    const slots = this.#activeSlots.map(slot => {
+    const inUse = new Set(this.#activeSlots);
+    const shown = Object.keys(SLOTS).filter(slot => inUse.has(slot));
+    const slots = shown.map(slot => {
       const item = this.#item(slot);
-      const stored = this.#choicesFor(slot);
+      const chosen = this.#choicesFor(slot).skills;
       return {
         slot,
         label: t(`CYPHER.Creator.Slot.${slot}`),
         optional: slot === "species",
         item,
-        edge: stored.edge.map((stat, index) => ({ index, stat })),
-        poolChoices: (item?.system.poolChoices ?? [])
-          .map(({ points, stats, superheroics }, index) => ({
-            index,
-            superheroics: !!superheroics && stored.superheroics !== undefined,
-            label: t("CYPHER.Choice.Pool", { points }),
-            options: Object.fromEntries([...stats].map(stat => [stat, t(CYPHER.stats[stat])])),
-            stat: stored.pools[index]
-          }))
-          .filter(entry => !entry.superheroics),
-        superheroics: stored.superheroics,
         skills: (item?.system.skills ?? [])
-          .map(({ choices }, index) => ({ index, choices, chosen: stored.skills[index] }))
+          .map(({ choices }, index) => ({ index, choices, chosen: chosen[index] }))
           .filter(entry => entry.choices.length > 1),
         focus: slot === "focus" && item ? focusPicks : null
       };
@@ -399,12 +411,15 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
       return {
         uuid,
         quantity,
-        choice: choice ? { key: choice.key, label: choiceLabel(choice.choose) } : null,
+        img: item?.img,
+        choice: choice ? { key: choice.key, label: choiceName(choice.choose) } : null,
         name: item?.name ?? (choice ? "" : uuid),
         price: item?.system?.price ? t(CYPHER.prices[item.system.price]) : ""
       };
     };
     const equipment = this.#equipment.map(grantContext);
+    const poolPicks = this.#poolPicks(shown);
+    if (poolPicks.some(({ options }) => !options.some(option => option.checked))) warnings.push("edgeChoice");
     if (this.#equipment.some(entry => entry.choice && !entry.uuid)) {
       warnings.push("bundleChoice");
     }
@@ -412,41 +427,67 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
     let weapon = null;
     if (typeWeapons.length) {
       const { bundleWeapons, weaponChoices } = this.#item("type").system;
-      const names = bundleWeapons.map(({ uuid, quantity, choose }) => {
-        const name = uuid ? (fromUuidSync(uuid, { strict: false })?.name ?? uuid) : choiceLabel(choose);
-        return quantity > 1 ? `${name} ×${quantity}` : name;
-      });
       weapon = {
         route: this.#weaponRoute,
         // The radios only when there is something to choose between.
         hasBundle: bundleWeapons.length > 0 && weaponChoices > 0,
-        bundleLabel: t("CYPHER.Creator.WeaponBundle", { names: names.join(", ") }),
         entries: typeWeapons.map(grantContext)
       };
       if (typeWeapons.some(entry => entry.choice && !entry.uuid)) warnings.push("weaponChoice");
     }
 
-    const warningTexts = warnings.map(key => t(`CYPHER.Creation.Warning.${key}`));
     const powerShifts = this.#powerShiftsContext();
-    if (powerShifts) warningTexts.push(...powerShifts.warnings);
+    const allWarnings = [
+      ...warnings.map(key => ({
+        text: t(`CYPHER.Creation.Warning.${key}`),
+        step: WARNING_STEPS[key] ?? "sentence"
+      })),
+      ...(powerShifts?.warnings ?? []).map(text => ({ text, step: "pools" }))
+    ];
+    const pointsLeft = extraPointsLeft(this.#plan.extra);
+    const started = {
+      sentence: true,
+      pools: true,
+      // A Real World character may leave one blank for a weapon (see the hint there).
+      skills: this.#plan.coreSkills[this.#plan.realWorld ? "some" : "every"](name => name.trim()),
+      equipment: equipment.length > 0 || typeWeapons.length > 0
+    };
+    const backgrounds = bundleSource?.system.backgrounds ?? [];
 
     return Object.assign(context, {
-      config: CYPHER,
-      step,
       isFirst: step === STEPS[0],
       isLast: step === STEPS.at(-1),
+      portrait: this.actor.img,
+      steps: STEPS.map(id => ({
+        ...context.tabs[id],
+        done: !!started[id] && !allWarnings.some(warning => warning.step === id)
+      })),
+      more: {
+        sentence: this.#more.sentence ?? this.#plan.realWorld,
+        pools: this.#more.pools ?? !!weakness.stat,
+        skills: this.#more.skills ?? !!(this.#plan.thirdSkill || this.#plan.inability)
+      },
       plan: this.#plan,
       statOptions,
       slots,
-      pools: Object.entries(CYPHER.stats).map(([stat, label]) => ({
-        stat,
-        label,
-        base: CYPHER.coreCharacter.pool,
-        bonus: bonuses.pools.reduce((sum, p) => sum + (p?.[stat] ?? 0), 0),
-        extra: this.#plan.extra[stat],
-        total: totals[stat],
-        edge: bonuses.edge[stat] + weaknessEdge[stat]
-      })),
+      pools: Object.entries(CYPHER.stats).map(([stat, label]) => {
+        const base = CYPHER.coreCharacter.pool;
+        const bonus = bonuses.pools.reduce((sum, p) => sum + (p?.[stat] ?? 0), 0);
+        const extra = this.#plan.extra[stat];
+        const from = { base, sign: bonus < 0 ? "−" : "+", bonus: Math.abs(bonus) };
+        return {
+          stat,
+          label,
+          from: bonus ? t("CYPHER.Creator.PoolFrom", from) : String(base),
+          extra,
+          coins: Array.from({ length: extra }),
+          total: totals[stat]
+        };
+      }),
+      poolPicks,
+      pointsLeft,
+      noPoints: pointsLeft <= 0,
+      coins: Array.from({ length: CYPHER.creation.extraPoints }, (_, index) => index < pointsLeft),
       // Offered only with the optional rule on; the Edge choices leave out the weak stat.
       weakness: getSetting("weakness")
         ? {
@@ -456,7 +497,6 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
             )
           }
         : null,
-      pointsLeft: extraPointsLeft(this.#plan.extra),
       powerShifts,
       grantedSkills: this.#grantedSkills,
       skillNames: (await browserEntries("skill")).map(entry => entry.name),
@@ -468,19 +508,43 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
         label: t(CYPHER.prices[price]),
         most
       })),
-      backgrounds: bundleSource?.system.backgrounds ?? [],
-      sentence: this.#sentenceText(),
-      wounds: Object.entries(CYPHER.wounds).map(([key, { label, base }]) => ({
-        label,
-        // Action Wounds follow the world setting, whatever the wizard's mode (p. 35).
-        max:
-          base +
-          (actionWounds[key] ?? 0) +
-          this.#activeSlots.reduce((sum, slot) => sum + (this.#item(slot)?.system.wounds[key] ?? 0), 0)
-      })),
+      backgrounds,
+      // One of the type's shows in the list only.
+      ownBackground: backgrounds.includes(this.#plan.background) ? "" : this.#plan.background,
+      sentence: this.#sentenceParts(),
       focusCount: t("CYPHER.Choice.Picked", { count: this.#plan.focusPicks.length, needed }),
-      warnings: warningTexts,
-      warningsTooltip: `<ul>${warningTexts.map(text => `<li>${foundry.utils.escapeHTML(text)}</li>`).join("")}</ul><p>${t("CYPHER.Creator.WarningsHint")}</p>`
+      warnings: allWarnings
+    });
+  }
+
+  /**
+   * The Pools the sentence leaves to the player: where its Edge, points and Superheroics go. An Edge starts
+   * unplaced; the others start on the first Pool they may go to.
+   * @param {string[]} slots
+   * @returns {Array<{path: string, label: string, options: object[]}>}
+   */
+  #poolPicks(slots) {
+    const { stats } = CONFIG.CYPHER;
+    return slots.flatMap(slot => {
+      const system = this.#item(slot)?.system;
+      if (!system) return [];
+      const chosen = this.#choicesFor(slot);
+      const pick = (path, label, value, offered = Object.keys(stats)) => ({
+        path: `choices.${slot}.${path}`,
+        label,
+        options: [...offered].map(stat => ({ stat, label: t(stats[stat]), checked: stat === value }))
+      });
+      return [
+        ...(chosen.superheroics
+          ? [pick("superheroics", t("CYPHER.Choice.SuperheroicsPool"), chosen.superheroics)]
+          : []),
+        ...(system.poolChoices ?? []).flatMap(({ points, stats: offered, superheroics }, index) =>
+          superheroics && chosen.superheroics
+            ? []
+            : [pick(`pools.${index}`, t("CYPHER.Choice.Pool", { points }), chosen.pools[index], offered)]
+        ),
+        ...chosen.edge.map((stat, index) => pick(`edge.${index}`, t("CYPHER.Creator.EdgeUp"), stat))
+      ];
     });
   }
 
@@ -517,8 +581,7 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
         label,
         hint,
         special,
-        value: values[key],
-        atMax: values[key] >= superhero.maxShiftsPerCategory
+        value: values[key]
       })),
       targets,
       warnings
@@ -539,12 +602,12 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
   }
 
   /**
-   * The footer's Back / Next / Create buttons follow the step.
+   * The footer's buttons and the list of steps follow the step.
    * @override
    */
   changeTab(tab, group, options) {
     super.changeTab(tab, group, options);
-    if (group === "steps") this.render({ parts: ["footer"] });
+    if (group === "steps") this.render({ parts: ["side", "footer"] });
   }
 
   /** @override */
@@ -555,24 +618,29 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
   }
 
   /**
-   * "I am a [descriptor] [species] [type] who [focus]" with what is chosen so far.
-   * @returns {string}
+   * "I am a [descriptor] [species] [type] who [focus]" with what is chosen so far, the choices marked.
+   * @returns {{text: string, strong?: boolean}[]}
    */
-  #sentenceText() {
+  #sentenceParts() {
+    const { realWorld } = this.#plan;
+    const strong = text => ({ text, strong: true });
     const name = slot => this.#item(slot)?.name;
     const descriptors = [name("descriptor"), this.#secondDescriptor ? name("descriptor2") : null].filter(
       Boolean
     );
-    const { realWorld } = this.#plan;
     const words = [
       game.i18n.getListFormatter({ type: "conjunction" }).format(descriptors),
       name("species"),
       realWorld ? this.#plan.profession.trim() : name("type")
     ].filter(Boolean);
-    if (!words.length) return "";
+    if (!words.length) return [];
     const intro = /^[aeiou]/i.test(words[0]) ? "CYPHER.Sheet.SentenceAn" : "CYPHER.Sheet.SentenceA";
     const focus = realWorld ? null : name("focus");
-    return [t(intro), ...words, ...(focus ? [t("CYPHER.Sheet.Who"), focus] : [])].join(" ");
+    return [
+      { text: t(intro) },
+      ...words.map(strong),
+      ...(focus ? [{ text: t("CYPHER.Sheet.Who") }, strong(focus)] : [])
+    ];
   }
 
   /** @override */
@@ -580,7 +648,7 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
     await super._onFirstRender(context, options);
     this.element.addEventListener("change", event => this.#onChange(event));
     // "toggle" doesn't bubble, so it is caught on the way down.
-    this.element.addEventListener("toggle", event => this.#onToggleAbility(event), true);
+    this.element.addEventListener("toggle", event => this.#onToggle(event), true);
     this.element.addEventListener("dragover", event => event.preventDefault());
     this.element.addEventListener("drop", event => this.#onDrop(event));
   }
@@ -592,11 +660,12 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
   }
 
   /**
-   * Remember which focus abilities are open, since a render rebuilds them.
+   * Remember which focus abilities and More options are open, since a render rebuilds them.
    * @param {ToggleEvent} event
    */
-  #onToggleAbility(event) {
-    const { ability } = event.target.dataset ?? {};
+  #onToggle(event) {
+    const { ability, more } = event.target.dataset ?? {};
+    if (more) this.#more[more] = event.target.open;
     if (!ability) return;
     if (event.target.open) this.#openAbilities.add(ability);
     else this.#openAbilities.delete(ability);
@@ -615,9 +684,6 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
       if (input.checked) picks.add(input.dataset.pick);
       else picks.delete(input.dataset.pick);
       this.#plan.focusPicks = [...picks];
-    } else if (path === "backgroundChoice") {
-      // The list only fills the text below, where the whole background can be read and edited.
-      this.#plan.background = input.value;
     } else if (path === "realWorld") {
       // The bundle changes source with the mode, so choices made for the other bundle don't carry over.
       this.#plan.realWorld = input.checked;
@@ -726,13 +792,15 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
   }
 
   /**
-   * Go to the next or previous step.
+   * Go to the next or previous step, or to the one a warning is about.
    * @this {CharacterCreator}
    * @param {PointerEvent} _event
    * @param {HTMLElement} target
    */
   static async #onStep(_event, target) {
-    const index = STEPS.indexOf(this.tabGroups.steps ?? "sentence") + Number(target.dataset.delta);
+    const { to, delta } = target.dataset;
+    if (to) return this.changeTab(to, "steps");
+    const index = STEPS.indexOf(this.tabGroups.steps ?? "sentence") + Number(delta);
     this.changeTab(STEPS[Math.min(Math.max(index, 0), STEPS.length - 1)], "steps");
   }
 
@@ -744,6 +812,7 @@ export default class CharacterCreator extends KeyboardMixin(HandlebarsApplicatio
     const sentence = this.#activeSlots
       .map(slot => ({ item: this.#item(slot), choices: this.#choicesFor(slot) }))
       .filter(entry => entry.item);
+    for (const { choices } of sentence) choices.edge = choices.edge.filter(Boolean);
     const { realWorld } = this.#plan;
     await this.actor.applyCreation({
       name: this.#plan.name,

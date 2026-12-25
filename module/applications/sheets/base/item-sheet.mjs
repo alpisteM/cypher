@@ -42,15 +42,22 @@ function readColumn(value) {
  * @returns {string}
  */
 export function choiceLabel(choose) {
+  return game.i18n.format("CYPHER.Item.Sentence.Choice", { item: choiceName(choose) });
+}
+
+/**
+ * What a choice may be: the type and its filters, e.g. "Weapon (Light)".
+ * @param {object} choose
+ * @returns {string}
+ */
+export function choiceName(choose) {
   const { CYPHER } = CONFIG;
   const filters = [
     ...[...(choose.weights ?? [])].map(key => game.i18n.localize(CYPHER.weaponWeights[key]?.label ?? key)),
     ...[...(choose.families ?? [])].map(key => game.i18n.localize(CYPHER.weaponFamilies[key] ?? key))
   ];
   const type = game.i18n.localize(CONFIG.Item.typeLabels[choose.type] ?? choose.type);
-  return game.i18n.format("CYPHER.Item.Sentence.Choice", {
-    item: filters.length ? `${type} (${filters.join(", ")})` : type
-  });
+  return filters.length ? `${type} (${filters.join(", ")})` : type;
 }
 
 /**

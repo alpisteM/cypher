@@ -1,43 +1,23 @@
 <section class="tab creator-step {{tab.cssClass}}" data-group="steps" data-tab="summary">
-  <div class="form-group">
-    <label>{{localize "Name"}}</label>
-    <div class="form-fields"><input type="text" data-bind="name" value="{{plan.name}}" /></div>
-  </div>
-  <p class="sentence-preview">{{sentence}}</p>
-  <div class="form-group stacked">
-    <label>{{localize "CYPHER.Creator.Background"}}</label>
-    {{#if backgrounds.length}}
-      <p class="hint">{{localize "CYPHER.Creator.BackgroundPick"}}</p>
-      <div class="background-options" role="radiogroup" aria-label="{{localize "CYPHER.Creator.Background"}}">
-        {{#each backgrounds as |text|}}
-          <label class="background-option">
-            <input type="radio" name="backgroundChoice" data-bind="backgroundChoice" value="{{text}}"
-              {{checked (eq text @root.plan.background)}} />
-            <span>{{text}}</span>
-          </label>
-        {{/each}}
-      </div>
-    {{/if}}
-    <textarea data-bind="background" rows="3">{{plan.background}}</textarea>
-  </div>
-  <div class="summary-grid">
-    <div>
-      <h3 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.pools.label"}}</h3>
-      {{#each pools as |pool|}}
-        <p class="stat-{{pool.stat}}">{{localize pool.label}} {{pool.total}} · {{localize "CYPHER.Sheet.Edge"}} {{pool.edge}}</p>
-      {{/each}}
-      <p>{{localize "CYPHER.Actor.Character.FIELDS.effort.label"}} {{@root.config.coreCharacter.effort}}</p>
-    </div>
-    <div>
-      <h3 class="cy-heading">{{localize "CYPHER.Actor.Character.FIELDS.wounds.label"}}</h3>
-      {{#each wounds as |wound|}}<p>{{localize wound.label}} {{wound.max}}</p>{{/each}}
-    </div>
-  </div>
   {{#if warnings.length}}
-    <div class="warnings">
-      <h3 class="cy-heading"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "CYPHER.Creator.Warnings"}}</h3>
-      <ul>{{#each warnings as |w|}}<li>{{w}}</li>{{/each}}</ul>
-      <p class="hint">{{localize "CYPHER.Creator.WarningsHint"}}</p>
+    <h3 class="cy-title">{{localize "CYPHER.Creator.Warnings"}}</h3>
+    <ul class="creator-todo">
+      {{#each warnings as |warning|}}
+        <li><button type="button" data-action="step" data-to="{{warning.step}}"><span>{{warning.text}}</span><i class="fa-solid fa-arrow-right" inert></i></button></li>
+      {{/each}}
+    </ul>
+  {{/if}}
+  <h3 class="cy-title">{{localize "CYPHER.Creator.Background"}}</h3>
+  {{#if backgrounds.length}}
+    <div class="creator-stories" role="radiogroup" aria-label="{{localize 'CYPHER.Creator.Background'}}">
+      {{#each backgrounds as |text|}}
+        <label>
+          <input type="radio" name="backgroundChoice" data-bind="background" data-index="{{@index}}" value="{{text}}" {{checked (eq text @root.plan.background)}} />
+          <span>{{text}}</span>
+        </label>
+      {{/each}}
     </div>
   {{/if}}
+  <textarea data-bind="background" rows="2" aria-label="{{localize 'CYPHER.Creator.Background'}}"
+    {{#if backgrounds.length}}placeholder="{{localize 'CYPHER.Creator.BackgroundWrite'}}"{{/if}}>{{ownBackground}}</textarea>
 </section>
