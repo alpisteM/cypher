@@ -12,15 +12,8 @@ const MAX_COLUMNS = 6;
 /** From this many columns on, the cards are narrow. */
 const NARROW_COLUMNS = 5;
 
-/**
- * Where each Pool's arc runs around a portrait, on a 160 px square: Might at the left, Speed on top,
- * Intellect at the right.
- */
-const ARCS = {
-  might: "M34.06 136.73A73 73 0 0 1 21.70 36.07",
-  speed: "M29.29 27.49A73 73 0 0 1 130.71 27.49",
-  intellect: "M138.30 36.07A73 73 0 0 1 125.94 136.73"
-};
+/** Where each Pool's arc starts around a portrait: Might at the left, Speed on top, Intellect at the right. */
+const ARCS = { might: 220, speed: 316, intellect: 412 };
 
 /**
  * Classic Party sheet: the group's medallion, name and tabs, then one whole card per character. A click
@@ -92,7 +85,7 @@ export default class PartySheet extends ModeSwitchMixin(BasePartySheet) {
     context.anyFull = context.rows.some(row => !row.reduced);
     for (const row of context.rows) {
       if (row.reduced) continue;
-      for (const pool of row.pools) pool.arc = ARCS[pool.key];
+      for (const pool of row.pools) pool.from = ARCS[pool.key];
       const { count, limit } = row.cyphers;
       const slots = cypherSlots(count, limit);
       Object.assign(row.cyphers, {

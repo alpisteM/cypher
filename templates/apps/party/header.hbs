@@ -1,14 +1,30 @@
 <header class="party-top">
-  {{#if editing}}
-    <button type="button" class="crest" data-action="editPortrait" data-tooltip="CYPHER.PartySheet.EditPortrait" aria-label="{{localize 'CYPHER.PartySheet.EditPortrait'}}">
-      <img src="{{document.img}}" alt="" /><i class="fa-solid fa-camera" inert></i>
-    </button>
-    <input type="text" class="party-name field" value="{{document.name}}" data-party-name aria-label="{{localize 'CYPHER.PartySheet.Name'}}" />
-  {{else}}
-    <span class="crest"><img src="{{document.img}}" alt="" /></span>
-    <h1 class="party-name">{{document.name}}</h1>
-  {{/if}}
-  <nav class="tabs party-tabs" role="tablist" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
+  <div class="masthead">
+    {{#if editing}}
+      <button type="button" class="crest" data-action="editPortrait" data-tooltip="CYPHER.PartySheet.EditPortrait" aria-label="{{localize 'CYPHER.PartySheet.EditPortrait'}}">
+        <img src="{{document.img}}" alt="" /><i class="fa-solid fa-camera" inert></i>
+      </button>
+      <input type="text" class="party-name field" value="{{document.name}}" data-party-name aria-label="{{localize 'CYPHER.PartySheet.Name'}}" />
+    {{else}}
+      <span class="crest"><img src="{{document.img}}" alt="" /></span>
+      <h1 class="party-name">{{document.name}}</h1>
+    {{/if}}
+    {{#if isGM}}
+      <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
+        <button type="button" class="raised" data-action="rollRequest">{{localize "CYPHER.RollRequest.Title"}}</button>
+        <button type="button" class="raised" data-action="gmIntrusion">{{localize "CYPHER.PartySheet.GMIntrusionShort"}}</button>
+        <details data-menu="xp">
+          <summary class="raised gold">{{localize "CYPHER.PartySheet.AwardXP"}}</summary>
+          <div class="floating amounts" data-menu-items>
+            {{#each awards as |amount|}}<button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>{{/each}}
+          </div>
+        </details>
+        <button type="button" class="icon" data-action="placeTokens" data-tooltip="CYPHER.PartySheet.PlaceTokens" aria-label="{{localize 'CYPHER.PartySheet.PlaceTokens'}}"><i class="fa-solid fa-street-view" inert></i></button>
+        <button type="button" class="icon" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDay" aria-label="{{localize 'CYPHER.PartySheet.NewDay'}}"><i class="cy-icon dawn" inert></i></button>
+      </div>
+    {{/if}}
+  </div>
+  <nav class="tabs sheet-tabs-bar" role="tablist" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
     {{#each tabs as |tab|}}
       <button type="button" class="{{tab.cssClass}}" data-action="tab" data-group="{{tab.group}}" data-tab="{{tab.id}}" role="tab" aria-selected="{{tab.active}}">{{localize tab.label}}{{#if tab.count}} ({{tab.count}}){{/if}}</button>
     {{/each}}

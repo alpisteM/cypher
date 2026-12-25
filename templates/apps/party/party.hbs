@@ -18,20 +18,15 @@
             {{! A click marks the character; a drag to the canvas makes its token. }}
             <label class="orb" draggable="true" data-drag-actor="{{row.id}}">
               {{#if @root.isGM}}<input type="checkbox" data-select="{{row.id}}" {{checked row.selected}} aria-label="{{row.name}}" />{{/if}}
-              <svg viewBox="0 0 160 160" aria-hidden="true">
-                {{#each row.pools as |pool|}}
-                  <path class="track {{pool.key}}" d="{{pool.arc}}" />
-                  {{#if pool.percent}}<path class="{{pool.key}}" d="{{pool.arc}}" pathLength="100" stroke-dasharray="{{pool.percent}} 200" />{{/if}}
-                {{/each}}
-              </svg>
+              {{#each row.pools as |pool|}}<i class="arc dial {{pool.key}}" style="--from: {{pool.from}}deg; --max: {{pool.max}}; --val: {{pool.value}}" inert></i>{{/each}}
               <img src="{{row.img}}" alt="" draggable="false" />
               <span
                 class="xp {{#if row.xp.forceAdvancement}}ready{{/if}}"
                 data-tooltip="{{#if row.xp.forceAdvancement}}CYPHER.XPManager.ForceAdvancement{{else}}CYPHER.Actor.Character.FIELDS.xp.label{{/if}}"
-              >{{row.xp.value}}</span>
+              >{{row.xp.value}}<small>XP</small></span>
             </label>
             <div class="pools">
-              {{#each row.pools as |pool|}}<b class="{{pool.key}}" data-tooltip="{{pool.label}}" aria-label="{{pool.label}}">{{pool.value}}</b>{{/each}}
+              {{#each row.pools as |pool|}}<b class="dial {{pool.key}}" data-tooltip="{{pool.label}}" aria-label="{{pool.label}}">{{pool.value}}</b>{{/each}}
             </div>
             <div class="wounds">
               {{#each row.wounds as |wound|}}
@@ -42,9 +37,9 @@
             <div class="recoveries" role="img" aria-label="{{row.recoveriesLabel}}">
               {{#each row.recoveries as |recovery|}}<span class="{{#if recovery.used}}used{{/if}}" data-tooltip="{{recovery.label}}">{{localize recovery.short}}</span>{{/each}}
             </div>
-            {{! A case as long as the limit; the cyphers past it stand outside, outlined. }}
+            {{! A place per cypher up to the limit; past it, the gem has a red rim. }}
             <div class="gems" role="img" aria-label="{{row.cyphers.label}}" data-tooltip="{{row.cyphers.label}}">
-              <span class="case">{{#each row.cyphers.within as |filled|}}<i class="{{#if filled}}on{{/if}}"></i>{{/each}}</span>
+              {{#each row.cyphers.within as |filled|}}<i class="{{#if filled}}on{{/if}}"></i>{{/each}}
               {{#each row.cyphers.past}}<i class="past"></i>{{/each}}
             </div>
             <ul class="cypher-names" {{#unless @root.cyphersOpen}}hidden{{/unless}}>
@@ -67,20 +62,6 @@
   {{/if}}
   {{#unless rows.length}}<p class="nothing">{{localize "CYPHER.PartySheet.NoPlayers"}}</p>{{/unless}}
   {{#if anyFull}}
-    <button type="button" class="cyphers-handle" aria-expanded="{{cyphersOpen}}"><i class="gem" inert></i>{{localize "CYPHER.Sheet.Tab.cyphers"}}<i class="fa-solid fa-chevron-down" inert></i></button>
-  {{/if}}
-  {{#if (and isGM rows.length)}}
-    <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
-      <button type="button" class="raised" data-action="rollRequest">{{localize "CYPHER.RollRequest.Title"}}</button>
-      <button type="button" class="raised" data-action="gmIntrusion">{{localize "CYPHER.PartySheet.GMIntrusionShort"}}</button>
-      <details data-menu="xp">
-        <summary class="raised gold">{{localize "CYPHER.PartySheet.AwardXP"}}</summary>
-        <div class="floating amounts" data-menu-items>
-          {{#each awards as |amount|}}<button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>{{/each}}
-        </div>
-      </details>
-      <button type="button" class="icon place" data-action="placeTokens" data-tooltip="CYPHER.PartySheet.PlaceTokens" aria-label="{{localize 'CYPHER.PartySheet.PlaceTokens'}}"><i class="fa-solid fa-street-view" inert></i></button>
-      <button type="button" class="icon" data-action="newDay" data-tooltip="CYPHER.PartySheet.NewDay" aria-label="{{localize 'CYPHER.PartySheet.NewDay'}}"><i class="cy-icon dawn" inert></i></button>
-    </div>
+    <button type="button" class="cyphers-handle" aria-expanded="{{cyphersOpen}}">{{localize "CYPHER.Sheet.Tab.cyphers"}}<i class="fa-solid fa-chevron-down" inert></i></button>
   {{/if}}
 </section>

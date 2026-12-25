@@ -1,24 +1,16 @@
 /*
- * The Classic Party sheet: the shared look (base.css) in neutral graphite. One whole card per character,
- * tinted with their player's colour (--player); a marked card is lit and the others step back.
+ * The Classic Party sheet: the shared look (base.css) under a violet light. One whole card per character,
+ * tinted with their player's colour (--player); a marked card is ringed and the others step back.
  */
 
 @layer cypher.components {
   .application.cypher.classic.party-sheet {
-    --cy-bg: #202125;
-    --cy-panel: #2a2b30;
-    --cy-line: #38393f;
-    --cy-line-strong: #4a4b52;
-    --cy-muted: #a5a5ad;
-    --page-glow: #202125;
-    --card: #2a2b30;
-    --gold: #ffd982;
+    --gold: #ffe08a;
     --gem: linear-gradient(135deg, #e6d4ff 0 32%, #a883e6 32% 62%, #7450b8 62%);
     --gem-shape: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%);
 
     min-width: 640px;
     max-height: 92vh;
-    border-radius: 10px;
 
     .window-content {
       grid-template: "header" auto "main" minmax(0, 1fr) / minmax(0, 1fr);
@@ -26,12 +18,12 @@
       backdrop-filter: none;
     }
     > .window-header button.header-control {
-      color: #d9dee2;
+      color: #d9d3de;
     }
     .tab {
-      padding: 16px;
+      padding: 16px 18px;
       scrollbar-gutter: auto;
-      scrollbar-color: #55565c transparent;
+      scrollbar-color: #4a4354 transparent;
     }
     ul {
       margin: 0;
@@ -47,7 +39,7 @@
     .nothing {
       margin: 0;
       font-size: 0.875rem;
-      color: #96979f;
+      color: var(--cy-muted);
     }
 
     /* A button that is only its text. */
@@ -73,20 +65,20 @@
     .name {
       max-width: 100%;
       overflow: hidden;
-      font: 700 1.25rem/1.15 var(--cy-font-title);
+      font: 700 1.625rem/1.1 var(--cy-font-title);
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #f1f1f4;
+      color: #fff;
     }
     .player {
       max-width: 100%;
-      min-height: 1.2em;
+      min-height: 1.3em;
       overflow: hidden;
       font-size: 0.875rem;
-      line-height: 1.2;
+      line-height: 1.3;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: color-mix(in srgb, var(--player, #bbb) 45%, #fff);
+      color: color-mix(in srgb, var(--player, #bbb) 40%, #fff);
     }
   }
 
@@ -96,35 +88,42 @@
 
   .application.cypher.classic.party-sheet .party-top {
     grid-area: header;
-    position: relative;
-    padding: 13px 20px 0 110px;
-    background: linear-gradient(#36373d, #2d2e33);
+    background: radial-gradient(70% 170% at 0 0, #4a3266, transparent 70%), linear-gradient(#1f1a26, #151219);
 
+    /* With a long name or a narrow window the buttons take a line of their own. */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      padding: 14px 22px 12px;
+    }
     .party-name {
-      width: calc(100% - 110px);
-      height: 34px;
+      flex: 1 1 130px;
+      min-width: 0;
+      height: 44px;
       margin: 0;
-      padding: 0 0 0 16px;
+      padding: 0;
       overflow: hidden;
       border: 0;
-      font: 600 1.625rem/34px var(--cy-font-title);
+      font: 700 2.5rem/44px var(--cy-font-title);
       text-align: left;
       text-overflow: ellipsis;
       white-space: nowrap;
+      text-shadow: 0 2px 10px rgb(0 0 0 / 55%);
       color: #fff;
       &.field {
-        width: calc(100% - 117px);
-        margin-left: 7px;
         padding: 0 9px;
+        font-size: 1.875rem;
+        text-shadow: none;
       }
     }
     /* The party's picture is a medallion, like its characters'. */
     .crest {
-      position: absolute;
-      top: 9px;
-      left: 20px;
-      width: 74px;
-      height: 74px;
+      position: relative;
+      flex: none;
+      width: 66px;
+      height: 66px;
       margin: 0;
       padding: 0;
       border: 0;
@@ -138,9 +137,9 @@
         border: 0;
         border-radius: 50%;
         box-shadow:
-          0 0 0 3px #1f2024,
-          0 0 0 4.5px #6d6f78,
-          0 5px 14px rgb(0 0 0 / 45%);
+          0 0 0 3px #110f14,
+          0 0 0 4px rgb(255 255 255 / 14%),
+          0 5px 14px rgb(0 0 0 / 60%);
         object-fit: cover;
       }
       i {
@@ -150,8 +149,8 @@
         margin: 0;
         padding: 5px;
         border-radius: 50%;
-        background: #45464d;
-        box-shadow: 0 0 0 3px #2e2f34;
+        background: #4a3f5d;
+        box-shadow: 0 0 0 3px #1b1721;
         font-size: 0.8125rem;
         line-height: 1;
         color: #fff;
@@ -165,42 +164,19 @@
         outline-offset: 6px;
       }
     }
-    /* The open tab is one with the page. */
-    .party-tabs {
+    .party-actions {
       display: flex;
-      justify-content: flex-start;
-      gap: 4px;
-      margin: 0;
-      padding: 8px 0 0;
-      border: 0;
-      button {
-        flex: 0 1 auto;
-        width: auto;
-        height: 38px;
-        margin: 0;
-        padding: 0 16px;
-        border: 0;
-        border-radius: 9px 9px 0 0;
-        background: none;
-        box-shadow: none;
-        outline: none;
-        font: 600 1rem/1 var(--cy-font);
-        text-decoration: none;
-        text-shadow: none;
-        white-space: nowrap;
-        color: #b4b5bd;
-        &:hover {
-          background: rgb(255 255 255 / 5%);
-          color: #fff;
-        }
-        &.active {
-          background: var(--cy-bg);
-          color: #fff;
-        }
-        &:focus-visible {
-          outline: 2px solid var(--gold);
-          outline-offset: -2px;
-        }
+      align-items: center;
+      gap: 8px;
+      align-self: flex-end;
+      margin-left: auto;
+      .raised {
+        height: 32px;
+      }
+      .icon {
+        width: 30px;
+        height: 32px;
+        font-size: 1.0625rem;
       }
     }
   }
@@ -211,61 +187,69 @@
 
   .application.cypher.classic.party-sheet .party-cards {
     display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 240px));
+    grid-template-columns: repeat(var(--columns), minmax(0, 250px));
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     &.adding {
-      grid-template-columns: repeat(var(--columns), minmax(0, 240px)) 76px;
+      grid-template-columns: repeat(var(--columns), minmax(0, 250px)) 76px;
     }
     &.narrow {
       gap: 7px;
     }
     .card {
+      --card: #17141b;
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-width: 0;
-      padding: 13px 12px 14px;
-      border-radius: 10px;
-      background: linear-gradient(color-mix(in srgb, var(--player, #888) 13%, #2c2d32), var(--card) 190px);
+      padding: 14px 14px 16px;
+      border-radius: 5px;
+      background: linear-gradient(
+        170deg,
+        color-mix(in srgb, var(--player, #746a86) 46%, #17141b),
+        color-mix(in srgb, var(--player, #746a86) 14%, #1a171f) 48%,
+        #18151c
+      );
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--player, #746a86) 55%, rgb(255 255 255 / 25%));
       transition: opacity 180ms;
     }
     &.narrow .card {
-      padding-inline: 7px;
-    }
-    .card:has([data-select]:checked) {
-      background: linear-gradient(color-mix(in srgb, var(--player, #888) 34%, #303137), #35363c 260px);
-      .orb img {
-        box-shadow: 0 0 0 3px #fff;
+      padding-inline: 8px;
+      .name {
+        font-size: 1.3125rem;
       }
+    }
+    .card:has([data-select]:checked) .orb {
+      box-shadow:
+        0 0 0 3px #110f14,
+        0 0 0 5.5px #fff;
     }
     &:has([data-select]:checked) .card:not(:has([data-select]:checked), :hover, :focus-within) {
       opacity: 0.55;
     }
 
-    /* The portrait inside its three Pools, each an arc that empties. */
+    /* The portrait inside its three Pools: each an arc with a segment per point. */
     .orb {
+      --thick: 9px;
+      --cut-gap: 1.6deg;
       position: relative;
       flex: none;
-      width: min(100%, 138px);
+      width: min(100%, 158px);
       margin: 10px 0 0;
       aspect-ratio: 1;
-      svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-      }
+      border-radius: 50%;
+      background: #0f0d12;
+      box-shadow:
+        0 0 0 3px #110f14,
+        0 5px 14px rgb(0 0 0 / 50%);
       img {
         position: absolute;
-        inset: 9.5%;
-        width: 81%;
-        height: 81%;
+        inset: 12px;
+        width: calc(100% - 24px);
+        height: calc(100% - 24px);
         border: 0;
         border-radius: 50%;
-        box-shadow: 0 0 0 3px var(--card);
         object-fit: cover;
         object-position: top;
       }
@@ -284,138 +268,200 @@
         }
       }
       &:has(:focus-visible) {
-        border-radius: 50%;
         outline: 2px solid var(--gold);
-        outline-offset: 3px;
+        outline-offset: 6px;
       }
     }
-    path {
-      fill: none;
-      stroke-width: 6;
-      stroke-linecap: round;
-      transition: stroke-dasharray 300ms;
-      &.track {
-        opacity: 0.2;
+    &.narrow .xp {
+      bottom: -10px;
+      width: 46px;
+      height: 32px;
+      font-size: 1.125rem;
+      small {
+        font-size: 0.5625rem;
       }
-      &.might {
-        stroke: #ea5a4e;
+    }
+    &.narrow .orb {
+      --thick: 7px;
+      img {
+        inset: 10px;
+        width: calc(100% - 20px);
+        height: calc(100% - 20px);
       }
-      &.speed {
-        stroke: #46c972;
-      }
-      &.intellect {
-        stroke: #48a6ea;
-      }
+    }
+    .arc.dial {
+      --sweep: 88deg;
+      --step: calc(var(--sweep) / var(--max));
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      border-radius: 50%;
+      mask:
+        radial-gradient(
+          closest-side,
+          transparent calc(100% - var(--thick)),
+          #000 calc(100% - var(--thick) + 0.5px)
+        ),
+        repeating-conic-gradient(
+          from var(--from),
+          #000 0 calc(var(--step) - var(--cut-gap)),
+          transparent 0 var(--step)
+        );
+      mask-composite: intersect;
+      background: conic-gradient(
+        from var(--from),
+        var(--pool) calc(var(--step) * var(--val)),
+        color-mix(in srgb, var(--pool) 24%, #0d0b10) 0 var(--sweep),
+        transparent 0
+      );
     }
     .xp {
+      --h: #a8873a;
+      --rim: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
       position: absolute;
-      bottom: -4px;
+      bottom: -9px;
       left: 50%;
       display: grid;
-      place-items: center;
-      min-width: 30px;
-      height: 26px;
-      padding: 0 7px;
-      border-radius: 13px;
-      background: #3b3222;
-      box-shadow: 0 0 0 3px var(--card);
-      font: 700 1.0625rem/1 var(--cy-font-title);
+      place-content: center;
+      justify-items: center;
+      isolation: isolate;
+      width: 58px;
+      height: 38px;
+      clip-path: var(--rim);
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--h) 85%, #fff),
+        color-mix(in srgb, var(--h) 55%, #000)
+      );
+      font: 700 1.375rem/0.95 var(--cy-font-title);
       color: var(--gold);
       translate: -50% 0;
+      small {
+        font: 600 0.6875rem/1 var(--cy-font);
+        color: #f3dfae;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 1.5px 2px;
+        z-index: -1;
+        clip-path: var(--rim);
+        background: linear-gradient(
+          160deg,
+          color-mix(in srgb, var(--h) 36%, #100e13),
+          color-mix(in srgb, var(--h) 14%, #100e13)
+        );
+      }
       /* Enough for the GM to ask for an advancement. */
       &.ready {
-        background: #d9ae48;
-        color: #231b08;
+        --h: #d9ae48;
+        &::after {
+          background: linear-gradient(#f0ca6b, #c99a35);
+        }
+        &,
+        small {
+          color: #231b08;
+        }
       }
     }
 
     .pools {
       display: flex;
-      gap: 15px;
-      margin-top: 14px;
-      font: 700 1.25rem/1.1 var(--cy-font-title);
-      .might {
-        color: #ff9b8a;
-      }
-      .speed {
-        color: #8ee6a4;
-      }
-      .intellect {
-        color: #8ccbff;
+      gap: 22px;
+      margin-top: 18px;
+      font: 700 1.625rem/1 var(--cy-font-title);
+      b {
+        color: color-mix(in srgb, var(--pool-light) 70%, #fff);
       }
     }
-    /* A box per wound; the empty ones keep a trace of their colour. Many of them narrow to fit. */
+    &.narrow .pools {
+      gap: 14px;
+      font-size: 1.375rem;
+    }
+    /* A box per wound; the empty ones are a dim outline. Many of them narrow to fit. */
     .wounds {
       display: flex;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       max-width: 100%;
-      margin-top: 7px;
+      margin-top: 12px;
       span {
         display: flex;
         gap: 2px;
         min-width: 0;
       }
       i {
-        flex: 0 1 5px;
-        width: 5px;
-        min-width: 2px;
-        height: 12px;
+        flex: 0 1 9px;
+        width: 9px;
+        min-width: 3px;
+        height: 14px;
         margin: 0;
-        border-radius: 2px;
-        background: color-mix(in srgb, var(--wound) 20%, #3a3b41);
+        border: 1.5px solid color-mix(in srgb, var(--wound) 48%, #2a2531);
+        transform: skewX(var(--slant));
         &.on {
-          background: var(--wound);
+          border: 0;
+          background: linear-gradient(color-mix(in srgb, var(--wound) 72%, #fff), var(--wound) 50%);
         }
       }
       .minor {
-        --wound: #ecc93c;
+        --wound: #d9b21e;
       }
       .moderate {
-        --wound: #ee8a35;
+        --wound: #e07b2a;
       }
       .major {
-        --wound: #e2504a;
+        --wound: #d8423b;
+      }
+    }
+    &.narrow .wounds {
+      gap: 5px;
+      i {
+        flex-basis: 5px;
+        border-width: 1px;
       }
     }
     .condition {
-      min-height: 20px;
-      margin-top: 5px;
+      margin-top: 6px;
       font-weight: 600;
       white-space: nowrap;
       color: #ffb37a;
+      &:empty {
+        display: none;
+      }
     }
     .orb + .condition {
       margin-top: 14px;
-      color: #cfcfd6;
+      color: #cfc8d4;
     }
     .sentence {
       margin: 8px 0 0;
       font-size: 0.9375rem;
       line-height: 1.4;
       text-align: center;
-      color: #cfcfd6;
+      color: #cfc8d4;
     }
+    /* Cut like the buttons that spend them on the character's sheet, but flat: here they only tell. */
     .recoveries {
       align-self: stretch;
       display: grid;
-      grid-template-columns: repeat(4, auto);
-      gap: 3px;
-      margin-top: 7px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 12px;
       span {
-        padding: 6px 0;
-        border-radius: 5px;
-        background: #44454c;
-        font-size: 0.75rem;
+        display: grid;
+        place-items: center;
+        height: 24px;
+        clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+        background: #3d344d;
+        font-size: 0.8125rem;
         font-weight: 600;
         line-height: 1;
-        text-align: center;
         white-space: nowrap;
-        color: #fff;
+        color: #e6dfec;
         &.used {
-          background: #242529;
+          background: #1c1922;
           text-decoration: line-through;
-          color: #8b8c94;
+          color: #8b8490;
         }
       }
     }
@@ -431,39 +477,35 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 6px 8px;
+      gap: 6px;
       margin-top: 13px;
-      .case {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        min-width: 32px;
-        min-height: 27px;
-        padding: 5px 9px;
-        border-radius: 14px;
-        background: rgb(255 255 255 / 6%);
-      }
       i {
         flex: none;
         width: 13px;
         height: 17px;
         margin: 0;
         clip-path: var(--gem-shape);
-        background: #45464d;
+        background: #3a3444;
         &.on {
           background: var(--gem);
         }
       }
-      /* The same gem, with a thin red line along its edge. */
       .past {
         position: relative;
+        width: 17px;
+        height: 22px;
+        margin: -2.5px 0;
         background: #ff5a50;
+        &::before,
         &::after {
           content: "";
           position: absolute;
-          inset: 1.5px;
+          inset: 1.75px;
           clip-path: inherit;
+          background: #17141b;
+        }
+        &::after {
+          inset: 3.5px;
           background: var(--gem);
         }
       }
@@ -473,7 +515,7 @@
       margin-top: 9px;
       text-align: center;
       line-height: 1.6;
-      color: #dcdce1;
+      color: #dcd6de;
       &[hidden] {
         display: none;
       }
@@ -484,10 +526,11 @@
       }
     }
 
+    /* Beside the portrait's shoulder, clear of the name and the player above it. */
     .leave {
       position: absolute;
       z-index: 1;
-      top: 50px;
+      top: 68px;
       right: 6px;
       display: grid;
       place-items: center;
@@ -497,17 +540,21 @@
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: #45464d;
-      box-shadow: 0 0 0 3px var(--card);
+      background: #55302f;
+      box-shadow: 0 0 0 3px #17141b;
       font-size: 0.8125rem;
-      color: #ffaca0;
+      color: #ffb3a8;
       i {
         margin: 0;
       }
       &:is(:hover, :focus-visible) {
-        background: #62646c;
+        background: #8e3b35;
         color: #fff;
       }
+    }
+    &.narrow .leave {
+      top: 58px;
+      right: 3px;
     }
     .add-member {
       grid-row: 1;
@@ -526,13 +573,13 @@
           height: 58px;
           margin: 0;
           border-radius: 50%;
-          background: #2c2d32;
+          background: #262130;
           font-size: 1.375rem;
         }
         &:is(:hover, :focus-visible) {
           color: #fff;
           i {
-            background: #3a3b41;
+            background: #4a3f5d;
           }
         }
       }
@@ -540,7 +587,7 @@
   }
 
   /* -------------------------------------------- */
-  /*  Under the cards                             */
+  /*  Under the cards, and the menus              */
   /* -------------------------------------------- */
 
   .application.cypher.classic.party-sheet {
@@ -550,58 +597,31 @@
       align-items: center;
       gap: 8px;
       width: max-content;
-      height: 28px;
-      margin: 5px auto 0;
+      height: 30px;
+      margin: 6px auto -6px;
       padding: 0 16px;
       border: 0;
-      border-radius: 4px 4px 12px 12px;
-      background: var(--card);
+      background: none;
       box-shadow: none;
       outline: none;
       font: 600 0.875rem/1 var(--cy-font);
       text-decoration: none;
-      color: #d5d6dc;
+      color: #c9c3cd;
       i {
         margin: 0;
         font-size: 0.625rem;
         transition: rotate 150ms;
       }
-      .gem {
-        width: 11px;
-        height: 14px;
-        clip-path: var(--gem-shape);
-        background: var(--gem);
-      }
       &[aria-expanded="true"] .fa-chevron-down {
         rotate: 180deg;
       }
       &:hover {
-        background: #3a3b41;
         color: #fff;
       }
       &:focus-visible {
         outline: 2px solid var(--gold);
       }
     }
-    .party-actions {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin-top: 10px;
-      .icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 6px;
-        font-size: 1.0625rem;
-        &:is(:hover, :focus-visible) {
-          background: #3a3b41;
-        }
-      }
-      .place {
-        margin-left: auto;
-      }
-    }
-
     /* Menus of real buttons, so the keyboard reaches them. The sheet places them over the window. */
     details[data-menu] {
       flex: none;
@@ -621,8 +641,8 @@
       max-height: 50vh;
       padding: 6px;
       overflow-y: auto;
-      border-radius: 9px;
-      background: #38393f;
+      border-radius: 5px;
+      background: #2c2636;
       box-shadow: 0 10px 28px rgb(0 0 0 / 55%);
       button {
         display: flex;
@@ -640,15 +660,15 @@
         font: 600 0.9375rem/1 var(--cy-font);
         text-decoration: none;
         white-space: nowrap;
-        color: #f1f1f4;
+        color: #f1edf0;
         i {
           width: 16px;
           margin: 0;
           text-align: center;
-          color: #b7b8c0;
+          color: #b3abb7;
         }
         &:is(:hover, :focus-visible) {
-          background: #51525a;
+          background: #4f4367;
           color: #fff;
         }
       }
@@ -726,19 +746,19 @@
         align-items: center;
         gap: 9px;
         line-height: 1.25;
-        color: #96979f;
+        color: var(--cy-muted);
         &.on {
-          color: #f1f1f4;
+          color: #f1edf0;
         }
       }
       i {
         flex: none;
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 14px;
         margin: 0;
         overflow: hidden;
-        border-radius: 3px;
-        background: #3f4046;
+        transform: skewX(var(--slant));
+        background: rgb(255 255 255 / 14%);
         font-size: 0;
       }
       .on i {
@@ -754,7 +774,7 @@
         overflow-wrap: anywhere;
         font-weight: 600;
         line-height: 1.25;
-        color: #ececf0;
+        color: #f1edf0;
       }
       small {
         color: var(--cy-muted);
@@ -807,7 +827,7 @@
       }
       small {
         font-size: 0.9375rem;
-        color: #c9cad1;
+        color: #c9c3cd;
       }
     }
     .what {
@@ -854,7 +874,7 @@
         padding: 6px 2px 2px;
         font-size: 0.875rem;
         line-height: 1.4;
-        color: #cfcfd6;
+        color: #cfc8d4;
         > :first-child {
           margin-top: 0;
         }
@@ -883,8 +903,8 @@
       li {
         min-height: 60px;
         padding: 8px 10px 8px 9px;
-        border-radius: 9px;
-        background: #2e2f34;
+        border-radius: 5px;
+        background: #1f1b25;
       }
       /* The open text takes the room the names leave. */
       li:has(.what[open]) {
@@ -912,11 +932,11 @@
       padding: 0 12px 0 3px;
       border: 0;
       border-radius: 16px;
-      background: #414249;
+      background: #352d42;
       box-shadow: none;
       font: 600 0.9375rem/1.2 var(--cy-font);
       text-decoration: none;
-      color: #ececf0;
+      color: #f1edf0;
       img {
         flex: none;
         width: 26px;
@@ -938,7 +958,7 @@
         color: #ffb04a;
       }
       &:is(button):hover {
-        background: #55565f;
+        background: #57496f;
         color: #fff;
       }
       &:focus-visible {
@@ -979,7 +999,7 @@
     .hidden-awards {
       margin: 20px -16px -16px;
       padding: 15px 16px 18px;
-      background: #18181b;
+      background: #0f0d12;
       ul {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -992,8 +1012,8 @@
         align-items: center;
         gap: 8px;
         padding: 7px 20px 7px 7px;
-        border-radius: 9px;
-        background: #232428;
+        border-radius: 5px;
+        background: #1f1b25;
         &:has(.what[open]) {
           align-items: flex-start;
         }
