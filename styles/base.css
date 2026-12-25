@@ -85,6 +85,12 @@
       border-color: var(--cy-line);
     }
 
+    /* A clicked button keeps the focus: without core's ring and glow, which are for the keyboard only. */
+    button:focus:not(:focus-visible) {
+      outline: none;
+      box-shadow: none;
+    }
+
     /* Keyboard focus: always visible, never removed without a replacement. */
     :focus-visible {
       outline: 2px solid var(--cy-gold);

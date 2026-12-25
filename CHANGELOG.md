@@ -14,6 +14,7 @@
 - Icons in lists keep their cut corners, with no rounded edge behind them.
 - An NPC's Armor stands in the same metal shield as a vehicle's.
 
+- Fields in dialogs are plainer: no rim at rest, and one thin ring while in use. A clicked button no longer stays outlined.
 ### Fixed
 
 - The Party sheet can be resized by its corner again.
