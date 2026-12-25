@@ -1325,8 +1325,11 @@
         color: #fff;
       }
     }
-    .browser-search input {
+    .browser-search input[name][type] {
       padding: 0 12px 0 33px;
+    }
+    .browser-tabs button {
+      padding: 0 11px;
     }
     .browser-filter.on select {
       background: color-mix(in srgb, var(--hue) 38%, #100e13);

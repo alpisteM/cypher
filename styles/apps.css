@@ -67,7 +67,7 @@
 
   /* ---- Compendium browser: name and search, tabs, filters, list | item, footer in choose mode ---- */
   .application.cypher.compendium-browser {
-    min-width: 700px;
+    min-width: 720px;
     min-height: 460px;
     .window-content {
       display: grid;

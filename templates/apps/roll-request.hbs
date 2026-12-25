@@ -40,7 +40,7 @@
     <datalist id="roll-request-hints">{{#each hints as |hint|}}<option value="{{hint}}"></option>{{/each}}</datalist>
   </div>
   <div class="rr-field pool-row">
-    <span class="rr-name" id="rr-stat">{{localize "CYPHER.Task.Stat"}}</span>
+    <span class="rr-name" id="rr-stat">{{localize "CYPHER.Task.Pool"}}</span>
     <div class="cy-choices even" role="radiogroup" aria-labelledby="rr-stat">
       {{#each stats as |stat|}}
         {{> "systems/cypher/templates/dialog/choice.hbs"name="stat" value=stat.key on=stat.checked text=stat.label class=stat.key}}

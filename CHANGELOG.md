@@ -39,6 +39,8 @@
 
 ### Changed
 
+- New look for the roll dialog, the creation wizard, the Compendium Browser, the small dialogs and the Party sheet.
+- The creation wizard no longer puts your Edge in Might by default: you choose its Pool, and the summary says so while you haven't.
 - The character sheet has a new look: a portrait column with wounds, recoveries and the cypher limit always in view, the Pools as dials, its own icons and fonts, and an Edit mode that keeps everything in place.
 - The NPC sheet has a new look in the same style: the picture square and clear, the target number with the level, Armor as a shield in front of health, and each modification's level right before its name. Its rows have a menu: Open, Send to chat, Delete.
 - Item sheets have a new look in the same style: the picture in the middle with the main values on its sides, each in a shape of its own, a colour for each type of item, and the other details side by side. The Compendium Browser shows items the same way.
