@@ -26,13 +26,25 @@ export const SAVE_BUTTONS = [
  */
 
 /**
+ * The detached window in use, if any: a dialog asked for there opens there, not behind it in the main window.
+ * @returns {string|undefined}
+ */
+function hostWindow() {
+  for (const [id, { window }] of foundry.applications.detached.windows) {
+    if (window.document.hasFocus()) return id;
+  }
+}
+
+/**
  * @param {DialogOptions} options
  * @param {object[]} buttons  DialogV2 buttons.
  * @returns {Promise<*>}  What the button's callback gave, or its action; null when closed.
  */
 function open(options, buttons) {
   const { title, content, img, cost, harm = false, classes = [], width = 384, resizable = false } = options;
+  const windowId = hostWindow();
   return foundry.applications.api.DialogV2.wait({
+    renderOptions: windowId ? { window: { windowId } } : {},
     window: { title, resizable },
     classes: [...WINDOW, ...(harm ? ["harm"] : []), ...classes],
     position: { width },

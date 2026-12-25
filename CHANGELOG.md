@@ -36,6 +36,7 @@
 - Adding a descriptor, species or type while an effect lowers a Pool's maximum no longer loses points of that Pool.
 - The character sheet fits a 1366×768 screen. Small text (Edge, Block, Dodge, Defense, the Party's tags and headings) and the wound boxes are larger, and the focus flowchart is easier to read.
 - Every rich text field of an NPC is now cleaned by the server.
+- A dialog asked for in a detached window opens in that window, no longer behind it in the main one.
 
 ### Changed
 
@@ -43,10 +44,10 @@
 - Wounds keep their marks to themselves: Effort is a card per use with − and +, a character arc is a trail with its end open until the climax, bought advancements on the Party sheet have a check, and the levels of a vehicle's part are a bar.
 - The creation wizard no longer puts your Edge in Might by default: you choose its Pool, and the summary says so while you haven't.
 - The character sheet has a new look: a portrait column with wounds, recoveries and the cypher limit always in view, the Pools as dials, its own icons and fonts, and an Edit mode that keeps everything in place.
-- The NPC sheet has a new look in the same style: the picture square and clear, the target number with the level, Armor as a shield in front of health, and each modification's level right before its name. Its rows have a menu: Open, Send to chat, Delete.
+- The NPC sheet has a new look in the same style: the picture square and clear, the target number with the level, Armor as a shield in front of health (a straight bar), and each modification's level right before its name. Its rows have a menu: Open, Send to chat, Delete.
 - Item sheets have a new look in the same style: the picture in the middle with the main values on its sides, each in a shape of its own, a colour for each type of item, and the other details side by side. The Compendium Browser shows items the same way.
 - An item is equipped from the character's sheet alone. Gear that carries effects now has that button there, as shields do.
-- The vehicle sheet has a new look: level as a gauge, Armor as a shield, a card per part whose colour tells its state, and the driving difficulties in a tab. Each part has its own damage button.
+- The vehicle sheet has a new look: level as a gauge, Armor as a shield, a card per part, with a straight bar for its levels and an icon that cracks when it is damaged and splits when it breaks, and the driving difficulties in a tab. Each part has its own damage button.
 - The Party sheet has a new look: a card per character, with the Pools as arcs around the portrait. A click on a portrait marks a character; the GM's buttons act on the marked ones, or on everyone when nobody is marked. Item Awards is now the Items tab, with a button to reveal each item or all of them.
 - Chat cards have a new look in the same style: a light in the corner in the colour of the Pool, leaning buttons, and the roll on a plate that shows the result (green for a success, red for a failure, a gold rim on a minor effect, all gold on a major effect).
 - The effect row menu offers Edit and Delete in Play mode too, like the item row menu.

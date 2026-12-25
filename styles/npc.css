@@ -256,9 +256,9 @@
       --max: max(var(--cy-max), 1);
       --step: calc(100% / var(--max));
       grid-area: track;
-      height: 15px;
-      margin: 0 3px;
-      transform: skewX(var(--slant));
+      height: 12px;
+      overflow: hidden;
+      border-radius: 6px;
       background: rgb(224 72 63 / 20%);
       mask: repeating-linear-gradient(90deg, #000 0 calc(var(--step) - 2px), transparent 0 var(--step));
       &.plain {

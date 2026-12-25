@@ -1,6 +1,7 @@
 /*
  * The Classic vehicle sheet: the shared look (base.css) in neutral graphite. The picture sits flush in the
- * corner; the level is a speedometer and Armor a shield. A part's colour is its state.
+ * corner; the level is a speedometer and Armor a shield. A part's state is on its hexagon (whole, cracked or
+ * split) and its word; the bar only counts levels. Leaning marks are for wounds alone.
  */
 
 @layer cypher.components {
@@ -236,6 +237,7 @@
       }
     }
     .part-icon {
+      position: relative;
       display: grid;
       place-items: center;
       width: 34px;
@@ -246,6 +248,20 @@
       i {
         margin: 0;
       }
+    }
+    /* The crack, in the card's own colour; it runs through once the part is down. */
+    .part:is(.damaged, .broken, .destroyed) .part-icon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #212124;
+      clip-path: polygon(64% 0, 50% 27%, 63% 41%, 46% 62%, 55% 40%, 42% 27%, 57% 0);
+    }
+    .part:is(.broken, .destroyed) .part-icon::after {
+      clip-path: polygon(66% 0, 52% 32%, 66% 47%, 40% 100%, 30% 100%, 53% 50%, 39% 34%, 55% 0);
+    }
+    .part.destroyed .part-icon i {
+      opacity: 0.45;
     }
     .part-who {
       min-width: 0;
@@ -303,23 +319,24 @@
         flex: none;
         color: #ff9a92;
       }
-      &.excess {
-        --state: #d0403a;
-        --state-lit: #ff9a92;
+      &.excess .gauge i.on {
+        background: linear-gradient(#ff8d84, #c23a34);
       }
     }
+    /* The flat divided bar of the dialogs (.cy-bars). */
     .gauge {
       flex: 1;
       display: flex;
-      gap: 3px;
-      height: 11px;
-      transform: skewX(var(--slant));
+      gap: 2px;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 4px;
       i {
         flex: 1;
         margin: 0;
-        background: color-mix(in srgb, var(--state) 20%, #17171a);
+        background: #3a3b41;
         &.on {
-          background: linear-gradient(var(--state-lit), var(--state) 60%);
+          background: linear-gradient(#f1f3f6, #a9adb5);
         }
       }
     }

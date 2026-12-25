@@ -373,7 +373,7 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
     const button = menu.querySelector("summary").getBoundingClientRect();
     const { width, height } = items.getBoundingClientRect();
     const gap = 2;
-    const below = button.bottom + gap + height <= window.innerHeight;
+    const below = button.bottom + gap + height <= menu.ownerDocument.defaultView.innerHeight;
     const left = menu.dataset.menuAlign === "end" ? button.right - width : button.left;
     items.style.left = `${Math.max(left, 0)}px`;
     items.style.top = `${below ? button.bottom + gap : Math.max(button.top - gap - height, 0)}px`;
