@@ -603,7 +603,7 @@
     --cy-muted: #aaa3ad;
   }
   .chat-message.classic-card {
-    --plate: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+    --plate: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
     --rim: rgb(255 255 255 / 7%);
     --tint: transparent;
     --tint-light: #fff;
@@ -850,9 +850,9 @@
       }
     }
 
-    /* Buttons: the sheet's leaning plates, on the card itself. */
+    /* Buttons: two corners cut, as in the windows and on the sheets. */
     .cypher:is(.cypher-card, .cypher-task) .cypher-card-buttons {
-      gap: 4px 0;
+      gap: 4px;
       padding: 0;
       background: none;
     }
@@ -860,8 +860,8 @@
       margin: 3px 0 0;
     }
     .cypher:is(.cypher-card, .cypher-task) .cy-button {
-      --face: linear-gradient(#3d3646, #2a2531);
-      --face-hover: #5a5068;
+      --face: linear-gradient(#4a3f5d, #332b40);
+      --face-hover: #62547c;
       position: relative;
       isolation: isolate;
       height: 28px;
@@ -884,7 +884,7 @@
       &::before {
         content: "";
         position: absolute;
-        inset: 0 -2px;
+        inset: 0;
         z-index: -1;
         clip-path: var(--plate);
         background: var(--face);
