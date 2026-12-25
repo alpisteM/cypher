@@ -7,8 +7,13 @@
  * weapon range, armor weight, cypher kind), then the icon of its type.
  */
 
+import { OLD_COMPENDIUM_ICONS } from "./compendium-icons.mjs";
+
+/** The folder of the system's own item icons: the ones below, and those only a compendium picks. */
+const OWN_FOLDER = "systems/cypher/assets/icons/items/";
+
 /** The path of one of the system's own item icons. */
-const own = name => `systems/cypher/assets/icons/items/${name}.svg`;
+const own = name => `${OWN_FOLDER}${name}.svg`;
 
 /** The icon of each Item type, used when nothing more specific applies. */
 export const TYPE_ICONS = {
@@ -345,6 +350,7 @@ export function isAutomaticIcon(source = {}) {
  * @returns {string|null}  The new icon, or null to leave the item alone (a chosen image, or nothing better).
  */
 export function replacementIcon(source = {}, preferred) {
+  if (preferred?.startsWith(OWN_FOLDER) && OLD_COMPENDIUM_ICONS.has(source.img)) return preferred;
   if (!isAutomaticIcon(source)) return null;
   let icon = preferred;
   // A compendium built before the own icons still names the old ones: never go back to them.

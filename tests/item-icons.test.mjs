@@ -114,8 +114,9 @@ describe("icon files", () => {
   const folder = path.join(import.meta.dirname, "../assets/icons/items");
   const named = [...new Set(allItemIcons())].map(icon => path.basename(icon)).sort();
 
-  it("are all in the system, with none left over", () => {
-    expect(readdirSync(folder).sort()).toEqual(named);
+  it("are all in the system", () => {
+    const files = readdirSync(folder);
+    expect(named.filter(name => !files.includes(name))).toEqual([]);
   });
 
   it("replace the old ones by an icon that is given out", () => {
@@ -160,6 +161,14 @@ describe("replacementIcon", () => {
     expect(now).toBe(REPLACED_ICONS[car]);
     expect(replacementIcon({ ...driving, img: now }, car)).toBeNull();
     expect(replacementIcon({ ...driving, img: now })).toBeNull();
+  });
+
+  it("takes the own icon of the compendium entry in place of the Foundry one it had", () => {
+    const old = "icons/magic/time/hourglass-tilted-glowing-gold.webp";
+    const own = "systems/cypher/assets/icons/items/hourglass.svg";
+    expect(replacementIcon({ img: old, type: "skill", name: "Initiative" }, own)).toBe(own);
+    expect(replacementIcon({ img: old, type: "skill", name: "Initiative" }, old)).toBeNull();
+    expect(replacementIcon({ img: old, type: "skill", name: "Initiative" })).toBeNull();
   });
 
   it("keeps one of the system's icons chosen by hand", () => {

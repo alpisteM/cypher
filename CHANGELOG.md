@@ -6,6 +6,7 @@
 
 - New items have the system's own icons, in the style of its windows and sheets. An ability paid from one Pool shows that Pool.
 - Items that still had an automatic icon change to the new ones when the world loads. An icon you chose stays.
+- The system also holds the icons of the compendium modules, for skills, foci, types, descriptors and creature abilities. An item that came from a compendium takes its new icon once the module is updated.
 
 ## 0.2.1
 
