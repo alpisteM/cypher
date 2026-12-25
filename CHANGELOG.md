@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1
+
+### Added
+
+- Select all on the Party sheet, for the characters the GM's buttons act on.
+
+### Changed
+
+- A marked character on the Party sheet has a tick and a gold rim, also in Advancement & Arcs. The advancements there take two columns.
+- The Roll Request starts with no Pool chosen, and the chosen one stands out. The damage of a hazard asks for its Pool too.
+- Turning on Hazard in the Roll Request keeps the Pools in place and adds Block or Dodge beside them.
+- The buttons on chat cards have the cut corners of the windows' and sheets' buttons.
+
 ## 0.2.0
 
 ### Added
