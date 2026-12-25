@@ -958,7 +958,7 @@
         "Reduce": "Reduzir um passo",
         "Absorb": "O escudo absorve",
         "Broken": "{shield} está quebrado.",
-        "Content": "Seu bloqueio teve sucesso contra um ferimento {wound}. {shield} deve absorvê-lo, ou o ferimento é reduzido em um passo?"
+        "Content": "Você bloqueou um ferimento {wound}."
       }
     },
     "Setting": {
@@ -1507,11 +1507,10 @@
       "DepletedArtifact": "Esgotado",
       "DepletedArtifactHint": "Esgotado: este artefato não pode mais ser usado.",
       "ShieldBroken": "Quebrado",
-      "UseCypherConfirm": "Usar {name}? Ela é consumida e removida.",
-      "UseCypherConfirmKeep": "Usar {name}? O cartão oferece removê-la quando for consumida.",
+      "UseCypherConfirm": "Ela é consumida e removida.",
+      "UseCypherConfirmKeep": "O cartão oferece removê-la quando for consumida.",
       "And": "e",
       "ReplaceSentence": "Substituir",
-      "ChangeSentence": "Mudar a frase do personagem",
       "ChangeSentenceHint": "{name} chega a um personagem que já tem um(a) {type}. Escolha como:",
       "ChangeTarget": "Qual",
       "ChangeMode": {
@@ -1550,8 +1549,8 @@
       "ArcResolution": "Resolução",
       "ArcAbandon": "Abandonar",
       "RemoveArc": "Apagar arco",
-      "RemoveArcHint": "Apagar {arc}? O XP que ele rendeu ou custou não muda; corrija à mão se precisar.",
-      "ArcAbandonHint": "Abandonar {arc}? Um arco abandonado não rende mais XP e não pode ser reaberto.",
+      "RemoveArcHint": "O XP que ele rendeu ou custou não muda; corrija à mão se precisar.",
+      "ArcAbandonHint": "Um arco abandonado não rende mais XP e não pode ser reaberto.",
       "NoArcs": "Nenhum arco de personagem ainda.",
       "CreateCharacter": "Criar Personagem",
       "CreateCharacterHint": "Monte este personagem passo a passo: frase, Reservas, perícias e equipamento.",
@@ -1585,7 +1584,7 @@
       "ApplyPoints": "Recuperar {points}",
       "WoundsHint": "O descanso também remove {wounds}.",
       "EffectsEnded": "Efeitos encerrados: {effects}",
-      "Left": "Pontos restantes a distribuir: {points}",
+      "Left": "Falta colocar {points}",
       "Apply": "Aplicar",
       "Superheroics": "Super-heroísmo: {pool} +{restored}.",
       "SuperheroicsLost": "Super-heroísmo: {pool} +{restored} ({lost} perdidos, a Reserva está cheia).",
@@ -1711,7 +1710,6 @@
       "HintDifficult": "Difícil",
       "HintImpossible": "Impossível",
       "Hazard": "Perigo",
-      "HazardHint": "O teste é uma defesa, e a falha tem uma consequência.",
       "OnFailure": "Em caso de falha: {consequence}",
       "NoConsequence": "Escolha um ferimento ou dano de Reserva para enviar este perigo.",
       "AreaHint": "Esquivar é dificultado em 1 passo.",
@@ -1755,7 +1753,6 @@
       "Abandoned": "Abandonado"
     },
     "Choice": {
-      "Title": "Escolhas para {name}",
       "Edge": "+1 de Margem em",
       "Skill": "Treinado em",
       "FocusPicks": "Habilidades de foco (escolha {count})",
@@ -1806,22 +1803,24 @@
       "ResourcePoint": "+{points} ponto de recursos"
     },
     "Dialog": {
-      "BuyAnyway": "Comprar mesmo assim?",
-      "CapabilitiesHint": "Divida {points} pontos entre suas Reservas.",
+      "BuyAnyway": "Comprar mesmo assim",
       "EdgeStat": "+1 de Margem em",
       "EffortHint": "Seu Esforço passa a ser {effort}.",
-      "SkillVariant": "Tipo",
       "SkillName": "Nova perícia",
-      "SkillNameHint": "Para \"Tornar-se treinado em uma perícia\".",
       "SkillExisting": "Perícia",
-      "SkillExistingHint": "Para se especializar ou remover uma inaptidão.",
       "SkillAbility": "Habilidade",
       "Combat": "Ataque ou defesa",
-      "CombatHint": "A perícia é de atacar ou defender, ou a habilidade é um ataque.",
       "Choose": {
         "focus": "Escolha uma Habilidade de Foco",
         "genre": "Escolha uma Habilidade de Gênero"
-      }
+      },
+      "Use": "Usar",
+      "Give": "Dar",
+      "Keep": "Manter",
+      "Create": "Criar",
+      "Add": "Adicionar",
+      "End": "Encerrar",
+      "Start": "Começar"
     },
     "Picker": {
       "DropHint": "Você também pode soltar um item aqui.",
@@ -1931,7 +1930,8 @@
         "effort": "Esforço",
         "skill": "Perícia",
         "other": "Outro"
-      }
+      },
+      "Intrude": "Intrometer-se"
     },
     "Awards": {
       "Chose": "escolheu",
@@ -1960,7 +1960,7 @@
       "Reroll": "Rolar de novo",
       "Discard": "Descartar",
       "DiscardAll": "Descartar todos",
-      "DiscardAllConfirm": "Descartar os {count} itens ocultos? Eles saem do grupo para sempre.",
+      "DiscardAllConfirm": "Os {count} itens ocultos saem do grupo para sempre.",
       "Empty": "Adicione itens aqui, ou solte um. Os jogadores não veem nada até você revelar.",
       "Revealed": "{count} itens estão disponíveis para pedidos",
       "RevealedOne": "1 item está disponível para pedidos",
@@ -2001,7 +2001,6 @@
       "Type": "Tipo",
       "Level": "Nível",
       "Give": "Dar a um personagem",
-      "GiveTitle": "Dar {name}",
       "OverLimit": "Isto ultrapassa o limite de cifras do personagem: ele precisa usar ou descartar uma cifra antes.",
       "NoResult": "Essa tabela não deu nenhuma cifra."
     },

@@ -36,8 +36,7 @@
             data-tooltip="{{localize 'CYPHER.Creator.Clear'}}" aria-label="{{localize 'CYPHER.Creator.Clear'}}"><i class="fa-solid fa-xmark" inert></i></button>
         {{else}}
           <span class="hint name">{{localize "CYPHER.Creator.DropOrChoose"}}</span>
-          <button type="button" class="cy-button cy-button--primary" data-action="chooseSlot" data-slot="{{slot.slot}}">
-            <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.Choose"}}</button>
+          <button type="button" class="cy-button cy-button--primary" data-action="chooseSlot" data-slot="{{slot.slot}}">{{localize "CYPHER.Creator.Choose"}}</button>
         {{/if}}
       </div>
       {{#if slot.superheroics}}

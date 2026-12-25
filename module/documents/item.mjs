@@ -1,3 +1,4 @@
+import { askConfirm } from "../applications/dialogs.mjs";
 import { CHAT_TEMPLATES } from "../chat/templates.mjs";
 import { abilityCostParts } from "../helpers/display.mjs";
 import { postItemEffects } from "../chat/effect-cards.mjs";
@@ -168,13 +169,14 @@ export default class CypherItem extends Item {
    * @returns {Promise<ChatMessage|null>}
    */
   async confirmUse() {
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "CYPHER.Sheet.UseCypher", icon: "fa-solid fa-wand-sparkles" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.format(
-        automation("useCyphers") ? "CYPHER.Sheet.UseCypherConfirm" : "CYPHER.Sheet.UseCypherConfirmKeep",
-        { name: this.name }
-      )}</p>`
+    const hint = automation("useCyphers")
+      ? "CYPHER.Sheet.UseCypherConfirm"
+      : "CYPHER.Sheet.UseCypherConfirmKeep";
+    const confirmed = await askConfirm({
+      title: this.name,
+      img: this.img,
+      content: `<p>${game.i18n.localize(hint)}</p>`,
+      yes: "CYPHER.Dialog.Use"
     });
     return confirmed ? this.use() : null;
   }

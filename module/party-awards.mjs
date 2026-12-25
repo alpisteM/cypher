@@ -6,6 +6,7 @@
  * Every write runs in one queue on the active GM's client, a second GM's clicks included, which is what
  * stops a double click or two GMs from giving an item twice.
  */
+import { askForm, pickList } from "./applications/dialogs.mjs";
 import { owns, registerCardActions } from "./chat/card-actions.mjs";
 import { tellOwners } from "./documents/cyphers.mjs";
 import { ensureParty, openParty } from "./documents/party.mjs";
@@ -99,15 +100,14 @@ export async function chooseOwnMember(party) {
     if (!owned.length) ui.notifications.warn("CYPHER.Awards.NotMember", { localize: true });
     return owned[0]?.id ?? null;
   }
-  const options = owned
-    .map(actor => `<option value="${actor.id}">${foundry.utils.escapeHTML(actor.name)}</option>`)
-    .join("");
-  const result = await foundry.applications.api.DialogV2.input({
-    window: { title: "CYPHER.Awards.WhoClaims", icon: "fa-solid fa-hand" },
-    classes: ["cypher", "themed", "theme-dark"],
-    content: `<div class="form-group"><label>${game.i18n.localize("CYPHER.XPManager.Character")}</label><div class="form-fields"><select name="actor">${options}</select></div></div>`,
-    ok: { label: "CYPHER.Awards.Choose", icon: "fa-solid fa-hand" },
-    rejectClose: false
+  const portrait = actor => `<img src="${foundry.utils.escapeHTML(actor.img)}" alt="" />`;
+  const result = await askForm({
+    title: game.i18n.localize("CYPHER.Awards.WhoClaims"),
+    content: pickList(
+      "actor",
+      owned.map(actor => ({ value: actor.id, label: actor.name, extra: portrait(actor) }))
+    ),
+    ok: "CYPHER.Awards.Choose"
   });
   return result?.actor ?? null;
 }

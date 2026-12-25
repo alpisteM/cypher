@@ -4,7 +4,8 @@
  * sheet has no damage box: hits come from the attack card, this button or the token's Health bar.
  */
 
-const { DialogV2 } = foundry.applications.api;
+import { askForm } from "./applications/dialogs.mjs";
+import TaskDialog from "./applications/task-dialog.mjs";
 
 /**
  * Ask for the damage and apply it.
@@ -15,13 +16,20 @@ const { DialogV2 } = foundry.applications.api;
  */
 export async function promptDamage(actor, { name = actor.name, partId } = {}) {
   const t = key => game.i18n.localize(key);
-  const armorRow = `<label class="checkbox"><input type="checkbox" name="ignoreArmor" /> ${t("CYPHER.Combat.IgnoreArmor")}</label>`;
-  const data = await DialogV2.input({
-    window: { title: game.i18n.format("CYPHER.Combat.DamageTitle", { name }) },
-    classes: ["cypher"],
-    content: `<div class="form-group"><label>${t("CYPHER.Sheet.DamageAmount")}</label>
-      <input type="number" name="amount" min="1" step="1" autofocus /></div>${armorRow}`,
-    ok: { label: t("CYPHER.Combat.Apply"), icon: "fa-solid fa-burst" }
+  const step = (by, icon, label) =>
+    `<button type="button" class="icon" data-step="${by}" tabindex="-1" aria-label="${game.i18n.format(`CYPHER.Sheet.${label}`, { label: t("CYPHER.Sheet.DamageAmount") })}"><i class="fa-solid fa-${icon}" inert></i></button>`;
+  const data = await askForm({
+    title: name,
+    harm: true,
+    content: `<label class="big-number"><span class="name">${t("CYPHER.Sheet.DamageAmount")}</span>
+      <span class="cypher-stepper">${step(-1, "minus", "Decrease")}
+        <input type="number" name="amount" value="1" min="1" step="1" autofocus />${step(1, "plus", "Increase")}</span></label>
+      <label class="checkbox"><input type="checkbox" name="ignoreArmor" /> ${t("CYPHER.Combat.IgnoreArmor")}</label>`,
+    render: (_dialog, form) => {
+      form.addEventListener("click", TaskDialog.onStep);
+      form.elements.amount.select();
+    },
+    ok: "CYPHER.Combat.Apply"
   });
   const amount = Number.parseInt(data?.amount);
   if (!(amount > 0)) return;

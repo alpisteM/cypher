@@ -11,6 +11,7 @@ import {
   setDone,
   withdrawAward
 } from "../../party-awards.mjs";
+import { askConfirm } from "../dialogs.mjs";
 
 /**
  * The revealed side of the Party sheet's Item Awards tab, for everyone: players ask for what's revealed,
@@ -177,11 +178,10 @@ export default class ClaimsTab {
    * @param {Actor} party
    */
   async endAll(party) {
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "CYPHER.Awards.EndClaims" },
+    const confirmed = await askConfirm({
+      title: game.i18n.localize("CYPHER.Awards.EndClaims"),
       content: `<p>${game.i18n.localize("CYPHER.Awards.EndClaimsHint")}</p>`,
-      classes: ["cypher", "themed", "theme-dark"],
-      rejectClose: false
+      yes: "CYPHER.Dialog.End"
     });
     if (confirmed) await endClaims(party);
   }

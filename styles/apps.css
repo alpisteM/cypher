@@ -302,39 +302,164 @@
     }
   }
 
-  .application.cypher.advancement-dialog .radio {
-    display: flex;
-    gap: 0.4rem;
-    margin: 0.25rem 0;
-  }
-
-  /* ---- Party's shared items ---- */
-  .application.cypher.party-give-dialog .party-give-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    max-height: 50vh;
-    overflow-y: auto;
-    label {
+  /* ---- Small dialogs (module/applications/dialogs.mjs) ---- */
+  .application.cypher {
+    [hidden] {
+      display: none !important;
+    }
+    > .window-header .window-img {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      object-fit: cover;
+    }
+    > .window-header .window-cost {
+      flex: none;
+      white-space: nowrap;
+    }
+    /* A list with one row, or several, to pick. */
+    .cy-picks {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .cy-pick {
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      input {
+        flex: none;
+        margin: 0;
+      }
+      .name {
+        flex: 1;
+      }
+      small {
+        display: block;
+        color: var(--cy-muted);
+      }
+      img {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+        border: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: 50% 10%;
+      }
+      &:has(input:disabled) {
+        opacity: 0.5;
+      }
     }
-    .name {
-      flex: 1;
+    /* The levels of a vehicle's part. */
+    .cy-bars {
+      display: flex;
+      gap: 3px;
+      i {
+        width: 8px;
+        height: 14px;
+        background: var(--cy-line);
+        &.on {
+          background: var(--cy-muted);
+        }
+      }
     }
-    .count {
+    /* A character's places for cyphers; the picked one shows where this item lands. */
+    .cy-gems {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      i {
+        width: 12px;
+        height: 15px;
+        clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%);
+        background: var(--cy-line-strong);
+        &.over {
+          display: none;
+        }
+      }
+      i.lit,
+      :checked ~ & .next {
+        display: block;
+        background: #a883e6;
+      }
+      i.lit.over,
+      :checked ~ & .next.over {
+        background: var(--cy-wound-major-text);
+      }
+    }
+    .cypher-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      input {
+        width: 3rem;
+        text-align: center;
+        appearance: textfield;
+      }
+    }
+    .points-left {
       font-weight: 700;
+      &.done {
+        opacity: 0.5;
+      }
     }
-    .warn {
-      color: var(--cy-wound-major-text);
+    .points-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 0.5rem;
     }
-  }
-
-  /* ---- Content sources ---- */
-  .application.cypher.content-sources {
-    .content-sources-list legend {
-      display: block;
+    .big-number {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cy-choice img {
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 0;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 10%;
+    }
+    /* A setting: its box, its name, and what it does once opened. */
+    .cy-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      > input {
+        flex: none;
+        margin: 0.3rem 0 0;
+      }
+      details {
+        flex: 1;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 1.75rem;
+        list-style: none;
+        cursor: pointer;
+        i {
+          color: var(--cy-muted);
+          font-size: 0.625rem;
+          transition: rotate 130ms;
+        }
+      }
+      details[open] summary i {
+        rotate: 90deg;
+      }
+      > select {
+        flex: 0 0 12rem;
+      }
+      > .name {
+        padding: 0.25rem 0;
+      }
     }
   }
 
@@ -358,66 +483,9 @@
       gap: 0.5rem;
     }
   }
-  .application.cypher.automation-config {
-    .automation-level {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      .cy-choices {
-        flex: 1;
-      }
-    }
-    .automation-level-label,
-    .automation-custom {
-      color: var(--cy-muted);
-      white-space: nowrap;
-    }
-    .automation-custom {
-      border: 1px dashed var(--cy-line);
-      border-radius: 4px;
-      padding: 0.1rem 0.5rem;
-    }
-    fieldset {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin: 0;
-    }
-    .form-group {
-      display: block;
-      margin: 0;
-    }
-    .form-group .hint {
-      margin: 0.1rem 0 0 1.6rem;
-    }
-  }
-
-  /* ---- Rules menu ---- */
-  .application.cypher.rules-config {
-    fieldset {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin: 0;
-    }
-    .form-group {
-      display: block;
-      margin: 0;
-    }
-    .form-group .hint {
-      margin: 0.1rem 0 0 1.6rem;
-    }
-    .rules-choice {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      select {
-        flex: 1;
-      }
-    }
-    .rules-choice + .hint {
-      margin-left: 0;
-    }
+  .application.cypher .automation-lead {
+    margin: 0;
+    color: var(--cy-muted);
   }
 
   .application.cypher .cy-rules-preset {
@@ -1052,12 +1120,6 @@
         color: var(--cy-text);
       }
     }
-    .rr-hint,
-    .rr-pool {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
     .rr-stepper {
       display: grid;
       grid-template-columns: 2rem minmax(0, 1fr) 2rem;
@@ -1086,7 +1148,8 @@
       grid-template-columns: auto repeat(3, minmax(0, 1fr));
     }
     .rr-pool {
-      flex-direction: row;
+      display: flex;
+      gap: 0.25rem;
       align-items: center;
       .rr-stepper {
         flex: 0 0 6.5rem;
@@ -1107,16 +1170,8 @@
         }
       }
     }
-    .rr-area {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      small {
-        color: var(--cy-muted);
-      }
-      &.off {
-        opacity: 0.45;
-      }
+    .rr-area.off {
+      opacity: 0.45;
     }
     .rr-hazard {
       --rr-inset: 0.5rem;
@@ -1216,13 +1271,6 @@
 }
 
 @layer cypher.components {
-  /* Spend XP: the uses in two columns. */
-  .cypher.spend-xp .cy-choices.spend-xp-uses {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: 0.5rem;
-  }
-
   /* Creation wizard: power shifts of a superhero type (step 4c). */
   .cypher.character-creator .power-shifts {
     margin-top: 0.75rem;

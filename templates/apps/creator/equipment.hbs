@@ -35,9 +35,7 @@
         <li>
           {{#if entry.choice}}
             <span class="name">{{entry.choice.label}}{{#if entry.name}}: <strong>{{entry.name}}</strong>{{/if}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
-            <button type="button" class="cy-button" data-action="chooseBundleItem" data-key="{{entry.choice.key}}">
-              <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.ChooseItem"}}
-            </button>
+            <button type="button" class="cy-button" data-action="chooseBundleItem" data-key="{{entry.choice.key}}">{{localize "CYPHER.Creator.ChooseItem"}}</button>
           {{else}}
             <span class="name">{{entry.name}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
           {{/if}}
@@ -52,9 +50,7 @@
       <li>
         {{#if entry.choice}}
           <span class="name">{{entry.choice.label}}{{#if entry.name}}: <strong>{{entry.name}}</strong>{{/if}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
-          <button type="button" class="cy-button" data-action="chooseBundleItem" data-key="{{entry.choice.key}}">
-            <i class="fa-solid fa-list" inert></i> {{localize "CYPHER.Creator.ChooseItem"}}
-          </button>
+          <button type="button" class="cy-button" data-action="chooseBundleItem" data-key="{{entry.choice.key}}">{{localize "CYPHER.Creator.ChooseItem"}}</button>
         {{else}}
           <span class="name">{{entry.name}}{{#if (gt entry.quantity 1)}} ×{{entry.quantity}}{{/if}}</span>
         {{/if}}

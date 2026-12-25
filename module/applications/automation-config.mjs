@@ -1,5 +1,6 @@
 import { AUTOMATION_KEYS, AUTOMATION_SECTIONS, automationLevel, levelPreset } from "../rules/automation.mjs";
 import { SYSTEM_ID, automation } from "../settings.mjs";
+import { SAVE_BUTTONS, WINDOW } from "./dialogs.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -15,9 +16,9 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
   static DEFAULT_OPTIONS = {
     id: "cypher-automation",
     tag: "form",
-    classes: ["cypher", "themed", "theme-dark", "automation-config"],
+    classes: [...WINDOW, "automation-config"],
     window: { title: "CYPHER.Setting.Automation.Name", icon: "fa-solid fa-gears" },
-    position: { width: 560 },
+    position: { width: 460 },
     form: { handler: AutomationConfig.#onSubmit, closeOnSubmit: true }
   };
 
@@ -42,10 +43,8 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
       levels: LEVELS.map(key => ({
         key,
         label: game.i18n.localize(`CYPHER.Setting.Automation.${name(key)}`),
-        hint: game.i18n.localize(`CYPHER.Setting.Automation.${name(key)}Hint`),
         checked: level === key
       })),
-      custom: level === "custom",
       sections: Object.entries(AUTOMATION_SECTIONS).map(([section, keys]) => ({
         legend: `CYPHER.Setting.Automation.Section.${name(section)}`,
         groups: keys.map(key => ({
@@ -55,7 +54,7 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
           enabled: flags[key]
         }))
       })),
-      buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "SETTINGS.Save" }]
+      buttons: SAVE_BUTTONS
     });
   }
 
@@ -63,6 +62,7 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     this.element.addEventListener("input", this.#onInput.bind(this));
+    this.#lead();
   }
 
   /**
@@ -81,7 +81,16 @@ export default class AutomationConfig extends HandlebarsApplicationMixin(Applica
     );
     for (const radio of this.element.querySelectorAll('input[name="level"]'))
       radio.checked = radio.value === level;
-    this.element.querySelector(".automation-custom").hidden = level !== "custom";
+    this.#lead();
+  }
+
+  /** Say what the picked level does, or that the groups match none. */
+  #lead() {
+    const level = this.element.querySelector('input[name="level"]:checked')?.value;
+    const key = level ? `${level.charAt(0).toUpperCase()}${level.slice(1)}Hint` : "Custom";
+    this.element.querySelector(".automation-lead").textContent = game.i18n.localize(
+      `CYPHER.Setting.Automation.${key}`
+    );
   }
 
   /**

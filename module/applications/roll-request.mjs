@@ -1,6 +1,8 @@
 import { createRequest } from "../chat/roll-request-card.mjs";
 import { requestDifficulty, rollRequestWho, validateRequest } from "../rules/roll-request.mjs";
 import { currentLimits } from "../settings.mjs";
+import { WINDOW } from "./dialogs.mjs";
+import { playerColor } from "./party/players.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -14,11 +16,11 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
   static DEFAULT_OPTIONS = {
     id: "cypher-roll-request",
     tag: "form",
-    classes: ["cypher", "themed", "theme-dark", "roll-request"],
-    position: { width: 520, height: "auto" },
+    classes: [...WINDOW, "roll-request"],
+    position: { width: 460, height: "auto" },
     window: { title: "CYPHER.RollRequest.Title", icon: "fa-solid fa-dice-d20", resizable: true },
     form: { handler: RollRequest.#onSubmit, closeOnSubmit: true },
-    actions: { hintPick: RollRequest.#onHintPick, step: RollRequest.#onStep }
+    actions: { step: RollRequest.#onStep }
   };
 
   /** @override */
@@ -73,7 +75,10 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     const { CYPHER } = CONFIG;
     const target = game.user.targets.first()?.actor;
     this.#target = target?.type === "npc" ? { uuid: target.uuid, name: target.name } : null;
-    context.who = this.#who;
+    context.who = this.#who.map(choice => {
+      const actor = fromUuidSync(choice.uuid);
+      return { ...choice, img: actor.img, color: playerColor(actor) };
+    });
     context.target = this.#target;
     // A preset is used for one render: a later re-open starts clean.
     const preset = this.#preset;
@@ -105,12 +110,11 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
       ...Object.entries(CYPHER.wounds).map(([key, entry]) => ({ key, label: t(entry.label) }))
     ].map(entry => ({ ...entry, checked: entry.key === wound }));
     context.visibilities = [
-      { key: "visible", icon: "fa-solid fa-eye", label: t("CYPHER.RollRequest.Visible"), checked: true },
-      { key: "hint", icon: "fa-solid fa-comment-dots", label: t("CYPHER.RollRequest.Hint") },
-      { key: "hidden", icon: "fa-solid fa-eye-slash", label: t("CYPHER.RollRequest.Hidden") }
+      { key: "visible", label: t("CYPHER.RollRequest.Visible"), checked: true },
+      { key: "hint", label: t("CYPHER.RollRequest.Hint") },
+      { key: "hidden", label: t("CYPHER.RollRequest.Hidden") }
     ];
     context.poolDamageLabel = t("CYPHER.RollRequest.PoolDamage");
-    context.areaLabel = t("CYPHER.RollRequest.Area");
     context.hints = ["HintEasy", "HintAverage", "HintDifficult", "HintImpossible"].map(key =>
       game.i18n.localize(`CYPHER.RollRequest.${key}`)
     );
@@ -192,30 +196,16 @@ export default class RollRequest extends HandlebarsApplicationMixin(ApplicationV
     form.querySelector(".rr-anyone").hidden = request.actors.length > 0;
     // A hazard's defense decides the Pool, so it takes the Stat's place.
     form.querySelector(".pool-row").hidden = !!request.hazard;
-    form.querySelector(".defense-row").hidden = !request.hazard;
     form.querySelector(".rr-fold").hidden = !request.hazard;
-    if (request.hazard) {
-      const summary = form.querySelector(".rr-summary");
-      summary.textContent = this.#summary(request.hazard);
-      summary.classList.toggle("missing", !validateRequest(request).valid);
-    }
-    // Tooltips need a hover: the picked difficulty and visibility also show by name.
-    for (const element of form.querySelectorAll("[data-current]")) {
-      const picked = form.querySelector(`input[name=${element.dataset.current}]:checked`);
-      element.textContent = picked?.closest("label").dataset.tooltip ?? "";
-    }
+    const summary = form.querySelector(".rr-summary");
+    summary.textContent = request.hazard ? this.#summary(request.hazard) : "";
+    summary.classList.toggle("missing", !!request.hazard && !validateRequest(request).valid);
+    // Tooltips need a hover: the picked difficulty also shows by name.
+    const picked = form.querySelector("input[name=difficulty]:checked");
+    form.querySelector("[data-current=difficulty]").textContent =
+      picked?.closest("label").dataset.tooltip ?? "";
     form.querySelector("[data-step='-1']").disabled = !request.hazard?.poolDamage;
     form.querySelector("button[type=submit]").disabled = !validateRequest(request).valid;
-  }
-
-  /**
-   * A quick pick fills the hint's text, and nothing else.
-   * @this {RollRequest}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
-   */
-  static #onHintPick(_event, target) {
-    this.element.querySelector("input[name=hint]").value = target.dataset.hint;
   }
 
   /**

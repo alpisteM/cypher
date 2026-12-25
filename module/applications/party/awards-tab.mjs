@@ -11,8 +11,9 @@ import {
   revealAwards
 } from "../../party-awards.mjs";
 import CompendiumBrowser from "../compendium-browser.mjs";
+import { askConfirm, askForm } from "../dialogs.mjs";
+import TaskDialog from "../task-dialog.mjs";
 
-const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 
 /** Physical item types the GM can hold for the group. */
@@ -150,17 +151,16 @@ export default class AwardsTab {
       const preferred = defaultCypherTable();
       this.#table = known.includes(preferred) ? preferred : (known[0] ?? "");
     }
-    const result = await DialogV2.input({
-      window: { title: "CYPHER.Awards.Draw", icon: "fa-solid fa-dice" },
-      classes: ["cypher", "themed", "theme-dark"],
+    const result = await askForm({
+      title: game.i18n.localize("CYPHER.Awards.Draw"),
       content: await renderTemplate("systems/cypher/templates/apps/party/draw-dialog.hbs", {
         groups,
         table: this.#table,
         count: this.#count,
         maxDraw: this.constructor.MAX_DRAW
       }),
-      ok: { label: "CYPHER.Inventory.Draw", icon: "fa-solid fa-dice" },
-      rejectClose: false
+      render: (_dialog, form) => form.addEventListener("click", TaskDialog.onStep),
+      ok: "CYPHER.Inventory.Draw"
     });
     if (!result) return;
     this.#table = result.table;
@@ -252,9 +252,12 @@ export default class AwardsTab {
   async discardAll(party) {
     const itemIds = awardRows(party, "hidden").map(row => row.item.id);
     if (!itemIds.length) return;
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "CYPHER.Awards.DiscardAll", icon: "fa-solid fa-trash" },
-      content: `<p>${game.i18n.format("CYPHER.Awards.DiscardAllConfirm", { count: itemIds.length })}</p>`
+    const confirmed = await askConfirm({
+      title: game.i18n.localize("CYPHER.Awards.DiscardAll"),
+      content: `<p>${game.i18n.format("CYPHER.Awards.DiscardAllConfirm", { count: itemIds.length })}</p>`,
+      yes: "CYPHER.Awards.Discard",
+      no: "CYPHER.Dialog.Keep",
+      danger: true
     });
     if (!confirmed) return;
     for (const itemId of itemIds) await this.discard(party, itemId);
@@ -280,19 +283,25 @@ export default class AwardsTab {
         limit: actor.system.cypherLimit
       })),
       { isCypher }
-    );
-    const result = await DialogV2.input({
-      window: {
-        title: game.i18n.format("CYPHER.Inventory.GiveTitle", { name: item.name }),
-        icon: "fa-solid fa-gift"
-      },
-      classes: ["cypher", "themed", "theme-dark", "party-give-dialog"],
+    ).map(choice => ({
+      ...choice,
+      img: members.find(actor => actor.id === choice.id).img,
+      // A place per cypher and one for this item, which fills when the character is picked.
+      slots: Array.from({ length: Math.max(choice.limit, choice.count + 1) }, (_, index) => ({
+        lit: index < choice.count,
+        next: index === choice.count,
+        over: index >= choice.limit
+      }))
+    }));
+    const result = await askForm({
+      title: item.name,
+      img: item.img,
+      classes: ["party-give-dialog"],
       content: await renderTemplate("systems/cypher/templates/apps/party/give-dialog.hbs", {
         choices,
         isCypher
       }),
-      ok: { label: "CYPHER.Inventory.Give", icon: "fa-solid fa-gift" },
-      rejectClose: false
+      ok: "CYPHER.Dialog.Give"
     });
     if (!result?.actor) return;
     const revealed = awardRows(party, "claims").some(row => row.item.id === itemId);

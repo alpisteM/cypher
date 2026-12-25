@@ -1,7 +1,8 @@
 import { OPTIONAL_RULE_KEYS, genrePreset, ruleLabel, ruleSections } from "../rules/rule-variants.mjs";
 import { SYSTEM_ID, getSetting } from "../settings.mjs";
+import { SAVE_BUTTONS, WINDOW, askConfirm } from "./dialogs.mjs";
 
-const { ApplicationV2, DialogV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /**
  * GM settings menu: the world's genre, the optional rules and the genre add-ons, built from
@@ -13,9 +14,9 @@ export default class RulesConfig extends HandlebarsApplicationMixin(ApplicationV
   static DEFAULT_OPTIONS = {
     id: "cypher-rules",
     tag: "form",
-    classes: ["cypher", "themed", "theme-dark", "rules-config"],
+    classes: [...WINDOW, "rules-config"],
     window: { title: "CYPHER.Rules.Name", icon: "fa-solid fa-scroll" },
-    position: { width: 560 },
+    position: { width: 460 },
     form: { handler: RulesConfig.#onSubmit, closeOnSubmit: true }
   };
 
@@ -53,7 +54,7 @@ export default class RulesConfig extends HandlebarsApplicationMixin(ApplicationV
           };
         })
       })),
-      buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "SETTINGS.Save" }]
+      buttons: SAVE_BUTTONS
     });
   }
 
@@ -105,17 +106,14 @@ export default class RulesConfig extends HandlebarsApplicationMixin(ApplicationV
         <th>${game.i18n.localize("CYPHER.Rules.Preset.Current")}</th>
         <th>${game.i18n.localize("CYPHER.Rules.Preset.Suggested")}</th>
       </tr></thead><tbody>${body}</tbody></table>`;
-    const apply = await DialogV2.wait({
-      window: { title: game.i18n.format("CYPHER.Rules.Preset.Title", { genre }) },
-      classes: ["cypher", "themed", "theme-dark"],
+    const apply = await askConfirm({
+      title: game.i18n.format("CYPHER.Rules.Preset.Title", { genre }),
+      width: 440,
       content,
-      buttons: [
-        { action: "apply", label: "CYPHER.Rules.Preset.Apply", icon: "fa-solid fa-check", default: true },
-        { action: "keep", label: "CYPHER.Rules.Preset.Keep", icon: "fa-solid fa-xmark" }
-      ],
-      rejectClose: false
+      yes: "CYPHER.Rules.Preset.Apply",
+      no: "CYPHER.Rules.Preset.Keep"
     });
-    if (apply !== "apply") return false;
+    if (!apply) return false;
     for (const row of rows) await game.settings.set(SYSTEM_ID, row.key, row.suggested);
     return true;
   }

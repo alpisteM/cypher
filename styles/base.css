@@ -1023,8 +1023,8 @@
 }
 
 @layer cypher.components {
-  /* A Pool's colours and icon, on a character's dial and an item's value. */
-  .cypher.classic :is(.dial, .value:is(.might, .speed, .intellect)) {
+  /* A Pool's colours and icon, on a character's dial, an item's value and a choice in a window. */
+  .cypher.classic :is(.dial, :is(.value, .cy-choice):is(.might, .speed, .intellect)) {
     --pool: #e0483f;
     --pool-light: #ffb08a;
     --pool-dark: #4d1512;
@@ -1235,47 +1235,10 @@
       margin-left: auto;
     }
 
-    /* A strip of leaning plates: one of several things to do. */
+    /* A strip of buttons: one of several things to do. */
     .cy-strip {
       display: flex;
-      button {
-        position: relative;
-        isolation: isolate;
-        height: 24px;
-        margin: 0 0 0 -4px;
-        padding: 0;
-        border: 0;
-        background: none;
-        box-shadow: none;
-        font-size: 0.8125rem;
-        font-weight: 500;
-        white-space: nowrap;
-        color: #fff;
-        &:first-child {
-          margin-left: 0;
-        }
-        &::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          clip-path: var(--plate);
-          background: linear-gradient(#3d3646, #2a2531);
-          transition: background 150ms;
-        }
-        &:hover:not(:disabled)::before,
-        &:focus-visible::before {
-          background: #8d2c33;
-        }
-        &.used {
-          color: #8b8490;
-          text-decoration: line-through;
-          opacity: 1;
-          &::before {
-            background: #19161d;
-          }
-        }
-      }
+      gap: 4px;
     }
   }
 
@@ -1345,14 +1308,14 @@
     border-bottom: 1px solid var(--tab-line);
     background: linear-gradient(rgb(0 0 0 / 34%), rgb(0 0 0 / 12%));
     button {
-      --lean: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      --lean: polygon(var(--tab-lean, 10px) 0, 100% 0, calc(100% - var(--tab-lean, 10px)) 100%, 0 100%);
       position: relative;
       isolation: isolate;
       flex: 0 1 auto;
       width: auto;
       height: 34px;
       margin: 0 0 -1px;
-      padding: 0 11px;
+      padding: 0 17px;
       border: 0;
       background: none;
       box-shadow: none;
@@ -1643,60 +1606,134 @@
 /* -------------------------------------------- */
 
 @layer cypher.components {
-  /* A raised button, so it never reads as a tab. */
-  .application.cypher.classic .raised {
+  /*
+   * Every button with words: two cut corners, a lit rim, a body and a shadow, so it never reads as a tab.
+   * Under the pointer it warms to its own colour (--c), never to grey: only what can't be pressed is grey.
+   * Words need no icon. `gold` is a window's main action, `danger` what can't be undone.
+   */
+  .application.cypher.classic
+    :is(.raised, .cy-strip button, .form-footer button, .defense, .buy, .pending, .cy-button) {
+    --c: #7d68a3;
+    --cut: 8px;
+    --cut-shape: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     width: auto;
     height: 36px;
+    min-height: 0;
     margin: 0;
-    padding: 0 14px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 8px;
-    background: linear-gradient(#4b4c53, #3a3b41);
-    box-shadow: 0 2px 5px rgb(0 0 0 / 35%);
+    border-radius: 0;
+    clip-path: none;
+    background: none;
+    box-shadow: none;
     font: 600 0.9375rem/1 var(--cy-font);
     text-decoration: none;
     text-shadow: none;
     white-space: nowrap;
-    color: #f3f3f6;
+    color: color-mix(in srgb, var(--c) 18%, #fff);
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 55%));
     cursor: pointer;
+    transition: filter 130ms;
     i {
       margin: 0;
-      color: #b7b8c0;
+      color: inherit;
     }
-    &:hover:not(:disabled) {
-      background: linear-gradient(#5d5e67, #484950);
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      clip-path: var(--cut-shape);
+      background: linear-gradient(
+        color-mix(in srgb, var(--c) 78%, #fff 6%),
+        color-mix(in srgb, var(--c) 32%, #17141b)
+      );
+    }
+    &::after {
+      inset: 1.25px;
+      z-index: -1;
+      background: linear-gradient(
+        color-mix(in srgb, var(--c) 46%, #1d1922),
+        color-mix(in srgb, var(--c) 24%, #1d1922)
+      );
+    }
+    &:is(:hover, :focus-visible):not(:disabled, .used) {
+      background: none;
       color: #fff;
+      filter: drop-shadow(0 2px 3px rgb(0 0 0 / 55%))
+        drop-shadow(0 0 3px color-mix(in srgb, var(--c) 35%, transparent));
+      &::before {
+        background: linear-gradient(
+          color-mix(in srgb, var(--c) 86%, #fff),
+          color-mix(in srgb, var(--c) 55%, #17141b)
+        );
+      }
+      &::after {
+        background: linear-gradient(
+          color-mix(in srgb, var(--c) 68%, #1d1922),
+          color-mix(in srgb, var(--c) 44%, #1d1922)
+        );
+      }
     }
-    &:active:not(:disabled) {
+    &:active:not(:disabled, .used) {
       translate: 0 1px;
-      box-shadow: none;
+      filter: brightness(0.88);
     }
     &:focus-visible {
       outline: 2px solid var(--cy-gold-light);
       outline-offset: 1px;
     }
-    &.small {
-      gap: 6px;
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 6px;
-      font-size: 0.8125rem;
+    &:is(:disabled, .used) {
+      opacity: 1;
+      color: #8b8490;
+      filter: none;
+      cursor: default;
+      &::before {
+        background: #2a2531;
+      }
+      &::after {
+        background: #141117;
+      }
+    }
+    &.used {
+      text-decoration: line-through;
     }
     &.gold {
-      background: linear-gradient(#5d4c26, #47391b);
-      color: #ffd982;
-      i {
-        color: inherit;
-      }
-      &:hover:not(:disabled) {
-        background: linear-gradient(#735e30, #584722);
-        color: #ffe5a6;
+      --c: #d9ae48;
+      &:not(:disabled, :hover) {
+        color: #ffe3a0;
       }
     }
+    &.danger {
+      --c: #c8483d;
+      &:not(:disabled, :hover) {
+        color: #ffd9d2;
+      }
+    }
+  }
+  .application.cypher.classic :is(.raised.small, .cy-strip button, .defense, .buy) {
+    --cut: 6px;
+    gap: 6px;
+    height: 25px;
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+  .application.cypher.classic .raised.small {
+    height: 28px;
   }
 
   /* A user with limited permission: the picture, the name and the description. */

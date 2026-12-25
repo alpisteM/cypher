@@ -13,6 +13,7 @@ import ClaimsTab from "../../party/claims-tab.mjs";
 import { characterPlayers, playerColor } from "../../party/players.mjs";
 import { addMember, awardRows, removeMember } from "../../../party-awards.mjs";
 import { placeParty, viewCenter } from "../../../documents/party.mjs";
+import { askConfirm, askForm } from "../../dialogs.mjs";
 import RollRequest from "../../roll-request.mjs";
 import BaseSheetMixin from "./sheet-mixin.mjs";
 
@@ -597,13 +598,15 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
     const content = members
       .map(actor => {
         const checked = chosen.has(actor.id) ? "checked" : "";
-        const name = foundry.utils.escapeHTML(actor.name);
-        return `<label class="checkbox"><input type="checkbox" name="${actor.id}" ${checked} /> ${name}</label>`;
+        const { escapeHTML } = foundry.utils;
+        return `<label class="cy-pick"><input type="checkbox" name="${actor.id}" ${checked} />
+          <span class="name">${escapeHTML(actor.name)}</span><img src="${escapeHTML(actor.img)}" alt="" /></label>`;
       })
       .join("");
-    const picked = await foundry.applications.api.DialogV2.input({
-      window: { title: "CYPHER.PartySheet.GroupIntrusion", icon: "fa-solid fa-bolt-lightning" },
-      content: `<p class="hint">${game.i18n.localize("CYPHER.PartySheet.GroupIntrusionHint")}</p>${content}`
+    const picked = await askForm({
+      title: game.i18n.localize("CYPHER.PartySheet.GMIntrusionShort"),
+      content: `<p>${game.i18n.localize("CYPHER.PartySheet.GroupIntrusionHint")}</p><div class="cy-picks">${content}</div>`,
+      ok: "CYPHER.PartySheet.Intrude"
     });
     if (!picked) return;
     for (const actor of members) {
@@ -702,9 +705,10 @@ export default class BasePartySheet extends BaseSheetMixin(ActorSheetV2) {
     const names = game.i18n
       .getListFormatter()
       .format(members.map(actor => foundry.utils.escapeHTML(actor.name)));
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "CYPHER.PartySheet.NewDay", icon: "fa-solid fa-sun" },
-      content: `<p>${game.i18n.format("CYPHER.PartySheet.NewDayConfirm", { names })}</p>`
+    const confirmed = await askConfirm({
+      title: game.i18n.localize("CYPHER.PartySheet.NewDay"),
+      content: `<p>${game.i18n.format("CYPHER.PartySheet.NewDayConfirm", { names })}</p>`,
+      yes: "CYPHER.Dialog.Start"
     });
     if (!confirmed) return;
     for (const actor of members) await actor.resetRecoveries();

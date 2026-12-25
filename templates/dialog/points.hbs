@@ -1,0 +1,13 @@
+<p class="points-left" role="status"></p>
+{{#each rows}}
+  <div class="points-row dial {{key}}">
+    <i class="cy-pool-icon" inert></i>
+    <span class="name">{{localize label}}</span>
+    <span class="total"><strong data-total="{{key}}"></strong>{{#if max}}<small>/{{max}}</small>{{/if}}</span>
+    <div class="cypher-stepper">
+      <button type="button" class="icon" data-step="-1" tabindex="-1" aria-label="{{localize 'CYPHER.Creator.PointLess'}}"><i class="fa-solid fa-minus" inert></i></button>
+      <input type="number" name="{{key}}" value="0" min="0" max="{{room}}" step="1" aria-label="{{localize label}}" />
+      <button type="button" class="icon" data-step="1" tabindex="-1" aria-label="{{localize 'CYPHER.Creator.PointMore'}}"><i class="fa-solid fa-plus" inert></i></button>
+    </div>
+  </div>
+{{/each}}

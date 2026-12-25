@@ -2,9 +2,7 @@
   <input class="name {{#unless locked}}field{{/unless}}" type="text" name="name" value="{{actor.name}}" placeholder="{{localize 'Name'}}" aria-label="{{localize 'Name'}}" />
   {{#if (and system.needsCreation editable)}}
     <button type="button" class="cy-button cy-button--primary create-character" data-action="openCreator"
-      data-tooltip="CYPHER.Sheet.CreateCharacterHint">
-      <i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "CYPHER.Sheet.CreateCharacter"}}
-    </button>
+      data-tooltip="CYPHER.Sheet.CreateCharacterHint">{{localize "CYPHER.Sheet.CreateCharacter"}}</button>
   {{else}}
     <p class="sentence">
       {{localize sentence.is}}
@@ -27,9 +25,7 @@
             data-action="applyBenefits"
             data-item-id="{{item.id}}"
             data-tooltip="CYPHER.Sheet.ApplyBenefitsHint"
-          >
-            <i class="fa-solid fa-circle-plus" inert></i>
-            {{localize "CYPHER.Sheet.ApplyBenefits" name=item.name}}
+          >{{localize "CYPHER.Sheet.ApplyBenefits" name=item.name}}
           </button>
         {{/each}}
       </div>

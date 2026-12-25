@@ -13,7 +13,7 @@
           {{/"systems/cypher/templates/apps/party/award-menu.hbs"}}
         {{/if}}
       {{else if (and rows.length canClaim)}}
-        <button type="button" class="raised small {{#if isDone}}gold{{/if}}" data-action="done" aria-pressed="{{isDone}}"><i class="fa-solid fa-check" inert></i>{{localize "CYPHER.Awards.Done"}}</button>
+        <button type="button" class="raised small {{#if isDone}}gold{{/if}}" data-action="done" aria-pressed="{{isDone}}">{{localize "CYPHER.Awards.Done"}}</button>
       {{/if}}
     </header>
     {{#if rows.length}}
@@ -42,12 +42,12 @@
             <div class="end">
               {{#if @root.isGM}}
                 {{#if row.tie}}
-                  <button type="button" class="raised small" data-action="roll"><i class="cy-icon roll" inert></i>{{localize "CYPHER.Awards.RollTie"}}</button>
+                  <button type="button" class="raised small" data-action="roll">{{localize "CYPHER.Awards.RollTie"}}</button>
                 {{else if row.winnerName}}
                   <span class="goes"><i class="fa-solid fa-arrow-right" inert></i>{{row.winnerName}}</span>
                 {{/if}}
               {{else if @root.canClaim}}
-                <button type="button" class="raised small {{#if row.wanted}}gold{{/if}}" data-action="claim" aria-pressed="{{row.wanted}}"><i class="fa-solid fa-{{#if row.wanted}}check{{else}}hand{{/if}}" inert></i>{{localize "CYPHER.Awards.Want"}}</button>
+                <button type="button" class="raised small {{#if row.wanted}}gold{{/if}}" data-action="claim" aria-pressed="{{row.wanted}}">{{localize "CYPHER.Awards.Want"}}</button>
               {{/if}}
             </div>
             {{#if @root.isGM}}
@@ -61,7 +61,7 @@
       </ul>
       {{#if anyWon}}
         <div class="finish">
-          <button type="button" class="raised gold" data-action="awardAll" {{disabled (not canAward)}}><i class="fa-solid fa-gift" inert></i>{{awardLabel}}</button>
+          <button type="button" class="raised gold" data-action="awardAll" {{disabled (not canAward)}}>{{awardLabel}}</button>
         </div>
       {{/if}}
     {{else}}
@@ -79,10 +79,10 @@
           {{/"systems/cypher/templates/apps/party/award-menu.hbs"}}
         {{/if}}
         {{#if (gt hiddenRows.length 1)}}
-          <button type="button" class="raised small" data-action="revealAll"><i class="fa-solid fa-eye" inert></i>{{localize "CYPHER.Awards.RevealAll"}}</button>
+          <button type="button" class="raised small" data-action="revealAll">{{localize "CYPHER.Awards.RevealAll"}}</button>
         {{/if}}
         <details data-menu="add" data-menu-align="end">
-          <summary class="raised small"><i class="fa-solid fa-plus" inert></i>{{localize "CYPHER.Awards.Add"}}</summary>
+          <summary class="raised small">{{localize "CYPHER.Awards.Add"}}</summary>
           <div class="floating" data-menu-items>
             <button type="button" data-action="draw"><i class="fa-solid fa-dice" inert></i>{{localize "CYPHER.Awards.AddDraw"}}</button>
             <button type="button" data-action="choose"><i class="fa-solid fa-gem" inert></i>{{localize "CYPHER.Awards.AddCypher"}}</button>
@@ -95,7 +95,7 @@
           {{#each hiddenRows as |row|}}
             <li data-row-id="{{row.id}}">
               {{> "systems/cypher/templates/apps/party/award-item.hbs" row=row}}
-              <button type="button" class="raised small" data-action="reveal"><i class="fa-solid fa-eye" inert></i>{{localize "CYPHER.Awards.Reveal"}}</button>
+              <button type="button" class="raised small" data-action="reveal">{{localize "CYPHER.Awards.Reveal"}}</button>
               {{#> "systems/cypher/templates/apps/party/award-menu.hbs" key=(concat "row-" row.id) label=row.menuLabel}}
                 <button type="button" data-action="give"><i class="fa-solid fa-gift" inert></i>{{localize "CYPHER.Awards.GiveTo"}}</button>
                 {{#if row.canReroll}}<button type="button" data-action="reroll"><i class="fa-solid fa-rotate" inert></i>{{localize "CYPHER.Awards.Reroll"}}</button>{{/if}}

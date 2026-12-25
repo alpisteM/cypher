@@ -958,7 +958,7 @@
         "Reduce": "Reduce one step",
         "Absorb": "Shield takes it",
         "Broken": "{shield} is broken.",
-        "Content": "Your block succeeded against a {wound} wound. Should {shield} take it, or is the wound reduced one step?"
+        "Content": "You blocked a {wound} wound."
       }
     },
     "Setting": {
@@ -1507,11 +1507,10 @@
       "DepletedArtifact": "Depleted",
       "DepletedArtifactHint": "Depleted: this artifact can't be used any more.",
       "ShieldBroken": "Broken",
-      "UseCypherConfirm": "Use {name}? It is used up and removed.",
-      "UseCypherConfirmKeep": "Use {name}? The card offers to remove it once used up.",
+      "UseCypherConfirm": "It is used up and removed.",
+      "UseCypherConfirmKeep": "The card offers to remove it once used up.",
       "And": "and",
       "ReplaceSentence": "Replace",
-      "ChangeSentence": "Change the character sentence",
       "ChangeSentenceHint": "{name} joins a character that already has a {type}. Choose how:",
       "ChangeTarget": "Which one",
       "ChangeMode": {
@@ -1550,8 +1549,8 @@
       "ArcResolution": "Resolution",
       "ArcAbandon": "Abandon",
       "RemoveArc": "Delete arc",
-      "RemoveArcHint": "Delete {arc}? The XP it earned or cost is not changed; fix it by hand if needed.",
-      "ArcAbandonHint": "Abandon {arc}? An abandoned arc earns no more XP and can't be reopened.",
+      "RemoveArcHint": "The XP it earned or cost is not changed; fix it by hand if needed.",
+      "ArcAbandonHint": "An abandoned arc earns no more XP and can't be reopened.",
       "NoArcs": "No character arcs yet.",
       "CreateCharacter": "Create Character",
       "CreateCharacterHint": "Build this character step by step: sentence, Pools, skills and equipment.",
@@ -1585,7 +1584,7 @@
       "ApplyPoints": "Recover {points}",
       "WoundsHint": "The rest also removes {wounds}.",
       "EffectsEnded": "Effects ended: {effects}",
-      "Left": "Points left to distribute: {points}",
+      "Left": "{points} to place",
       "Apply": "Apply",
       "Superheroics": "Superheroics: {pool} +{restored}.",
       "SuperheroicsLost": "Superheroics: {pool} +{restored} ({lost} lost, the Pool is full).",
@@ -1711,7 +1710,6 @@
       "HintDifficult": "Difficult",
       "HintImpossible": "Impossible",
       "Hazard": "Hazard",
-      "HazardHint": "The roll is a defense, and failure has a consequence.",
       "OnFailure": "On a failure: {consequence}",
       "NoConsequence": "Choose a wound or Pool damage to send this hazard.",
       "AreaHint": "Dodge is hindered 1 step.",
@@ -1755,7 +1753,6 @@
       "Abandoned": "Abandoned"
     },
     "Choice": {
-      "Title": "Choices for {name}",
       "Edge": "+1 Edge to",
       "Skill": "Trained in",
       "FocusPicks": "Focus abilities (choose {count})",
@@ -1806,22 +1803,24 @@
       "ResourcePoint": "+{points} resource point"
     },
     "Dialog": {
-      "BuyAnyway": "Buy it anyway?",
-      "CapabilitiesHint": "Split {points} points among your Pools.",
+      "BuyAnyway": "Buy anyway",
       "EdgeStat": "+1 Edge to",
       "EffortHint": "Your Effort becomes {effort}.",
-      "SkillVariant": "Kind",
       "SkillName": "New skill",
-      "SkillNameHint": "For \"Become trained in a skill\".",
       "SkillExisting": "Skill",
-      "SkillExistingHint": "For specializing or removing an inability.",
       "SkillAbility": "Ability",
       "Combat": "Attack or defense",
-      "CombatHint": "The skill is attacking or defending, or the ability is an attack.",
       "Choose": {
         "focus": "Choose a Focus Ability",
         "genre": "Choose a Genre Ability"
-      }
+      },
+      "Use": "Use",
+      "Give": "Give",
+      "Keep": "Keep",
+      "Create": "Create",
+      "Add": "Add",
+      "End": "End",
+      "Start": "Start"
     },
     "Picker": {
       "DropHint": "You can also drop an item here.",
@@ -1931,7 +1930,8 @@
         "effort": "Effort",
         "skill": "Skill",
         "other": "Other"
-      }
+      },
+      "Intrude": "Intrude"
     },
     "Awards": {
       "Chose": "chose",
@@ -1960,7 +1960,7 @@
       "Reroll": "Reroll",
       "Discard": "Discard",
       "DiscardAll": "Discard all",
-      "DiscardAllConfirm": "Discard the {count} hidden items? They leave the party for good.",
+      "DiscardAllConfirm": "The {count} hidden items leave the party for good.",
       "Empty": "Add items here, or drop one. Players see nothing until you reveal it.",
       "Revealed": "{count} items are up for claims",
       "RevealedOne": "1 item is up for claims",
@@ -2001,7 +2001,6 @@
       "Type": "Type",
       "Level": "Level",
       "Give": "Give to a character",
-      "GiveTitle": "Give {name}",
       "OverLimit": "This goes over the character's cypher limit: they must use or discard a cypher first.",
       "NoResult": "That table gave no cypher."
     },

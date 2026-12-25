@@ -1,3 +1,4 @@
+import { askChoice } from "../applications/dialogs.mjs";
 import TaskDialog from "../applications/task-dialog.mjs";
 import { PARTY_ICON, PARTY_TOKEN } from "../rules/item-icons.mjs";
 import { renderAttackCard } from "../chat/attack-card.mjs";
@@ -946,19 +947,12 @@ export default class CypherActor extends Actor {
   async #chooseShield(shield, wound) {
     const label = game.i18n.localize(CONFIG.CYPHER.wounds[wound]?.label ?? "").toLocaleLowerCase();
     const content = game.i18n.format("CYPHER.Defense.Shield.Content", {
-      wound: foundry.utils.escapeHTML(label),
-      shield: foundry.utils.escapeHTML(shield.name)
+      wound: foundry.utils.escapeHTML(label)
     });
-    const choice = await foundry.applications.api.DialogV2.wait({
-      classes: ["cypher", "themed", "theme-dark"],
-      window: { title: game.i18n.format("CYPHER.Defense.Shield.Title", { shield: shield.name }) },
-      content: `<p>${content}</p>`,
-      rejectClose: false,
-      buttons: [
-        { action: "shield", label: game.i18n.localize("CYPHER.Defense.Shield.Absorb"), default: true },
-        { action: "reduce", label: game.i18n.localize("CYPHER.Defense.Shield.Reduce") }
-      ]
-    });
+    const choice = await askChoice({ title: shield.name, img: shield.img, content: `<p>${content}</p>` }, [
+      { action: "shield", label: "CYPHER.Defense.Shield.Absorb" },
+      { action: "reduce", label: "CYPHER.Defense.Shield.Reduce" }
+    ]);
     return choice === "shield";
   }
 

@@ -36,7 +36,8 @@
     "styles/party.css",
     "styles/chat.css",
     "styles/items.css",
-    "styles/apps.css"
+    "styles/apps.css",
+    "styles/windows.css"
   ],
   "languages": [
     {

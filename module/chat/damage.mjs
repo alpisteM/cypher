@@ -1,6 +1,7 @@
 /**
  * An attack's damage from its task card: the Apply damage button, and Damage on hit.
  */
+import { askForm, pickList, poolChoices } from "../applications/dialogs.mjs";
 import { autoDamage, healthWithoutHit, manualDamageAmount } from "../rules/automation.mjs";
 import { resolveTargets } from "../rules/combat.mjs";
 import { hitDamage } from "../rules/task.mjs";
@@ -99,21 +100,11 @@ function openDamageUndo(message, actorUuid) {
  * @returns {Promise<string|null>}  The stat, or null when cancelled.
  */
 async function askPool(actor) {
-  const options = Object.entries(CONFIG.CYPHER.stats)
-    .map(
-      ([stat, label]) =>
-        `<option value="${stat}"${stat === "might" ? " selected" : ""}>${game.i18n.localize(label)}</option>`
-    )
-    .join("");
-  const result = await foundry.applications.api.DialogV2.input({
-    window: {
-      title: game.i18n.format("CYPHER.Card.DamagePool", { name: actor.name }),
-      icon: "fa-solid fa-burst"
-    },
-    classes: ["cypher", "themed", "theme-dark"],
-    content: `<div class="form-group"><label>${game.i18n.localize("CYPHER.Card.DamagePoolLabel")}</label><div class="form-fields"><select name="stat">${options}</select></div></div>`,
-    ok: { label: "CYPHER.Card.ApplyDamageShort", icon: "fa-solid fa-burst" },
-    rejectClose: false
+  const result = await askForm({
+    title: game.i18n.format("CYPHER.Card.DamagePool", { name: actor.name }),
+    harm: true,
+    content: `<p>${game.i18n.localize("CYPHER.Card.DamagePoolLabel")}</p>${poolChoices("stat")}`,
+    ok: "CYPHER.Card.ApplyDamageShort"
   });
   return result?.stat ?? null;
 }
@@ -132,23 +123,26 @@ async function askPart(actor) {
   }
   if (parts.length === 1) return parts[0].id;
   const checked = (parts.find(part => part.kind === "body") ?? parts[0]).id;
-  const escape = foundry.utils.escapeHTML;
-  const options = parts
-    .map(part => {
-      const kind = game.i18n.localize(CONFIG.CYPHER.vehicleParts[part.kind]);
-      const name = part.name || kind;
-      return `<label class="checkbox"><input type="radio" name="part" value="${part.id}"${part.id === checked ? " checked" : ""} /> ${escape(name)} <small>(${escape(kind)}, ${part.current}/${part.originalLevel})</small></label>`;
-    })
-    .join("");
-  const result = await foundry.applications.api.DialogV2.input({
-    window: {
-      title: game.i18n.format("CYPHER.Card.DamagePart", { name: actor.name }),
-      icon: "fa-solid fa-car-burst"
-    },
-    classes: ["cypher", "themed", "theme-dark"],
-    content: `<fieldset class="cypher-part-choice"><legend>${game.i18n.localize("CYPHER.Card.DamagePartLabel")}</legend>${options}</fieldset>`,
-    ok: { label: "CYPHER.Card.ApplyDamageShort", icon: "fa-solid fa-burst" },
-    rejectClose: false
+  const rows = parts.map(part => {
+    const { id, name, kind, current, originalLevel } = part;
+    const type = game.i18n.localize(CONFIG.CYPHER.vehicleParts[kind]);
+    const bars = Array.from(
+      { length: originalLevel },
+      (_, i) => `<i class="${i < current ? "on" : ""}"></i>`
+    );
+    return {
+      value: id,
+      label: name || type,
+      hint: name && name !== type ? type : "",
+      extra: `<span class="cy-bars" inert>${bars.join("")}</span><b class="value">${current}</b>`,
+      checked: id === checked
+    };
+  });
+  const result = await askForm({
+    title: game.i18n.format("CYPHER.Card.DamagePart", { name: actor.name }),
+    harm: true,
+    content: pickList("part", rows),
+    ok: "CYPHER.Card.ApplyDamageShort"
   });
   return result?.part ?? null;
 }

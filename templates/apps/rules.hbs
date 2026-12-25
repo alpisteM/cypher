@@ -1,28 +1,23 @@
 <section class="rules-list">
-  <p class="hint">{{localize "CYPHER.Rules.Hint"}}</p>
   {{#each sections as |section|}}
-    <fieldset>
-      <legend>{{localize section.legend}}</legend>
-      {{#each section.rules as |rule|}}
-        <div class="form-group">
-          {{#if rule.boolean}}
-            <label class="checkbox">
-              <input type="checkbox" name="{{rule.key}}" {{checked rule.checked}} />
-              {{localize rule.name}}
-            </label>
-          {{else}}
-            <label class="rules-choice">
-              <span>{{localize rule.name}}</span>
-              <select name="{{rule.key}}">
-                {{#each rule.options as |option|}}
-                  <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{localize option.label}}</option>
-                {{/each}}
-              </select>
-            </label>
-          {{/if}}
+    <h4 class="cy-title">{{localize section.legend}}</h4>
+    {{#each section.rules as |rule|}}
+      <div class="cy-option">
+        {{#if rule.boolean}}
+          <input type="checkbox" name="{{rule.key}}" aria-label="{{localize rule.name}}" {{checked rule.checked}} />
+        {{/if}}
+        <details>
+          <summary>{{localize rule.name}}<i class="fa-solid fa-chevron-right" inert></i></summary>
           <p class="hint">{{localize rule.hint}}{{#if rule.source}} {{rule.source}}{{/if}}</p>
-        </div>
-      {{/each}}
-    </fieldset>
+        </details>
+        {{#unless rule.boolean}}
+          <select name="{{rule.key}}" aria-label="{{localize rule.name}}">
+            {{#each rule.options as |option|}}
+              <option value="{{option.value}}" {{#if option.selected}}selected{{/if}}>{{localize option.label}}</option>
+            {{/each}}
+          </select>
+        {{/unless}}
+      </div>
+    {{/each}}
   {{/each}}
 </section>

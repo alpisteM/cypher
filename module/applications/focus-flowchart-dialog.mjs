@@ -1,7 +1,7 @@
 import { flowchartStates, heldEntries } from "../rules/focus-flowchart.mjs";
+import { askForm } from "./dialogs.mjs";
 import { FLOWCHART_TEMPLATE, flowchartContext, watchFlowcharts } from "./flowchart.mjs";
 
-const { DialogV2 } = foundry.applications.api;
 const { loadTemplates, renderTemplate } = foundry.applications.handlebars;
 
 const TEMPLATE = "systems/cypher/templates/dialog/focus-flowchart.hbs";
@@ -36,14 +36,14 @@ export async function chooseFocusFlowchart(actor, sources) {
   if (!charts.length) return null;
   await loadTemplates([FLOWCHART_TEMPLATE]);
   let observer = null;
-  const result = await DialogV2.input({
-    window: { title: "CYPHER.Dialog.Choose.focus", icon: "fa-solid fa-diagram-project", resizable: true },
-    classes: ["cypher", "themed", "theme-dark", "flowchart-dialog"],
-    position: { width: 600 },
+  const result = await askForm({
+    title: game.i18n.localize("CYPHER.Dialog.Choose.focus"),
+    resizable: true,
+    classes: ["flowchart-dialog"],
+    width: 600,
     content: await renderTemplate(TEMPLATE, { charts }),
-    ok: { label: "CYPHER.Flowchart.Confirm", icon: "fa-solid fa-check" },
-    render: (_event, dialog) => {
-      const form = dialog.element.querySelector("form");
+    ok: "CYPHER.Flowchart.Confirm",
+    render: (dialog, form) => {
       const confirm = dialog.element.querySelector("[data-action='ok']");
       const update = () => {
         const allow = form.elements.allowUnlinked.checked;

@@ -1,0 +1,749 @@
+/*
+ * The Classic look of the windows that are no sheet: dialogs, requests, settings. Their plain layout is in
+ * apps.css, which other sets of sheets build on; here it takes the sheets' dark ground, leaning marks and
+ * cut buttons. The class `classic` turns it on (module/applications/dialogs.mjs).
+ */
+@layer cypher.components {
+  .application.cypher.classic:not(.sheet) {
+    /* The light behind the title; a window brings its own colour. */
+    --w: #6d5796;
+    --cy-muted: #b3abb7;
+    --well: #0c0a0f;
+    --plate-off: #231e2a;
+    border: 0;
+    box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
+    font-family: var(--cy-font);
+    &.harm {
+      --w: #a3432f;
+    }
+
+    &:not(.minimized, .frameless) > .window-header {
+      flex: none;
+      align-items: center;
+      gap: 13px;
+      height: auto;
+      min-height: 58px;
+      padding: 12px 12px 12px 18px;
+      border: 0;
+      border-radius: 6px 6px 0 0;
+      background:
+        radial-gradient(90% 150% at 0 0, color-mix(in srgb, var(--w) 48%, #17141b), transparent 70%),
+        linear-gradient(#1f1a26, #17141c);
+      .window-icon {
+        display: none;
+      }
+      .window-title {
+        flex: 1;
+        font: 700 1.5rem/1.1 var(--cy-font-title);
+        white-space: normal;
+        text-shadow: none;
+        color: #fff;
+      }
+      .window-img {
+        width: 46px;
+        height: 46px;
+        border-radius: 4px;
+      }
+      .window-cost {
+        --rim: polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%);
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        width: 62px;
+        height: 32px;
+        clip-path: var(--rim);
+        background: linear-gradient(160deg, #e1bc66, #775f27);
+        font: 700 1.125rem/1 var(--cy-font-title);
+        color: #ffe9b8;
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 1.5px 2px;
+          z-index: -1;
+          clip-path: var(--rim);
+          background: linear-gradient(160deg, #57482b, #2c251a);
+        }
+      }
+      .header-control {
+        align-self: flex-start;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        outline: none;
+        color: #c9c3cd;
+        &:is(:hover, :focus-visible) {
+          color: #fff;
+        }
+      }
+      &:not(:hover) [data-action="toggleControls"]:not(:focus-visible) {
+        opacity: 0;
+      }
+    }
+
+    .window-content,
+    .window-content * {
+      scrollbar-color: #4a4354 transparent;
+    }
+    .window-content {
+      display: flex;
+      flex-direction: column;
+      border-radius: 0 0 6px 6px;
+      &::before {
+        content: none;
+      }
+    }
+    &:is(.dialog, .roll-request) > .window-content {
+      overflow: hidden auto;
+    }
+    :is(.dialog-content, .roll-request-body, .automation-list, .rules-list, .content-sources-list) {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 18px 16px;
+    }
+    .dialog-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+    }
+    .form-footer {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin: 0;
+      padding: 11px 18px 13px;
+      background: var(--cy-rail);
+      button {
+        flex: none;
+        min-width: 100px;
+        padding: 0 18px;
+        font-size: 1rem;
+        i {
+          display: none;
+        }
+      }
+    }
+    &.equal .form-footer button {
+      flex: 1;
+      min-width: 0;
+    }
+
+    p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: #e2dde4;
+    }
+    p strong {
+      font: 700 1.375rem/1 var(--cy-font-title);
+      color: #fff;
+    }
+    .hint,
+    small {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--cy-muted);
+    }
+    ul:not([class]) {
+      margin: 4px 0;
+      padding-left: 20px;
+      color: #e2dde4;
+    }
+
+    /* ---- Fields ---- */
+    label {
+      margin: 0;
+    }
+    :is(select, textarea, input:is([type="text"], [type="number"], :not([type]))):not(.field) {
+      height: 34px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 3px;
+      background: var(--well);
+      box-shadow: inset 0 0 0 1px #2b2633;
+      color: #fff;
+      &:hover:not(:disabled) {
+        box-shadow: inset 0 0 0 1px #4a4157;
+      }
+      &:focus {
+        outline: none;
+        box-shadow: inset 0 0 0 1.5px var(--cy-gold-light);
+      }
+    }
+    select option,
+    select optgroup {
+      background: #17141b;
+      color: #fff;
+    }
+    textarea {
+      height: auto;
+      padding: 8px 10px;
+      resize: none;
+    }
+    input[type="radio"]:not(.cy-choice input) {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #544b60;
+      &::before,
+      &::after {
+        content: none;
+      }
+      &:checked {
+        background: radial-gradient(circle, #2a2007 0 3.5px, #d9ae48 4.5px);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--cy-gold-light);
+        outline-offset: 1px;
+      }
+    }
+    .form-group:not(.stacked) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+      margin: 4px 0;
+      > label {
+        font-weight: 600;
+        line-height: 1.3;
+        color: #fff;
+      }
+      .cypher-stepper {
+        justify-self: start;
+      }
+    }
+    label.checkbox {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 36px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: #d3ccd6;
+      cursor: pointer;
+      input {
+        flex: none;
+        margin: 0;
+      }
+      &:is(:hover, :has(:checked)) {
+        color: #fff;
+      }
+    }
+
+    /* ---- One of a list ---- */
+    .cy-picks {
+      gap: 0;
+      scrollbar-width: thin;
+    }
+    .cy-pick {
+      gap: 11px;
+      min-height: 36px;
+      color: #d3ccd6;
+      cursor: pointer;
+      .name {
+        font-weight: 500;
+        line-height: 1.25;
+      }
+      &:is(:hover, :has(:checked)) {
+        color: #fff;
+      }
+      &:has([type="radio"]:checked) .name {
+        font-weight: 600;
+      }
+      &:has(small) {
+        min-height: 46px;
+      }
+      .value {
+        width: 14px;
+        font: 700 1.25rem/1 var(--cy-font-title);
+        text-align: right;
+        color: #fff;
+      }
+      /* A person: the portrait right after the mark. */
+      &:has(> img) {
+        min-height: 50px;
+        .name {
+          order: 2;
+          font: 700 1.25rem/1 var(--cy-font-title);
+        }
+        .cy-gems {
+          order: 3;
+        }
+        img {
+          order: 1;
+          width: 40px;
+          height: 40px;
+        }
+      }
+    }
+    .cy-bars {
+      gap: 4px;
+      i {
+        width: 9px;
+        height: 17px;
+        transform: skewX(var(--slant));
+        background: #393243;
+        &.on {
+          background: #b3a6c4;
+        }
+      }
+    }
+    .cy-gems {
+      --gem: linear-gradient(135deg, #e6d4ff 0 32%, #a883e6 32% 62%, #7450b8 62%);
+      gap: 5px;
+      i {
+        width: 13px;
+        height: 17px;
+        background: #3a3444;
+      }
+      i.lit,
+      :checked ~ & .next {
+        background: var(--gem);
+      }
+      /* Past the limit: the same gem in a red rim. */
+      i.lit.over,
+      :checked ~ & .next.over {
+        position: relative;
+        width: 17px;
+        height: 22px;
+        background: #ff5a50;
+        &::before,
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 1.75px;
+          clip-path: inherit;
+          background: #17141b;
+        }
+        &::after {
+          inset: 3.5px;
+          background: var(--gem);
+        }
+      }
+    }
+
+    /* ---- One of a few, side by side ---- */
+    .cy-choices {
+      gap: 6px;
+    }
+    .cy-choice {
+      --on: #5d4c7c;
+      span {
+        min-height: 34px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--plate-off);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: #b9b1be;
+      }
+      &:hover span {
+        background: color-mix(in srgb, var(--on) 35%, var(--plate-off));
+        color: #fff;
+      }
+      &:has(input:checked) span {
+        background: var(--on);
+        font-weight: 600;
+        color: #fff;
+      }
+      &:has(input:disabled) {
+        opacity: 0.45;
+      }
+      &.minor {
+        --on: #8a6a24;
+      }
+      &.moderate {
+        --on: #a3552a;
+      }
+      &.major {
+        --on: #9c3030;
+      }
+    }
+    /* A Pool is its own colour: full when picked, dim when not. */
+    .cy-choice:is(.might, .speed, .intellect) {
+      --on: color-mix(in srgb, var(--pool) 52%, #17141b);
+      span {
+        gap: 5px;
+        min-height: 44px;
+        background: color-mix(in srgb, var(--pool) 13%, #17141b);
+        font-weight: 600;
+        &::before {
+          content: "";
+          width: 1.3em;
+          height: 1.3em;
+          mask: var(--pool-icon) center / contain no-repeat;
+          background: linear-gradient(160deg, var(--icon-high), var(--icon-mid) 55%, var(--icon-low));
+          opacity: 0.6;
+        }
+      }
+      &:hover span {
+        background: color-mix(in srgb, var(--pool) 24%, #17141b);
+      }
+      &:has(input:checked) span {
+        background: var(--on);
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+    .cy-choices.numbers {
+      gap: 3px;
+      .cy-choice {
+        --on: #7a62a6;
+        isolation: isolate;
+        span {
+          position: relative;
+          background: none;
+          font: 700 1.1875rem/1 var(--cy-font-title);
+          &::before {
+            content: "";
+            position: absolute;
+            inset: 0 2px;
+            z-index: -1;
+            transform: skewX(var(--slant));
+            background: var(--plate-off);
+          }
+        }
+        &:hover span::before {
+          background: #3f3452;
+        }
+        &:has(input:checked) span::before {
+          background: var(--on);
+        }
+      }
+    }
+
+    /* ---- More and less ---- */
+    :is(.cypher-stepper, .rr-stepper) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      input[type="number"]:not(.field) {
+        width: 44px;
+        height: 30px;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        font: 700 1.375rem/1 var(--cy-font-title);
+        text-align: center;
+      }
+      button.icon {
+        width: 34px;
+        height: 30px;
+        clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+        background: linear-gradient(#4a3f5d, #2b2536);
+        font-size: 0.75rem;
+        color: #ded6e6;
+        &:is(:hover, :focus-visible):not(:disabled) {
+          background: linear-gradient(#6b5a8a, #413656);
+          color: #fff;
+        }
+        &:disabled {
+          opacity: 1;
+          background: #1c1922;
+          color: #5f586a;
+        }
+      }
+    }
+    .points-left {
+      margin-bottom: 4px;
+      font: 700 1.1875rem/1.2 var(--cy-font-title);
+      color: #e3cf9f;
+      &.invalid {
+        color: #ff9f7d;
+      }
+    }
+    .points-row {
+      grid-template-columns: 26px 1fr auto auto;
+      gap: 10px;
+      min-height: 44px;
+      .cy-pool-icon {
+        font-size: 1.5rem;
+      }
+      .name {
+        font: 700 1.1875rem/1 var(--cy-font-title);
+        color: var(--pool-light);
+      }
+      .total {
+        min-width: 60px;
+        text-align: right;
+        strong {
+          font: 700 1.625rem/1 var(--cy-font-title);
+          color: #fff;
+        }
+        small {
+          font: 700 1rem/1 var(--cy-font-title);
+        }
+      }
+      .cypher-stepper input[type="number"]:not(.field) {
+        width: 32px;
+        font-size: 1.1875rem;
+        color: #e3cf9f;
+      }
+    }
+    .big-number {
+      min-height: 56px;
+      .name {
+        font: 700 1.25rem/1 var(--cy-font-title);
+        color: #fff;
+      }
+      .cypher-stepper {
+        gap: 10px;
+        input[type="number"]:not(.field) {
+          width: 72px;
+          height: 48px;
+          font-size: 2.75rem;
+          color: #ffd0b0;
+        }
+        button.icon {
+          width: 40px;
+          height: 36px;
+        }
+      }
+    }
+
+    /* ---- Settings ---- */
+    :is(.automation-list, .rules-list, .content-sources-list) {
+      gap: 0;
+      scrollbar-width: thin;
+      .cy-title {
+        min-height: 28px;
+        margin-top: 12px;
+        font-size: 1.1875rem;
+        &:first-child {
+          margin-top: 0;
+        }
+      }
+    }
+    .automation-lead {
+      min-height: 2.9em;
+      margin-top: 10px;
+      font-size: 0.9375rem;
+    }
+    .cy-option {
+      gap: 11px;
+      color: #dcd6de;
+      > input {
+        margin-top: 6px;
+      }
+      summary {
+        justify-content: space-between;
+        min-height: 32px;
+        &:hover {
+          color: #fff;
+        }
+      }
+      .hint {
+        padding: 0 0 8px;
+        font-size: 0.875rem;
+      }
+      > select {
+        flex: 0 0 180px;
+        height: 28px;
+        margin: 2px 0;
+      }
+      > .name {
+        padding: 5px 0;
+      }
+    }
+    .cy-rules-preset {
+      margin: 6px 0 0;
+      border: 0;
+      background: none;
+      :is(thead, tbody, tr) {
+        border: 0;
+        background: none;
+      }
+      th,
+      td {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--cy-line);
+        background: none;
+        text-align: left;
+      }
+      td:last-child {
+        font-weight: 600;
+        color: #ffe3a0;
+      }
+    }
+
+    /* ---- Sentence choices, and a focus ability on its flowchart ---- */
+    .pool-choice {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 8px;
+      p {
+        font-weight: 600;
+        color: #fff;
+      }
+    }
+    fieldset {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    legend {
+      padding: 0;
+      font: 700 1.1875rem/1.4 var(--cy-font-title);
+      letter-spacing: 0;
+      text-transform: none;
+      color: #fff;
+    }
+    .ability-pick {
+      gap: 11px;
+      padding: 5px 0;
+      .ability-name {
+        font-weight: 600;
+      }
+    }
+    .change-timing {
+      margin: 6px 0 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      font-size: 0.9375rem;
+      color: #ffc27a;
+    }
+  }
+
+  /* ---- Roll Request ---- */
+  .application.cypher.classic.roll-request {
+    .roll-request-body {
+      gap: 14px;
+      padding: 14px 0 0;
+      > :not(.form-footer) {
+        margin-inline: 18px;
+      }
+    }
+    .rr-field {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+    }
+    .rr-name {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #fff;
+      small {
+        font-size: 0.9375rem;
+        color: var(--cy-muted);
+      }
+    }
+    /* Who rolls: the faces, each ringed in its player's colour once picked. */
+    .rr-who {
+      gap: 6px 16px;
+      .cy-choice {
+        width: 66px;
+        span {
+          flex-direction: column;
+          gap: 5px;
+          padding: 5px 0 0;
+          background: none;
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: #a79fac;
+        }
+        img {
+          width: 52px;
+          height: 52px;
+          filter: saturate(0.35) brightness(0.55);
+          transition: filter 130ms;
+        }
+        &:hover img {
+          filter: none;
+        }
+        &:has(input:checked) {
+          span {
+            color: #fff;
+          }
+          img {
+            filter: none;
+            box-shadow:
+              0 0 0 2px #17141b,
+              0 0 0 4.5px var(--player, #7d68a3);
+          }
+        }
+      }
+      .rr-anyone {
+        flex-basis: 100%;
+      }
+    }
+    .rr-field:has(.rr-who) .rr-name {
+      display: none;
+    }
+    .hint-row {
+      margin-top: -7px;
+      .rr-name {
+        display: none;
+      }
+    }
+    .rr-hazard {
+      gap: 0;
+      padding: 0 0 16px;
+      border: 0;
+      .rr-field {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .rr-switch {
+      justify-content: flex-start;
+      gap: 11px;
+      input {
+        position: static;
+        flex: none;
+        order: -1;
+        width: 18px;
+        height: 18px;
+        opacity: 1;
+      }
+    }
+    .rr-switch-track {
+      display: none;
+    }
+    .rr-fold {
+      gap: 12px;
+      margin: 6px 0 0 29px;
+    }
+    .rr-defense {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      .cy-choice:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+    .rr-field:has(.rr-pool) {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    .rr-pool {
+      display: contents;
+      .cy-choices {
+        grid-column: 1 / -1;
+        &.off {
+          display: none;
+        }
+      }
+    }
+    .rr-summary {
+      flex: 1;
+      padding: 0;
+      border: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      &.missing {
+        color: #ff9f7d;
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { SENTENCE_TYPES, grantedItems } from "../../../documents/sentence.mjs";
 import { stepValue } from "../../../helpers/display.mjs";
 import { skipRollDialog } from "../../../keybindings.mjs";
 import { currentLimits } from "../../../settings.mjs";
+import { askConfirm } from "../../dialogs.mjs";
 import BaseSheetMixin from "./sheet-mixin.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -120,11 +121,13 @@ export default class BaseActorSheet extends BaseSheetMixin(ActorSheetV2) {
     const sentence = this.actor.type === "character" && SENTENCE_TYPES.includes(item.type);
     if (!sentence) return item.deleteDialog();
     const granted = grantedItems(this.actor, item).map(i => `<li>${foundry.utils.escapeHTML(i.name)}</li>`);
-    const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "CYPHER.Sheet.RemoveSentence", icon: "fa-solid fa-trash" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.format("CYPHER.Sheet.RemoveSentenceHint", { name: foundry.utils.escapeHTML(item.name) })}</p>
-        <ul>${granted.join("")}</ul>`
+    const name = foundry.utils.escapeHTML(item.name);
+    const confirmed = await askConfirm({
+      title: item.name,
+      img: item.img,
+      content: `<p>${game.i18n.format("CYPHER.Sheet.RemoveSentenceHint", { name })}</p><ul>${granted.join("")}</ul>`,
+      yes: "CYPHER.Sheet.RemoveSentence",
+      danger: true
     });
     if (confirmed) await this.actor.removeSentenceItem(item);
   }

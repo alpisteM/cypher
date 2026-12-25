@@ -1,4 +1,4 @@
-const { DialogV2 } = foundry.applications.api;
+import { askChoice } from "./dialogs.mjs";
 
 /**
  * Ask which defense to roll, with one button per choice (Prompt for defense, Automated). Closing it
@@ -10,17 +10,8 @@ const { DialogV2 } = foundry.applications.api;
  */
 export async function chooseDefense(choices, title, content) {
   if (!choices.length) return null;
-  const choice = await DialogV2.wait({
-    window: { title, icon: "fa-solid fa-shield-halved" },
-    classes: ["cypher", "themed", "theme-dark"],
-    content: `<p>${foundry.utils.escapeHTML(content)}</p>`,
-    buttons: choices.map((button, index) => ({
-      action: button.key,
-      label: button.label,
-      icon: button.icon,
-      default: index === 0
-    })),
-    rejectClose: false
-  });
-  return choices.some(button => button.key === choice) ? choice : null;
+  return askChoice(
+    { title, harm: true, content: `<p>${foundry.utils.escapeHTML(content)}</p>` },
+    choices.map(({ key, label, icon }) => ({ action: key, label, icon }))
+  );
 }

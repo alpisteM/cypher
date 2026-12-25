@@ -1,3 +1,5 @@
+import { SAVE_BUTTONS, WINDOW } from "./dialogs.mjs";
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /**
@@ -10,7 +12,7 @@ export default class ContentSourcesConfig extends HandlebarsApplicationMixin(App
   static DEFAULT_OPTIONS = {
     id: "cypher-content-sources",
     tag: "form",
-    classes: ["cypher", "themed", "theme-dark", "content-sources"],
+    classes: [...WINDOW, "content-sources"],
     window: { title: "CYPHER.Setting.ContentSources.Name", icon: "fa-solid fa-book" },
     position: { width: 480 },
     form: { handler: ContentSourcesConfig.#onSubmit, closeOnSubmit: true }
@@ -40,7 +42,7 @@ export default class ContentSourcesConfig extends HandlebarsApplicationMixin(App
     }
     return Object.assign(context, {
       groups: [...groups].map(([title, packs]) => ({ title, packs })),
-      buttons: [{ type: "submit", icon: "fa-solid fa-floppy-disk", label: "SETTINGS.Save" }]
+      buttons: SAVE_BUTTONS
     });
   }
 

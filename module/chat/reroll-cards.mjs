@@ -3,7 +3,7 @@
  * depletion. The dice live in the card's flag, and a reroll keeps the best of them. The message's
  * roll holds the same dice, for dice modules and the roll tooltip.
  */
-import RecoveryDialog from "../applications/recovery-dialog.mjs";
+import { askRecovery } from "../applications/recovery-dialog.mjs";
 import { owns, queueCardWrite, registerCardActions, runAction } from "./card-actions.mjs";
 import { woundLabel } from "./defense-text.mjs";
 import { payForReroll, rerollPayer } from "./task-card.mjs";
@@ -214,11 +214,7 @@ const ACTIONS = {
     activeGMOnly: true,
     async collect(_button, message) {
       const card = message.getFlag(SYSTEM_ID, "recovery");
-      const allocation = await RecoveryDialog.prompt(
-        cardActor(message),
-        recoveryName(card.key),
-        card.pending
-      );
+      const allocation = await askRecovery(cardActor(message), recoveryName(card.key), card.pending);
       return allocation === undefined ? null : { allocation };
     },
     allowed(message, user) {

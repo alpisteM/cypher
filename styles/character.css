@@ -21,13 +21,22 @@
         "side tabs" auto
         "side main" minmax(0, 1fr) / 236px minmax(0, 1fr);
     }
+    /* The words keep clear of the leaning edge; a narrow window leans less so the seven tabs still fit. */
     .sheet-tabs-bar {
-      @container character-sheet (max-width: 830px) {
+      @container character-sheet (max-width: 860px) {
+        --tab-lean: 8px;
+        padding-right: 8px;
         button:not(.icon-tab) {
-          padding: 0 8px;
+          padding: 0 14px;
         }
         button.icon-tab {
-          width: 32px;
+          width: 30px;
+        }
+      }
+      @container character-sheet (max-width: 790px) {
+        --tab-lean: 6px;
+        button:not(.icon-tab) {
+          padding: 0 9px;
         }
       }
     }
@@ -418,52 +427,19 @@
       }
     }
 
-    /* The recoveries' leaning plates, as a faint tint of the Pool. No underline: that means a tab. */
+    /* Buttons in the Pool's own colour. */
     .defenses {
       grid-area: defenses;
       display: flex;
+      gap: 4px;
       width: 100%;
       margin-top: 8px;
       padding: 0 2px;
     }
     .defense {
-      position: relative;
-      isolation: isolate;
+      --c: var(--pool);
       flex: 1;
-      height: 24px;
-      margin: 0;
       padding: 0;
-      border: 0;
-      background: none;
-      box-shadow: none;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      white-space: nowrap;
-      color: color-mix(in srgb, var(--pool-light) 38%, #aaa3b1);
-      & + & {
-        margin-left: -4px;
-      }
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        clip-path: var(--plate);
-        background: color-mix(in srgb, var(--pool) 13%, transparent);
-        transition: background 150ms;
-      }
-    }
-    &:is(:hover, :focus-within) .defense {
-      color: color-mix(in srgb, var(--pool-light) 55%, #fff);
-      &::before {
-        background: color-mix(in srgb, var(--pool) 24%, transparent);
-      }
-      &:is(:hover, :focus-visible) {
-        color: #fff;
-        &::before {
-          background: color-mix(in srgb, var(--pool) 62%, #17141b);
-        }
-      }
     }
   }
 }
@@ -766,27 +742,43 @@
         color: #ff8a82;
       }
     }
+    /* A gem per cypher, as on the Party's cards; past the limit, the same gem in a red rim. */
     .gems {
+      --gem: linear-gradient(135deg, #e6d4ff 0 32%, #a883e6 32% 62%, #7450b8 62%);
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 6px;
       max-width: 104px;
       padding: 3px;
       i {
+        position: relative;
         width: 13px;
-        height: 13px;
+        height: 17px;
         margin: 0;
-        background: #0f0d12;
-        box-shadow: inset 0 0 0 1.5px var(--cy-gold);
-        transform: rotate(45deg);
+        clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%);
+        background: #3a3444;
         &.lit {
-          background: linear-gradient(135deg, #fff3cf, var(--cy-gold-light) 35%, #a97f28);
-          box-shadow: 0 0 7px rgb(255 214 110 / 35%);
+          background: var(--gem);
         }
         &.over {
-          background: linear-gradient(135deg, #ffb3b0, #e2474f 35%, #7d1219);
-          box-shadow: 0 0 7px rgb(226 71 79 / 45%);
+          width: 17px;
+          height: 22px;
+          margin: -2.5px 0;
+          background: #ff5a50;
+          &::before,
+          &::after {
+            content: "";
+            position: absolute;
+            inset: 1.75px;
+            clip-path: inherit;
+            background: #17141b;
+          }
+          &::after {
+            inset: 3.5px;
+            background: var(--gem);
+          }
         }
       }
     }
@@ -1200,50 +1192,23 @@
       color: var(--cy-gold-rule);
     }
     .buy {
+      --c: #d9ae48;
       width: 52px;
       height: 24px;
       padding: 0;
-      border: 1px solid #443d4c;
-      border-radius: 2px;
-      background: none;
-      box-shadow: none;
-      font: 600 0.875rem/1 var(--cy-font);
-      color: #d9d2de;
-      &:is(:hover, :focus-visible):not(:disabled) {
-        border-color: var(--cy-gold-rule);
-        background: #3a2f18;
-        color: var(--cy-gold-light);
-      }
-      &:disabled {
-        opacity: 0.4;
-      }
     }
     /* What waits for a choice. */
     .pending {
-      display: flex;
-      align-items: center;
+      --c: #c23a43;
       justify-content: space-between;
       width: 100%;
       height: 34px;
-      margin: 10px 0 0;
-      padding: 0 12px;
-      border: 0;
-      border-left: 3px solid #b23a43;
-      border-radius: 2px;
-      background: #2d2027;
-      box-shadow: none;
-      font-weight: 600;
-      color: #fff;
-      &:is(:hover, :focus-visible) {
-        background: #432530;
-      }
+      margin-top: 10px;
       i {
-        margin: 0;
         font-size: 0.6875rem;
-        color: var(--cy-muted);
       }
       & + .pending {
-        margin-top: 4px;
+        margin-top: 6px;
       }
     }
 

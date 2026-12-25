@@ -63,9 +63,7 @@
             <div class="part-hint">
               {{#if part.hint}}<p>{{part.hint}}</p>{{/if}}
               {{#if part.mightRoll}}
-                <button type="button" class="raised small" data-action="requestMight">
-                  <i class="cy-icon roll" inert></i> {{localize "CYPHER.Vehicle.RequestMight"}}
-                </button>
+                <button type="button" class="raised small" data-action="requestMight">{{localize "CYPHER.Vehicle.RequestMight"}}</button>
               {{/if}}
             </div>
           {{/if}}
@@ -86,9 +84,7 @@
       <select class="field" data-argument="kind" aria-label="{{localize 'CYPHER.Actor.Vehicle.FIELDS.parts.element.kind.label'}}">
         {{#each kinds as |kind|}}<option value="{{kind.key}}">{{kind.label}}</option>{{/each}}
       </select>
-      <button type="button" class="raised small" data-action="addPart">
-        <i class="fa-solid fa-plus" inert></i> {{localize "CYPHER.Vehicle.AddPart"}}
-      </button>
+      <button type="button" class="raised small" data-action="addPart">{{localize "CYPHER.Vehicle.AddPart"}}</button>
     </div>
   {{/unless}}
 </section>

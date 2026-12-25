@@ -32,13 +32,10 @@ import {
   newArcDialog
 } from "../../advancement-dialogs.mjs";
 import { DEFENSE_ICONS } from "../../../chat/defense-text.mjs";
+import { askChoice, askConfirm, askForm, field, pickList, select } from "../../dialogs.mjs";
 import CharacterCreator from "../../character-creator.mjs";
 import { sentenceChoices } from "../../sentence-choices.mjs";
 import BaseActorSheet from "./actor-sheet.mjs";
-
-const { DialogV2 } = foundry.applications.api;
-const { renderTemplate } = foundry.applications.handlebars;
-const CHOICE_TEMPLATE = "systems/cypher/templates/dialog/choice.hbs";
 
 /** An embedded item's row, with the item's menu. */
 const ITEM_ROW = "[data-item-row][data-item-id]";
@@ -540,23 +537,24 @@ export default class BaseCharacterSheet extends BaseActorSheet {
     ).map(entry => entry.item);
     // Shown in the dialog only while Switch focus or Additional is selected.
     const timing = kind === "focus" && this.actor.pendingAbilities.focus < 1;
-    const result = await DialogV2.input({
-      window: { title: "CYPHER.Sheet.ChangeSentence", icon: "fa-solid fa-right-left" },
-      classes: ["cypher", "themed", "theme-dark", "sentence-change"],
-      position: { width: 480 },
+    const result = await askForm({
+      title: item.name,
+      img: item.img,
+      classes: ["sentence-change"],
+      width: 440,
       content: this.#changeContent(item, modes, targets, timing),
       // The timing warning only concerns Switch focus and Additional, not Replace.
-      render: (_event, dialog) => {
+      render: dialog => {
         const warning = dialog.element.querySelector(".change-timing");
         if (!warning) return;
         const show = () => {
           const mode = dialog.element.querySelector("input[name=mode]:checked")?.value;
           warning.style.display = needsTimingWarning(mode, 0) ? "" : "none";
         };
-        dialog.element.querySelector(".change-modes").addEventListener("change", show);
+        dialog.element.querySelector(".cy-picks").addEventListener("change", show);
         show();
       },
-      ok: { label: "CYPHER.Choice.Apply", icon: "fa-solid fa-check" }
+      ok: "CYPHER.Choice.Apply"
     });
     if (!result) return null;
     const mode = modes.includes(result.mode) ? result.mode : "replace";
@@ -578,21 +576,26 @@ export default class BaseCharacterSheet extends BaseActorSheet {
     const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
     const esc = foundry.utils.escapeHTML;
     const type = t(`TYPES.Item.${item.type}`);
-    const radios = modes
-      .map(mode => {
-        const hint = mode === "additional" && item.type === "focus" ? "focusHint" : "hint";
-        return `<label class="change-mode">
-          <input type="radio" name="mode" value="${mode}"${mode === "replace" ? " checked" : ""} />
-          <span><strong>${t(`CYPHER.Sheet.ChangeMode.${mode}.label`)}</strong>
-          <span class="hint">${t(`CYPHER.Sheet.ChangeMode.${mode}.${hint}`)}</span></span>
-        </label>`;
-      })
-      .join("");
-    const select =
+    const radios = pickList(
+      "mode",
+      modes.map(mode => ({
+        value: mode,
+        label: t(`CYPHER.Sheet.ChangeMode.${mode}.label`),
+        hint: t(
+          `CYPHER.Sheet.ChangeMode.${mode}.${mode === "additional" && item.type === "focus" ? "focusHint" : "hint"}`
+        ),
+        checked: mode === "replace"
+      }))
+    );
+    const target =
       targets.length > 1
-        ? `<div class="form-group"><label>${t("CYPHER.Sheet.ChangeTarget")}</label><div class="form-fields">
-            <select name="target">${targets.map(other => `<option value="${other.id}">${esc(other.name)}</option>`).join("")}</select>
-          </div></div>`
+        ? field(
+            t("CYPHER.Sheet.ChangeTarget"),
+            select(
+              "target",
+              targets.map(other => [other.id, other.name])
+            )
+          )
         : "";
     const removed = targets
       .map(other => {
@@ -604,8 +607,8 @@ export default class BaseCharacterSheet extends BaseActorSheet {
       ? `<p class="notification warning change-timing">${t("CYPHER.Warning.changeTiming")}</p>`
       : "";
     return `<p>${t("CYPHER.Sheet.ChangeSentenceHint", { name: esc(item.name), type })}</p>
-      <fieldset class="change-modes">${radios}</fieldset>
-      ${select}
+      ${radios}
+      ${target}
       <p class="hint">${t("CYPHER.Sheet.ReplaceSentenceHint")}</p><ul>${removed}</ul>
       ${warning}`;
   }
@@ -618,10 +621,10 @@ export default class BaseCharacterSheet extends BaseActorSheet {
   async #confirmReplace(items) {
     const names = items.flatMap(item => [item, ...grantedItems(this.actor, item)]).map(i => i.name);
     const list = names.map(name => `<li>${foundry.utils.escapeHTML(name)}</li>`).join("");
-    return DialogV2.confirm({
-      window: { title: "CYPHER.Sheet.ReplaceSentence", icon: "fa-solid fa-right-left" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.localize("CYPHER.Sheet.ReplaceSentenceHint")}</p><ul>${list}</ul>`
+    return askConfirm({
+      title: game.i18n.localize("CYPHER.Sheet.ReplaceSentence"),
+      content: `<p>${game.i18n.localize("CYPHER.Sheet.ReplaceSentenceHint")}</p><ul>${list}</ul>`,
+      yes: "CYPHER.Sheet.ReplaceSentence"
     });
   }
 
@@ -735,25 +738,27 @@ export default class BaseCharacterSheet extends BaseActorSheet {
       return;
     }
     const localize = key => game.i18n.localize(key);
-    const option = (value, label) => `<option value="${value}">${localize(label)}</option>`;
-    const result = await DialogV2.input({
-      window: { title: "CYPHER.Sheet.NonRestRecovery", icon: "fa-solid fa-shield-heart" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${localize("CYPHER.Sheet.NonRestRecoveryHint")}</p>
-        <div class="form-group">
-          <label>${localize("CYPHER.Sheet.NonRestRecoveryKey")}</label>
-          <select name="recovery">${unused.map(key => option(key, recoveries[key])).join("")}</select>
-        </div>
-        <div class="form-group">
-          <label>${localize("CYPHER.Sheet.NonRestDefense")}</label>
-          <select name="stat">
-            ${option("", "CYPHER.Sheet.NonRestNoDefense")}
-            ${Object.entries(stats)
-              .map(([key, label]) => option(key, label))
-              .join("")}
-          </select>
-        </div>`,
-      ok: { label: "CYPHER.Sheet.NonRestSpend", icon: "fa-solid fa-shield-heart" }
+    const named = (value, label) => [value, localize(label)];
+    const result = await askForm({
+      title: localize("CYPHER.Sheet.NonRestRecovery"),
+      content: [
+        `<p>${localize("CYPHER.Sheet.NonRestRecoveryHint")}</p>`,
+        field(
+          localize("CYPHER.Sheet.NonRestRecoveryKey"),
+          select(
+            "recovery",
+            unused.map(key => named(key, recoveries[key]))
+          )
+        ),
+        field(
+          localize("CYPHER.Sheet.NonRestDefense"),
+          select("stat", [
+            named("", "CYPHER.Sheet.NonRestNoDefense"),
+            ...Object.entries(stats).map(([key, label]) => named(key, label))
+          ])
+        )
+      ].join(""),
+      ok: "CYPHER.Sheet.NonRestSpend"
     });
     if (result) await this.actor.useNonRestRecovery(result.recovery, { stat: result.stat || undefined });
   }
@@ -767,33 +772,24 @@ export default class BaseCharacterSheet extends BaseActorSheet {
   static async #onSpendXP() {
     const { xp } = this.actor.system;
     const uses = ["playerIntrusion", "reroll", "luckyShot", "other"];
-    const choices = await Promise.all(
-      uses.map((value, i) =>
-        renderTemplate(CHOICE_TEMPLATE, {
-          name: "use",
-          value,
-          text: game.i18n.localize(`CYPHER.Sheet.SpendXPUses.${value}`),
-          on: i === 0
-        })
-      )
-    );
-    const result = await DialogV2.input({
-      window: { title: "CYPHER.Sheet.SpendXPTitle", icon: "fa-solid fa-coins" },
-      classes: ["cypher", "themed", "theme-dark", "spend-xp"],
-      content: `<div class="cy-choices spend-xp-uses">${choices.join("")}</div>
-        <div class="form-group">
-          <label>${game.i18n.localize("CYPHER.Sheet.SpendXPAmount")}</label>
-          <input type="number" name="amount" value="1" min="1" max="${xp}" step="1" disabled>
-        </div>`,
-      render: (_event, dialog) => {
-        const amount = dialog.element.querySelector('input[name="amount"]');
-        dialog.element
-          .querySelectorAll('input[name="use"]')
-          .forEach(input =>
-            input.addEventListener("change", () => (amount.disabled = input.value !== "other"))
-          );
+    const rows = uses.map(value => ({
+      value,
+      label: game.i18n.localize(`CYPHER.Sheet.SpendXPUses.${value}`)
+    }));
+    const amount = `<input type="number" name="amount" value="1" min="1" max="${xp}" step="1" />`;
+    const result = await askForm({
+      title: game.i18n.localize("CYPHER.Sheet.SpendXPTitle"),
+      classes: ["spend-xp"],
+      content: `${pickList("use", rows)}<div data-amount>${field(game.i18n.localize("CYPHER.Sheet.SpendXPAmount"), amount)}</div>`,
+      // Only "Other" asks how much.
+      render: (_dialog, form) => {
+        const show = () => {
+          form.querySelector("[data-amount]").hidden = form.elements.use.value !== "other";
+        };
+        form.addEventListener("change", show);
+        show();
       },
-      ok: { label: "CYPHER.Sheet.SpendXP", icon: "fa-solid fa-coins" }
+      ok: "CYPHER.Sheet.SpendXP"
     });
     if (!result) return;
     if (result.use === "playerIntrusion") await this.actor.playerIntrusion();
@@ -1039,10 +1035,11 @@ export default class BaseCharacterSheet extends BaseActorSheet {
     // Abandoning can't be undone on the sheet, so a misclick must not do it.
     if (event === "abandon") {
       const arc = this.actor.system.arcs.find(a => a.id === id);
-      const confirmed = await DialogV2.confirm({
-        window: { title: "CYPHER.Sheet.ArcAbandon", icon: "fa-solid fa-xmark" },
-        classes: ["cypher", "themed", "theme-dark"],
-        content: `<p>${game.i18n.format("CYPHER.Sheet.ArcAbandonHint", { arc: foundry.utils.escapeHTML(arc?.name ?? "") })}</p>`
+      const confirmed = await askConfirm({
+        title: arc?.name ?? "",
+        content: `<p>${game.i18n.localize("CYPHER.Sheet.ArcAbandonHint")}</p>`,
+        yes: "CYPHER.Sheet.ArcAbandon",
+        danger: true
       });
       if (!confirmed) return;
     }
@@ -1060,10 +1057,11 @@ export default class BaseCharacterSheet extends BaseActorSheet {
     const arcs = this.actor.system.toObject().arcs;
     const arc = arcs.find(a => a.id === id);
     if (!arc) return;
-    const confirmed = await DialogV2.confirm({
-      window: { title: "CYPHER.Sheet.RemoveArc", icon: "fa-solid fa-trash" },
-      classes: ["cypher", "themed", "theme-dark"],
-      content: `<p>${game.i18n.format("CYPHER.Sheet.RemoveArcHint", { arc: foundry.utils.escapeHTML(arc.name) })}</p>`
+    const confirmed = await askConfirm({
+      title: arc.name,
+      content: `<p>${game.i18n.localize("CYPHER.Sheet.RemoveArcHint")}</p>`,
+      yes: "CYPHER.Sheet.Delete",
+      danger: true
     });
     if (confirmed) await this.actor.update({ "system.arcs": arcs.filter(a => a.id !== id) });
   }
@@ -1090,18 +1088,12 @@ export default class BaseCharacterSheet extends BaseActorSheet {
    */
   async #recoveryOptions(key) {
     const title = game.i18n.localize(CONFIG.CYPHER.recoveries[key]);
-    const ask = (content, buttons) =>
-      DialogV2.wait({
-        window: { title, icon: "fa-solid fa-heart-pulse" },
-        classes: ["cypher", "themed", "theme-dark"],
-        content: `<p>${game.i18n.localize(content)}</p>`,
-        buttons,
-        rejectClose: false
-      });
+    const ask = (content, choices) =>
+      askChoice({ title, content: `<p>${game.i18n.localize(content)}</p>` }, choices);
 
     if (key === "action") {
       return ask("CYPHER.Sheet.RecoveryActionHint", [
-        { action: "action", label: "CYPHER.Activation.Action", default: true, callback: () => ({}) },
+        { action: "action", label: "CYPHER.Activation.Action", callback: () => ({}) },
         {
           action: "lastAction",
           label: "CYPHER.Sheet.LastActionBonus",
@@ -1112,12 +1104,7 @@ export default class BaseCharacterSheet extends BaseActorSheet {
     const choice = restChoice(key, this.actor.system.wounds);
     if (choice) return { choice };
     return ask("CYPHER.Sheet.RestChoiceHint", [
-      {
-        action: "moderate",
-        label: "CYPHER.Wound.Moderate",
-        default: true,
-        callback: () => ({ choice: "moderate" })
-      },
+      { action: "moderate", label: "CYPHER.Wound.Moderate", callback: () => ({ choice: "moderate" }) },
       { action: "minor", label: "CYPHER.Wound.Minor", callback: () => ({ choice: "minor" }) }
     ]);
   }

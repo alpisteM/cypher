@@ -1,12 +1,16 @@
-<div class="party-give-list">
+<div class="cy-picks" role="radiogroup">
   {{#each choices as |choice|}}
-    <label>
+    <label class="cy-pick">
       <input type="radio" name="actor" value="{{choice.id}}" {{checked choice.selected}} />
       <span class="name">{{choice.name}}</span>
       {{#if @root.isCypher}}
-        <span class="count">{{choice.count}}/{{choice.limit}}</span>
-        {{#if choice.over}}<i class="fa-solid fa-triangle-exclamation warn" data-tooltip="CYPHER.Inventory.OverLimit" role="img" aria-label="{{localize 'CYPHER.Inventory.OverLimit'}}"></i>{{/if}}
+        <span class="cy-gems" role="img" aria-label="{{choice.count}}/{{choice.limit}}">
+          {{~#each choice.slots as |slot|~}}
+            <i class="{{#if slot.lit}}lit{{/if}}{{#if slot.next}} next{{/if}}{{#if slot.over}} over{{/if}}"></i>
+          {{~/each~}}
+        </span>
       {{/if}}
+      <img src="{{choice.img}}" alt="" />
     </label>
   {{/each}}
 </div>

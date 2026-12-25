@@ -71,10 +71,10 @@
   {{/if}}
   {{#if (and isGM rows.length)}}
     <div class="party-actions" role="toolbar" aria-label="{{localize 'CYPHER.PartySheet.Actions'}}">
-      <button type="button" class="raised" data-action="rollRequest"><i class="cy-icon roll" inert></i>{{localize "CYPHER.RollRequest.Title"}}</button>
-      <button type="button" class="raised" data-action="gmIntrusion"><i class="fa-solid fa-bolt-lightning" inert></i>{{localize "CYPHER.PartySheet.GMIntrusionShort"}}</button>
+      <button type="button" class="raised" data-action="rollRequest">{{localize "CYPHER.RollRequest.Title"}}</button>
+      <button type="button" class="raised" data-action="gmIntrusion">{{localize "CYPHER.PartySheet.GMIntrusionShort"}}</button>
       <details data-menu="xp">
-        <summary class="raised gold"><i class="fa-solid fa-star" inert></i>{{localize "CYPHER.PartySheet.AwardXP"}}</summary>
+        <summary class="raised gold">{{localize "CYPHER.PartySheet.AwardXP"}}</summary>
         <div class="floating amounts" data-menu-items>
           {{#each awards as |amount|}}<button type="button" data-action="award" data-amount="{{amount}}">+{{amount}}</button>{{/each}}
         </div>

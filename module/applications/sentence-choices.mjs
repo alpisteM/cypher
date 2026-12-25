@@ -1,8 +1,8 @@
 import { changePicks } from "../rules/sentence-change.mjs";
 import { resolveItems } from "../documents/sentence.mjs";
 import { SYSTEM_ID } from "../settings.mjs";
+import { askForm, field, poolChoices, select } from "./dialogs.mjs";
 
-const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 
 /** One focus ability to choose: a checkbox and a row that opens its description. */
@@ -62,45 +62,22 @@ export async function focusOptions(focus, { maxTier, onlyTier = null }) {
  */
 export async function sentenceChoices(actor, item, mode = item.getFlag(SYSTEM_ID, "changeMode") ?? "new") {
   const { system } = item;
-  const { stats } = CONFIG.CYPHER;
-  const statOptions = Object.entries(stats)
-    .map(([key, label]) => `<option value="${key}">${game.i18n.localize(label)}</option>`)
-    .join("");
+  const t = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
   const groups = [];
+  const pool = (label, name, options) =>
+    groups.push(`<div class="pool-choice"><p>${t(...label)}</p>${poolChoices(name, options)}</div>`);
   // A superhero type asks the Superheroics Pool once (p. 130); its Pool points go there.
   const superhero = item.type === "type" && system.rank > 0;
-  if (superhero) {
-    groups.push(
-      field(
-        game.i18n.localize("CYPHER.Choice.SuperheroicsPool"),
-        `<select name="superheroics">${statOptions}</select>`
-      )
-    );
-  }
-
-  (system.poolChoices ?? []).forEach(({ points, stats: offered, superheroics }, index) => {
+  if (superhero) pool(["CYPHER.Choice.SuperheroicsPool"], "superheroics");
+  (system.poolChoices ?? []).forEach(({ points, stats, superheroics }, index) => {
     if (superhero && superheroics) return;
-    const options = [...offered]
-      .map(key => `<option value="${key}">${game.i18n.localize(stats[key])}</option>`)
-      .join("");
-    groups.push(
-      field(
-        game.i18n.format("CYPHER.Choice.Pool", { points }),
-        `<select name="pools.${index}">${options}</select>`
-      )
-    );
+    pool(["CYPHER.Choice.Pool", { points }], `pools.${index}`, { stats });
   });
-  for (let i = 0; i < system.edge; i++) {
-    groups.push(
-      field(game.i18n.localize("CYPHER.Choice.Edge"), `<select name="edge.${i}">${statOptions}</select>`)
-    );
-  }
+  for (let i = 0; i < system.edge; i++) pool(["CYPHER.Choice.Edge"], `edge.${i}`);
   system.skills.forEach(({ choices }, index) => {
     if (choices.length < 2) return;
-    const options = choices.map(name => `<option>${foundry.utils.escapeHTML(name)}</option>`).join("");
-    groups.push(
-      field(game.i18n.localize("CYPHER.Choice.Skill"), `<select name="skills.${index}">${options}</select>`)
-    );
+    const options = choices.map(name => [name, name]);
+    groups.push(field(t("CYPHER.Choice.Skill"), select(`skills.${index}`, options)));
   });
 
   let picks = [];
@@ -126,16 +103,14 @@ export async function sentenceChoices(actor, item, mode = item.getFlag(SYSTEM_ID
   }
   if (!groups.length) return {};
 
-  const result = await DialogV2.input({
-    window: {
-      title: game.i18n.format("CYPHER.Choice.Title", { name: item.name }),
-      icon: "fa-solid fa-list-check"
-    },
-    classes: ["cypher", "themed", "theme-dark", "sentence-choices"],
-    position: { width: 520 },
+  const result = await askForm({
+    title: item.name,
+    img: item.img,
+    classes: ["sentence-choices"],
+    width: 480,
     content: groups.join(""),
-    render: (_event, dialog) => limitPicks(dialog.element, needed),
-    ok: { label: "CYPHER.Choice.Apply", icon: "fa-solid fa-check" }
+    render: dialog => limitPicks(dialog.element, needed),
+    ok: "CYPHER.Choice.Apply"
   });
   if (!result) return null;
   const data = foundry.utils.expandObject(result);
@@ -167,13 +142,4 @@ function limitPicks(element, needed) {
       box.closest(".ability-pick").classList.toggle("locked", box.disabled);
     }
   });
-}
-
-/**
- * @param {string} label
- * @param {string} input
- * @returns {string}
- */
-function field(label, input) {
-  return `<div class="form-group"><label>${label}</label><div class="form-fields">${input}</div></div>`;
 }
