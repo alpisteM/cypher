@@ -47,12 +47,14 @@
   </div>
 
   <div class="npc-guard">
-    <label class="npc-armor">
-      {{#if locked}}
-        <b>{{system.armor}}</b>
-      {{else}}
-        {{formInput systemFields.armor value=systemSource.armor classes="field"}}
-      {{/if}}
+    <label class="armor-shield">
+      <span class="face">
+        {{#if locked}}
+          <b>{{system.armor}}</b>
+        {{else}}
+          {{formInput systemFields.armor value=systemSource.armor type="number" classes="field"}}
+        {{/if}}
+      </span>
       <small>{{localize systemFields.armor.label}}</small>
     </label>
     <div class="health">

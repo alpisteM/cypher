@@ -12,6 +12,7 @@
 - A creature's ability reads as a sentence: how to defend, and what a failure or a dodge costs.
 - "Inability cancelled" on weapons is now called "Used freely".
 - Icons in lists keep their cut corners, with no rounded edge behind them.
+- An NPC's Armor stands in the same metal shield as a vehicle's.
 
 ### Fixed
 

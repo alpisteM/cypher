@@ -198,46 +198,6 @@
       gap: 14px;
       margin-top: 10px;
     }
-    .npc-armor {
-      --shape: polygon(0 9%, 50% 0, 100% 9%, 100% 56%, 82% 82%, 50% 100%, 18% 82%, 0 56%);
-      position: relative;
-      isolation: isolate;
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 70px;
-      height: 74px;
-      padding-top: 9px;
-      color: #fff;
-      &::before,
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        clip-path: var(--shape);
-        background: linear-gradient(160deg, #a9bac6, #56656f);
-      }
-      &::after {
-        inset: 2px;
-        background: linear-gradient(160deg, #3b4853, #1b2127);
-      }
-      b {
-        font-size: 1.875rem;
-      }
-      small {
-        font-size: 0.75rem;
-        line-height: 1.1;
-        color: #d3dbe0;
-      }
-      .field {
-        width: 30px;
-        height: 28px;
-        margin-bottom: 2px;
-        font-size: 1.5rem;
-      }
-    }
 
     .health {
       flex: 1;

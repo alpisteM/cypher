@@ -170,16 +170,6 @@
         mask-composite: intersect;
       }
     }
-    .dial-armor .face {
-      width: 60px;
-      height: 68px;
-      padding-bottom: 5px;
-      text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
-      &::before {
-        background: url("../assets/ui/shield.svg") center / contain no-repeat;
-        filter: drop-shadow(0 3px 5px rgb(0 0 0 / 45%));
-      }
-    }
   }
 
   /* -------------------------------------------- */

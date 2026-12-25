@@ -1022,6 +1022,48 @@
 }
 
 @layer cypher.components {
+  /* Armor in a metal shield, its name below (NPC and vehicle). */
+  .application.cypher.classic .sheet-header .armor-shield {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    .face {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: 60px;
+      height: 68px;
+      padding-bottom: 5px;
+      text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url("../assets/ui/shield.svg") center / contain no-repeat;
+        filter: drop-shadow(0 3px 5px rgb(0 0 0 / 45%));
+      }
+    }
+    b,
+    .field {
+      font: 700 2rem/1 var(--cy-font-title);
+      color: #fff;
+    }
+    .field {
+      width: 34px;
+      height: 32px;
+      font-size: 1.625rem;
+    }
+    small {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #c9cbd0;
+    }
+  }
+
   /* A Pool's colours and icon, on a character's dial, an item's value and a choice in a window. */
   .cypher.classic :is(.dial, :is(.value, .cy-choice, .rule b):is(.might, .speed, .intellect)) {
     --pool: #e0483f;
