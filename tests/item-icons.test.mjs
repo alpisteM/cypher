@@ -38,6 +38,23 @@ describe("itemIcon", () => {
     expect(icon([])).toBe(TYPE_ICONS.ability);
   });
 
+  it("picks a skill's icon from its name, in English or Portuguese", () => {
+    const icon = name => path.basename(itemIcon({ type: "skill", name }));
+    expect(icon("Initiative")).toBe("hourglass.svg");
+    expect(icon("Percepção")).toBe("eye.svg");
+    expect(icon("Attacking with axes")).toBe("swords.svg");
+    expect(icon("Piloting spacecraft")).toBe("spaceship.svg");
+    expect(icon("Healings")).toBe("skill.svg");
+    expect(icon("Juggling")).toBe("skill.svg");
+  });
+
+  it("gives a skill that had the generic book the icon of its name", () => {
+    const skill = { type: "skill", name: "Athletics", img: TYPE_ICONS.skill };
+    const now = replacementIcon(skill);
+    expect(path.basename(now)).toBe("dumbbell.svg");
+    expect(replacementIcon({ ...skill, img: now })).toBeNull();
+  });
+
   it("does not pick an ability icon from its name", () => {
     expect(itemIcon({ type: "ability", name: "Sword Strike" })).toBe(TYPE_ICONS.ability);
   });

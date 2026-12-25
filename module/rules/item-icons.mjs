@@ -8,6 +8,7 @@
  */
 
 import { OLD_COMPENDIUM_ICONS } from "./compendium-icons.mjs";
+import { SKILL_ICONS, skillIconName } from "./skill-icons.mjs";
 
 /** The folder of the system's own item icons: the ones below, and those only a compendium picks. */
 const OWN_FOLDER = "systems/cypher/assets/icons/items/";
@@ -339,7 +340,9 @@ export const RETIRED_PARTY_ICONS = [
  * @param {{img?: string, type?: string, name?: string, system?: object}} source  Item source data.
  */
 export function isAutomaticIcon(source = {}) {
-  const { img } = source;
+  const { img, type } = source;
+  // The book was every skill's icon before the names had their own.
+  if (type === "skill" && img === TYPE_ICONS.skill) return true;
   return !img || img === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(img) || img === itemIcon(source);
 }
 
@@ -371,6 +374,7 @@ export function allItemIcons() {
     ...Object.values(ARMOR_ICONS),
     NONPHYSICAL_CYPHER_ICON,
     RANGED_WEAPON_ICON,
+    ...SKILL_ICONS.map(([, , icon]) => own(icon)),
     ...NAME_ICONS.map(([, icon]) => icon)
   ];
 }
@@ -429,6 +433,11 @@ export function itemIcon(itemData = {}) {
     case "ability": {
       const pools = [...(system.cost?.pools ?? [])];
       if (pools.length === 1 && POOL_ICONS[pools[0]]) return POOL_ICONS[pools[0]];
+      break;
+    }
+    case "skill": {
+      const icon = skillIconName(name);
+      if (icon) return own(icon);
       break;
     }
     case "weapon": {
