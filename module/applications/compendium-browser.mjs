@@ -11,6 +11,7 @@ import {
 import { getSetting } from "../settings.mjs";
 import { browserEntries, entriesFromUuids } from "./browser-data.mjs";
 import ContentSourcesConfig from "./content-sources.mjs";
+import { WINDOW } from "./dialogs.mjs";
 import { watchFlowcharts } from "./flowchart.mjs";
 import CypherItemSheet from "./sheets/item-sheet.mjs";
 
@@ -99,12 +100,12 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
 
   /** @override */
   static DEFAULT_OPTIONS = {
-    classes: ["cypher", "themed", "theme-dark", "compendium-browser"],
-    position: { width: 860, height: 640 },
+    classes: [...WINDOW, "frameless", "compendium-browser"],
+    position: { width: 900, height: 640 },
     window: { title: "CYPHER.Browser.Title", resizable: true, icon: "fa-solid fa-book-open" },
     actions: {
       category: CompendiumBrowser.#onCategory,
-      filter: CompendiumBrowser.#onFilter,
+      clearFilters: CompendiumBrowser.#onClearFilters,
       select: CompendiumBrowser.#onSelect,
       choose: CompendiumBrowser.#onChoose,
       configureSources: CompendiumBrowser.#onConfigureSources,
@@ -115,8 +116,9 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
 
   /** @override */
   static PARTS = {
+    head: { template: "systems/cypher/templates/apps/browser/head.hbs" },
     tabs: { template: "systems/cypher/templates/apps/browser/tabs.hbs" },
-    filters: { template: "systems/cypher/templates/apps/browser/filters.hbs", scrollable: [""] },
+    filters: { template: "systems/cypher/templates/apps/browser/filters.hbs" },
     list: { template: "systems/cypher/templates/apps/browser/list.hbs", scrollable: ["ol"] },
     detail: { template: "systems/cypher/templates/apps/browser/detail.hbs" },
     footer: { template: "systems/cypher/templates/apps/browser/footer.hbs" }
@@ -207,27 +209,26 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
     const state = this.#filterState[category] ?? {};
     const shown = inGenre.filter(entry => passesFilters(entry.facets, filters, state));
     return Object.assign(context, {
+      title: this.title,
       choosing: this.#choosing,
       categories: BROWSER_CATEGORIES.filter(({ key }) => !this.#allowed || this.#allowed.includes(key)).map(
-        ({ key, icon }) => ({
+        ({ key }) => ({
           key,
-          icon,
           label: `CYPHER.Browser.Category.${key}`,
           active: key === category
         })
       ),
-      categoryLabel: `CYPHER.Browser.Category.${category}`,
       search: this.#search[category] ?? "",
       filters: this.#filterContext(filters, state),
       toggles: filters
         .filter(filter => filter.mode === "toggle")
         .map(filter => ({ ...filter, active: !!state[filter.key] })),
       entries: shown.map(entry => ({ ...entry, active: entry.uuid === this.#selected })),
+      filtered: filters.some(filter => filterShown(filter, state) && state[filter.key]),
       noMatch: inGenre.length > 0,
       isGM: game.user.isGM,
       showAll: this.#showAll,
-      hidden: entries.length - inGenre.length,
-      selectedCount: this.#selected ? 1 : 0
+      hidden: entries.length - inGenre.length
     });
   }
 
@@ -240,11 +241,14 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
         ? await CypherItemSheet.playView(selected, { abilityView: this.#abilityView })
         : null;
     }
+    if (partId === "footer") {
+      context.preview = this.#selected ? { name: (await fromUuid(this.#selected))?.name } : null;
+    }
     return context;
   }
 
   /**
-   * The button and drop-down groups shown under the current choices (toggles are listed apart).
+   * The drop-downs shown under the current choices (toggles are listed apart).
    * @param {object[]} filters
    * @param {Record<string, string|boolean>} state
    * @returns {object[]}
@@ -259,7 +263,6 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
         }));
         return {
           ...filter,
-          select: filter.mode === "select",
           value: state[filter.key] ?? "",
           options,
           topOptions: options.filter(option => !option.compendium),
@@ -276,16 +279,20 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
         this.#showAll = event.target.checked;
         this.render({ parts: ["filters", "list"] });
       });
-      for (const select of htmlElement.querySelectorAll("select[data-filter]")) {
-        select.addEventListener("change", () => this.#setFilter(select.dataset.filter, select.value));
+      for (const input of htmlElement.querySelectorAll("[data-filter]")) {
+        input.addEventListener("change", () =>
+          this.#setFilter(input.dataset.filter, input.type === "checkbox" ? input.checked : input.value)
+        );
       }
     }
-    if (partId === "list") {
+    if (partId === "head") {
       const input = htmlElement.querySelector("input[name=search]");
       input.addEventListener("input", () => {
         this.#search[this.#category] = input.value;
-        this.#applySearch(htmlElement);
+        this.#applySearch(this.element.querySelector(".browser-list"));
       });
+    }
+    if (partId === "list") {
       this.#applySearch(htmlElement);
       for (const entry of htmlElement.querySelectorAll("li[data-uuid]")) {
         entry.addEventListener("dblclick", () => this.#onDoubleClick(entry.dataset.uuid));
@@ -376,13 +383,14 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
   }
 
   /** @override */
-  /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this.element.dataset.category = this.#category;
     this.#flowchartObserver?.disconnect();
     this.#flowchartObserver = watchFlowcharts(this.element);
   }
 
+  /** @override */
   _onClose(options) {
     super._onClose(options);
     this.#flowchartObserver?.disconnect();
@@ -426,16 +434,11 @@ export default class CompendiumBrowser extends KeyboardMixin(HandlebarsApplicati
   }
 
   /**
-   * A filter button: a choice (clicking the chosen one again clears it) or a toggle.
    * @this {CompendiumBrowser}
-   * @param {PointerEvent} _event
-   * @param {HTMLElement} target
    */
-  static #onFilter(_event, target) {
-    const { filter: key, value } = target.dataset;
-    const state = this.#filterState[this.#category] ?? {};
-    if (value === undefined) return this.#setFilter(key, !state[key]);
-    this.#setFilter(key, state[key] === value ? "" : value);
+  static #onClearFilters() {
+    this.#filterState[this.#category] = {};
+    this.render({ parts: ["filters", "list"] });
   }
 
   /**

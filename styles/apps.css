@@ -65,178 +65,137 @@
     }
   }
 
-  /* ---- Compendium browser (layout B): tabs on top, filters | list | preview, footer in choose mode ---- */
+  /* ---- Compendium browser: name and search, tabs, filters, list | item, footer in choose mode ---- */
   .application.cypher.compendium-browser {
-    min-width: 640px;
-    min-height: 420px;
+    min-width: 700px;
+    min-height: 460px;
     .window-content {
       display: grid;
       grid-template-areas:
-        "tabs tabs tabs"
-        "filters list detail"
-        "footer footer footer";
-      grid-template-columns: minmax(10rem, 200px) minmax(14rem, 1fr) minmax(14rem, 1.1fr);
-      grid-template-rows: auto minmax(0, 1fr) auto;
+        "head head"
+        "tabs tabs"
+        "filters filters"
+        "list detail"
+        "footer footer";
+      grid-template-columns: minmax(260px, 38%) minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
       gap: 0;
       padding: 0;
     }
-    .browser-tabs {
+    .browser-head {
+      grid-area: head;
       display: flex;
-      flex-wrap: wrap;
-      grid-area: tabs;
-      gap: 0.125rem;
-      padding: 0 0.5rem;
-      border-bottom: 1px solid var(--cy-line);
-      background: var(--cy-rail);
-      /* Core gives button.active an outline and a glow; the tab marks itself with an underline instead. */
-      .browser-tab {
-        flex: none;
-        width: auto;
-        min-height: 2.1rem;
-        margin-bottom: -1px;
-        padding: 0 0.7rem;
-        border: none;
-        border-bottom: 2px solid transparent;
-        border-radius: 0;
-        outline: none;
-        box-shadow: none;
-        background: transparent;
-        color: var(--cy-muted);
-        transition:
-          color 0.15s,
-          background-color 0.15s,
-          border-color 0.15s;
-        &:hover {
-          border-bottom-color: var(--cy-line);
-          color: var(--cy-text);
-        }
-        &.active {
-          border-bottom-color: var(--cy-red);
-          background: linear-gradient(
-            to top,
-            color-mix(in srgb, var(--cy-red) 18%, transparent),
-            transparent 85%
-          );
-          color: var(--cy-gold-light);
-        }
-        &:focus-visible {
-          outline: 1px solid var(--cy-gold);
-          outline-offset: -3px;
-        }
+      align-items: center;
+      gap: 24px;
+      padding: 17px 100px 13px 22px;
+      h1 {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        border: 0;
       }
+    }
+    .browser-search {
+      position: relative;
+      flex: none;
+      margin: 0;
+      i {
+        position: absolute;
+        top: 0;
+        left: 11px;
+        margin: 0;
+        font-size: 0.8125rem;
+        line-height: 34px;
+        color: var(--cy-muted);
+      }
+      input {
+        width: 260px;
+        height: 34px;
+        padding: 0 12px 0 33px;
+      }
+    }
+    .browser-tabs {
+      grid-area: tabs;
     }
     .browser-filters {
-      display: flex;
-      flex-direction: column;
       grid-area: filters;
-      gap: 0;
-      min-height: 0;
-      padding: 0 0.6rem;
-      overflow-y: auto;
-      border-right: 1px solid var(--cy-line);
-      background: var(--cy-column);
-    }
-    /* Groups stack from the top, each under its heading, split by a hairline. */
-    .picker-facet {
       display: flex;
-      flex: none;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 0.3rem;
-      padding: 0.6rem 0;
-      & + .picker-facet {
-        border-top: 1px solid var(--cy-line);
+      align-items: flex-end;
+      gap: 8px 10px;
+      padding: 12px 22px 11px;
+      > .icon {
+        flex: none;
+        width: 28px;
+        height: 28px;
       }
-      .facet-label {
-        flex: 0 0 100%;
-        margin-bottom: 0.1rem;
-        font-size: var(--font-size-11);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--cy-gold);
+    }
+    .browser-filter {
+      display: grid;
+      gap: 3px;
+      margin: 0;
+      span {
+        font-size: 0.8125rem;
+        line-height: 1.1;
+        color: var(--cy-muted);
       }
       select {
-        flex: 1;
-        height: 1.6rem;
-      }
-      .facet {
-        flex: none;
         width: auto;
-        min-height: 1.5rem;
-        padding: 0 0.5rem;
-        font-size: var(--font-size-12);
-        &[aria-pressed="true"] {
-          border-color: var(--cy-gold);
-          color: var(--cy-gold-light);
-        }
+        min-width: 104px;
+        max-width: 170px;
+        height: 28px;
+        padding: 0 6px;
       }
     }
-    /* Core's label.checkbox grows (flex: 1) and centres itself in the column. */
-    .picker-show-all {
-      flex: 0 0 100%;
-      gap: 0.4rem;
+    .browser-check {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+      height: 28px;
       margin: 0;
-      font-size: var(--font-size-12);
+      cursor: pointer;
       input {
+        flex: none;
         margin: 0;
+      }
+      &.every {
+        margin-left: auto;
       }
     }
     .browser-list {
-      display: flex;
-      flex-direction: column;
       grid-area: list;
-      gap: 0.25rem;
       min-height: 0;
-      padding: 0.5rem;
-      .picker-filter {
-        flex: none;
-        height: 1.75rem;
-        padding: 0 0.25rem;
-        border: none;
-        border-bottom: 2px solid var(--cy-red);
-        border-radius: 0;
-        background: transparent;
-      }
       ol {
-        flex: 1;
-        min-height: 0;
+        height: 100%;
         margin: 0;
-        padding: 0;
+        padding: 8px 8px 8px 12px;
         overflow-y: auto;
         list-style: none;
       }
-      li:nth-child(odd) .cy-link {
-        background: var(--cy-row);
+      li {
+        margin: 0;
+        &.hint {
+          padding: 14px 10px;
+        }
       }
-      li .cy-link {
+      button {
         display: flex;
-        width: 100%;
         align-items: center;
-        gap: 0.5rem;
-        min-height: 1.75rem;
-        padding: 0.125rem 0.4rem;
-        border-left: 3px solid transparent;
-        color: var(--cy-text);
-        &:hover {
-          background: color-mix(in srgb, var(--cy-red) 12%, transparent);
-        }
-        &:focus-visible {
-          outline-offset: -2px;
-        }
-      }
-      li.active .cy-link {
-        border-left-color: var(--cy-gold);
-        background: var(--cy-red-dark);
-        color: #fff;
-        .hint {
-          color: #e8c9c4;
-        }
+        gap: 12px;
+        width: 100%;
+        height: 46px;
+        margin: 0;
+        padding: 0 10px 0 5px;
+        text-align: left;
       }
       img {
         flex: none;
-        width: 24px;
-        height: 24px;
-        border: none;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 3px;
+        object-fit: cover;
       }
       .name {
         flex: 1;
@@ -245,40 +204,22 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .hint {
+      :is(.hint, .source, .cy-magic-tag) {
         flex: none;
-        font-size: var(--font-size-11);
-      }
-      .source {
-        flex: none;
-        font-size: var(--font-size-11);
-        opacity: 0.6;
-      }
-      .cy-magic-tag {
-        flex: none;
-        border: 1px solid currentColor;
-        border-radius: 3px;
-        padding: 0 0.3rem;
-        font-size: var(--font-size-11);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        opacity: 0.8;
-      }
-      > .hint {
         margin: 0;
+        font-size: 0.8125rem;
       }
     }
     /* The item as its sheet reads in Play mode (items.css). */
     .browser-detail {
+      grid-area: detail;
       display: flex;
       flex-direction: column;
-      grid-area: detail;
       min-width: 0;
       min-height: 0;
-      border-left: 1px solid var(--cy-line);
       > .hint {
         margin: 0;
-        padding: 0.75rem 1rem;
+        padding: 22px 24px;
       }
     }
     .picker-preview {
@@ -287,17 +228,16 @@
       overflow: hidden auto;
     }
     .browser-footer {
-      display: flex;
       grid-area: footer;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 0.4rem 1rem;
-      border-top: 1px solid var(--cy-line);
-      background: var(--cy-rail);
-      .cy-button {
+      gap: 16px;
+      padding: 11px 22px;
+      button {
         flex: none;
         width: auto;
+        min-width: 118px;
       }
     }
   }

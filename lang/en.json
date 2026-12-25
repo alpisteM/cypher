@@ -1824,7 +1824,6 @@
       "WrongType": "That item can't go here.",
       "NothingInGenre": "Nothing here fits this world's genre.",
       "ShowAll": "Show every genre",
-      "Genre": "Genre",
       "All": "All",
       "Source": "Source",
       "WorldItems": "World items",
@@ -1840,7 +1839,7 @@
       "Sources": "Content sources",
       "Search": "Search…",
       "Empty": "Nothing here that you can see.",
-      "ChooseCount": "{n} selected (choose 1)",
+      "ClearFilters": "Clear filters",
       "Category": {
         "type": "Types",
         "descriptor": "Descriptors",

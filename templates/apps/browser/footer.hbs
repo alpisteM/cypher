@@ -1,4 +1,4 @@
-<footer class="browser-footer">
-  <span class="hint">{{localize "CYPHER.Browser.ChooseCount" n=selectedCount}}</span>
-  <button type="button" class="cy-button cy-button--primary" data-action="choose" {{#unless selectedCount}}disabled{{/unless}}>{{localize "CYPHER.Picker.Choose"}}</button>
+<footer class="form-footer browser-footer">
+  <span>{{#if preview}}<b>{{preview.name}}</b>{{else}}{{localize "CYPHER.Picker.DropHint"}}{{/if}}</span>
+  <button type="button" class="gold" data-action="choose" {{#unless preview}}disabled{{/unless}}>{{localize "CYPHER.Picker.Choose"}}</button>
 </footer>

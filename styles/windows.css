@@ -1273,4 +1273,118 @@
       padding: 12px 26px;
     }
   }
+
+  /* -------------------------------------------- */
+  /*  Compendium Browser                          */
+  /* -------------------------------------------- */
+
+  /* The window takes the colour of the kind of item it lists, as that item's own sheet has it. */
+  .application.cypher.classic.compendium-browser {
+    --mark: var(--hue);
+    --tab-rim: color-mix(in srgb, var(--hue) 85%, #fff);
+    --tab-deep: color-mix(in srgb, var(--hue) 55%, #17141b);
+    --tab-glow: color-mix(in srgb, var(--hue) 42%, #17141b);
+    --tab-fade: color-mix(in srgb, var(--hue) 16%, #1b181f);
+    &[data-category="type"] {
+      --hue: #cf8746;
+    }
+    &[data-category="descriptor"] {
+      --hue: #d765ab;
+    }
+    &[data-category="focus"] {
+      --hue: #a274dc;
+    }
+    &[data-category="species"] {
+      --hue: #3bb39c;
+    }
+    &[data-category="ability"] {
+      --hue: #7d88f0;
+    }
+    &[data-category="skill"] {
+      --hue: #9ab648;
+    }
+    &[data-category="cypher"] {
+      --hue: #e0605c;
+    }
+    &[data-category="artifact"] {
+      --hue: #cf9f3a;
+    }
+    &[data-category="equipment"] {
+      --hue: #4f9fc9;
+    }
+    .window-content {
+      display: grid;
+      border-radius: 6px;
+    }
+    .browser-head {
+      background:
+        radial-gradient(60% 190% at 0 0, color-mix(in srgb, var(--hue) 46%, #17141b), transparent 72%),
+        linear-gradient(#1f1a26, #151219);
+      h1 {
+        font: 700 2rem/1.1 var(--cy-font-title);
+        color: #fff;
+      }
+    }
+    .browser-search input {
+      padding: 0 12px 0 33px;
+    }
+    .browser-filter.on select {
+      background: color-mix(in srgb, var(--hue) 38%, #100e13);
+      font-weight: 600;
+      color: #fff;
+    }
+    .browser-check:hover {
+      color: #fff;
+    }
+    .browser-list {
+      box-shadow: 0 -1px 0 #2a2531;
+      button {
+        border: 0;
+        border-radius: 3px;
+        background: none;
+        box-shadow: none;
+        outline: none;
+        font: 600 1rem/1.2 var(--cy-font);
+        color: #fff;
+        &:hover {
+          background: color-mix(in srgb, var(--hue) 17%, transparent);
+        }
+        &:focus-visible {
+          outline: 2px solid var(--cy-gold-light);
+          outline-offset: -2px;
+        }
+      }
+      :is(.hint, .source, .cy-magic-tag) {
+        font-weight: 400;
+        color: var(--cy-muted);
+      }
+      .active button {
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--hue) 50%, #17141b),
+          color-mix(in srgb, var(--hue) 20%, #17141b)
+        );
+        :is(.hint, .source, .cy-magic-tag) {
+          color: #fff;
+        }
+      }
+    }
+    .browser-detail {
+      background: #100e13;
+      box-shadow:
+        inset 1px 0 0 #2a2531,
+        0 -1px 0 #2a2531;
+      > .hint {
+        color: var(--cy-muted);
+      }
+    }
+    .browser-footer {
+      justify-content: space-between;
+      color: var(--cy-muted);
+      b {
+        font-size: 1rem;
+        color: #fff;
+      }
+    }
+  }
 }
