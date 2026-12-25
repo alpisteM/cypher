@@ -13,6 +13,10 @@
 - "Inability cancelled" on weapons is now called "Used freely".
 - Icons in lists keep their cut corners, with no rounded edge behind them.
 
+### Fixed
+
+- The Party sheet can be resized by its corner again.
+
 ## 0.2.1
 
 ### Added

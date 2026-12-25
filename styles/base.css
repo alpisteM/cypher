@@ -1104,6 +1104,8 @@
       position: relative;
       display: grid;
       gap: 0;
+      /* Keeps the layers inside from covering the window's resize handle, with or without a blur. */
+      isolation: isolate;
       /* Visible overflow would make the content's height the minimum, so a long list could not be resized back. */
       min-height: 0;
       padding: 0;
