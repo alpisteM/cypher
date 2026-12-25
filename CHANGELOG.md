@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- New items have the system's own icons, in the style of its windows and sheets. An ability paid from one Pool shows that Pool.
+- Items that still had an automatic icon change to the new ones when the world loads. An icon you chose stays.
+
 ## 0.2.1
 
 ### Added

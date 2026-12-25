@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -7,6 +7,8 @@ import {
   NAME_ICONS,
   NAME_WORDS_PT,
   NONPHYSICAL_CYPHER_ICON,
+  POOL_ICONS,
+  REPLACED_ICONS,
   RETIRED_ICONS,
   RANGED_WEAPON_ICON,
   TYPE_ICONS,
@@ -28,11 +30,12 @@ describe("itemIcon", () => {
     expect(itemIcon()).toBeNull();
   });
 
-  it("gives every ability the same icon, whatever Pool pays it", () => {
-    expect(itemIcon({ type: "ability", system: { cost: { pools: ["speed"] } } })).toBe(TYPE_ICONS.ability);
-    expect(itemIcon({ type: "ability", system: { cost: { pools: ["might", "intellect"] } } })).toBe(
-      TYPE_ICONS.ability
-    );
+  it("gives an ability the icon of the one Pool that pays it", () => {
+    const icon = pools => itemIcon({ type: "ability", system: { cost: { pools } } });
+    expect(icon(["speed"])).toBe(POOL_ICONS.speed);
+    expect(icon(new Set(["might"]))).toBe(POOL_ICONS.might);
+    expect(icon(["might", "intellect"])).toBe(TYPE_ICONS.ability);
+    expect(icon([])).toBe(TYPE_ICONS.ability);
   });
 
   it("does not pick an ability icon from its name", () => {
@@ -57,7 +60,7 @@ describe("itemIcon", () => {
   it("matches compounds and plurals, not word fragments", () => {
     expect(iconForName("Battleaxe")).toBe(FAMILY_ICONS.axe);
     expect(iconForName("Handaxe")).toBe(FAMILY_ICONS.axe);
-    expect(iconForName("Arrows (12)")).toBe(iconForName("Bullets (50)"));
+    expect(iconForName("Arrows (12)")).toBe(iconForName("Crossbow bolts (12)"));
     expect(iconForName("Holographic suite")).toBeNull();
   });
 
@@ -73,6 +76,9 @@ describe("itemIcon", () => {
       ["Besta pesada", "Heavy crossbow"],
       ["Canhões", "Cannon"],
       ["Pao", "Bread"],
+      ["Nave pequena", "Small spaceship"],
+      ["Cão de guarda", "Guard dog"],
+      ["Ampulheta", "Hourglass"],
       ["Rações de viagem", "Rations"],
       ["Bolsa de ferramentas leves", "Bag of light tools"],
       ["Saco de dormir", "Sleeping bag"],
@@ -104,21 +110,18 @@ describe("itemIcon", () => {
   });
 });
 
-// Only on a machine with Foundry installed (FOUNDRY_PATH or a default Windows folder); skipped in CI.
-const FOUNDRY_PUBLIC =
-  [
-    process.env.FOUNDRY_PATH,
-    process.env.LOCALAPPDATA &&
-      path.join(process.env.LOCALAPPDATA, "Programs/Foundry Virtual Tabletop/resources/app"),
-    "C:/Program Files/Foundry Virtual Tabletop/resources/app"
-  ]
-    .filter(Boolean)
-    .map(app => path.join(app, "public"))
-    .find(p => existsSync(p)) ?? "";
-describe.skipIf(!existsSync(FOUNDRY_PUBLIC))("icon files", () => {
-  it("exist in the core icon library", () => {
-    const missing = [...new Set(allItemIcons())].filter(icon => !existsSync(path.join(FOUNDRY_PUBLIC, icon)));
-    expect(missing).toEqual([]);
+describe("icon files", () => {
+  const folder = path.join(import.meta.dirname, "../assets/icons/items");
+  const named = [...new Set(allItemIcons())].map(icon => path.basename(icon)).sort();
+
+  it("are all in the system, with none left over", () => {
+    expect(readdirSync(folder).sort()).toEqual(named);
+  });
+
+  it("replace the old ones by an icon that is given out", () => {
+    const icons = allItemIcons();
+    expect(Object.values(REPLACED_ICONS).filter(icon => !icons.includes(icon))).toEqual([]);
+    expect(RETIRED_ICONS.filter(icon => icons.includes(icon))).toEqual([]);
   });
 });
 
@@ -133,7 +136,7 @@ describe("replacementIcon", () => {
   });
 
   it("replaces an icon the system gave out before, current or retired", () => {
-    expect(replacementIcon({ img: RETIRED_ICONS[0], type: "type" })).toBe(TYPE_ICONS.type);
+    expect(replacementIcon({ img: RETIRED_ICONS.at(-1), type: "type" })).toBe(TYPE_ICONS.type);
     expect(replacementIcon({ img: TYPE_ICONS.skill, type: "skill" })).toBeNull();
   });
 
@@ -141,6 +144,26 @@ describe("replacementIcon", () => {
     const fromPack = "icons/skills/trades/mining-pickaxe-iron-blue.webp";
     expect(replacementIcon({ img: TYPE_ICONS.skill, type: "skill" }, fromPack)).toBe(fromPack);
     expect(replacementIcon({ img: "worlds/x/mine.png", type: "skill" }, fromPack)).toBeNull();
+  });
+
+  it("never goes back to an old icon of a compendium", () => {
+    const bolt = "icons/commodities/treasure/brooch-lightning-gold.webp";
+    const ability = { type: "ability", system: { cost: { pools: ["might"] } } };
+    expect(replacementIcon({ ...ability, img: bolt }, bolt)).toBe(POOL_ICONS.might);
+    expect(replacementIcon({ ...ability, img: POOL_ICONS.might }, bolt)).toBeNull();
+  });
+
+  it("keeps the subject of an icon a compendium picked, and settles there", () => {
+    const car = "icons/environment/vehicles/car-automobile-classic.webp";
+    const driving = { type: "skill", name: "Driving" };
+    const now = replacementIcon({ ...driving, img: car }, car);
+    expect(now).toBe(REPLACED_ICONS[car]);
+    expect(replacementIcon({ ...driving, img: now }, car)).toBeNull();
+    expect(replacementIcon({ ...driving, img: now })).toBeNull();
+  });
+
+  it("keeps one of the system's icons chosen by hand", () => {
+    expect(replacementIcon({ img: FAMILY_ICONS.axe, type: "artifact", name: "Relic" })).toBeNull();
   });
 
   it("leaves unknown types alone", () => {

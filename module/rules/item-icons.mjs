@@ -1,47 +1,57 @@
 /**
- * Default artwork for Items, chosen from the icon library that ships with Foundry (`icons/`).
+ * Default artwork for Items, the system's own icons (`assets/icons/items/`).
  * Pure logic: no Foundry globals. CypherItem.getDefaultArtwork uses it for new items, and a
  * content generator may use it to give every compendium item a specific image.
  *
- * Order of choice: a keyword in the name, then the item's own data (ability Pool, weapon family,
+ * Order of choice: a keyword in the name, then the item's own data (the ability's only Pool, weapon family,
  * weapon range, armor weight, cypher kind), then the icon of its type.
  */
 
+/** The path of one of the system's own item icons. */
+const own = name => `systems/cypher/assets/icons/items/${name}.svg`;
+
 /** The icon of each Item type, used when nothing more specific applies. */
 export const TYPE_ICONS = {
-  type: "icons/magic/symbols/chevron-elipse-circle-blue.webp",
-  descriptor: "icons/magic/symbols/arrowhead-green.webp",
-  focus: "icons/magic/symbols/circled-gem-pink.webp",
-  species: "icons/skills/trades/helix-green.webp",
-  ability: "icons/commodities/treasure/brooch-lightning-gold.webp",
-  skill: "icons/sundries/books/book-tooled-silver-blue.webp",
-  cypher: "icons/consumables/potions/bottle-bulb-corked-purple.webp",
-  artifact: "icons/magic/perception/orb-crystal-ball-scrying-blue.webp",
-  equipment: "icons/containers/bags/pack-simple-leather-tan.webp",
-  weapon: "icons/weapons/swords/shortsword-guard.webp",
-  armor: "icons/equipment/chest/breastplate-banded-steel.webp",
-  creatureAbility: "icons/creatures/claws/claw-curved-jagged-gray.webp"
+  type: own("type"),
+  descriptor: own("descriptor"),
+  focus: own("focus"),
+  species: own("species"),
+  ability: own("ability"),
+  skill: own("skill"),
+  cypher: own("cypher-manifest"),
+  artifact: own("artifact"),
+  equipment: own("equipment"),
+  weapon: own("weapon"),
+  armor: own("armor"),
+  creatureAbility: own("creature-ability")
+};
+
+/** An ability paid from one Pool; one with a choice of Pools, or no cost, keeps the type icon. */
+export const POOL_ICONS = {
+  might: own("might"),
+  speed: own("speed"),
+  intellect: own("intellect")
 };
 
 /** A weapon in a weapon family. */
 export const FAMILY_ICONS = {
-  axe: "icons/weapons/axes/axe-battle-black.webp",
-  knife: "icons/weapons/daggers/dagger-simple-black.webp",
-  sword: "icons/weapons/swords/shortsword-guard.webp"
+  axe: own("axe"),
+  knife: own("knife"),
+  sword: own("weapon")
 };
 
 /** Armor by weight. */
 export const ARMOR_ICONS = {
-  light: "icons/equipment/chest/breastplate-layered-leather-brown.webp",
-  medium: "icons/equipment/chest/breastplate-collared-steel-grey.webp",
-  heavy: "icons/equipment/chest/breastplate-cuirass-steel-grey.webp"
+  light: own("armor-light"),
+  medium: own("armor-medium"),
+  heavy: own("armor")
 };
 
 /** A nonphysical cypher; manifest cyphers keep the type icon. */
-export const NONPHYSICAL_CYPHER_ICON = "icons/magic/symbols/runes-triangle-orange-purple.webp";
+export const NONPHYSICAL_CYPHER_ICON = own("cypher-subtle");
 
 /** A weapon that is not melee and has no keyword or family. */
-export const RANGED_WEAPON_ICON = "icons/weapons/bows/bow-recurve-black.webp";
+export const RANGED_WEAPON_ICON = own("bow");
 
 /**
  * Generic words in an item's name and their icon, the first match wins (more specific words first).
@@ -50,61 +60,44 @@ export const RANGED_WEAPON_ICON = "icons/weapons/bows/bow-recurve-black.webp";
  */
 export const NAME_ICONS = [
   // Weapons and ammunition.
-  [["grenade", "bomb", "explosive"], "icons/weapons/thrown/grenade-round.webp"],
-  [["blaster", "laser", "needler", "pulse"], "icons/weapons/guns/pistol-energy-blaster.webp"],
-  [["cannon", "launcher"], "icons/weapons/guns/launcher-rocket-bazooka.webp"],
-  [["submachine", "machine gun"], "icons/weapons/guns/machine-gun-sub-pistol.webp"],
-  [["shotgun"], "icons/weapons/guns/gun-double-barrel.webp"],
-  [["rifle"], "icons/weapons/guns/gun-topbarrel.webp"],
-  [["pistol", "handgun", "revolver"], "icons/weapons/guns/pistol-handgun-medium.webp"],
-  [
-    ["crossbow bolt", "arrow", "bullet", "needles", "energy pack", "ammo"],
-    "icons/weapons/ammunition/ammo-magazine-clip.webp"
-  ],
-  [["crossbow"], "icons/weapons/crossbows/crossbow-heavy.webp"],
-  [["blowgun"], "icons/weapons/thrown/dart-feathered.webp"],
-  [["bow"], "icons/weapons/bows/bow-recurve-black.webp"],
-  [["greatsword"], "icons/weapons/swords/greatsword-crossguard-steel.webp"],
-  [["machete"], "icons/weapons/swords/machete.webp"],
-  [["rapier", "saber", "sword", "blade"], "icons/weapons/swords/shortsword-guard.webp"],
-  [["dagger", "knife"], "icons/weapons/daggers/dagger-simple-black.webp"],
-  [["axe"], "icons/weapons/axes/axe-battle-black.webp"],
-  [["maul", "hammer"], "icons/weapons/hammers/hammer-double-simple.webp"],
-  [["mace", "flail"], "icons/weapons/maces/flail-morning-star.webp"],
-  [["stunstick", "nightstick", "baton"], "icons/weapons/clubs/baton-night-stick-truncheon.webp"],
-  [["bat", "club"], "icons/weapons/clubs/club-banded-brown.webp"],
-  [["staff", "quarterstaff"], "icons/weapons/staves/staff-simple-brown.webp"],
-  [["whip"], "icons/weapons/misc/whip-leather.webp"],
+  [["grenade", "bomb", "explosive"], own("grenade")],
+  [["blaster", "laser", "needler", "pulse"], own("blaster")],
+  [["cannon", "launcher"], own("cannon")],
+  [["submachine", "machine gun"], own("smg")],
+  [["shotgun"], own("shotgun")],
+  [["rifle"], own("rifle")],
+  [["pistol", "handgun", "revolver"], own("pistol")],
+  [["crossbow bolt", "arrow"], own("arrows")],
+  [["bullet", "needles", "energy pack", "ammo"], own("ammo")],
+  [["crossbow"], own("crossbow")],
+  [["blowgun"], own("blowgun")],
+  [["bow"], own("bow")],
+  [["greatsword"], own("greatsword")],
+  [["machete"], own("machete")],
+  [["rapier", "saber", "sword", "blade"], own("weapon")],
+  [["dagger", "knife"], own("knife")],
+  [["axe"], own("axe")],
+  [["maul", "hammer"], own("hammer")],
+  [["mace", "flail"], own("mace")],
+  [["stunstick", "nightstick", "baton"], own("baton")],
+  [["bat", "club"], own("club")],
+  [["staff", "quarterstaff"], own("staff")],
+  [["whip"], own("whip")],
   // Armor and clothing.
-  [["shield", "force field"], "icons/equipment/shield/heater-steel-gray.webp"],
-  [["gas mask", "breather"], "icons/equipment/head/gas-mask.webp"],
-  [["goggles", "binoculars", "spyglass"], "icons/equipment/head/goggles-tech.webp"],
-  [["cape", "cloak"], "icons/equipment/back/cape-layered-red.webp"],
-  [
-    ["suit", "costume", "disguise", "jacket", "bodysuit"],
-    "icons/equipment/chest/breastplate-layered-leather-black.webp"
-  ],
-  [["chainmail", "brigandine"], "icons/equipment/chest/breastplate-collared-steel-grey.webp"],
-  [
-    ["plate", "breastplate", "armor", "vest", "riot gear"],
-    "icons/equipment/chest/breastplate-cuirass-steel-grey.webp"
-  ],
-  [["hide", "furs", "jerkin"], "icons/equipment/chest/breastplate-layered-leather-brown.webp"],
+  [["shield", "force field"], own("shield")],
+  [["gas mask", "breather"], own("gas-mask")],
+  [["goggles", "binoculars", "spyglass"], own("goggles")],
+  [["cape", "cloak"], own("cape")],
+  [["suit", "costume", "disguise", "jacket", "bodysuit"], own("suit")],
+  [["chainmail", "brigandine"], own("armor-medium")],
+  [["plate", "breastplate", "armor", "vest", "riot gear"], own("armor")],
+  [["hide", "furs", "jerkin"], own("armor-light")],
   // Gear.
-  [
-    ["tools", "multitool", "crowbar", "bolt cutter", "spikes", "duct tape"],
-    "icons/tools/hand/hammer-and-nail.webp"
-  ],
-  [["book", "lore"], "icons/sundries/books/book-embossed-bound-brown.webp"],
-  [["rope", "grappling", "climbing"], "icons/equipment/waist/belt-rope.webp"],
-  [
-    ["lantern", "flashlight", "torch", "candle", "everlight", "matchstick", "tinderbox"],
-    "icons/sundries/lights/lantern-iron-yellow.webp"
-  ],
-  [
-    ["first aid", "medical", "healer", "doctor", "nanodoctor", "stim", "pill", "serum"],
-    "icons/tools/medical/medkit-white-red.webp"
-  ],
+  [["tools", "multitool", "crowbar", "bolt cutter", "spikes", "duct tape"], own("tools")],
+  [["book", "lore"], own("book")],
+  [["rope", "grappling", "climbing"], own("rope")],
+  [["lantern", "flashlight", "torch", "candle", "everlight", "matchstick", "tinderbox"], own("lantern")],
+  [["first aid", "medical", "healer", "doctor", "nanodoctor", "stim", "pill", "serum"], own("medkit")],
   [
     [
       "phone",
@@ -118,30 +111,26 @@ export const NAME_ICONS = [
       "camera",
       "microphone"
     ],
-    "icons/commodities/tech/data-pad.webp"
+    own("device")
   ],
-  [
-    ["lockpick", "padlock", "surelock", "handcuffs", "restraints"],
-    "icons/sundries/misc/lock-steel-blue.webp"
-  ],
-  [
-    ["meal", "food", "rations", "bread", "meat", "banquet", "energy bars", "nutritabs"],
-    "icons/consumables/grains/bread-loaf-boule-tan.webp"
-  ],
-  [["wine", "ale", "beer", "waterskin", "flask"], "icons/consumables/drinks/wine-amphora-clay-pink.webp"],
-  [["tent", "bedroll", "sleeping bag", "camping"], "icons/environment/wilderness/camp-improvised.webp"],
-  [["horse", "dog"], "icons/environment/creatures/horse-brown.webp"],
-  [
-    ["car", "hovercraft", "boat", "ship", "spaceship", "jetpack"],
-    "icons/environment/vehicles/car-automobile-classic.webp"
-  ],
-  [["room"], "icons/environment/settlement/house-two-stories-small.webp"],
-  [["instrument", "horn"], "icons/tools/instruments/lute-gold-brown.webp"],
-  [["compass", "hourglass"], "icons/tools/navigation/compass-brass-blue-red.webp"],
-  [["mirror", "magnifying"], "icons/tools/scribal/magnifying-glass.webp"],
-  [["robot", "auton", "servant"], "icons/creatures/magical/construct-golem-robot-blue.webp"],
+  [["lockpick", "padlock", "surelock", "handcuffs", "restraints"], own("lock")],
+  [["meal", "food", "rations", "bread", "meat", "banquet", "energy bars", "nutritabs"], own("food")],
+  [["wine", "ale", "beer", "waterskin", "flask"], own("drink")],
+  [["tent", "bedroll", "sleeping bag", "camping"], own("tent")],
+  [["horse"], own("horse")],
+  [["dog"], own("dog")],
+  // A spaceship is not a ship.
+  [["spaceship", "jetpack"], own("spaceship")],
+  [["boat", "ship"], own("boat")],
+  [["car", "hovercraft"], own("car")],
+  [["room"], own("room")],
+  [["instrument", "horn"], own("instrument")],
+  [["compass"], own("compass")],
+  [["hourglass"], own("hourglass")],
+  [["mirror", "magnifying"], own("lens")],
+  [["robot", "auton", "servant"], own("robot")],
   // Containers last, so a "sleeping bag" or a "doctor's bag" keeps its own icon.
-  [["backpack", "sack", "bag"], "icons/containers/bags/pack-simple-leather-tan.webp"]
+  [["backpack", "sack", "bag"], own("equipment")]
 ];
 
 /**
@@ -159,7 +148,8 @@ export const NAME_WORDS_PT = [
   [["espingarda", "escopeta"], "shotgun"],
   [["fuzil", "fuzis"], "rifle"],
   [["pistola"], "pistol"],
-  [["virote", "flecha", "bala", "agulha", "bateria de energia", "municao", "municoes"], "ammo"],
+  [["virote", "flecha"], "arrow"],
+  [["bala", "agulha", "bateria de energia", "municao", "municoes"], "ammo"],
   [["besta"], "crossbow"],
   [["zarabatana"], "blowgun"],
   [["arco"], "bow"],
@@ -188,7 +178,9 @@ export const NAME_WORDS_PT = [
   [["livro"], "book"],
   [["corda", "gancho", "escalada"], "rope"],
   // Before the candle: a sailing ship is a "navio à vela".
-  [["carro", "aerodeslizador", "barco", "navio", "nave"], "car"],
+  [["nave"], "spaceship"],
+  [["barco", "navio"], "boat"],
+  [["carro", "aerodeslizador"], "car"],
   [["lanterna", "lampiao", "lampioes", "tocha", "vela", "luz", "fosforo", "pederneira"], "lantern"],
   [
     ["primeiros socorros", "medico", "curandeiro", "nanomedico", "estimulante", "comprimido", "soro"],
@@ -227,10 +219,12 @@ export const NAME_WORDS_PT = [
   ],
   [["vinho", "cerveja", "odre", "frasco", "cantil", "cantis"], "wine"],
   [["barraca", "tenda", "saco de dormir", "acampamento"], "tent"],
-  [["cavalo", "cao", "caes", "cachorro"], "horse"],
+  [["cavalo"], "horse"],
+  [["cao", "caes", "cachorro"], "dog"],
   [["quarto"], "room"],
   [["instrumento", "trombeta"], "instrument"],
-  [["bussola", "ampulheta"], "compass"],
+  [["bussola"], "compass"],
+  [["ampulheta"], "hourglass"],
   [["espelho", "lupa"], "mirror"],
   [["robo", "automato"], "robot"],
   [["mochila", "saco", "sacola", "bolsa"], "backpack"]
@@ -239,8 +233,75 @@ export const NAME_WORDS_PT = [
 /** Foundry's default Item image. */
 export const DEFAULT_ITEM_ICON = "icons/svg/item-bag.svg";
 
+/**
+ * The Foundry icons this module gave out for objects before it had its own, each with the own icon that took
+ * its place. A compendium may have picked one for another kind of item (a car for the Driving skill).
+ */
+export const REPLACED_ICONS = {
+  "icons/weapons/axes/axe-battle-black.webp": own("axe"),
+  "icons/weapons/daggers/dagger-simple-black.webp": own("knife"),
+  "icons/weapons/swords/shortsword-guard.webp": own("weapon"),
+  "icons/equipment/chest/breastplate-layered-leather-brown.webp": own("armor-light"),
+  "icons/equipment/chest/breastplate-collared-steel-grey.webp": own("armor-medium"),
+  "icons/equipment/chest/breastplate-cuirass-steel-grey.webp": own("armor"),
+  "icons/weapons/thrown/grenade-round.webp": own("grenade"),
+  "icons/weapons/guns/pistol-energy-blaster.webp": own("blaster"),
+  "icons/weapons/guns/launcher-rocket-bazooka.webp": own("cannon"),
+  "icons/weapons/guns/machine-gun-sub-pistol.webp": own("smg"),
+  "icons/weapons/guns/gun-double-barrel.webp": own("shotgun"),
+  "icons/weapons/guns/gun-topbarrel.webp": own("rifle"),
+  "icons/weapons/guns/pistol-handgun-medium.webp": own("pistol"),
+  "icons/weapons/ammunition/ammo-magazine-clip.webp": own("ammo"),
+  "icons/weapons/crossbows/crossbow-heavy.webp": own("crossbow"),
+  "icons/weapons/thrown/dart-feathered.webp": own("blowgun"),
+  "icons/weapons/bows/bow-recurve-black.webp": own("bow"),
+  "icons/weapons/swords/greatsword-crossguard-steel.webp": own("greatsword"),
+  "icons/weapons/swords/machete.webp": own("machete"),
+  "icons/weapons/hammers/hammer-double-simple.webp": own("hammer"),
+  "icons/weapons/maces/flail-morning-star.webp": own("mace"),
+  "icons/weapons/clubs/baton-night-stick-truncheon.webp": own("baton"),
+  "icons/weapons/clubs/club-banded-brown.webp": own("club"),
+  "icons/weapons/staves/staff-simple-brown.webp": own("staff"),
+  "icons/weapons/misc/whip-leather.webp": own("whip"),
+  "icons/equipment/shield/heater-steel-gray.webp": own("shield"),
+  "icons/equipment/head/gas-mask.webp": own("gas-mask"),
+  "icons/equipment/head/goggles-tech.webp": own("goggles"),
+  "icons/equipment/back/cape-layered-red.webp": own("cape"),
+  "icons/equipment/chest/breastplate-layered-leather-black.webp": own("suit"),
+  "icons/tools/hand/hammer-and-nail.webp": own("tools"),
+  "icons/sundries/books/book-embossed-bound-brown.webp": own("book"),
+  "icons/equipment/waist/belt-rope.webp": own("rope"),
+  "icons/sundries/lights/lantern-iron-yellow.webp": own("lantern"),
+  "icons/tools/medical/medkit-white-red.webp": own("medkit"),
+  "icons/commodities/tech/data-pad.webp": own("device"),
+  "icons/sundries/misc/lock-steel-blue.webp": own("lock"),
+  "icons/consumables/grains/bread-loaf-boule-tan.webp": own("food"),
+  "icons/consumables/drinks/wine-amphora-clay-pink.webp": own("drink"),
+  "icons/environment/wilderness/camp-improvised.webp": own("tent"),
+  "icons/environment/creatures/horse-brown.webp": own("horse"),
+  "icons/environment/vehicles/car-automobile-classic.webp": own("car"),
+  "icons/environment/settlement/house-two-stories-small.webp": own("room"),
+  "icons/tools/instruments/lute-gold-brown.webp": own("instrument"),
+  "icons/tools/navigation/compass-brass-blue-red.webp": own("compass"),
+  "icons/tools/scribal/magnifying-glass.webp": own("lens"),
+  "icons/creatures/magical/construct-golem-robot-blue.webp": own("robot"),
+  "icons/containers/bags/pack-simple-leather-tan.webp": own("equipment")
+};
+
 /** Icons this module gave out before and no longer does, so the migration still treats them as automatic. */
 export const RETIRED_ICONS = [
+  ...Object.keys(REPLACED_ICONS),
+  "icons/magic/symbols/chevron-elipse-circle-blue.webp",
+  "icons/magic/symbols/arrowhead-green.webp",
+  "icons/magic/symbols/circled-gem-pink.webp",
+  "icons/skills/trades/helix-green.webp",
+  "icons/commodities/treasure/brooch-lightning-gold.webp",
+  "icons/sundries/books/book-tooled-silver-blue.webp",
+  "icons/consumables/potions/bottle-bulb-corked-purple.webp",
+  "icons/magic/perception/orb-crystal-ball-scrying-blue.webp",
+  "icons/equipment/chest/breastplate-banded-steel.webp",
+  "icons/creatures/claws/claw-curved-jagged-gray.webp",
+  "icons/magic/symbols/runes-triangle-orange-purple.webp",
   "icons/environment/people/charge.webp",
   "icons/magic/symbols/mask-yellow-orange.webp",
   "icons/skills/targeting/target-glowing-yellow.webp",
@@ -268,12 +329,13 @@ export const RETIRED_PARTY_ICONS = [
 ];
 
 /**
- * Is this image one the system set by itself (Foundry's bag, or an icon of this module, current or retired)?
- * Anything else was chosen by someone and is kept.
- * @param {string} [img]
+ * Was the image of this item set by the system itself: Foundry's bag, an icon this module gave out before, or
+ * the one it gives this item now? Anything else was chosen by someone, or by a compendium, and is kept.
+ * @param {{img?: string, type?: string, name?: string, system?: object}} source  Item source data.
  */
-export function isAutomaticIcon(img) {
-  return !img || img === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(img) || allItemIcons().includes(img);
+export function isAutomaticIcon(source = {}) {
+  const { img } = source;
+  return !img || img === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(img) || img === itemIcon(source);
 }
 
 /**
@@ -283,8 +345,14 @@ export function isAutomaticIcon(img) {
  * @returns {string|null}  The new icon, or null to leave the item alone (a chosen image, or nothing better).
  */
 export function replacementIcon(source = {}, preferred) {
-  if (!isAutomaticIcon(source.img)) return null;
-  const icon = preferred || itemIcon(source);
+  if (!isAutomaticIcon(source)) return null;
+  let icon = preferred;
+  // A compendium built before the own icons still names the old ones: never go back to them.
+  if (!icon || icon === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(icon)) {
+    const fallback = itemIcon(source);
+    const generic = !fallback || fallback === TYPE_ICONS[source.type];
+    icon = (generic && fallback && REPLACED_ICONS[icon || source.img]) || fallback;
+  }
   return icon && icon !== source.img ? icon : null;
 }
 
@@ -292,6 +360,7 @@ export function replacementIcon(source = {}, preferred) {
 export function allItemIcons() {
   return [
     ...Object.values(TYPE_ICONS),
+    ...Object.values(POOL_ICONS),
     ...Object.values(FAMILY_ICONS),
     ...Object.values(ARMOR_ICONS),
     NONPHYSICAL_CYPHER_ICON,
@@ -351,6 +420,11 @@ export function itemIcon(itemData = {}) {
     if (byName) return byName;
   }
   switch (type) {
+    case "ability": {
+      const pools = [...(system.cost?.pools ?? [])];
+      if (pools.length === 1 && POOL_ICONS[pools[0]]) return POOL_ICONS[pools[0]];
+      break;
+    }
     case "weapon": {
       const family = [...(system.families ?? [])].find(f => FAMILY_ICONS[f]);
       if (family) return FAMILY_ICONS[family];
