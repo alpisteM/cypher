@@ -477,8 +477,8 @@
       "Weapon": {
         "FIELDS": {
           "inabilityCancelled": {
-            "label": "Inability cancelled",
-            "hint": "This weapon is used without the not-freely-used hindrance. No easing from training."
+            "label": "Used freely",
+            "hint": "Attacks with this weapon aren't hindered, even if its owner can't use its kind freely."
           },
           "weight": {
             "label": "Weight"
@@ -657,7 +657,20 @@
         "AddPoolChoice": "Add Pool choice",
         "PoolChoicePoints": "Points",
         "Superheroics": "Superheroics",
-        "SuperheroicsHint": "These points go to the Pool chosen for Superheroics, asked once with the type."
+        "SuperheroicsHint": "These points go to the Pool chosen for Superheroics, asked once with the type.",
+        "Edge": "Edge",
+        "Block": {
+          "UsesFreely": "Uses freely",
+          "PoolPoints": "Bonus Pool points",
+          "TrainedIn": "Trained in",
+          "ExtraWounds": "Extra wounds",
+          "AllWeapons": "All weapons",
+          "AllArmor": "All armor",
+          "Weapons": "{weights} weapons",
+          "Armor": "{weights} armor",
+          "WeaponsRow": "Weapons",
+          "FamiliesRow": "Families"
+        }
       },
       "Type": {
         "FIELDS": {
@@ -691,7 +704,11 @@
             "label": "Superhero Rank",
             "hint": "0 for a type that is not a superhero type. Applying the type sets the character's rank."
           }
-        }
+        },
+        "Weapons": "Weapons",
+        "WeaponChoice": "{count} weapon of your choice",
+        "WeaponChoices": "{count} weapons of your choice",
+        "OrWeapon": "or {choice}"
       },
       "Focus": {
         "FIELDS": {
@@ -779,6 +796,21 @@
           "thenOn": {
             "label": "Follows when"
           }
+        },
+        "Rule": {
+          "Defense": "Defense",
+          "Failure": "On a failure",
+          "Dodge": "On a dodge",
+          "NPC": "NPC",
+          "BlockOrDodge": "Block or Dodge",
+          "AsLevel": "as level",
+          "Wound": "{severity} wound",
+          "Wounds": "{count} {severity} wounds",
+          "WoundsWord": "wound(s)",
+          "PoolDamage": "{amount} {pool} damage",
+          "AnyPoolDamage": "{amount} Pool damage",
+          "DamageWord": "damage",
+          "None": "None"
         }
       }
     },

@@ -7,6 +7,11 @@
 - New items have the system's own icons, in the style of its windows and sheets. An ability paid from one Pool shows that Pool, and a skill has the icon of its name.
 - Items that still had an automatic icon change to the new ones when the world loads. An icon you chose stays.
 - The system also holds the icons of the compendium modules, for skills, foci, types, descriptors and creature abilities. An item that came from a compendium takes its new icon once the module is updated.
+- Item sheets are more compact: a small picture beside the name and the values used in play, then the details and the description, with price, weight, tier and genres at the foot. Editing keeps each field where its value is shown.
+- Types, descriptors, species and foci show what they give in short blocks: uses freely, Bonus Pool points, trained in and extra wounds. A type's weapons of choice stand with the bundle's weapons.
+- A creature's ability reads as a sentence: how to defend, and what a failure or a dodge costs.
+- "Inability cancelled" on weapons is now called "Used freely".
+- Icons in lists keep their cut corners, with no rounded edge behind them.
 
 ## 0.2.1
 

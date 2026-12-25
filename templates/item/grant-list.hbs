@@ -1,5 +1,5 @@
 {{!-- A list of granted Items: in Play mode under their number (`groups`), in Edit mode each with its fields. --}}
-{{#if (or entries.length (not @root.locked))}}
+{{#if (or entries.length choice (not @root.locked))}}
 <div class="grant-group" data-grant-list="{{list}}">
   <h4 class="cy-title">
     {{localize label}}
@@ -76,8 +76,13 @@
         </li>
       {{/each}}
     {{else}}
-      <li class="item-empty">{{localize "CYPHER.Item.Sentence.DropHint"}}</li>
+      {{#unless @root.locked}}<li class="item-empty">{{localize "CYPHER.Item.Sentence.DropHint"}}</li>{{/unless}}
     {{/each}}
   </ul>
+  {{#if choice}}
+    <p class="grant-choice">
+      {{#if choice.detail}}{{choice.before}} {{> "systems/cypher/templates/item/field.hbs" detail=choice.detail label=choice.label}} {{choice.after}}{{else}}{{choice.text}}{{/if}}
+    </p>
+  {{/if}}
 </div>
 {{/if}}

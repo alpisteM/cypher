@@ -1,7 +1,6 @@
-{{!-- The picture in the middle with a value on each side (`sides`); any other number of values goes in a row
-     under the name (`under`). Each value has a shape of its own (value.hbs). --}}
+{{!-- The picture, and beside it the name, what the item is and its values of play (value.hbs), or the rows
+     of a creature ability's defense (`rules`). --}}
 <header class="sheet-header">
-  <div class="flank">{{#if sides}}{{> "systems/cypher/templates/item/value.hbs" sides.[0]}}{{/if}}</div>
   <div class="picture">
     <img
       src="{{item.img}}"
@@ -10,18 +9,40 @@
     />
     {{#unless locked}}<span class="portrait-hint" inert><i class="fa-solid fa-camera"></i></span>{{/unless}}
   </div>
-  <div class="flank">{{#if sides}}{{> "systems/cypher/templates/item/value.hbs" sides.[1]}}{{/if}}</div>
   <div class="who">
     {{#if locked}}
       <h1 class="name">{{item.name}}</h1>
     {{else}}
       <input class="name field" type="text" name="name" value="{{item.name}}" placeholder="{{localize 'Name'}}" aria-label="{{localize 'Name'}}" />
     {{/if}}
-    <p class="kind">{{kindLine}}</p>
+    <div class="kind">
+      {{#if kind}}<span class="main">{{kind}}</span>{{/if}}
+      {{#each subs as |place|}}{{> "systems/cypher/templates/item/fact.hbs" place}}{{/each}}
+    </div>
   </div>
-  {{#if under.length}}
-    <div class="under">
-      {{#each under as |value|}}{{> "systems/cypher/templates/item/value.hbs" value}}{{/each}}
+  {{#if values.length}}
+    <div class="values">
+      {{#each values as |value|}}{{> "systems/cypher/templates/item/value.hbs" value}}{{/each}}
+    </div>
+  {{/if}}
+  {{#if rules.length}}
+    <div class="rules">
+      {{#each rules as |rule|}}
+        <div class="rule">
+          <span class="fact-name">{{rule.label}}</span>
+          <span class="parts">
+            {{#each rule.parts as |part|}}
+              {{#if part.detail}}
+                <span {{#if part.hint}}data-tooltip="{{localize part.hint}}"{{/if}}>{{> "systems/cypher/templates/item/field.hbs" detail=part.detail label=part.label}}</span>
+              {{else if part.words}}
+                <span>{{part.words}}</span>
+              {{else}}
+                {{#if part.wound}}<span class="pip {{part.wound}}" inert></span>{{/if}}<b class="{{part.stat}} {{part.wound}}">{{part.text}}</b>
+              {{/if}}
+            {{/each}}
+          </span>
+        </div>
+      {{/each}}
     </div>
   {{/if}}
 </header>

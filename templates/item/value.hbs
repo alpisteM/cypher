@@ -1,5 +1,5 @@
 {{!-- One value of the header: its shape, the value (or its field) and its name. --}}
-<div class="value {{shape}} {{stat}} {{wound}} {{#if long}}long{{/if}}" data-value="{{shape}}">
+<div class="value {{shape}} {{stat}}" data-value="{{shape}}">
   {{#if track}}
     {{#each track as |row|}}
       <span class="track-row {{row.wound}}">
@@ -7,17 +7,17 @@
         <span class="boxes" role="img" aria-label="{{row.value}} / {{row.max}}">{{#each row.boxes as |full|}}<i class="{{#if full}}on{{/if}}" inert></i>{{/each}}</span>
       </span>
     {{/each}}
+  {{else if pair}}
+    <small>{{label}}</small>
+    <span class="pair">
+      {{> "systems/cypher/templates/item/field.hbs" detail=pair.[0] label=(localize pair.[0].field.label)}}
+      /
+      {{> "systems/cypher/templates/item/field.hbs" detail=pair.[1] label=(localize pair.[1].field.label)}}
+    </span>
   {{else}}
-    {{#if ladder}}<span class="ladder" inert>{{#each ladder as |on|}}<i class="{{#if on}}on{{/if}}"></i>{{/each}}</span>{{/if}}
-    {{#if pip}}<span class="pip" inert></span>{{/if}}
-    {{#if icon}}<i class="cy-pool-icon" inert></i>{{/if}}
-    {{#if detail}}
-      {{#if text}}<b>{{text}}</b>{{else}}<b>{{> "systems/cypher/templates/item/field.hbs" detail=detail label=label}}</b>{{/if}}
-      {{#if text}}{{> "systems/cypher/templates/item/field.hbs" detail=detail label=label}}{{else}}<small>{{label}}</small>{{/if}}
-    {{else}}
-      <b>{{text}}</b>
-      <small>{{label}}</small>
-    {{/if}}
+    <b>{{#if detail}}{{> "systems/cypher/templates/item/field.hbs" detail=detail label=label}}{{else}}{{text}}{{/if}}{{#if inside}}<small>{{label}}</small>{{/if}}</b>
+    {{#each more as |place|}}{{#if place}}{{> "systems/cypher/templates/item/fact.hbs" place}}{{/if}}{{/each}}
+    {{#unless (or bare more inside)}}<small>{{label}}</small>{{/unless}}
     {{#if roll}}
       <button type="button" class="icon roll-level" data-action="rollArtifactLevel"
         data-tooltip="{{localize 'CYPHER.Item.Artifact.RollLevel'}}" aria-label="{{localize 'CYPHER.Item.Artifact.RollLevel'}}"><i class="cy-icon roll" inert></i></button>

@@ -477,8 +477,8 @@
       "Weapon": {
         "FIELDS": {
           "inabilityCancelled": {
-            "label": "Inaptidão cancelada",
-            "hint": "Esta arma é usada sem a dificuldade de uso não livre. Sem facilitação por treinamento."
+            "label": "Uso livre",
+            "hint": "Ataques com esta arma não são dificultados, mesmo que o dono não use livremente armas desse tipo."
           },
           "weight": {
             "label": "Peso"
@@ -657,7 +657,20 @@
         "AddPoolChoice": "Adicionar escolha de Reserva",
         "PoolChoicePoints": "Pontos",
         "Superheroics": "Super-heroísmo",
-        "SuperheroicsHint": "Estes pontos vão para a Reserva escolhida para Super-heroísmo, perguntada uma vez junto com o tipo."
+        "SuperheroicsHint": "Estes pontos vão para a Reserva escolhida para Super-heroísmo, perguntada uma vez junto com o tipo.",
+        "Edge": "Margem",
+        "Block": {
+          "UsesFreely": "Uso livre",
+          "PoolPoints": "Pontos de Reserva bônus",
+          "TrainedIn": "Treinado em",
+          "ExtraWounds": "Ferimentos extras",
+          "AllWeapons": "Todas as armas",
+          "AllArmor": "Todas as armaduras",
+          "Weapons": "Armas: {weights}",
+          "Armor": "Armadura: {weights}",
+          "WeaponsRow": "Armas",
+          "FamiliesRow": "Famílias"
+        }
       },
       "Type": {
         "FIELDS": {
@@ -691,7 +704,11 @@
             "label": "Categoria de Super-herói",
             "hint": "0 para um tipo que não é de super-herói. Aplicar o tipo define a categoria do personagem."
           }
-        }
+        },
+        "Weapons": "Armas",
+        "WeaponChoice": "{count} arma à sua escolha",
+        "WeaponChoices": "{count} armas à sua escolha",
+        "OrWeapon": "ou {choice}"
       },
       "Focus": {
         "FIELDS": {
@@ -779,6 +796,21 @@
           "thenOn": {
             "label": "Segue quando"
           }
+        },
+        "Rule": {
+          "Defense": "Defesa",
+          "Failure": "Se falhar",
+          "Dodge": "Se esquivar",
+          "NPC": "PdM",
+          "BlockOrDodge": "Bloquear ou Esquivar",
+          "AsLevel": "como nível",
+          "Wound": "Ferimento {severity}",
+          "Wounds": "Ferimento {severity} ×{count}",
+          "WoundsWord": "ferimento(s)",
+          "PoolDamage": "{amount} de dano em {pool}",
+          "AnyPoolDamage": "{amount} de dano à Reserva",
+          "DamageWord": "de dano",
+          "None": "Nenhum"
         }
       }
     },

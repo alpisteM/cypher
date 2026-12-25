@@ -1,33 +1,58 @@
-{{!-- The other details, side by side: the same cells in Play and in Edit mode, the switches in a row of their own. --}}
+{{!-- The details above the text: lines of facts, or a sentence item's blocks of short rows. --}}
 <section class="item-details" {{#if cardEmpty}}hidden{{/if}}>
   {{#if warning}}<p class="item-warning">{{warning}}</p>{{/if}}
-  {{#if cells.length}}
-    <div class="cells {{#unless locked}}editing{{/unless}}">
-      {{#each cells as |cell|}}
-        {{#if cell.pair}}
-          <div class="cell">
-            <span>{{cell.label}}</span>
-            <span class="pair">
-              {{> "systems/cypher/templates/item/field.hbs" detail=cell.pair.[0] label=(localize cell.pair.[0].field.label)}}
-              /
-              {{> "systems/cypher/templates/item/field.hbs" detail=cell.pair.[1] label=(localize cell.pair.[1].field.label)}}
-            </span>
-          </div>
-        {{else if cell.detail}}
-          <div class="cell {{#if cell.wide}}wide{{/if}}">
-            <span {{#if cell.hint}}data-tooltip="{{localize cell.hint}}"{{/if}}>{{cell.label}}</span>
-            {{> "systems/cypher/templates/item/field.hbs" detail=cell.detail label=cell.label}}
-          </div>
-        {{else}}
-          <div class="cell"><span>{{cell.label}}</span><b>{{cell.text}}</b></div>
-        {{/if}}
-      {{/each}}
-    </div>
-  {{/if}}
-  {{#if checks.length}}
-    <div class="checks">
-      {{#each checks as |check|}}
-        <label {{#if check.hint}}data-tooltip="{{localize check.hint}}"{{/if}}>{{formInput check.detail.field value=check.detail.value}} {{check.label}}</label>
+  {{#each lines as |line|}}
+    <div class="line">{{#each line as |place|}}{{> "systems/cypher/templates/item/fact.hbs" place}}{{/each}}</div>
+  {{/each}}
+  {{#if blocks.length}}
+    <div class="blocks">
+      {{#each blocks as |block|}}
+        <div class="block" data-block="{{block.key}}">
+          <h4>
+            {{block.title}}
+            {{#if block.poolChoices}}
+              <button
+                type="button"
+                class="cy-add"
+                data-action="addPoolChoice"
+                aria-label="{{localize 'CYPHER.Item.Sentence.AddPoolChoice'}}"
+                data-tooltip="CYPHER.Item.Sentence.AddPoolChoice"
+              ><i class="fa-solid fa-plus" inert></i></button>
+            {{/if}}
+          </h4>
+          <ul class="rows">
+            {{#each block.rows as |row|}}
+              <li>
+                {{#if row.label}}<span class="row-name">{{row.label}}</span>{{/if}}
+                {{#if row.detail}}{{> "systems/cypher/templates/item/field.hbs" detail=row.detail label=(or row.label row.name)}}{{/if}}
+                {{#if row.before}}<span>{{row.before}}</span>{{/if}}
+                {{#if row.text}}<b class="{{row.wound}}">{{row.text}}</b>{{/if}}
+              </li>
+            {{/each}}
+            {{#if block.poolChoices}}
+              {{#each @root.grants.poolChoices as |row|}}
+                <li class="pool-choice">
+                  <input class="field number" type="number" name="{{row.names.points}}" value="{{row.points}}" min="1" step="1" aria-label="{{localize 'CYPHER.Item.Sentence.PoolChoicePoints'}}" />
+                  <div class="offered">
+                    {{formInput @root.grants.poolChoiceField name=row.names.stats value=row.stats type="checkboxes" localize=true}}
+                    {{#if @root.grants.type}}
+                      <label class="check" data-tooltip="{{localize 'CYPHER.Item.Sentence.SuperheroicsHint'}}">
+                        <input type="checkbox" name="{{row.names.superheroics}}" {{checked row.superheroics}} />
+                        {{localize "CYPHER.Item.Sentence.Superheroics"}}
+                      </label>
+                    {{/if}}
+                  </div>
+                  <button type="button" class="icon" data-action="removePoolChoice" data-index="{{row.index}}" aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-xmark" inert></i></button>
+                </li>
+              {{/each}}
+            {{/if}}
+            {{#if block.skills}}
+              <li>
+                <textarea class="field" name="skillsText" rows="3" aria-label="{{block.title}}" data-tooltip="CYPHER.Item.Sentence.FIELDS.skills.hint">{{@root.grants.skillsText}}</textarea>
+              </li>
+            {{/if}}
+          </ul>
+        </div>
       {{/each}}
     </div>
   {{/if}}

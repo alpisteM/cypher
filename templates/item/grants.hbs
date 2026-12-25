@@ -1,41 +1,5 @@
-{{!-- What a sentence item grants besides the numbers in the header and the cells. --}}
+{{!-- What a sentence item grants besides the values of the header and the blocks of the details. --}}
 <section class="item-grants" {{#if grants.hidden}}hidden{{/if}}>
-  {{#unless locked}}
-    <div class="grant-group">
-      <h4 class="cy-title">
-        {{localize "CYPHER.Item.Sentence.FIELDS.poolChoices.label"}}
-        <button
-          type="button"
-          class="cy-add"
-          data-action="addPoolChoice"
-          aria-label="{{localize 'CYPHER.Item.Sentence.AddPoolChoice'}}"
-          data-tooltip="CYPHER.Item.Sentence.AddPoolChoice"
-        ><i class="fa-solid fa-plus" inert></i></button>
-      </h4>
-      <ul class="item-list">
-        {{#each grants.poolChoices as |row|}}
-          <li class="item pool-choice">
-            <input class="field number" type="number" name="{{row.names.points}}" value="{{row.points}}" min="1" step="1" aria-label="{{localize 'CYPHER.Item.Sentence.PoolChoicePoints'}}" />
-            {{formInput ../grants.poolChoiceField name=row.names.stats value=row.stats type="checkboxes" localize=true}}
-            {{#if ../grants.type}}
-              <label class="check" data-tooltip="{{localize 'CYPHER.Item.Sentence.SuperheroicsHint'}}">
-                <input type="checkbox" name="{{row.names.superheroics}}" {{checked row.superheroics}} />
-                {{localize "CYPHER.Item.Sentence.Superheroics"}}
-              </label>
-            {{/if}}
-            <span class="item-controls">
-              <button type="button" class="icon" data-action="removePoolChoice" data-index="{{row.index}}" aria-label="{{localize 'CYPHER.Item.Sentence.Remove'}}"><i class="fa-solid fa-xmark" inert></i></button>
-            </span>
-          </li>
-        {{/each}}
-      </ul>
-    </div>
-    <label class="long-text">
-      <span data-tooltip="CYPHER.Item.Sentence.FIELDS.skills.hint">{{localize "CYPHER.Item.Sentence.FIELDS.skills.label"}}</span>
-      <textarea class="field" name="skillsText" rows="2">{{grants.skillsText}}</textarea>
-    </label>
-  {{/unless}}
-
   {{#if grants.flowchart}}
     <div class="grant-group">
       <h4 class="cy-title">

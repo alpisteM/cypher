@@ -1,0 +1,10 @@
+{{!-- A detail and its name: `text` in Play mode, the field of `detail` in Edit mode. A `flag` is its name alone,
+     with a checkbox in Edit mode; `bare` leaves the name to the field's label. --}}
+{{#if flag}}
+  <label class="fact flag" {{#if hint}}data-tooltip="{{localize hint}}"{{/if}}>{{#if detail}}{{formInput detail.field value=detail.value}}{{/if}}<span>{{label}}</span></label>
+{{else}}
+  <span class="fact {{#if long}}long{{/if}}">
+    {{#unless bare}}<span class="fact-name" {{#if detail}}{{#if hint}}data-tooltip="{{localize hint}}"{{/if}}{{/if}}>{{label}}</span>{{/unless}}
+    {{#if detail}}{{> "systems/cypher/templates/item/field.hbs" detail=detail label=label}}{{else}}<b>{{text}}</b>{{/if}}
+  </span>
+{{/if}}

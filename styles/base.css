@@ -1023,7 +1023,7 @@
 
 @layer cypher.components {
   /* A Pool's colours and icon, on a character's dial, an item's value and a choice in a window. */
-  .cypher.classic :is(.dial, :is(.value, .cy-choice):is(.might, .speed, .intellect)) {
+  .cypher.classic :is(.dial, :is(.value, .cy-choice, .rule b):is(.might, .speed, .intellect)) {
     --pool: #e0483f;
     --pool-light: #ffb08a;
     --pool-dark: #4d1512;
@@ -1094,6 +1094,8 @@
     --slant: -16.6deg;
     /* A plate leaning like --slant, whatever its width; 7px suits the 24 px tall ones. */
     --plate: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+    /* The cut corners of the system's icons (assets/icons/items). */
+    --icon-cut: polygon(10.3% 0, 100% 0, 100% 89.7%, 89.7% 100%, 0 100%, 0 10.3%);
     --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 
     border-radius: 6px;
@@ -1437,9 +1439,9 @@
       width: 28px;
       height: 28px;
       border: 0;
-      border-radius: 4px;
+      border-radius: 0;
       background: linear-gradient(135deg, var(--cy-button-hover), var(--cy-panel));
-      box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+      clip-path: var(--icon-cut);
       object-fit: cover;
       > .cy-icon {
         font-size: 1.25rem;

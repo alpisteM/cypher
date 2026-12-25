@@ -1,0 +1,4 @@
+{{!-- What is only looked up now and then: price, weight, tier, genres. --}}
+<footer class="item-foot" {{#unless foot.length}}hidden{{/unless}}>
+  {{#each foot as |place|}}{{> "systems/cypher/templates/item/fact.hbs" place}}{{/each}}
+</footer>
