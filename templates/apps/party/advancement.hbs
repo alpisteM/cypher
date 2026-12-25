@@ -12,7 +12,7 @@
         <ul class="growth">
           {{#each row.advancements as |adv|}}
             <li class="{{#if adv.bought}}on{{/if}}">
-              <i class="fa-{{#if adv.bought}}solid{{else}}regular{{/if}} fa-square" role="checkbox" aria-readonly="true" aria-checked="{{#if adv.bought}}true{{else}}false{{/if}}" aria-label="{{localize adv.label}}"></i>
+              <i class="{{#if adv.bought}}fa-solid fa-check{{else}}fa-regular fa-circle{{/if}}" role="checkbox" aria-readonly="true" aria-checked="{{#if adv.bought}}true{{else}}false{{/if}}" aria-label="{{localize adv.label}}"></i>
               {{localize (concat "CYPHER.PartySheet.AdvancementShort." adv.key)}}
             </li>
           {{/each}}

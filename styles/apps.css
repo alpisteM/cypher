@@ -297,10 +297,13 @@
     /* The levels of a vehicle's part. */
     .cy-bars {
       display: flex;
-      gap: 3px;
+      gap: 2px;
+      width: 8rem;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 4px;
       i {
-        width: 8px;
-        height: 14px;
+        flex: 1;
         background: var(--cy-line);
         &.on {
           background: var(--cy-muted);
@@ -503,8 +506,31 @@
     .task-more .task-row > .name {
       width: 8.125rem;
     }
-    .task-effort .task-row > .name {
-      width: 9.875rem;
+    /* A card per use of Effort. */
+    .task-effort header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 1.875rem;
+    }
+    .task-uses {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.4375rem;
+    }
+    .task-use {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      .name {
+        flex: 1;
+      }
+      .cypher-stepper input {
+        width: 1.625rem;
+        padding: 0;
+      }
     }
     .task-rule {
       cursor: pointer;
@@ -533,7 +559,7 @@
         display: none;
       }
     }
-    /* Assets are gems, Effort is bars; a free level of Effort is gold. */
+    /* Assets are gems. */
     .cypher-pips {
       display: flex;
       align-items: center;
@@ -541,7 +567,7 @@
     .cypher-pip {
       display: grid;
       place-items: center;
-      width: 22px;
+      width: 26px;
       height: 30px;
       min-height: 0;
       margin: 0;
@@ -559,25 +585,14 @@
       &::before {
         content: "";
         width: 14px;
-        height: 22px;
+        height: 14px;
+        rotate: 45deg;
         background: var(--cy-line-strong);
         transition: background-color 150ms;
       }
       &.on::before {
         background: var(--r);
       }
-      &.free::before {
-        background: var(--cy-gold);
-      }
-      &:disabled {
-        opacity: 0.35;
-        cursor: default;
-      }
-    }
-    .assets .cypher-pip::before {
-      width: 14px;
-      height: 14px;
-      rotate: 45deg;
     }
     .task-damage {
       margin-left: auto;

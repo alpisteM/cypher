@@ -29,41 +29,27 @@
       dots=dots.assets
       label=(localize "CYPHER.Task.SourceAssets")
     }}
-    {{#if sharedEffort}}
-      <section class="task-effort">
+    <section class="task-effort">
+      <header>
         <h2>{{localize "CYPHER.Task.SourceEffort"}} <small data-effort-used></small></h2>
-        {{> "systems/cypher/templates/dialog/pips.hbs"
-          name="effortEase"
-          value=effort.ease
-          dots=dots.effort
-          label=(localize "CYPHER.Task.LowerDifficulty")
-        }}
         {{#if effortDamage}}
-          {{> "systems/cypher/templates/dialog/pips.hbs"
-            name="effortDamage"
-            value=effort.damage
-            dots=dots.effort
-            label=(localize "CYPHER.Task.RaiseDamage")
-            total=true
+          <span class="task-damage"><span><b></b> {{localize "CYPHER.Task.DamageWord"}}</span></span>
+        {{else unless sharedEffort}}
+          {{> "systems/cypher/templates/dialog/effort.hbs"
+            field="effortEase"
+            value=effort.ease
+            label=(localize "CYPHER.Task.SourceEffort")
           }}
         {{/if}}
-        {{#if abilityOptions}}
-          {{> "systems/cypher/templates/dialog/pips.hbs"
-            name="effortAbility"
-            value=effort.ability
-            dots=dots.effort
-            label=(localize "CYPHER.Task.ImproveAbility")
-          }}
-        {{/if}}
-      </section>
-    {{else}}
-      {{> "systems/cypher/templates/dialog/pips.hbs"
-        name="effortEase"
-        value=effort.ease
-        dots=dots.effort
-        label=(localize "CYPHER.Task.SourceEffort")
-      }}
-    {{/if}}
+      </header>
+      {{#if sharedEffort}}
+        <div class="task-uses">
+          {{#each effortUses}}
+            {{> "systems/cypher/templates/dialog/effort.hbs" field=field value=value name=(localize name) label=(localize label)}}
+          {{/each}}
+        </div>
+      {{/if}}
+    </section>
     {{#if push}}
       <label class="task-rule" data-push="{{push.stat}}">
         <input type="checkbox" name="push" {{checked push.checked}} />

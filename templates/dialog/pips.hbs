@@ -1,6 +1,6 @@
 <div class="task-row">
   <span class="name">{{label}}</span>
-  <div class="cypher-pips {{#if (eq name 'assets')}}assets{{else}}effort{{/if}}" role="group" aria-label="{{label}}">
+  <div class="cypher-pips {{name}}" role="group" aria-label="{{label}}">
     <input type="hidden" name="{{name}}" value="{{value}}" />
     {{#each dots}}
       <button
@@ -11,9 +11,5 @@
       ></button>
     {{/each}}
   </div>
-  {{#if total}}
-    <span class="task-damage"><span><b></b> {{localize "CYPHER.Task.DamageWord"}}</span></span>
-  {{else if (ne name "effortAbility")}}
-    <b class="step" data-step-of="{{name}}"></b>
-  {{/if}}
+  <b class="step" data-step-of="{{name}}"></b>
 </div>

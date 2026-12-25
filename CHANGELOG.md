@@ -40,6 +40,7 @@
 ### Changed
 
 - New look for the roll dialog, the creation wizard, the Compendium Browser, the small dialogs and the Party sheet.
+- Wounds keep their marks to themselves: Effort is a card per use with − and +, a character arc is a trail with its end open until the climax, bought advancements on the Party sheet have a check, and the levels of a vehicle's part are a bar.
 - The creation wizard no longer puts your Edge in Might by default: you choose its Pool, and the summary says so while you haven't.
 - The character sheet has a new look: a portrait column with wounds, recoveries and the cypher limit always in view, the Pools as dials, its own icons and fonts, and an Edit mode that keeps everything in place.
 - The NPC sheet has a new look in the same style: the picture square and clear, the target number with the level, Armor as a shield in front of health, and each modification's level right before its name. Its rows have a menu: Open, Send to chat, Delete.

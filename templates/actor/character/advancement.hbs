@@ -71,7 +71,11 @@
             <span class="arc-state">{{localize arc.statusLabel}}</span>
             {{#if arc.steps}}
               <span class="arc-steps" role="img" aria-label="{{localize 'CYPHER.Sheet.ArcSteps' steps=arc.steps}}"
-                data-tooltip="{{localize 'CYPHER.Sheet.ArcSteps' steps=arc.steps}}">{{#each arc.marks}}<i></i>{{/each}}</span>
+                data-tooltip="{{localize 'CYPHER.Sheet.ArcSteps' steps=arc.steps}}">{{#each arc.marks}}<i></i>{{/each}}
+                {{~#if arc.active}}<i class="end"></i>
+                {{~else if (eq arc.status "failed")}}<i class="end fa-solid fa-xmark"></i>
+                {{~else if (ne arc.status "abandoned")}}<i class="end fa-solid fa-check"></i>{{/if~}}
+              </span>
             {{/if}}
           </header>
           {{#if arc.description}}<p>{{arc.description}}</p>{{/if}}

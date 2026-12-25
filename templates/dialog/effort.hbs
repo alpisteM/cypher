@@ -1,0 +1,20 @@
+<div class="task-use">
+  {{#if name}}<span class="name">{{name}}</span>{{/if}}
+  <div class="cypher-stepper">
+    <button
+      type="button"
+      class="icon"
+      data-step="-1"
+      tabindex="-1"
+      aria-label="{{localize 'CYPHER.Sheet.Decrease' label=label}}"
+    ><i class="fa-solid fa-minus" inert></i></button>
+    <input type="number" name="{{field}}" value="{{value}}" min="0" step="1" aria-label="{{label}}" data-effort />
+    <button
+      type="button"
+      class="icon"
+      data-step="1"
+      tabindex="-1"
+      aria-label="{{localize 'CYPHER.Sheet.Increase' label=label}}"
+    ><i class="fa-solid fa-plus" inert></i></button>
+  </div>
+</div>

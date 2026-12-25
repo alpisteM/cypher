@@ -283,11 +283,7 @@
       }
     }
     .cy-bars {
-      gap: 4px;
       i {
-        width: 9px;
-        height: 17px;
-        transform: skewX(var(--slant));
         background: #393243;
         &.on {
           background: #b3a6c4;
@@ -869,32 +865,14 @@
       margin-left: -5px;
     }
     .cypher-pip {
+      width: 24px;
       text-decoration: none;
       &::before {
-        background: #393243;
-        transform: skewX(var(--slant));
-      }
-      &:hover:not(:disabled)::before {
-        background: #6a5a86;
-      }
-      &.on::before {
-        background: var(--r);
-      }
-      &.on:hover::before {
-        background: color-mix(in srgb, var(--r) 82%, #fff);
-      }
-      &.free::before {
-        background: #dcae48;
-      }
-      &.free:hover::before {
-        background: #e8bf62;
-      }
-    }
-    .assets .cypher-pip {
-      width: 24px;
-      &::before {
         border-radius: 1px;
-        transform: none;
+        background: #393243;
+      }
+      &:hover::before {
+        background: #6a5a86;
       }
       &.on::before {
         background: #58bfae;
@@ -906,7 +884,7 @@
     /* One Effort, up to three uses: they share the levels counted beside the title. */
     .task-effort {
       margin: 6px -12px;
-      padding: 8px 12px 6px;
+      padding: 9px 12px 11px;
       border-radius: 4px;
       background: rgb(255 255 255 / 4%);
       h2 {
@@ -921,8 +899,38 @@
           font: 500 0.875rem/1 var(--cy-font);
         }
       }
-      .task-row {
-        min-height: 32px;
+    }
+    .task-uses .task-use {
+      padding: 5px 6px 5px 12px;
+      border-radius: 4px;
+      background: #0c0a0f;
+      &.lit {
+        background: linear-gradient(
+          100deg,
+          color-mix(in srgb, var(--r) 40%, #17141b),
+          color-mix(in srgb, var(--r) 14%, #17141b)
+        );
+      }
+    }
+    .task-use {
+      .name {
+        font-size: 0.9375rem;
+        color: #dcdce1;
+      }
+      .cypher-stepper {
+        gap: 3px;
+        input[type="number"]:not(.field) {
+          width: 28px;
+          height: 26px;
+        }
+        button.icon {
+          width: 28px;
+          height: 26px;
+          font-size: 0.6875rem;
+        }
+      }
+      &:not(.lit) .cypher-stepper input {
+        color: #8c8198;
       }
     }
     /* Signs are for the difficulty's steps only: the damage is a total, on a hexagon. */

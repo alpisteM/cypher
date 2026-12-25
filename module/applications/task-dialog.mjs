@@ -15,7 +15,9 @@ import {
 const { loadTemplates, renderTemplate } = foundry.applications.handlebars;
 
 /** Where each dialog's rows live. */
-const PARTIALS = ["stepper", "pips", "task-rule"].map(name => `systems/cypher/templates/dialog/${name}.hbs`);
+const PARTIALS = ["stepper", "pips", "effort", "task-rule"].map(
+  name => `systems/cypher/templates/dialog/${name}.hbs`
+);
 
 /**
  * Dialog to configure a task before rolling: Pool, difficulty, skill, assets, Effort and modifiers. What
@@ -45,7 +47,7 @@ export default class TaskDialog {
     const skillAssets = id => actor.items.get(id)?.system.assets ?? 0;
     let currentAssets = skillAssets(defaults.skill);
     const upTo = max => Array.from({ length: max }, (_, index) => index + 1);
-    const { free = 0 } = defaults.effort ?? {};
+    const { ease = 0, damage = 0, ability = 0, free = 0 } = defaults.effort ?? {};
     // Effort on damage only for an attack that deals some.
     const effortDamage = !!defaults.attack && defaults.damage !== null;
     const rules = (defaults.rules ?? []).map(rule => this.#ruleRow(rule, actor));
@@ -55,6 +57,24 @@ export default class TaskDialog {
       ...defaults,
       effortDamage,
       sharedEffort: effortDamage || !!defaults.abilityOptions,
+      // One card per use of Effort: its short name, and the whole one for a screen reader.
+      effortUses: [
+        { field: "effortEase", value: ease, name: "EffortEaseShort", label: "LowerDifficulty" },
+        effortDamage && {
+          field: "effortDamage",
+          value: damage,
+          name: "EffortDamageShort",
+          label: "RaiseDamage"
+        },
+        defaults.abilityOptions && {
+          field: "effortAbility",
+          value: ability,
+          name: "EffortAbilityShort",
+          label: "ImproveAbility"
+        }
+      ]
+        .filter(Boolean)
+        .map(use => ({ ...use, name: `CYPHER.Task.${use.name}`, label: `CYPHER.Task.${use.label}` })),
       assets: swapSkillAssets(defaults.assets ?? 0, 0, currentAssets),
       fixedStat: !!defaults.initiative || !!defaults.dialogLock?.stat,
       stats: Object.fromEntries(Object.entries(CYPHER.stats).map(([key, label]) => [key, t(label)])),
@@ -73,7 +93,7 @@ export default class TaskDialog {
           `${skill.name} (${t(CYPHER.skillLevels[skill.system.level].label)})`
         ])
       ),
-      dots: { assets: upTo(CYPHER.limits.maxAssetSteps), effort: upTo(maxEffort) },
+      dots: { assets: upTo(CYPHER.limits.maxAssetSteps) },
       free: { value: free, max: maxEffort },
       // Superheroics push (p. 130): only on the Superheroics Pool's stat.
       push: pushStat
@@ -264,7 +284,8 @@ export default class TaskDialog {
     const base = taskCost({ abilityCost: config.abilityCost, effortLevels: effort.paid });
     const { warn } = spendPlan({ cost, base, value: pool.value, spend: config.spend });
 
-    this.#paintPips(form, config, limits, effort.free);
+    this.#paintPips(form);
+    this.#paintEffort(form, config, limits, effort.free);
     this.#paintSteps(form, config, skill);
     const total = form.querySelector(".task-damage b");
     if (total) {
@@ -280,39 +301,46 @@ export default class TaskDialog {
   }
 
   /**
-   * Fill the marks of each row up to its value. Effort shows as many as the Effort score and the free
-   * levels allow, up to the stat's ceiling (6, more for the Superheroics Pool); its uses share them, so
-   * the ones another use has taken can't be picked. The first free levels (ease, then damage, then the
-   * ability's options) look different.
+   * Fill the marks of each row up to its value.
+   * @param {HTMLFormElement} form
+   */
+  static #paintPips(form) {
+    for (const row of form.querySelectorAll(".cypher-pips")) {
+      const value = Number(row.querySelector("input").value) || 0;
+      for (const dot of row.querySelectorAll("[data-pip]")) {
+        const on = Number(dot.dataset.pip) <= value;
+        dot.classList.toggle("on", on);
+        dot.setAttribute("aria-pressed", String(on));
+      }
+    }
+  }
+
+  /**
+   * Light the uses of Effort that have some and count the levels beside the title. The uses share as many
+   * as the Effort score and the free levels allow, up to the stat's ceiling (6, more for the Superheroics
+   * Pool), so a use can't be raised past the ones the others have taken.
    * @param {HTMLFormElement} form
    * @param {object} config  The parsed task configuration.
    * @param {{effort: number, maxEffort: number}} limits  The stat's Effort score and ceiling.
    * @param {number} freeLevels  Free levels in use, the push's included.
    */
-  static #paintPips(form, config, limits, freeLevels) {
-    const { ease, damage, ability } = config.effort;
+  static #paintEffort(form, config, limits, freeLevels) {
+    const { ease, damage, ability, free, push } = config.effort;
     const used = ease + damage + ability;
-    const slots = Math.min(limits.maxEffort, limits.effort + config.effort.free + config.effort.push);
-    let free = freeLevels;
-    for (const row of form.querySelectorAll(".cypher-pips")) {
-      const input = row.querySelector("input");
-      const value = Number(input.value) || 0;
-      const effort = input.name.startsWith("effort");
-      const shown = effort ? slots : Infinity;
-      const open = effort ? slots - (used - value) : Infinity;
-      const freeHere = effort ? Math.min(free, value) : 0;
-      free -= freeHere;
-      for (const dot of row.querySelectorAll("[data-pip]")) {
-        const pip = Number(dot.dataset.pip);
-        dot.hidden = pip > Math.max(shown, value);
-        dot.disabled = pip > Math.max(open, value);
-        dot.classList.toggle("on", pip <= value);
-        dot.classList.toggle("free", pip <= freeHere);
-        dot.setAttribute("aria-pressed", String(pip <= value));
-      }
+    const max = Math.min(limits.maxEffort, limits.effort + free + push);
+    const inputs = form.querySelectorAll("[data-effort]");
+    for (const input of inputs) {
+      const value = Math.max(Math.trunc(Number(input.value) || 0), 0);
+      // Too many levels (another Pool, a typed number) stay as they are: the note says so.
+      input.max = Math.max(max - (used - value), value);
+      input.closest(".task-use").classList.toggle("lit", value > 0);
     }
-    const count = form.querySelector("[data-effort-used]");
-    if (count) count.textContent = game.i18n.format("CYPHER.Task.EffortUsed", { used, max: slots });
+    const count = game.i18n.format(`CYPHER.Task.${inputs.length > 1 ? "EffortUsed" : "EffortUpTo"}`, {
+      used,
+      max
+    });
+    const gift = freeLevels ? ` · ${game.i18n.format("CYPHER.Task.EffortFree", { free: freeLevels })}` : "";
+    form.querySelector("[data-effort-used]").textContent = count + gift;
   }
 
   /**
@@ -331,7 +359,6 @@ export default class TaskDialog {
     const rows = {
       skill,
       assets: config.assets,
-      effortEase: config.effort.ease,
       ease: config.ease,
       hinder: -config.hinder
     };

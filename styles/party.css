@@ -753,16 +753,14 @@
       }
       i {
         flex: none;
-        width: 9px;
-        height: 14px;
+        width: 16px;
         margin: 0;
-        overflow: hidden;
-        transform: skewX(var(--slant));
-        background: rgb(255 255 255 / 14%);
-        font-size: 0;
+        font-size: 0.875rem;
+        text-align: center;
+        color: #5d5468;
       }
       .on i {
-        background: #d9ae48;
+        color: #8fd6a4;
       }
     }
     .arc {

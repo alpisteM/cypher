@@ -1288,22 +1288,58 @@
       font-size: 0.8125rem;
       color: var(--cy-muted);
     }
+    /* One stop per step on a thin road; its end is open until the climax. */
     .arc-steps {
+      --stop: #cbbfdd;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: flex-end;
-      gap: 4px;
+      row-gap: 4px;
       margin-left: auto;
-      padding-right: 3px;
       i {
-        width: 10px;
-        height: 14px;
+        position: relative;
+        flex: none;
+        width: 9px;
+        height: 9px;
         margin: 0;
-        border: 1.5px solid #a5833c;
-        border-radius: 1px;
-        background: #8f7032;
-        transform: skewX(var(--slant));
+        border-radius: 50%;
+        background: var(--stop);
+        & + i {
+          margin-left: 13px;
+          &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 100%;
+            width: 13px;
+            height: 2px;
+            translate: 0 -50%;
+            background: #6f647f;
+          }
+        }
       }
+      .end {
+        display: grid;
+        place-items: center;
+        width: 17px;
+        height: 17px;
+        font-size: 0.625rem;
+        color: #17141b;
+      }
+    }
+    .arc.active .arc-steps {
+      .end {
+        background: none;
+        box-shadow: inset 0 0 0 2px var(--stop);
+      }
+      i:nth-last-child(2) {
+        box-shadow: 0 0 0 3px rgb(203 191 221 / 22%);
+      }
+    }
+    .arc.failed .arc-steps .end {
+      background: #6f647f;
+      color: #fff;
     }
     .arc .cy-strip button {
       width: auto;
