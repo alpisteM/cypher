@@ -11,7 +11,7 @@
       --hue: #7d88f0;
     }
     &.type-cypher {
-      --hue: #e0605c;
+      --hue: #a274dc;
     }
     /* An artifact lasts: gold sets it apart from the one-use cypher. */
     &.type-artifact {
@@ -34,7 +34,7 @@
       --hue: #3bb39c;
     }
     &.type-focus {
-      --hue: #a274dc;
+      --hue: #e0605c;
     }
 
     --lit: color-mix(in srgb, var(--hue) 55%, #fff);

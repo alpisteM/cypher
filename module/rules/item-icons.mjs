@@ -3,12 +3,11 @@
  * Pure logic: no Foundry globals. CypherItem.getDefaultArtwork uses it for new items, and a
  * content generator may use it to give every compendium item a specific image.
  *
- * Order of choice: a keyword in the name, then the item's own data (the ability's only Pool, weapon family,
- * weapon range, armor weight, cypher kind), then the icon of its type.
+ * Order of choice: a keyword in the name, then the item's own data (weapon family, weapon range, armor weight,
+ * cypher kind), then the icon of its type. Every ability, skill and artifact has the icon of its type.
  */
 
 import { OLD_COMPENDIUM_ICONS } from "./compendium-icons.mjs";
-import { SKILL_ICONS, skillIconName } from "./skill-icons.mjs";
 
 /** The folder of the system's own item icons: the ones below, and those only a compendium picks. */
 const OWN_FOLDER = "systems/cypher/assets/icons/items/";
@@ -32,12 +31,8 @@ export const TYPE_ICONS = {
   creatureAbility: own("creature-ability")
 };
 
-/** An ability paid from one Pool; one with a choice of Pools, or no cost, keeps the type icon. */
-export const POOL_ICONS = {
-  might: own("might"),
-  speed: own("speed"),
-  intellect: own("intellect")
-};
+/** Types whose items all share the type icon, whatever their name or data. */
+const ONE_ICON_TYPES = new Set(["ability", "skill", "artifact"]);
 
 /** A weapon in a weapon family. */
 export const FAMILY_ICONS = {
@@ -67,6 +62,7 @@ export const RANGED_WEAPON_ICON = own("bow");
 export const NAME_ICONS = [
   // Weapons and ammunition.
   [["grenade", "bomb", "explosive"], own("grenade")],
+  [["blaster rifle", "laser rifle", "pulse rifle", "rifle blaster"], own("blaster-rifle")],
   [["blaster", "laser", "needler", "pulse"], own("blaster")],
   [["cannon", "launcher"], own("cannon")],
   [["submachine", "machine gun"], own("smg")],
@@ -74,14 +70,19 @@ export const NAME_ICONS = [
   [["rifle"], own("rifle")],
   [["pistol", "handgun", "revolver"], own("pistol")],
   [["crossbow bolt", "arrow"], own("arrows")],
-  [["bullet", "needles", "energy pack", "ammo"], own("ammo")],
+  [["energy pack"], own("energy-pack")],
+  [["needles"], own("needles")],
+  [["bullet", "ammo"], own("ammo")],
   [["crossbow"], own("crossbow")],
   [["blowgun"], own("blowgun")],
   [["bow"], own("bow")],
   [["greatsword"], own("greatsword")],
   [["machete"], own("machete")],
-  [["rapier", "saber", "sword", "blade"], own("weapon")],
-  [["dagger", "knife"], own("knife")],
+  [["rapier"], own("rapier")],
+  [["saber", "sword", "blade"], own("weapon")],
+  [["dagger"], own("dagger")],
+  [["knife"], own("knife")],
+  [["spear", "javelin", "trident", "halberd", "polearm"], own("spear")],
   [["axe"], own("axe")],
   [["maul", "hammer"], own("hammer")],
   [["mace", "flail"], own("mace")],
@@ -92,41 +93,44 @@ export const NAME_ICONS = [
   // Armor and clothing.
   [["shield", "force field"], own("shield")],
   [["gas mask", "breather"], own("gas-mask")],
-  [["goggles", "binoculars", "spyglass"], own("goggles")],
+  [["goggles"], own("goggles")],
+  [["binoculars"], own("binoculars")],
+  [["spyglass"], own("spyglass")],
   [["cape", "cloak"], own("cape")],
-  [["suit", "costume", "disguise", "jacket", "bodysuit"], own("suit")],
+  [["disguise"], own("disguise")],
+  [["vacuum suit", "environment suit", "space suit", "spacesuit", "battlesuit"], own("sealed-suit")],
+  // A straitjacket is no jacket.
+  [["suit", "costume", "straightjacket", "straitjacket"], own("suit")],
+  [["jacket"], own("jacket")],
   [["chainmail", "brigandine"], own("armor-medium")],
-  [["plate", "breastplate", "armor", "vest", "riot gear"], own("armor")],
+  [["vest", "riot gear", "body armor"], own("vest")],
+  [["plate", "breastplate", "armor"], own("armor")],
   [["hide", "furs", "jerkin"], own("armor-light")],
   // Gear.
   [["tools", "multitool", "crowbar", "bolt cutter", "spikes", "duct tape"], own("tools")],
+  // Before the book: a "Computador/Notebook" is no book.
+  [["computer", "laptop", "computador"], own("computer")],
   [["book", "lore"], own("book")],
   [["rope", "grappling", "climbing"], own("rope")],
-  [["lantern", "flashlight", "torch", "candle", "everlight", "matchstick", "tinderbox"], own("lantern")],
-  [["first aid", "medical", "healer", "doctor", "nanodoctor", "stim", "pill", "serum"], own("medkit")],
+  [["flashlight"], own("flashlight")],
+  [["torch", "matchstick", "tinderbox"], own("torch")],
+  [["lantern", "candle", "everlight"], own("lantern")],
+  [["nanodoctor", "stim", "pill", "serum"], own("medicine")],
+  [["first aid", "medical", "healer", "doctor"], own("medkit")],
   [
-    [
-      "phone",
-      "communicator",
-      "computer",
-      "laptop",
-      "smart device",
-      "interface",
-      "scanner",
-      "detector",
-      "camera",
-      "microphone"
-    ],
+    ["phone", "communicator", "smart device", "interface", "scanner", "detector", "camera", "microphone"],
     own("device")
   ],
-  [["lockpick", "padlock", "surelock", "handcuffs", "restraints"], own("lock")],
+  [["handcuffs", "restraints"], own("handcuffs")],
+  [["lockpick", "padlock", "surelock"], own("lock")],
   [["meal", "food", "rations", "bread", "meat", "banquet", "energy bars", "nutritabs"], own("food")],
   [["wine", "ale", "beer", "waterskin", "flask"], own("drink")],
   [["tent", "bedroll", "sleeping bag", "camping"], own("tent")],
   [["horse"], own("horse")],
   [["dog"], own("dog")],
   // A spaceship is not a ship.
-  [["spaceship", "jetpack"], own("spaceship")],
+  [["jetpack"], own("jetpack")],
+  [["spaceship"], own("spaceship")],
   [["boat", "ship"], own("boat")],
   [["car", "hovercraft"], own("car")],
   [["room"], own("room")],
@@ -148,6 +152,7 @@ export const NAME_WORDS_PT = [
   // Weapons and ammunition.
   [["arco e flecha"], "bow"],
   [["granada", "bomba", "explosivo"], "grenade"],
+  [["fuzil de energia", "fuzil de raios", "fuzil laser"], "blaster rifle"],
   [["lancador de agulhas", "pistola de energia", "pistola de raios"], "blaster"],
   [["canhao", "canhoes", "lancador", "lanca-foguetes", "bazuca"], "cannon"],
   [["submetralhadora", "metralhadora"], "submachine"],
@@ -155,14 +160,19 @@ export const NAME_WORDS_PT = [
   [["fuzil", "fuzis"], "rifle"],
   [["pistola"], "pistol"],
   [["virote", "flecha"], "arrow"],
-  [["bala", "agulha", "bateria de energia", "municao", "municoes"], "ammo"],
+  [["bateria de energia"], "energy pack"],
+  [["agulha"], "needles"],
+  [["bala", "municao", "municoes"], "ammo"],
   [["besta"], "crossbow"],
   [["zarabatana"], "blowgun"],
   [["arco"], "bow"],
   [["espada grande", "montante"], "greatsword"],
   [["facao", "facoes"], "machete"],
-  [["rapieira", "sabre", "espada", "lamina"], "sword"],
-  [["adaga", "punhal", "punhais", "faca"], "knife"],
+  [["rapieira", "florete"], "rapier"],
+  [["sabre", "espada", "lamina"], "sword"],
+  [["adaga", "punhal", "punhais"], "dagger"],
+  [["faca"], "knife"],
+  [["lanca", "azagaia", "tridente", "alabarda"], "spear"],
   [["machado", "machadinha"], "axe"],
   [["malho", "martelo", "marreta"], "hammer"],
   [["maca", "mangual", "manguais"], "mace"],
@@ -173,11 +183,17 @@ export const NAME_WORDS_PT = [
   // Armor and clothing.
   [["escudo", "campo de forca"], "shield"],
   [["mascara de gas", "respirador"], "gas mask"],
-  [["oculos", "binoculo", "luneta"], "goggles"],
+  [["oculos"], "goggles"],
+  [["binoculo"], "binoculars"],
+  [["luneta"], "spyglass"],
   [["capa", "manto"], "cape"],
-  [["traje", "fantasia", "disfarce", "jaqueta", "uniforme", "camisa de forca"], "costume"],
+  [["disfarce"], "disguise"],
+  [["traje de vacuo", "traje ambiental", "traje espacial", "traje de batalha"], "vacuum suit"],
+  [["traje", "fantasia", "uniforme", "camisa de forca"], "costume"],
+  [["jaqueta"], "jacket"],
   [["cota de malha", "brigantina"], "chainmail"],
-  [["placas", "peitoral", "peitorais", "armadura", "colete", "antimotim"], "armor"],
+  [["colete", "antimotim", "armadura corporal"], "vest"],
+  [["placas", "peitoral", "peitorais", "armadura"], "armor"],
   [["pele", "couro", "gibao", "giboes"], "hide"],
   // Gear.
   [["ferramenta", "pe de cabra", "alicate", "cravo", "fita adesiva"], "tools"],
@@ -187,26 +203,26 @@ export const NAME_WORDS_PT = [
   [["nave"], "spaceship"],
   [["barco", "navio"], "boat"],
   [["carro", "aerodeslizador"], "car"],
-  [["lanterna", "lampiao", "lampioes", "tocha", "vela", "luz", "fosforo", "pederneira"], "lantern"],
-  [
-    ["primeiros socorros", "medico", "curandeiro", "nanomedico", "estimulante", "comprimido", "soro"],
-    "medical"
-  ],
+  [["lanterna"], "flashlight"],
+  [["tocha", "fosforo", "pederneira"], "torch"],
+  [["lampiao", "lampioes", "vela", "luz"], "lantern"],
+  [["nanomedico", "estimulante", "comprimido", "soro"], "pill"],
+  [["primeiros socorros", "medico", "curandeiro"], "medical"],
   [
     [
       "telefone",
       "celular",
       "comunicador",
-      "computador",
       "dispositivo inteligente",
       "interface",
       "detector",
       "camera",
       "microfone"
     ],
-    "computer"
+    "scanner"
   ],
-  [["gazua", "cadeado", "trava", "algema", "contencao", "contencoes"], "padlock"],
+  [["algema", "contencao", "contencoes"], "handcuffs"],
+  [["gazua", "cadeado", "trava"], "padlock"],
   [
     [
       "refeicao",
@@ -321,6 +337,22 @@ export const RETIRED_ICONS = [
   "icons/magic/perception/third-eye-blue-red.webp"
 ];
 
+/** The portrait and token of an actor with no image of its own, by type, and the Foundry images it had before. */
+export const ACTOR_ICONS = { character: own("character"), npc: own("npc"), vehicle: own("vehicle") };
+const RETIRED_ACTOR_ICONS = ["icons/svg/mystery-man.svg"];
+const RETIRED_VEHICLE_ICONS = [...RETIRED_ACTOR_ICONS, "icons/svg/wing.svg"];
+
+/**
+ * The system's icon for an actor's portrait or token that still has a Foundry default image.
+ * @param {string} type  The actor's type.
+ * @param {string} src   Its present image.
+ * @returns {string|null}  Null for a chosen image, or a type with no icon here.
+ */
+export function replacementActorIcon(type, src) {
+  const retired = type === "vehicle" ? RETIRED_VEHICLE_ICONS : RETIRED_ACTOR_ICONS;
+  return retired.includes(src) ? (ACTOR_ICONS[type] ?? null) : null;
+}
+
 /** The Party actor's portrait, and the ones it had before (as portrait or token). */
 export const PARTY_ICON = "systems/cypher/assets/party/party-emblem.webp";
 /**
@@ -340,9 +372,7 @@ export const RETIRED_PARTY_ICONS = [
  * @param {{img?: string, type?: string, name?: string, system?: object}} source  Item source data.
  */
 export function isAutomaticIcon(source = {}) {
-  const { img, type } = source;
-  // The book was every skill's icon before the names had their own.
-  if (type === "skill" && img === TYPE_ICONS.skill) return true;
+  const { img } = source;
   return !img || img === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(img) || img === itemIcon(source);
 }
 
@@ -359,7 +389,7 @@ export function replacementIcon(source = {}, preferred) {
   // A compendium built before the own icons still names the old ones: never go back to them.
   if (!icon || icon === DEFAULT_ITEM_ICON || RETIRED_ICONS.includes(icon)) {
     const fallback = itemIcon(source);
-    const generic = !fallback || fallback === TYPE_ICONS[source.type];
+    const generic = fallback === TYPE_ICONS[source.type] && !ONE_ICON_TYPES.has(source.type);
     icon = (generic && fallback && REPLACED_ICONS[icon || source.img]) || fallback;
   }
   return icon && icon !== source.img ? icon : null;
@@ -369,18 +399,16 @@ export function replacementIcon(source = {}, preferred) {
 export function allItemIcons() {
   return [
     ...Object.values(TYPE_ICONS),
-    ...Object.values(POOL_ICONS),
     ...Object.values(FAMILY_ICONS),
     ...Object.values(ARMOR_ICONS),
     NONPHYSICAL_CYPHER_ICON,
     RANGED_WEAPON_ICON,
-    ...SKILL_ICONS.map(([, , icon]) => own(icon)),
     ...NAME_ICONS.map(([, icon]) => icon)
   ];
 }
 
 /** Item types whose names describe a physical object, so a keyword in the name picks the icon. */
-const NAMED_TYPES = new Set(["equipment", "weapon", "armor", "artifact"]);
+const NAMED_TYPES = new Set(["equipment", "weapon", "armor"]);
 
 /**
  * Does a name contain a word or phrase? Matches whole words, also in plural ("arrows"),
@@ -430,16 +458,6 @@ export function itemIcon(itemData = {}) {
     if (byName) return byName;
   }
   switch (type) {
-    case "ability": {
-      const pools = [...(system.cost?.pools ?? [])];
-      if (pools.length === 1 && POOL_ICONS[pools[0]]) return POOL_ICONS[pools[0]];
-      break;
-    }
-    case "skill": {
-      const icon = skillIconName(name);
-      if (icon) return own(icon);
-      break;
-    }
     case "weapon": {
       const family = [...(system.families ?? [])].find(f => FAMILY_ICONS[f]);
       if (family) return FAMILY_ICONS[family];

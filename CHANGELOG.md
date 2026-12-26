@@ -4,17 +4,18 @@
 
 ### Changed
 
-- New items have the system's own icons, in the style of its windows and sheets. An ability paid from one Pool shows that Pool, and a skill has the icon of its name.
-- Items that still had an automatic icon change to the new ones when the world loads. An icon you chose stays.
-- The system also holds the icons of the compendium modules, for skills, foci, types, descriptors and creature abilities. An item that came from a compendium takes its new icon once the module is updated.
+- New items have the system's own icons, in the style of its windows and sheets. All abilities share one icon, and so do all skills and all artifacts. Characters, NPCs and vehicles with no image have their own icon too, as portrait and token.
+- Items that still had an automatic icon, and actors with Foundry's generic figure, change to the new ones when the world loads. An image you chose stays.
+- The system also holds the icons of the compendium modules, for foci, types, descriptors and creature abilities. An item that came from a compendium takes its new icon once the module is updated.
 - Item sheets are more compact: a small picture beside the name and the values used in play, then the details and the description, with price, weight, tier and genres at the foot. Editing keeps each field where its value is shown.
 - Types, descriptors, species and foci show what they give in short blocks: uses freely, Bonus Pool points, trained in and extra wounds. A type's weapons of choice stand with the bundle's weapons.
 - A creature's ability reads as a sentence: how to defend, and what a failure or a dodge costs.
 - "Inability cancelled" on weapons is now called "Used freely".
+- A cypher's sheet is violet, like its gem, and a focus's is red. The icons of types, descriptors, foci, abilities, skills and artifacts take the colour of their sheets.
 - Icons in lists keep their cut corners, with no rounded edge behind them.
 - An NPC's Armor stands in the same metal shield as a vehicle's.
-
 - Fields in dialogs are plainer: no rim at rest, and one thin ring while in use. A clicked button no longer stays outlined.
+
 ### Fixed
 
 - The Party sheet can be resized by its corner again.

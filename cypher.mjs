@@ -172,6 +172,7 @@ Hooks.once("ready", async () => {
     () => documents.CypherActor.persistMigratedCurrency(),
     migrateGenreSetting,
     () => documents.CypherItem.migrateDefaultIcons(),
+    () => documents.CypherActor.migrateDefaultArtwork(),
     () => documents.CypherActor.migrateNpcAttacks(),
     migratePartyIcon
   ];

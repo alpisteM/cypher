@@ -1355,7 +1355,7 @@
       --hue: #d765ab;
     }
     &[data-category="focus"] {
-      --hue: #a274dc;
+      --hue: #e0605c;
     }
     &[data-category="species"] {
       --hue: #3bb39c;
@@ -1367,7 +1367,7 @@
       --hue: #9ab648;
     }
     &[data-category="cypher"] {
-      --hue: #e0605c;
+      --hue: #a274dc;
     }
     &[data-category="artifact"] {
       --hue: #cf9f3a;

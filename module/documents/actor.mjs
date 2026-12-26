@@ -1,6 +1,6 @@
 import { askChoice } from "../applications/dialogs.mjs";
 import TaskDialog from "../applications/task-dialog.mjs";
-import { PARTY_ICON, PARTY_TOKEN } from "../rules/item-icons.mjs";
+import { ACTOR_ICONS, PARTY_ICON, PARTY_TOKEN, replacementActorIcon } from "../rules/item-icons.mjs";
 import { renderAttackCard } from "../chat/attack-card.mjs";
 import { renderCostCard } from "../chat/cost-card.mjs";
 import { autoApplyDamage } from "../chat/damage.mjs";
@@ -83,13 +83,43 @@ const ADVANCING = new Set();
 export default class CypherActor extends Actor {
   /**
    * A Party made by hand gets the same images as the one the system creates: the emblem as portrait and its
-   * ring-ready cut as token.
+   * ring-ready cut as token. The other types get the system's icon for them.
    * @override
    */
   static getDefaultArtwork(actorData = {}) {
     const artwork = super.getDefaultArtwork(actorData);
+    const icon = ACTOR_ICONS[actorData.type];
+    if (icon) return { ...artwork, img: icon, texture: { ...artwork.texture, src: icon } };
     if (actorData.type !== "party") return artwork;
     return { ...artwork, img: PARTY_ICON, texture: { ...artwork.texture, src: PARTY_TOKEN } };
+  }
+
+  /**
+   * Actors that still have a Foundry default image, and their tokens, get the system's icon for their type.
+   * Run by the active GM when the world is ready; a chosen image is kept.
+   * @returns {Promise<void>}
+   */
+  static async migrateDefaultArtwork() {
+    if (!game.user.isActiveGM) return;
+    const updates = [];
+    for (const { id, type, _source } of game.actors) {
+      const update = {};
+      const img = replacementActorIcon(type, _source.img);
+      const src = replacementActorIcon(type, _source.prototypeToken.texture.src);
+      if (img) update.img = img;
+      if (src) update["prototypeToken.texture.src"] = src;
+      if (img || src) updates.push({ _id: id, ...update });
+    }
+    if (updates.length) await Actor.implementation.updateDocuments(updates);
+    for (const scene of game.scenes) {
+      const tokens = scene.tokens
+        .map(token => ({
+          _id: token.id,
+          "texture.src": replacementActorIcon(token.actor?.type, token._source.texture.src)
+        }))
+        .filter(token => token["texture.src"]);
+      if (tokens.length) await scene.updateEmbeddedDocuments("Token", tokens);
+    }
   }
 
   /**
