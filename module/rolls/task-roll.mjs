@@ -5,7 +5,7 @@ import { spentLine, taskChoices, untickedLine } from "../helpers/display.mjs";
 import { applyButtonsShown, damageRaised, refundAmount } from "../rules/automation.mjs";
 import { healChoice } from "../rules/recovery.mjs";
 import { isConcealed, poolChanged, rerollOpen } from "../rules/roll-request.mjs";
-import { graduatedDifficulty, hitDamage, rollOutcome, verdictNeeded } from "../rules/task.mjs";
+import { cardSuccess, graduatedDifficulty, hitDamage, rollOutcome, verdictNeeded } from "../rules/task.mjs";
 
 /**
  * @typedef {object} TaskData
@@ -83,9 +83,9 @@ export default class TaskRoll extends Roll {
    * @returns {object}
    */
   static cardContext(task, outcome, die) {
-    const damage = hitDamage({ damage: task.damage, success: outcome.success, die });
+    const damage = hitDamage({ damage: task.damage, success: cardSuccess(task, outcome.success), die });
     const unannounced = task.target === null;
-    // A plain roll (nothing on the card depends on the verdict) shows its number without waiting.
+    // No wound and no roll request depends on the verdict: the card shows its number without waiting.
     const optionalVerdict = outcome.success === null && !verdictNeeded(task);
     const awaitingVerdict = outcome.success === null && !optionalVerdict;
     const spent = spentLine(task, outcome);

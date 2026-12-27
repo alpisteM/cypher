@@ -1191,6 +1191,7 @@
       "MajorEffect": "Major effect (or +4 damage)",
       "Refunded": "The action is free: {cost} points not spent.",
       "Damage": "Damage: {damage}",
+      "DamageOnHit": "Damage on a hit: {damage}",
       "Targets": "Targets: {names}",
       "Treatment": "Treat a {wound} wound ({time})",
       "RestMajor": "Rest: remove a major wound",

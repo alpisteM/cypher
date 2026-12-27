@@ -14,6 +14,7 @@ import {
   pickedDifficulty,
   resolveTask,
   rollOutcome,
+  cardSuccess,
   verdictNeeded,
   specialRoll,
   swapSkillAssets,
@@ -411,12 +412,30 @@ describe("verdictNeeded", () => {
     expect(verdictNeeded({})).toBe(false);
   });
 
-  it("is true when damage, a defense, a treatment, targets or a roll request depend on it", () => {
-    expect(verdictNeeded({ damage: 0 })).toBe(true);
-    expect(verdictNeeded({ damage: 4 })).toBe(true);
+  it("is false for an attack: its card shows the damage of a hit", () => {
+    expect(verdictNeeded({ damage: 0 })).toBe(false);
+    expect(verdictNeeded({ damage: 4, targets: ["Actor.x"] })).toBe(false);
+  });
+
+  it("is true when a defense, a treatment or a roll request depend on it", () => {
     expect(verdictNeeded({ defensePending: { defense: "speed" } })).toBe(true);
     expect(verdictNeeded({ treatPending: { severity: "minor" } })).toBe(true);
-    expect(verdictNeeded({ targets: ["Actor.x"] })).toBe(true);
     expect(verdictNeeded({ request: { id: "r1" } })).toBe(true);
+    expect(verdictNeeded({ damage: 4, request: { id: "r1" } })).toBe(true);
+  });
+});
+
+describe("cardSuccess", () => {
+  it("takes an attack nobody ruled on as a hit, for its damage", () => {
+    expect(cardSuccess({ damage: 4 }, null)).toBe(true);
+  });
+
+  it("keeps a known result", () => {
+    expect(cardSuccess({ damage: 4 }, false)).toBe(false);
+    expect(cardSuccess({ damage: 4 }, true)).toBe(true);
+  });
+
+  it("stays unknown while the card waits for the GM", () => {
+    expect(cardSuccess({ damage: 4, request: { id: "r1" } }, null)).toBeNull();
   });
 });

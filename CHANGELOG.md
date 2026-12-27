@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The card of an attack with no difficulty no longer waits for the GM: it shows the damage of a hit, with its Apply button, and applying it counts as a hit. The GM can still mark success or failure from the two small buttons.
+
 ## 0.3.0
 
 ### Changed

@@ -223,19 +223,24 @@ export function horrorIntrusion(die, range = 0) {
 
 /**
  * Whether the card of a task with no announced difficulty has to wait for the GM's verdict: only when
- * something on the card depends on it (damage, a defense, a treatment, targets, or a GM's roll
- * request). A plain roll just shows its number; the GM can still rule on it from the card.
+ * it decides a wound (a defense, a treatment) or answers a GM's roll request. Any other roll just shows
+ * its number, and an attack the damage of a hit too (`cardSuccess`); the GM can still rule on it.
  * @param {object} task  The stored task data.
  * @returns {boolean}
  */
 export function verdictNeeded(task) {
-  return (
-    (task.damage ?? null) !== null ||
-    !!task.defensePending ||
-    !!task.treatPending ||
-    (task.targets?.length ?? 0) > 0 ||
-    !!task.request
-  );
+  return !!task.defensePending || !!task.treatPending || !!task.request;
+}
+
+/**
+ * The success an attack card's damage goes by. With no announced difficulty and no verdict it is that of
+ * a hit: the GM says at the table whether it hit, and only the damage of a hit needs a click.
+ * @param {object} task              The stored task data.
+ * @param {boolean|null} success     The outcome's success; null until the GM rules.
+ * @returns {boolean|null}
+ */
+export function cardSuccess(task, success) {
+  return success === null && !verdictNeeded(task) ? true : success;
 }
 
 /**

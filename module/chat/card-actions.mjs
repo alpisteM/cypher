@@ -46,6 +46,8 @@ export function registerCardQuery() {
  */
 export async function onClickButton(event, message) {
   event.preventDefault();
+  // A double click is one click: the first may redraw the card with its button enabled again.
+  if (event.detail > 1) return;
   const button = event.currentTarget;
   const name = button.dataset.cardAction;
   const action = ACTIONS[name];

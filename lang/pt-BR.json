@@ -1191,6 +1191,7 @@
       "MajorEffect": "Efeito maior (ou +4 de dano)",
       "Refunded": "A ação é gratuita: {cost} pontos não gastos.",
       "Damage": "Dano: {damage}",
+      "DamageOnHit": "Dano se acertar: {damage}",
       "Targets": "Alvos: {names}",
       "Treatment": "Tratar um ferimento {wound} ({time})",
       "RestMajor": "Descanso: remover um ferimento grave",

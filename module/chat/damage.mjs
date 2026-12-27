@@ -4,7 +4,7 @@
 import { askForm, pickList, poolChoices } from "../applications/dialogs.mjs";
 import { autoDamage, healthWithoutHit, manualDamageAmount } from "../rules/automation.mjs";
 import { resolveTargets } from "../rules/combat.mjs";
-import { hitDamage } from "../rules/task.mjs";
+import { cardSuccess, hitDamage } from "../rules/task.mjs";
 import { targetableParts } from "../rules/vehicle.mjs";
 import { SYSTEM_ID } from "../settings.mjs";
 import { owns, queueCardWrite, queueWrite, registerCardActions, runAction } from "./card-actions.mjs";
@@ -81,6 +81,22 @@ export async function applyKnownDamage(message) {
     ui.notifications.warn(error.message, { localize: true });
     return [];
   }
+}
+
+/**
+ * Applying the damage of an attack with no announced difficulty says it hit: the card keeps that as the
+ * GM's Success verdict, with all that follows from one. Must not run inside the card's damage queue.
+ * @param {ChatMessage} message
+ * @returns {Promise<object[]>}  What Damage on hit applied on its own, for `notifyDamage`.
+ */
+async function ruleHit(message) {
+  const ruled = await queueCardWrite(message, async () => {
+    const { task, outcome } = messageTask(message);
+    if (outcome.success !== null || !cardSuccess(task, null)) return false;
+    await patchTask(message, { verdict: "success" });
+    return true;
+  });
+  return ruled ? applyKnownDamage(message) : [];
 }
 
 /**
@@ -296,8 +312,8 @@ export function notifyDamage(results = []) {
 /** @type {Record<string, import("./card-actions.mjs").CardAction>} */
 const ACTIONS = {
   /**
-   * Apply a successful attack's damage to the targets stored on the card (or the selected tokens
-   * when none were stored). Characters take it from a Pool chosen by the clicking user.
+   * Apply an attack's damage to the targets stored on the card (or the selected tokens when none were
+   * stored). With no announced difficulty the click also says that it hit. Characters take it from a Pool chosen by the clicking user.
    */
   applyDamage: {
     activeGMOnly: true,
@@ -311,7 +327,7 @@ const ACTIONS = {
       const amount = found
         ? hitDamage({
             damage: task.damage,
-            success: found.outcome.success,
+            success: cardSuccess(task, found.outcome.success),
             die: found.die,
             useEffect: effect
           })
@@ -356,7 +372,11 @@ const ACTIONS = {
     },
     allowed: (message, user) => user.isGM || message.author?.id === user.id,
     local: (_message, user, { targets }) => targets.every(uuid => owns(fromUuidSync(uuid)?.actor, user)),
-    run: (message, data) => queueWrite(`${message.id}.damage`, () => dealDamage(message, data)),
+    async run(message, data) {
+      const applied = data.auto ? [] : await ruleHit(message);
+      const dealt = await queueWrite(`${message.id}.damage`, () => dealDamage(message, data));
+      return [...applied, ...dealt];
+    },
     notify: results => notifyDamage(results)
   }
 };

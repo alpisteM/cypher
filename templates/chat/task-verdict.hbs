@@ -5,7 +5,7 @@
       {{localize "CYPHER.RollRequest.Awaiting"}}
     </div>
   {{else if optionalVerdict}}
-    {{! A plain roll: the number speaks for itself; the GM may still rule from the buttons. }}
+    {{! The number speaks for itself, with the damage of a hit below; the GM may still rule from the buttons. }}
   {{else}}
     <div class="cypher-task-outcome {{outcomeClass}}"{{#if concealed}} data-gm-only{{/if}}>
       <i class="fa-solid {{#if outcome.success}}fa-caret-up{{else}}fa-caret-down{{/if}}" inert></i>
@@ -22,7 +22,10 @@
   {{/if}}
   {{#if (or (ne damage null) outcome.effect)}}
     <div class="cypher-task-damage"{{#if concealed}} data-gm-only{{/if}}>
-      {{#if (ne damage null)}}<span>{{localize "CYPHER.Task.Damage" damage=damage}}</span>{{/if}}
+      {{#if (ne damage null)}}<span>{{#if optionalVerdict}}{{localize
+              "CYPHER.Task.DamageOnHit"
+              damage=damage
+            }}{{else}}{{localize "CYPHER.Task.Damage" damage=damage}}{{/if}}</span>{{/if}}
       {{#if outcome.effect}}<span class="cypher-task-effect">{{#if (eq outcome.effect "major")}}{{localize
               "CYPHER.Task.MajorEffect"
             }}{{else}}{{localize "CYPHER.Task.MinorEffect"}}{{/if}}</span>{{/if}}
